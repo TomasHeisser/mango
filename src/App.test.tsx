@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { App } from './App.tsx'
+import { useAccess } from './auth/access.ts'
 import { enterWithGoogle, leave, useSession } from './auth/session.ts'
 
 vi.mock('./auth/session.ts', () => ({
@@ -11,6 +12,8 @@ vi.mock('./auth/session.ts', () => ({
   enterWithGoogle: vi.fn(),
   leave: vi.fn(),
 }))
+
+vi.mock('./auth/access.ts', () => ({ useAccess: vi.fn(() => 'invited') }))
 
 afterEach(cleanup)
 
@@ -50,7 +53,27 @@ describe('ingreso', () => {
     expect(screen.queryByRole('main')).toBeNull()
   })
 
+  it.each([
+    ['not-invited', 'Todavía no tenés acceso'],
+    ['offline', 'Necesitamos conexión'],
+    ['error', 'No pudimos comprobar tu acceso'],
+  ] as const)('con acceso "%s" explica qué pasa y permite salir', async (access, title) => {
+    vi.mocked(leave).mockClear()
+    vi.mocked(useAccess).mockReturnValueOnce(access)
+    render(
+      <MemoryRouter initialEntries={['/movimientos']}>
+        <App />
+      </MemoryRouter>,
+    )
+    expect(heading()).toBe(title)
+    expect(screen.queryByRole('navigation')).toBeNull()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Salir' }))
+    expect(leave).toHaveBeenCalledOnce()
+  })
+
   it('muestra la cuenta en Ajustes y permite salir', async () => {
+    vi.mocked(leave).mockClear()
     renderAt('/ajustes')
     expect(screen.getByText('persona@example.com')).toBeDefined()
     await userEvent.click(screen.getByRole('button', { name: 'Salir' }))

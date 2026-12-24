@@ -4,6 +4,13 @@ import {
   indexedDBLocalPersistence,
   initializeAuth,
 } from 'firebase/auth'
+import {
+  clearIndexedDbPersistence,
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+  terminate,
+} from 'firebase/firestore'
 
 function required(name: string): string {
   const value: unknown = import.meta.env[name]
@@ -27,3 +34,14 @@ export const auth = initializeAuth(app, {
   popupRedirectResolver: browserPopupRedirectResolver,
 })
 auth.languageCode = 'es'
+
+// Guarda una copia en el dispositivo, para usar la app sin conexión y en varias pestañas.
+export const db = initializeFirestore(app, {
+  localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+})
+
+/** Borra la copia del dispositivo. Después hay que recargar: la base queda cerrada. */
+export async function clearLocalData() {
+  await terminate(db)
+  await clearIndexedDbPersistence(db)
+}

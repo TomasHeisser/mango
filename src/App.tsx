@@ -1,5 +1,7 @@
 import { Link, Route, Routes } from 'react-router'
 import { Account } from './auth/Account.tsx'
+import { useAccess } from './auth/access.ts'
+import { NoAccess } from './auth/NoAccess.tsx'
 import { SignIn } from './auth/SignIn.tsx'
 import { type Session, useSession } from './auth/session.ts'
 import { Navigation } from './navigation/Navigation.tsx'
@@ -24,9 +26,17 @@ export function App() {
       <UpdateNotice />
       {/* Mientras se busca la sesión no se muestra nada: tarda un instante. */}
       {session === null && <SignIn />}
-      {session && <Sections session={session} />}
+      {session && <Invited session={session} />}
     </>
   )
+}
+
+function Invited({ session }: { session: Session }) {
+  const access = useAccess(session.email)
+
+  if (access === 'checking') return null
+  if (access !== 'invited') return <NoAccess reason={access} email={session.email} />
+  return <Sections session={session} />
 }
 
 function Sections({ session }: { session: Session }) {
