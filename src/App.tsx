@@ -4,9 +4,11 @@ import { useAccess } from './auth/access.ts'
 import { NoAccess } from './auth/NoAccess.tsx'
 import { SignIn } from './auth/SignIn.tsx'
 import { type Session, useSession } from './auth/session.ts'
+import { NewMovement } from './movements/NewMovement.tsx'
 import { Navigation } from './navigation/Navigation.tsx'
 import { Page } from './navigation/Page.tsx'
 import { UpdateNotice } from './pwa/UpdateNotice.tsx'
+import { Notice } from './shared/Notice.tsx'
 
 // Pantallas vacías: cada una se reemplaza al programar sus casos de uso.
 const pages = [
@@ -15,7 +17,6 @@ const pages = [
   { path: '/personas', title: 'Personas', text: 'Acá vas a ver quién te debe y a quién le debés.' },
   { path: '/analisis', title: 'Análisis', text: 'Acá vas a comparar tus gastos en el tiempo.' },
   { path: '/ajustes', title: 'Ajustes', text: 'Acá vas a administrar fijos, categorías y datos.' },
-  { path: '/nuevo', title: 'Nuevo movimiento', text: 'Acá vas a cargar un gasto o un ingreso.' },
 ]
 
 export function App() {
@@ -24,6 +25,7 @@ export function App() {
   return (
     <>
       <UpdateNotice />
+      <Notice />
       {/* Mientras se busca la sesión no se muestra nada: tarda un instante. */}
       {session === null && <SignIn />}
       {session && <Invited session={session} />}
@@ -56,6 +58,7 @@ function Sections({ session }: { session: Session }) {
             }
           />
         ))}
+        <Route path="/nuevo" element={<NewMovement userId={session.userId} />} />
         <Route
           path="*"
           element={

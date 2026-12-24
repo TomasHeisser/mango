@@ -8,12 +8,14 @@ import { useAccess } from './auth/access.ts'
 import { enterWithGoogle, leave, useSession } from './auth/session.ts'
 
 vi.mock('./auth/session.ts', () => ({
-  useSession: vi.fn(() => ({ email: 'persona@example.com' })),
+  useSession: vi.fn(() => ({ userId: 'ana', email: 'persona@example.com' })),
   enterWithGoogle: vi.fn(),
   leave: vi.fn(),
 }))
 
 vi.mock('./auth/access.ts', () => ({ useAccess: vi.fn(() => 'invited') }))
+vi.mock('./categories/store.ts', () => ({ watchCategories: () => () => {} }))
+vi.mock('./movements/store.ts', () => ({ addMovement: vi.fn() }))
 
 afterEach(cleanup)
 
