@@ -38,6 +38,7 @@
   --radius-control: 0.875rem;
   /* Tamaño mínimo de lo que se toca con el dedo. */
   --size-touch: 2.75rem;
+  --size-sidebar: 15rem;
 
   /* Toda animación usa esta duración, así se puede anular en un solo lugar. */
   --duration-short: 150ms;
