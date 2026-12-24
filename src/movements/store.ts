@@ -13,6 +13,7 @@ import {
 } from 'firebase/firestore'
 import { db } from '../firebase.ts'
 import type { Day, Month } from '../shared/dates.ts'
+import { trackSync } from '../shared/sync.ts'
 import type { Movement } from './movement.ts'
 
 export type SavedMovement = Movement & {
@@ -30,25 +31,32 @@ const movementsOf = (userId: string) => collection(db, 'users', userId, 'movemen
  * para enterarse si el servidor rechazó el cambio.
  */
 
+function sending(change: Promise<void>): Promise<void> {
+  trackSync()
+  return change
+}
+
 export function addMovement(userId: string, movement: Movement): Promise<void> {
-  return setDoc(doc(movementsOf(userId)), { ...movement, createdAt: serverTimestamp() })
+  return sending(setDoc(doc(movementsOf(userId)), { ...movement, createdAt: serverTimestamp() }))
 }
 
 export function updateMovement(userId: string, id: string, change: Partial<Movement>) {
-  return updateDoc(doc(movementsOf(userId), id), change)
+  return sending(updateDoc(doc(movementsOf(userId), id), change))
 }
 
 export function deleteMovement(userId: string, id: string) {
-  return deleteDoc(doc(movementsOf(userId), id))
+  return sending(deleteDoc(doc(movementsOf(userId), id)))
 }
 
 /** Vuelve a guardar un movimiento borrado, con el mismo id y la misma fecha de carga. */
 export function restoreMovement(userId: string, saved: SavedMovement) {
   const { id, unsynced: _, createdAt, ...movement } = saved
-  return setDoc(doc(movementsOf(userId), id), {
-    ...movement,
-    createdAt: Timestamp.fromMillis(createdAt),
-  })
+  return sending(
+    setDoc(doc(movementsOf(userId), id), {
+      ...movement,
+      createdAt: Timestamp.fromMillis(createdAt),
+    }),
+  )
 }
 
 /**

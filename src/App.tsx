@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Link, Route, Routes } from 'react-router'
 import { Account } from './auth/Account.tsx'
 import { useAccess } from './auth/access.ts'
@@ -12,6 +13,7 @@ import { Navigation } from './navigation/Navigation.tsx'
 import { Page } from './navigation/Page.tsx'
 import { UpdateNotice } from './pwa/UpdateNotice.tsx'
 import { Notice } from './shared/Notice.tsx'
+import { trackSync } from './shared/sync.ts'
 
 // Pantallas vacías: cada una se reemplaza al programar sus casos de uso.
 const pages = [
@@ -43,6 +45,9 @@ function Invited({ session }: { session: Session }) {
 }
 
 function Sections({ session }: { session: Session }) {
+  // Pueden haber quedado cambios de la última vez que se usó sin conexión.
+  useEffect(trackSync, [])
+
   return (
     <>
       <Navigation />

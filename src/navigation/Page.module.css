@@ -28,6 +28,19 @@
   cursor: pointer;
 }
 
+.unsynced {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.unsynced svg {
+  flex-shrink: 0;
+}
+
 @media (width >= 48rem) {
   .main {
     margin-left: var(--size-sidebar);
