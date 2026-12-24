@@ -30,10 +30,19 @@ type SelectFieldProps = {
   value: string
   onChange: (value: string) => void
   problem?: string
+  /** Más opciones, para agruparlas. */
+  children?: ReactNode
 }
 
 /** Una lista desplegable, para cuando hay muchas opciones o casi nunca se cambian. */
-export function SelectField({ label, options, value, onChange, problem }: SelectFieldProps) {
+export function SelectField({
+  label,
+  options,
+  value,
+  onChange,
+  problem,
+  children,
+}: SelectFieldProps) {
   const id = useId()
   return (
     <div className={styles.field}>
@@ -53,6 +62,7 @@ export function SelectField({ label, options, value, onChange, problem }: Select
             {text}
           </option>
         ))}
+        {children}
       </select>
       <Problem id={`${id}-problem`}>{problem}</Problem>
     </div>

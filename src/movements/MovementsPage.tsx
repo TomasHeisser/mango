@@ -1,11 +1,10 @@
-import { Link } from 'react-router'
 import type { Category } from '../categories/category.ts'
 import { useCategories } from '../categories/useCategories.ts'
 import { MonthPicker, useSelectedMonth } from '../month/MonthPicker.tsx'
 import { Page } from '../navigation/Page.tsx'
-import { Amount } from '../shared/Amount.tsx'
-import { type Day, formatDay, monthOf } from '../shared/dates.ts'
+import { type Day, formatDay } from '../shared/dates.ts'
 import { MonthStatus } from './MonthStatus.tsx'
+import { MovementRow } from './MovementRow.tsx'
 import styles from './MovementsPage.module.css'
 import type { SavedMovement } from './store.ts'
 import { useMonth } from './useMonth.ts'
@@ -47,38 +46,12 @@ function Days({ movements, categories }: DaysProps) {
           <ul>
             {ofDay.map((movement) => (
               <li key={movement.id}>
-                <Row movement={movement} category={names.get(movement.categoryId)} />
+                <MovementRow movement={movement} category={names.get(movement.categoryId)} />
               </li>
             ))}
           </ul>
         </section>
       ))}
     </div>
-  )
-}
-
-function Row({
-  movement,
-  category = 'Sin categoría',
-}: {
-  movement: SavedMovement
-  category?: string
-}) {
-  const { id, kind, cents, date, note, method, status, unsynced } = movement
-  const details = [
-    note && category,
-    method === 'cash' && 'Efectivo',
-    status === 'pending' && 'Pendiente',
-    unsynced && 'Sin sincronizar',
-  ].filter(Boolean)
-
-  return (
-    <Link to={`/movimientos/${id}?mes=${monthOf(date)}`} className={styles.row}>
-      <span className={styles.name}>{note || category}</span>
-      <span className={styles.amount}>
-        <Amount cents={cents} sign={kind === 'expense' ? '−' : '+'} />
-      </span>
-      {details.length > 0 && <span className={styles.details}>{details.join(' · ')}</span>}
-    </Link>
   )
 }

@@ -52,6 +52,13 @@ const dayName = new Intl.DateTimeFormat('es-AR', {
   timeZone: 'UTC',
 })
 
+const shortDay = new Intl.DateTimeFormat('es-AR', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
+
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 
 /** `Diciembre de 2026` */
@@ -62,4 +69,9 @@ export function formatMonth(month: Month): string {
 /** `Jueves, 24 de diciembre` */
 export function formatDay(day: Day): string {
   return capitalize(dayName.format(new Date(`${day}T00:00:00Z`)))
+}
+
+/** `24 dic 2026`, para cuando se mezclan días de distintos años. */
+export function formatShortDay(day: Day): string {
+  return shortDay.format(new Date(`${day}T00:00:00Z`)).replaceAll(' de ', ' ')
 }
