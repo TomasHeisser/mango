@@ -28,6 +28,11 @@ export function formatMoney(cents: number): string {
   return formatter.format(cents / CENTS_PER_PESO + 0)
 }
 
+/** El monto como se escribe en un campo de texto, sin el signo: `12.500,50`. */
+export function moneyToText(cents: number): string {
+  return formatMoney(cents).replace(/^\$\s/, '')
+}
+
 /**
  * Lee un monto escrito a mano y lo devuelve en centavos, o `null` si no se entiende.
  * La coma separa los centavos. El punto separa los miles, salvo que lo sigan uno o dos números:

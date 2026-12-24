@@ -1,8 +1,14 @@
 import { useSyncExternalStore } from 'react'
 
-export type NoticeContent = { text: string; isError?: boolean }
+export type NoticeContent = {
+  text: string
+  isError?: boolean
+  action?: { label: string; run: () => void }
+}
 
 const VISIBLE_MS = 5000
+// Más tiempo si hay algo para tocar, como Deshacer.
+const VISIBLE_WITH_ACTION_MS = 10_000
 
 let current: NoticeContent | null = null
 let timer: ReturnType<typeof setTimeout> | undefined
@@ -17,7 +23,9 @@ function set(notice: NoticeContent | null) {
 export function showNotice(notice: NoticeContent) {
   clearTimeout(timer)
   set(notice)
-  if (!notice.isError) timer = setTimeout(closeNotice, VISIBLE_MS)
+  if (!notice.isError) {
+    timer = setTimeout(closeNotice, notice.action ? VISIBLE_WITH_ACTION_MS : VISIBLE_MS)
+  }
 }
 
 export function closeNotice() {

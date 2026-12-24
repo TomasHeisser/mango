@@ -32,9 +32,12 @@ export const starterCategories: Category[] = (
   ] as const
 ).map(([kind, id, name], order) => ({ id, name, kind, order, archived: false }))
 
-/** Las que se pueden elegir para un gasto o un ingreso, en el orden definido por la persona. */
-export function selectable(categories: Category[], kind: Kind): Category[] {
+/**
+ * Las que se pueden elegir para un gasto o un ingreso, en el orden definido por la persona.
+ * Al corregir un movimiento, su categoría sigue disponible aunque esté archivada.
+ */
+export function selectable(categories: Category[], kind: Kind, currentId?: string): Category[] {
   return categories
-    .filter((category) => category.kind === kind && !category.archived)
+    .filter(({ id, kind: ofKind, archived }) => ofKind === kind && (!archived || id === currentId))
     .sort((a, b) => a.order - b.order)
 }

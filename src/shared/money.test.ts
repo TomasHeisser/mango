@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatMoney, parseMoney } from './money.ts'
+import { formatMoney, moneyToText, parseMoney } from './money.ts'
 
 // Intl separa el signo $ con un espacio que no se corta entre líneas.
 const plain = (text: string) => text.replace(/\u00a0/g, ' ')
@@ -63,9 +63,14 @@ describe('parseMoney', () => {
     },
   )
 
+  it('escribe el monto sin el signo', () => {
+    expect(moneyToText(1_250_050)).toBe('12.500,50')
+  })
+
   it('lee lo mismo que muestra formatMoney', () => {
     for (const cents of [1, 99, 100, 1_250_050, 123_456_700]) {
       expect(parseMoney(formatMoney(cents))).toBe(cents)
+      expect(parseMoney(moneyToText(cents))).toBe(cents)
     }
   })
 })

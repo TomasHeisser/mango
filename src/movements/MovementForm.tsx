@@ -1,13 +1,15 @@
 import { type FormEvent, type ReactNode, useId, useState } from 'react'
 import { type Category, selectable } from '../categories/category.ts'
 import type { Day } from '../shared/dates.ts'
-import { parseMoney } from '../shared/money.ts'
+import { moneyToText, parseMoney } from '../shared/money.ts'
 import styles from './MovementForm.module.css'
 import { findProblems, type Kind, MAX_NOTE, type Method, type Movement } from './movement.ts'
 
 type MovementFormProps = {
   categories: Category[]
   defaultDate: Day
+  /** El movimiento que se corrige. Sin esto, el formulario empieza vacío. */
+  initial?: Movement
   onSave: (movement: Movement) => void
 }
 
@@ -20,20 +22,20 @@ const methods: [Method, string][] = [
   ['cash', 'Efectivo'],
 ]
 
-export function MovementForm({ categories, defaultDate, onSave }: MovementFormProps) {
-  const [kind, setKind] = useState<Kind>('expense')
-  const [amount, setAmount] = useState('')
-  const [categoryId, setCategoryId] = useState('')
-  const [note, setNote] = useState('')
-  const [date, setDate] = useState(defaultDate)
-  const [method, setMethod] = useState<Method>('bank')
+export function MovementForm({ categories, defaultDate, initial, onSave }: MovementFormProps) {
+  const [kind, setKind] = useState<Kind>(initial?.kind ?? 'expense')
+  const [amount, setAmount] = useState(initial ? moneyToText(initial.cents) : '')
+  const [categoryId, setCategoryId] = useState(initial?.categoryId ?? '')
+  const [note, setNote] = useState(initial?.note ?? '')
+  const [date, setDate] = useState(initial?.date ?? defaultDate)
+  const [method, setMethod] = useState<Method>(initial?.method ?? 'bank')
   const [wasSubmitted, setWasSubmitted] = useState(false)
   const id = useId()
 
   const cents = parseMoney(amount)
   const movement = {
     kind,
-    status: 'confirmed' as const,
+    status: initial?.status ?? 'confirmed',
     date,
     categoryId,
     note: note.trim(),
@@ -72,7 +74,7 @@ export function MovementForm({ categories, defaultDate, onSave }: MovementFormPr
             autoComplete="off"
             placeholder="0"
             // biome-ignore lint/a11y/noAutofocus: es la única tarea de la pantalla y ahorra un toque.
-            autoFocus
+            autoFocus={!initial}
             value={amount}
             onChange={(event) => setAmount(event.target.value)}
             aria-invalid={Boolean(problems.cents)}
@@ -85,7 +87,10 @@ export function MovementForm({ categories, defaultDate, onSave }: MovementFormPr
       <div>
         <Options
           legend="Categoría"
-          options={selectable(categories, kind).map((category) => [category.id, category.name])}
+          options={selectable(categories, kind, initial?.categoryId).map((category) => [
+            category.id,
+            category.name,
+          ])}
           value={categoryId}
           onChange={setCategoryId}
         />
