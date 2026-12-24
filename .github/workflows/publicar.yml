@@ -1,0 +1,89 @@
+name: Publicar
+
+# Cada pull request se publica en pruebas; lo que se integra en main, en la versión real.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions: {}
+
+# De a una por destino, sin cortar una publicación por la mitad.
+concurrency:
+  group: publicar-${{ github.event_name == 'push' && 'real' || 'pruebas' }}
+
+jobs:
+  generar:
+    name: Generar
+    # Solo desde este repositorio, y recién cuando estén cargados los datos del proyecto.
+    if: >-
+      vars[github.event_name == 'push' && 'FIREBASE_REAL' || 'FIREBASE_PRUEBAS'] != '' &&
+      github.actor != 'dependabot[bot]' &&
+      (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - name: Generar la versión
+        env:
+          DATOS: ${{ vars[github.event_name == 'push' && 'FIREBASE_REAL' || 'FIREBASE_PRUEBAS'] }}
+        run: |
+          printf '%s\n' "$DATOS" > .env.production.local
+          npm run build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist
+          if-no-files-found: error
+          retention-days: 1
+
+  # Separado de "Generar" para que las dependencias nunca corran con permiso para publicar.
+  publicar:
+    name: Publicar
+    needs: generar
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment:
+      name: ${{ github.event_name == 'push' && 'real' || 'pruebas' }}
+      url: ${{ steps.publicar.outputs.url }}
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+      - name: Pedir un permiso temporal a Google
+        id: google
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: ${{ vars.GOOGLE_PROVEEDOR }}
+          service_account: publicar@${{ vars.FIREBASE_PROYECTO }}.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_lifetime: 600s
+          create_credentials_file: false
+      - name: Publicar la app y las reglas
+        id: publicar
+        env:
+          FIREBASE_PROJECT: ${{ vars.FIREBASE_PROYECTO }}
+          GOOGLE_TOKEN: ${{ steps.google.outputs.access_token }}
+        run: |
+          node hosting/deploy.ts
+          echo "url=https://$FIREBASE_PROJECT.web.app" >> "$GITHUB_OUTPUT"
