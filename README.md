@@ -2,7 +2,22 @@
 
 App web instalable para registrar gastos personales, controlar cuánta plata debería haber contra la que hay y llevar las deudas con otras personas. Pensada para iPhone, Mac y Windows, con uso sin conexión.
 
-**Estado:** en definición. Todavía no hay código de la aplicación.
+**Estado:** etapa 0, base técnica. Todavía no se puede usar.
+
+## Cómo ejecutarla
+Hace falta [Node.js](https://nodejs.org/) 24 o posterior.
+
+```bash
+npm install
+npm run dev
+```
+
+| Comando | Qué hace |
+|---|---|
+| `npm run dev` | Abre la app en modo desarrollo |
+| `npm run typecheck` | Revisa los tipos |
+| `npm run build` | Genera la versión para publicar en `dist/` |
+| `npm run preview` | Muestra la versión generada |
 
 ## Documentación
 - [Casos de uso](docs/casos-de-uso.md)
