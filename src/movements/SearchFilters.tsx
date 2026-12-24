@@ -1,5 +1,6 @@
 import { CategoryOptions } from '../categories/CategoryOptions.tsx'
 import type { Category } from '../categories/category.ts'
+import { Disclosure } from '../shared/Disclosure.tsx'
 import { dayIn, formatMonth, monthOf } from '../shared/dates.ts'
 import fieldStyles from '../shared/fields.module.css'
 import { Field, MoneyField, SelectField } from '../shared/fields.tsx'
@@ -88,12 +89,9 @@ export function SearchFilters({ categories, filters, onChange }: SearchFiltersPr
         )}
       </div>
       {/* Plegado aunque haya filtros puestos: dice cuáles son y deja a la vista los resultados. */}
-      <details>
-        <summary className={styles.summary}>
-          Más filtros{advanced.length > 0 && `: ${advanced.join(', ')}`}
-        </summary>
+      <Disclosure summary={['Más filtros', advanced.join(', ')].filter(Boolean).join(': ')}>
         <div className={styles.advanced}>
-          <div className={fieldStyles.row}>
+          <div className={fieldStyles.pair}>
             <SelectField
               label="Período"
               options={[...periods]}
@@ -108,7 +106,7 @@ export function SearchFilters({ categories, filters, onChange }: SearchFiltersPr
             />
           </div>
           {period === 'custom' && (
-            <div className={fieldStyles.row}>
+            <div className={fieldStyles.pair}>
               <Field
                 label="Desde"
                 type="date"
@@ -131,7 +129,7 @@ export function SearchFilters({ categories, filters, onChange }: SearchFiltersPr
           >
             <CategoryOptions categories={categories} />
           </SelectField>
-          <div className={fieldStyles.row}>
+          <div className={fieldStyles.pair}>
             <MoneyField
               label="Monto desde"
               value={min}
@@ -146,7 +144,7 @@ export function SearchFilters({ categories, filters, onChange }: SearchFiltersPr
             />
           </div>
         </div>
-      </details>
+      </Disclosure>
     </search>
   )
 }

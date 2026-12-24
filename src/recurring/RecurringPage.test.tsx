@@ -125,7 +125,7 @@ it('agrega uno al final con los valores habituales', async () => {
 
 it('explica qué falta y no guarda', async () => {
   open('/ajustes/fijos/nuevo', [])
-  await userEvent.type(screen.getByLabelText('Día de vencimiento (opcional)'), '40')
+  await userEvent.type(screen.getByLabelText('Día del mes (opcional)'), '40')
   await click('Guardar')
   expect(screen.getByText('Escribí un nombre, por ejemplo Internet')).toBeDefined()
   expect(screen.getByText('Escribí un día entre 1 y 31, o dejalo vacío')).toBeDefined()

@@ -1,0 +1,30 @@
+.summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--size-touch);
+  /* El fondo al tocar sobresale, y el ícono queda alineado con el resto. */
+  margin: 0 calc(-1 * var(--space-2));
+  padding: var(--space-2);
+  border-radius: var(--radius-control);
+  color: var(--color-accent);
+  cursor: pointer;
+  list-style: none;
+}
+
+.summary::-webkit-details-marker {
+  display: none;
+}
+
+.summary svg {
+  flex-shrink: 0;
+  transition: transform var(--duration-short) var(--ease-out);
+}
+
+.disclosure[open] > .summary svg {
+  transform: rotate(90deg);
+}
+
+.quiet {
+  color: var(--color-text-muted);
+}

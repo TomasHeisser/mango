@@ -52,6 +52,25 @@
   border-radius: var(--radius-control);
 }
 
+/* La flecha es la de la app: la del navegador queda pegada al borde. */
+.select {
+  position: relative;
+}
+
+.select select {
+  appearance: none;
+  padding-right: 2.25rem;
+  text-overflow: ellipsis;
+}
+
+.select svg {
+  position: absolute;
+  top: calc(50% - 10px);
+  right: var(--space-2);
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
 .input[aria-invalid="true"],
 .amount input[aria-invalid="true"] {
   border-color: var(--color-danger);
@@ -126,23 +145,49 @@
   display: none;
 }
 
+/* Dos datos relacionados, del mismo ancho. Con letra grande, uno debajo del otro. */
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  align-items: start;
+  gap: var(--space-3) var(--space-2);
+}
+
+.saveBar {
+  position: sticky;
+  z-index: 1;
+  /* Justo encima de la barra inferior: 4rem y su borde. */
+  bottom: calc(4rem + 1px + env(safe-area-inset-bottom));
+  padding-bottom: var(--space-3);
+  background: var(--color-bg);
+}
+
+/* Lo que pasa por detrás se desvanece en lugar de cortarse. */
+.saveBar::before {
+  position: absolute;
+  inset: auto 0 100%;
+  height: var(--space-4);
+  background: linear-gradient(to top, var(--color-bg), transparent);
+  content: "";
+  pointer-events: none;
+}
+
 .save {
   composes: primary from "./buttons.module.css";
-  /* Siempre a la vista, por encima de la barra inferior. */
-  position: sticky;
-  bottom: calc(5rem + env(safe-area-inset-bottom));
+  width: 100%;
   min-height: 3rem;
 }
 
 @media (width >= 48rem) and (height >= 30rem) {
-  .save {
-    bottom: var(--space-6);
+  .saveBar {
+    bottom: 0;
+    padding-bottom: var(--space-6);
   }
 }
 
 /* En un teléfono horizontal taparía lo que se está completando. */
 @media (height < 30rem) {
-  .save {
+  .saveBar {
     position: static;
   }
 }
