@@ -22,15 +22,7 @@
 }
 
 .action {
-  display: grid;
-  place-items: center;
-  width: var(--size-touch);
-  height: var(--size-touch);
-  padding: 0;
-  background: none;
-  border: 0;
-  color: var(--color-text-muted);
-  cursor: pointer;
+  composes: icon from "../shared/buttons.module.css";
 }
 
 .back {

@@ -1,0 +1,44 @@
+/*
+ * Todos los botones salen de acá. Cada pantalla agrega solo dónde va o su tamaño: como esto está en
+ * una capa, lo que defina cada una tiene prioridad sin depender del orden en que se cargan.
+ */
+@layer buttons {
+  .plain {
+    min-height: var(--size-touch);
+    padding: 0 var(--space-3);
+    background: none;
+    border: 0;
+    border-radius: var(--radius-control);
+    color: var(--color-accent);
+    cursor: pointer;
+  }
+
+  /* La acción principal: una sola por pantalla o por tarjeta. */
+  .primary {
+    composes: plain;
+    padding: 0 var(--space-4);
+    background: var(--color-accent-fill);
+    color: var(--color-on-accent);
+    font-weight: var(--weight-medium);
+  }
+
+  .outlined {
+    composes: plain;
+    padding: 0 var(--space-4);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    color: var(--color-text);
+  }
+
+  /* Solo un dibujo. Lleva `aria-label`. */
+  .icon {
+    composes: plain;
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: var(--size-touch);
+    height: var(--size-touch);
+    padding: 0;
+    color: var(--color-text-muted);
+  }
+}

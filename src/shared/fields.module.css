@@ -120,16 +120,11 @@
 }
 
 .save {
+  composes: primary from "./buttons.module.css";
   /* Siempre a la vista, por encima de la barra inferior. */
   position: sticky;
   bottom: calc(5rem + env(safe-area-inset-bottom));
   min-height: 3rem;
-  background: var(--color-accent-fill);
-  border: 0;
-  border-radius: var(--radius-control);
-  color: var(--color-on-accent);
-  font-weight: var(--weight-medium);
-  cursor: pointer;
 }
 
 @media (width >= 48rem) {

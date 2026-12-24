@@ -3,12 +3,5 @@
 }
 
 .button {
-  min-height: var(--size-touch);
-  padding: 0 var(--space-4);
-  background: var(--color-accent-fill);
-  color: var(--color-on-accent);
-  border: 0;
-  border-radius: var(--radius-control);
-  font-weight: var(--weight-medium);
-  cursor: pointer;
+  composes: primary from "../shared/buttons.module.css";
 }

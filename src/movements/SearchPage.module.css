@@ -21,13 +21,8 @@
 }
 
 .chip {
-  min-height: var(--size-touch);
+  composes: outlined from "../shared/buttons.module.css";
   padding: 0 var(--space-3);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-  color: var(--color-text);
-  cursor: pointer;
 }
 
 .chip[aria-pressed="true"] {
@@ -39,12 +34,7 @@
 
 .clear,
 .more {
-  min-height: var(--size-touch);
-  padding: 0 var(--space-2);
-  background: none;
-  border: 0;
-  color: var(--color-accent);
-  cursor: pointer;
+  composes: plain from "../shared/buttons.module.css";
 }
 
 .summary {

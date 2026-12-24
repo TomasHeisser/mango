@@ -20,15 +20,10 @@
 }
 
 .button {
+  composes: primary from "../shared/buttons.module.css";
   width: min(100%, 20rem);
   min-height: 3rem;
   margin-top: var(--space-4);
-  background: var(--color-accent-fill);
-  color: var(--color-on-accent);
-  border: 0;
-  border-radius: var(--radius-control);
-  font-weight: var(--weight-medium);
-  cursor: pointer;
 }
 
 .button:disabled {
@@ -41,12 +36,7 @@
 }
 
 .secondary {
-  min-height: var(--size-touch);
-  padding: 0 var(--space-4);
-  background: none;
-  border: 0;
-  color: var(--color-accent);
-  cursor: pointer;
+  composes: plain from "../shared/buttons.module.css";
 }
 
 .error {

@@ -1,9 +1,10 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
-import { App } from './App.tsx'
+// Primero la base: define el orden de las capas de estilos.
 import './styles/tokens.css'
 import './styles/base.css'
+import { App } from './App.tsx'
 
 const root = document.getElementById('root')
 
