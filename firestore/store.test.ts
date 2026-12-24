@@ -12,7 +12,15 @@ import {
 } from 'firebase/firestore'
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import { type Category, starterCategories } from '../src/categories/category.ts'
-import { watchCategories } from '../src/categories/store.ts'
+import {
+  addCategory,
+  deleteCategory,
+  findUsedCategories,
+  isCategoryUsed,
+  restoreCategory,
+  updateCategory,
+  watchCategories,
+} from '../src/categories/store.ts'
 import type { Movement } from '../src/movements/movement.ts'
 import {
   addMovement,
@@ -262,4 +270,41 @@ it('guarda los fijos, los ordena, los pausa y los recupera', async () => {
   await vi.waitFor(() => expect(saved).toContainEqual(internet))
   expect(fail).not.toHaveBeenCalled()
   stopRecurring()
+})
+
+it('agrega, cambia, borra y recupera una categoría', async () => {
+  let categories: Category[] = []
+  const pets = {
+    name: 'Mascotas',
+    kind: 'expense',
+    group: 'casa',
+    order: 90,
+    archived: false,
+  } as const
+  await addCategory('ana', pets)
+  // Si se borrara la única, se volverían a crear las iniciales.
+  await addCategory('ana', { ...pets, name: 'Otra', group: 'ocio' })
+  const unwatch = watchCategories('ana', (next) => (categories = next), fail)
+  await vi.waitFor(() => expect(categories).toHaveLength(2))
+  const find = () => categories.find(({ group }) => group !== 'ocio')
+  const saved = find() as Category
+
+  await updateCategory('ana', saved.id, { name: 'Perro', group: 'otros' })
+  await vi.waitFor(() => expect(find()).toMatchObject({ name: 'Perro', group: 'otros' }))
+  await deleteCategory('ana', saved.id)
+  await vi.waitFor(() => expect(categories).toHaveLength(1))
+  await restoreCategory('ana', saved)
+  await vi.waitFor(() => expect(find()).toEqual(saved))
+  unwatch()
+})
+
+it('sabe qué categorías se usan, y sin conexión no lo confirma', async () => {
+  await addMovement('ana', movement)
+  expect(await isCategoryUsed('ana', 'super')).toBe(true)
+  expect(await isCategoryUsed('ana', 'kiosco')).toBe(false)
+  expect(await findUsedCategories('ana')).toEqual(new Set(['super']))
+
+  await disableNetwork(connection.db)
+  await expect(isCategoryUsed('ana', 'kiosco')).rejects.toThrow()
+  await enableNetwork(connection.db)
 })
