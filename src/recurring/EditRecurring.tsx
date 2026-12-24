@@ -1,8 +1,8 @@
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { useCategories } from '../categories/useCategories.ts'
-import styles from '../movements/EditMovement.module.css'
 import { Page } from '../navigation/Page.tsx'
 import { showNotice, warnRejected } from '../shared/notices.ts'
+import styles from './EditRecurring.module.css'
 import { offerToUpdatePending } from './offerToUpdatePending.ts'
 import { RecurringForm } from './RecurringForm.tsx'
 import type { Recurring, SavedRecurring } from './recurring.ts'
@@ -31,6 +31,18 @@ export function EditRecurring({ userId }: { userId: string }) {
     showNotice({ text: 'Fijo guardado' })
     // Si no se pudo averiguar, el fijo ya quedó guardado y el pendiente se puede ajustar a mano.
     if (id) offerToUpdatePending(userId, { ...next, id }).catch(() => {})
+    leave()
+  }
+
+  function setPaused(saved: SavedRecurring, paused: boolean) {
+    updateRecurring(userId, saved.id, { paused }).catch(warnRejected)
+    showNotice({
+      text: paused ? `${saved.name} en pausa` : `${saved.name} ya no está en pausa`,
+      action: {
+        label: 'Deshacer',
+        run: () => updateRecurring(userId, saved.id, { paused: !paused }).catch(warnRejected),
+      },
+    })
     leave()
   }
 
@@ -65,9 +77,18 @@ export function EditRecurring({ userId }: { userId: string }) {
             onSave={save}
           />
           {saved && (
-            <button type="button" className={styles.remove} onClick={() => remove(saved)}>
-              Dar de baja
-            </button>
+            <div className={styles.actions}>
+              <button
+                type="button"
+                className={styles.pause}
+                onClick={() => setPaused(saved, !saved.paused)}
+              >
+                {saved.paused ? 'Reanudar' : 'Pausar'}
+              </button>
+              <button type="button" className={styles.remove} onClick={() => remove(saved)}>
+                Dar de baja
+              </button>
+            </div>
           )}
         </>
       )
