@@ -1,0 +1,100 @@
+import { type InputHTMLAttributes, type ReactNode, useId } from 'react'
+import styles from './fields.module.css'
+
+type FieldProps = InputHTMLAttributes<HTMLInputElement> & { label: string; problem?: string }
+
+/** Un dato para escribir, con su nombre arriba y lo que falta corregir abajo. */
+export function Field({ label, problem, ...input }: FieldProps) {
+  const id = useId()
+  return (
+    <div className={styles.field}>
+      <label className={styles.label} htmlFor={id}>
+        {label}
+      </label>
+      <input
+        id={id}
+        className={styles.input}
+        aria-invalid={Boolean(problem)}
+        aria-describedby={`${id}-problem`}
+        {...input}
+      />
+      <Problem id={`${id}-problem`}>{problem}</Problem>
+    </div>
+  )
+}
+
+type AmountFieldProps = {
+  id: string
+  value: string
+  onChange: (value: string) => void
+  problem?: string
+  autoFocus?: boolean
+}
+
+export function AmountField({ id, value, onChange, problem, autoFocus }: AmountFieldProps) {
+  return (
+    <div className={styles.field}>
+      <label className={styles.label} htmlFor={id}>
+        Monto
+      </label>
+      <div className={styles.amount}>
+        <span aria-hidden="true">$</span>
+        <input
+          id={id}
+          inputMode="decimal"
+          autoComplete="off"
+          placeholder="0"
+          // biome-ignore lint/a11y/noAutofocus: solo al cargar, donde es lo primero que se escribe.
+          autoFocus={autoFocus}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          aria-invalid={Boolean(problem)}
+          aria-describedby={`${id}-problem`}
+        />
+      </div>
+      <Problem id={`${id}-problem`}>{problem}</Problem>
+    </div>
+  )
+}
+
+type OptionsProps<Value extends string> = {
+  legend: string
+  options: [Value, string][]
+  value: Value | ''
+  onChange: (value: Value) => void
+}
+
+/** Botones donde se elige uno solo. Son radios, así funcionan con las flechas del teclado. */
+export function Options<Value extends string>({
+  legend,
+  options,
+  value,
+  onChange,
+}: OptionsProps<Value>) {
+  const name = useId()
+  return (
+    <fieldset className={styles.options}>
+      <legend className={styles.label}>{legend}</legend>
+      {options.map(([option, label]) => (
+        <label key={option} className={styles.option}>
+          <input
+            className={styles.radio}
+            type="radio"
+            name={name}
+            checked={option === value}
+            onChange={() => onChange(option)}
+          />
+          {label}
+        </label>
+      ))}
+    </fieldset>
+  )
+}
+
+export function Problem({ id, children }: { id?: string; children: ReactNode }) {
+  return (
+    <p id={id} className={styles.problem} role="alert">
+      {children}
+    </p>
+  )
+}
