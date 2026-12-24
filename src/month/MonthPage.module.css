@@ -1,0 +1,76 @@
+.totals {
+  display: grid;
+  gap: var(--space-6);
+  max-width: 32rem;
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.figures > div {
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+.figures dt {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.figures dd {
+  margin: 0;
+  font-weight: var(--weight-medium);
+  overflow-wrap: anywhere;
+}
+
+.net {
+  grid-column: 1 / -1;
+}
+
+.net dd {
+  font-size: var(--text-amount);
+  line-height: 1.25;
+}
+
+.categories {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.categories li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-1) var(--space-3);
+}
+
+.categories progress {
+  grid-column: 1 / -1;
+  appearance: none;
+  width: 100%;
+  height: 0.375rem;
+  overflow: hidden;
+  background: var(--color-border);
+  border: 0;
+  border-radius: 1rem;
+}
+
+.categories progress::-webkit-progress-bar {
+  background: var(--color-border);
+}
+
+.categories progress::-webkit-progress-value {
+  background: var(--color-accent-fill);
+}
+
+.categories progress::-moz-progress-bar {
+  background: var(--color-accent-fill);
+}

@@ -4,6 +4,7 @@ import { useAccess } from './auth/access.ts'
 import { NoAccess } from './auth/NoAccess.tsx'
 import { SignIn } from './auth/SignIn.tsx'
 import { type Session, useSession } from './auth/session.ts'
+import { MonthPage } from './month/MonthPage.tsx'
 import { NewMovement } from './movements/NewMovement.tsx'
 import { Navigation } from './navigation/Navigation.tsx'
 import { Page } from './navigation/Page.tsx'
@@ -12,7 +13,6 @@ import { Notice } from './shared/Notice.tsx'
 
 // Pantallas vacías: cada una se reemplaza al programar sus casos de uso.
 const pages = [
-  { path: '/', title: 'Mes', text: 'Acá vas a ver cómo venís y qué te falta pagar.' },
   { path: '/movimientos', title: 'Movimientos', text: 'Acá van a estar tus gastos e ingresos.' },
   { path: '/personas', title: 'Personas', text: 'Acá vas a ver quién te debe y a quién le debés.' },
   { path: '/analisis', title: 'Análisis', text: 'Acá vas a comparar tus gastos en el tiempo.' },
@@ -58,6 +58,7 @@ function Sections({ session }: { session: Session }) {
             }
           />
         ))}
+        <Route path="/" element={<MonthPage userId={session.userId} />} />
         <Route path="/nuevo" element={<NewMovement userId={session.userId} />} />
         <Route
           path="*"
