@@ -41,7 +41,7 @@
 .summary {
   min-height: var(--size-touch);
   color: var(--color-accent);
-  line-height: var(--size-touch);
+  padding: var(--space-2) 0;
   cursor: pointer;
 }
 
