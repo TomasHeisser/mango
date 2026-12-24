@@ -1,0 +1,52 @@
+/** Un día del calendario, `2026-12-24`. No lleva hora: un gasto es del mismo día en cualquier huso. */
+export type Day = string
+/** Un mes, `2026-12`. */
+export type Month = string
+
+const pad = (value: number) => String(value).padStart(2, '0')
+
+/** El día de hoy según el dispositivo. `toISOString` usaría la hora de Londres y de noche daría mañana. */
+export function today(now = new Date()): Day {
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
+}
+
+export function isDay(value: string): boolean {
+  if (!/^20\d{2}-\d{2}-\d{2}$/.test(value)) return false
+  const date = new Date(`${value}T00:00:00Z`)
+  // Un día que no existe, como el 30 de febrero, se corre al mes siguiente.
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value)
+}
+
+export function monthOf(day: Day): Month {
+  return day.slice(0, 7)
+}
+
+export function addMonths(month: Month, count: number): Month {
+  const date = new Date(`${month}-01T00:00:00Z`)
+  date.setUTCMonth(date.getUTCMonth() + count)
+  return date.toISOString().slice(0, 7)
+}
+
+const monthName = new Intl.DateTimeFormat('es-AR', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
+const dayName = new Intl.DateTimeFormat('es-AR', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  timeZone: 'UTC',
+})
+
+const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
+
+/** `Diciembre de 2026` */
+export function formatMonth(month: Month): string {
+  return capitalize(monthName.format(new Date(`${month}-01T00:00:00Z`)))
+}
+
+/** `Jueves, 24 de diciembre` */
+export function formatDay(day: Day): string {
+  return capitalize(dayName.format(new Date(`${day}T00:00:00Z`)))
+}

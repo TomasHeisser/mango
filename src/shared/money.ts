@@ -27,3 +27,19 @@ export function formatMoney(cents: number): string {
   // Sumar 0 convierte -0 en 0, que si no se mostraría como "-$ 0".
   return formatter.format(cents / CENTS_PER_PESO + 0)
 }
+
+/**
+ * Lee un monto escrito a mano y lo devuelve en centavos, o `null` si no se entiende.
+ * La coma separa los centavos. El punto separa los miles, salvo que lo sigan uno o dos números:
+ * algunos teclados de iPhone solo ofrecen punto.
+ */
+export function parseMoney(text: string): number | null {
+  const clean = text.replace(/[$\s]/g, '')
+  const match =
+    /^(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,2})?)?$/.exec(clean) ?? /^(\d+)\.(\d{1,2})?$/.exec(clean)
+  if (!match?.[1]) return null
+
+  const pesos = Number(match[1].replaceAll('.', ''))
+  const cents = pesos * CENTS_PER_PESO + Number((match[2] ?? '').padEnd(2, '0'))
+  return Number.isSafeInteger(cents) ? cents : null
+}
