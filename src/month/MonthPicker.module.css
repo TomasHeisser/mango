@@ -2,14 +2,31 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--space-2);
   max-width: 32rem;
   margin-bottom: var(--space-4);
 }
 
+/* El mes es lo que da sentido a todo lo demás: es el título de la pantalla. */
+.picker h2 {
+  font-size: var(--text-title);
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+
 .arrow {
   display: grid;
+  flex-shrink: 0;
   place-items: center;
   width: var(--size-touch);
   height: var(--size-touch);
   border-radius: var(--radius-control);
+}
+
+/* Con lugar de sobra, las flechas quedan cerca del nombre y no se mueven al cambiar de mes. */
+@media (width >= 64rem) {
+  .picker {
+    max-width: 22rem;
+    margin-left: calc(-1 * var(--space-3));
+  }
 }

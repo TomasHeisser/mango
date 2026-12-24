@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react'
+import { act, cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -109,6 +109,32 @@ it('permite ir a otro mes y ver sus totales', async () => {
   expect(text()).toContain('Neto del mes-$ 12.500')
   expect(text()).toContain('Ingresos$ 0')
   expect(text()).toContain('Salidas$ 12.500')
+})
+
+it('al cambiar de mes sigue mostrando el anterior, con su nombre, hasta tener el nuevo', async () => {
+  open('/?mes=2026-11')
+  let answer = () => {}
+  vi.mocked(watchMonth).mockImplementation((_, __, onChange) => {
+    answer = () => onChange([{ ...lunch, cents: 800_000 }], true)
+    return () => {}
+  })
+  await userEvent.click(screen.getByRole('link', { name: 'Ir a Diciembre de 2026' }))
+  expect(screen.getByRole('heading', { level: 2, name: /de 2026/ }).textContent).toBe(
+    'Noviembre de 2026',
+  )
+  expect(text()).toContain('Salidas$ 12.500')
+  act(answer)
+  expect(text()).toContain('Diciembre de 2026')
+  expect(text()).toContain('Salidas$ 8.000')
+})
+
+it('si el mes nuevo tarda, no deja los datos del anterior', async () => {
+  open('/?mes=2026-11')
+  vi.mocked(watchMonth).mockReturnValue(() => {})
+  await userEvent.click(screen.getByRole('link', { name: 'Ir a Diciembre de 2026' }))
+  await screen.findByText('Buscando tus movimientos…')
+  expect(text()).toContain('Diciembre de 2026')
+  expect(text()).not.toContain('Salidas')
 })
 
 it('ignora un mes mal escrito en la dirección', () => {
@@ -234,6 +260,7 @@ describe('pendientes', () => {
     withData([internet], [{ ...lunch, kind: 'income', cents: 5_000_000 }, pending(internet)])
     open()
     expect(text()).toContain('Neto del mes$ 50.000Estimado a fin de mes$ 30.100')
+    expect(text()).not.toContain('Falta cobrar')
     cleanup()
     withData([internet], [lunch])
     open()

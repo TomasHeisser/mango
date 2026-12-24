@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigationType } from 'react-router'
+import { useLocation, useNavigationType } from 'react-router'
 import type { Category } from '../categories/category.ts'
 import { useCategories } from '../categories/useCategories.ts'
 import { Page } from '../navigation/Page.tsx'
@@ -16,7 +16,7 @@ const PAGE = 50
 
 // La última búsqueda, para encontrarla igual al volver de corregir un resultado. Queda solo en
 // memoria: en la dirección, lo que se busca terminaría en el historial del navegador.
-let lastFilters = noFilters
+let lastFilters: Filters | undefined
 
 type Result = { movements: SavedMovement[]; fromServer: boolean }
 
@@ -24,16 +24,20 @@ export function SearchPage({ userId }: { userId: string }) {
   const categories = useCategories(userId)
   const [result, setResult] = useState<Result | 'error'>()
   const isBack = useNavigationType() === 'POP'
-  const [filters, setFilters] = useState(isBack ? lastFilters : noFilters)
-
+  // Al tocar una categoría en Mes se llega con la búsqueda ya armada.
+  const given: Filters = useLocation().state?.filters ?? noFilters
+  const [filters, setFilters] = useState((isBack && lastFilters) || given)
   const [visible, setVisible] = useState(PAGE)
 
   function change(next: Filters) {
     setFilters(next)
-    lastFilters = next
     // Con otra búsqueda, la lista vuelve a empezar corta.
     setVisible(PAGE)
   }
+
+  useEffect(() => {
+    lastFilters = filters
+  }, [filters])
 
   useEffect(
     () =>

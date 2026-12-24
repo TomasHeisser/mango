@@ -1,11 +1,15 @@
+import { Link } from 'react-router'
 import type { Category } from '../categories/category.ts'
 import { useCategories } from '../categories/useCategories.ts'
 import { MonthStatus } from '../movements/MonthStatus.tsx'
+import { filtersFor } from '../movements/search.ts'
 import type { SavedMovement } from '../movements/store.ts'
 import { useMonth } from '../movements/useMonth.ts'
+import { fromHere } from '../navigation/BackLink.tsx'
 import { Page } from '../navigation/Page.tsx'
 import { useRecurring } from '../recurring/useRecurring.ts'
 import { Amount } from '../shared/Amount.tsx'
+import type { Month } from '../shared/dates.ts'
 import styles from './MonthPage.module.css'
 import { MonthPicker, useSelectedMonth } from './MonthPicker.tsx'
 import { OpenMonth } from './OpenMonth.tsx'
@@ -13,8 +17,8 @@ import { Pending } from './Pending.tsx'
 import { type Summary, summarize } from './summary.ts'
 
 export function MonthPage({ userId }: { userId: string }) {
-  const month = useSelectedMonth()
-  const movements = useMonth(userId, month)
+  const selected = useSelectedMonth()
+  const { month, movements } = useMonth(userId, selected)
   const categories = useCategories(userId)
   const recurring = useRecurring(userId)
   // Sin conexión también se puede abrir un mes: si ya estaba abierto, el servidor no lo repite.
@@ -23,12 +27,12 @@ export function MonthPage({ userId }: { userId: string }) {
 
   return (
     <Page title="Mes">
-      <MonthPicker month={month} />
+      <MonthPicker selected={selected} shown={month} />
       {list && Array.isArray(recurring) && (
         <OpenMonth userId={userId} month={month} movements={list} recurring={recurring} />
       )}
       {list && list.length > 0 && Array.isArray(categories) ? (
-        <>
+        <div className={styles.columns}>
           <Figures summary={summarize(list)} />
           <Pending
             key={month}
@@ -36,8 +40,8 @@ export function MonthPage({ userId }: { userId: string }) {
             movements={list}
             recurring={Array.isArray(recurring) ? recurring : []}
           />
-          <ByCategory summary={summarize(list)} categories={categories} />
-        </>
+          <ByCategory month={month} summary={summarize(list)} categories={categories} />
+        </div>
       ) : (
         <MonthStatus movements={categories === 'error' ? 'error' : movements} />
       )}
@@ -76,42 +80,50 @@ function Figures({ summary }: { summary: Summary }) {
           <Amount cents={expenses} />
         </dd>
       </div>
-      {hasPending && (
-        <>
-          <div>
-            <dt>Falta cobrar</dt>
-            <dd>
-              <Amount cents={toCollect} />
-            </dd>
-          </div>
-          <div>
-            <dt>Falta pagar</dt>
-            <dd>
-              <Amount cents={toPay} />
-            </dd>
-          </div>
-        </>
+      {toCollect > 0 && (
+        <div>
+          <dt>Falta cobrar</dt>
+          <dd>
+            <Amount cents={toCollect} />
+          </dd>
+        </div>
+      )}
+      {toPay > 0 && (
+        <div>
+          <dt>Falta pagar</dt>
+          <dd>
+            <Amount cents={toPay} />
+          </dd>
+        </div>
       )}
     </dl>
   )
 }
 
-function ByCategory({ summary, categories }: { summary: Summary; categories: Category[] }) {
+type ByCategoryProps = { month: Month; summary: Summary; categories: Category[] }
+
+function ByCategory({ month, summary, categories }: ByCategoryProps) {
   const { byCategory, expenses } = summary
   const nameOf = (id: string) => categories.find((category) => category.id === id)?.name
 
   if (byCategory.length === 0) return null
   return (
-    <section className={styles.section}>
+    <section>
       <h2>En qué gastaste</h2>
       <ul className={styles.categories}>
         {byCategory.map(({ categoryId, cents }) => (
           <li key={categoryId}>
-            <span>{nameOf(categoryId) ?? 'Sin categoría'}</span>
-            <span>
-              <Amount cents={cents} />
-            </span>
-            <progress value={cents} max={expenses} aria-hidden="true" />
+            <Link
+              to="/movimientos/buscar"
+              state={{ ...fromHere, filters: filtersFor(month, categoryId) }}
+              className="pressable-row"
+            >
+              <span>{nameOf(categoryId) ?? 'Sin categoría'}</span>
+              <span>
+                <Amount cents={cents} />
+              </span>
+              <progress value={cents} max={expenses} aria-hidden="true" />
+            </Link>
           </li>
         ))}
       </ul>

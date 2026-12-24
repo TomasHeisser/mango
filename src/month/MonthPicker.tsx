@@ -10,9 +10,15 @@ export function useSelectedMonth(): Month {
   return isDay(`${selected}-01`) ? selected : monthOf(today())
 }
 
-export function MonthPicker({ month }: { month: Month }) {
-  const previous = addMonths(month, -1)
-  const next = addMonths(month, 1)
+type MonthPickerProps = {
+  selected: Month
+  /** El que se está viendo: por un instante puede ser todavía el anterior. */
+  shown: Month
+}
+
+export function MonthPicker({ selected, shown }: MonthPickerProps) {
+  const previous = addMonths(selected, -1)
+  const next = addMonths(selected, 1)
 
   return (
     <div className={styles.picker}>
@@ -23,7 +29,7 @@ export function MonthPicker({ month }: { month: Month }) {
       >
         <IconChevronLeft aria-hidden="true" />
       </Link>
-      <h2 aria-live="polite">{formatMonth(month)}</h2>
+      <h2 aria-live="polite">{formatMonth(shown)}</h2>
       <Link
         to={`?mes=${next}`}
         className={`${styles.arrow} pressable`}

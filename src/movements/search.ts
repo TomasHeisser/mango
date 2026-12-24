@@ -1,4 +1,4 @@
-import { addMonths, type Day, type Month, monthOf } from '../shared/dates.ts'
+import { addMonths, type Day, dayIn, type Month, monthOf } from '../shared/dates.ts'
 import { parseMoney } from '../shared/money.ts'
 import { plain } from '../shared/text.ts'
 import type { Kind, Method, Movement, Status } from './movement.ts'
@@ -40,6 +40,12 @@ export const noFilters: Filters = {
   status: '',
   min: '',
   max: '',
+}
+
+/** Los gastos de una categoría que suman lo que muestra el resumen de ese mes. */
+export function filtersFor(month: Month, categoryId: string): Filters {
+  const [from, to] = [dayIn(month, 1), dayIn(month, 31)]
+  return { ...noFilters, categoryId, status: 'confirmed', period: 'custom', from, to }
 }
 
 function rangeOf({ period, from, to }: Filters, thisMonth: Month): [from: Day, to: Day] {
