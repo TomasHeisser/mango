@@ -1,0 +1,86 @@
+.page {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 32rem;
+}
+
+.page h2 {
+  margin: 0 0 var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+}
+
+.page ul {
+  margin: 0;
+  padding: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  list-style: none;
+}
+
+.page section:not(:has(li)) {
+  display: none;
+}
+
+.page li + li {
+  border-top: 1px solid var(--color-border);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  min-height: 3rem;
+  padding: 0 var(--space-2) 0 var(--space-4);
+}
+
+.name,
+.archived {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.archived {
+  color: var(--color-text-muted);
+}
+
+/* Los mismos botones que en Fijos. */
+.action {
+  composes: up from "../recurring/RecurringPage.module.css";
+}
+
+.form {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.page > .form {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+.buttons {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.save {
+  min-height: var(--size-touch);
+  padding: 0 var(--space-4);
+  background: var(--color-accent-fill);
+  border: 0;
+  border-radius: var(--radius-control);
+  color: var(--color-on-accent);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
+.add {
+  composes: add from "../recurring/RecurringPage.module.css";
+  color: var(--color-accent);
+  cursor: pointer;
+}

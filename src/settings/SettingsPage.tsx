@@ -5,16 +5,25 @@ import type { Session } from '../auth/session.ts'
 import { Page } from '../navigation/Page.tsx'
 import styles from './SettingsPage.module.css'
 
+const sections = [
+  { to: '/ajustes/fijos', name: 'Fijos', details: 'Lo que pagás o cobrás todos los meses' },
+  { to: '/ajustes/categorias', name: 'Categorías', details: 'Agregar, renombrar o archivar' },
+]
+
 export function SettingsPage({ session }: { session: Session }) {
   return (
     <Page title="Ajustes">
-      <Link to="/ajustes/fijos" className={styles.link}>
-        <span>
-          Fijos
-          <span className={styles.details}>Lo que pagás o cobrás todos los meses</span>
-        </span>
-        <IconChevronRight aria-hidden="true" size={20} />
-      </Link>
+      <nav className={styles.links} aria-label="Ajustes">
+        {sections.map(({ to, name, details }) => (
+          <Link key={to} to={to} className={styles.link}>
+            <span>
+              {name}
+              <span className={styles.details}>{details}</span>
+            </span>
+            <IconChevronRight aria-hidden="true" size={20} />
+          </Link>
+        ))}
+      </nav>
       <Account session={session} />
     </Page>
   )

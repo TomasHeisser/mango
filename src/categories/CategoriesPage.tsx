@@ -1,0 +1,128 @@
+import { IconPencil } from '@tabler/icons-react'
+import { useState } from 'react'
+import { Page } from '../navigation/Page.tsx'
+import { showNotice, warnRejected } from '../shared/notices.ts'
+import styles from './CategoriesPage.module.css'
+import { CategoryForm } from './CategoryForm.tsx'
+import { type Category, findNameProblem, type Group, groups, kindOf } from './category.ts'
+import { addCategory, updateCategory } from './store.ts'
+import { useCategories } from './useCategories.ts'
+
+export function CategoriesPage({ userId }: { userId: string }) {
+  const categories = useCategories(userId)
+
+  return (
+    <Page title="Categorías">
+      {categories === 'error' ? (
+        <p>No pudimos leer tus categorías. Cerrá Mango y volvé a abrirlo.</p>
+      ) : (
+        categories && <Manager userId={userId} categories={categories} />
+      )}
+    </Page>
+  )
+}
+
+type ManagerProps = { userId: string; categories: Category[] }
+
+function Manager({ userId, categories }: ManagerProps) {
+  /** El id de la que se está cambiando, o `new` si se agrega una. */
+  const [editing, setEditing] = useState<string>()
+  const close = () => setEditing(undefined)
+
+  function add({ name, group }: Pick<Category, 'name' | 'group'>) {
+    const order = Math.max(-1, ...categories.map((category) => category.order)) + 1
+    addCategory(userId, { name, group, kind: kindOf(group), order, archived: false }).catch(
+      warnRejected,
+    )
+    showNotice({ text: `${name} agregada` })
+    close()
+  }
+
+  function change(category: Category, next: Pick<Category, 'name' | 'group'>) {
+    updateCategory(userId, category.id, next).catch(warnRejected)
+    const isRenamed = next.name !== category.name
+    showNotice({
+      text: isRenamed ? 'Nombre cambiado, también en lo que ya cargaste' : 'Cambios guardados',
+    })
+    close()
+  }
+
+  function setArchived(category: Category, archived: boolean) {
+    // Mientras estuvo archivada, otra pudo quedarse con su nombre.
+    const problem = archived ? undefined : findNameProblem(categories, category)
+    if (problem) return showNotice({ text: `${problem}. Cambiale el nombre a una de las dos.` })
+    updateCategory(userId, category.id, { archived }).catch(warnRejected)
+    if (archived) {
+      showNotice({
+        text: `${category.name} archivada. Su historial sigue igual.`,
+        action: { label: 'Deshacer', run: () => setArchived(category, false) },
+      })
+    }
+  }
+
+  const ofGroup = (group: Group) =>
+    categories
+      .filter((category) => category.group === group)
+      .sort((a, b) => Number(a.archived) - Number(b.archived) || a.order - b.order)
+
+  return (
+    <div className={styles.page}>
+      {editing === 'new' ? (
+        <CategoryForm categories={categories} onSave={add} onCancel={close} />
+      ) : (
+        <button type="button" className={styles.add} onClick={() => setEditing('new')}>
+          Agregar categoría
+        </button>
+      )}
+      {groups.map(([group, title]) => (
+        <section key={group}>
+          <h2>{title}</h2>
+          <ul>
+            {ofGroup(group).map((category) => {
+              const { id, name, archived } = category
+              if (editing === id) {
+                return (
+                  <li key={id}>
+                    <CategoryForm
+                      categories={categories}
+                      initial={category}
+                      onSave={(next) => change(category, next)}
+                      onCancel={close}
+                    />
+                  </li>
+                )
+              }
+              const [label, run] = archived
+                ? ['Reactivar', () => setArchived(category, false)]
+                : ['Archivar', () => setArchived(category, true)]
+              return (
+                <li key={id} className={styles.row}>
+                  <span className={archived ? styles.archived : styles.name}>
+                    {name}
+                    {archived && ' (archivada)'}
+                  </span>
+                  <button
+                    type="button"
+                    className={styles.action}
+                    aria-label={`Cambiar ${name}`}
+                    onClick={() => setEditing(id)}
+                  >
+                    <IconPencil aria-hidden="true" size={20} />
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.action}
+                    aria-label={`${label} ${name}`}
+                    onClick={run}
+                  >
+                    {label}
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      ))}
+    </div>
+  )
+}
