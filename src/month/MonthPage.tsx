@@ -30,7 +30,12 @@ export function MonthPage({ userId }: { userId: string }) {
       {list && list.length > 0 && Array.isArray(categories) ? (
         <>
           <Figures summary={summarize(list)} />
-          <Pending movements={list} recurring={Array.isArray(recurring) ? recurring : []} />
+          <Pending
+            key={month}
+            userId={userId}
+            movements={list}
+            recurring={Array.isArray(recurring) ? recurring : []}
+          />
           <ByCategory summary={summarize(list)} categories={categories} />
         </>
       ) : (

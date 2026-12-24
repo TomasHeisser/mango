@@ -34,6 +34,19 @@ export function EditMovement({ userId }: { userId: string }) {
     navigate(`/movimientos?mes=${monthOf(saved.date)}`)
   }
 
+  /** Un fijo no se borra del mes: se omite, para no volver a ofrecerlo. */
+  function skip(saved: SavedMovement) {
+    updateMovement(userId, saved.id, { status: 'skipped' }).catch(warnRejected)
+    showNotice({
+      text: `${saved.note || 'Fijo'} omitido en este mes`,
+      action: {
+        label: 'Deshacer',
+        run: () => updateMovement(userId, saved.id, { status: saved.status }).catch(warnRejected),
+      },
+    })
+    navigate(`/movimientos?mes=${monthOf(saved.date)}`)
+  }
+
   let content = null
   if (movements === 'error' || categories === 'error') {
     content = <p>No pudimos leer este movimiento. Cerrá Mango y volvé a abrirlo.</p>
@@ -48,8 +61,12 @@ export function EditMovement({ userId }: { userId: string }) {
           initial={saved}
           onSave={save}
         />
-        <button type="button" className={styles.remove} onClick={() => remove(saved)}>
-          Borrar
+        <button
+          type="button"
+          className={styles.remove}
+          onClick={() => (saved.recurringId ? skip(saved) : remove(saved))}
+        >
+          {saved.recurringId ? 'Omitir este mes' : 'Borrar'}
         </button>
       </>
     ) : (

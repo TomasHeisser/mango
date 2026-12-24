@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
 import {
+  confirmationDate,
   findRecurringProblems,
   isDue,
   missingIn,
@@ -53,6 +54,12 @@ it('se copia a un mes como pendiente, con su vencimiento', () => {
     recurringId: 'a',
   })
   expect(toPending({ ...saved, day: null }, '2027-02').date).toBe('2027-02-01')
+})
+
+it('al confirmar queda la fecha de hoy, salvo que sea de otro mes', () => {
+  expect(confirmationDate('2026-12-15', '2026-12-10')).toBe('2026-12-10')
+  expect(confirmationDate('2027-01-05', '2026-12-31')).toBe('2027-01-05')
+  expect(confirmationDate('2026-12-15', '2027-01-02')).toBe('2026-12-15')
 })
 
 it('faltan en un mes los que corresponden y todavía no se copiaron', () => {

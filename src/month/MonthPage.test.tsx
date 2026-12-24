@@ -4,16 +4,20 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { starterCategories } from '../categories/category.ts'
-import { addMovements, type SavedMovement, watchMonth } from '../movements/store.ts'
+import { addMovements, type SavedMovement, updateMovement, watchMonth } from '../movements/store.ts'
 import type { SavedRecurring } from '../recurring/recurring.ts'
-import { watchRecurring } from '../recurring/store.ts'
+import { updateRecurring, watchRecurring } from '../recurring/store.ts'
 import { MonthPage } from './MonthPage.tsx'
 
 vi.mock('../movements/store.ts', () => ({
   addMovements: vi.fn(() => Promise.resolve()),
+  updateMovement: vi.fn(() => Promise.resolve()),
   watchMonth: vi.fn(),
 }))
-vi.mock('../recurring/store.ts', () => ({ watchRecurring: vi.fn() }))
+vi.mock('../recurring/store.ts', () => ({
+  updateRecurring: vi.fn(() => Promise.resolve()),
+  watchRecurring: vi.fn(),
+}))
 vi.mock('../categories/store.ts', () => ({
   watchCategories: (_: string, onChange: (categories: unknown) => void) => {
     onChange(starterCategories)
@@ -72,8 +76,8 @@ function withData(recurring: SavedRecurring[], movements: SavedMovement[] = [], 
 }
 
 beforeEach(() => {
+  vi.clearAllMocks()
   withData([])
-  vi.mocked(addMovements).mockClear()
   vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 24) })
   vi.mocked(watchMonth).mockImplementation((_, month, onChange) => {
     onChange(month === '2026-11' ? [lunch] : [], true)
@@ -162,8 +166,8 @@ describe('apertura del mes', () => {
     open()
     const items = screen.getAllByRole('listitem').map((item) => item.textContent)
     expect(items.map((item) => item?.replace(/\u00a0/g, ' '))).toEqual([
-      'Sueldo+$ 19.900',
-      'Internet−$ 19.900 · día 15',
+      'Sueldo+$ 19.900Cobrar',
+      'Internet−$ 19.900 · día 15Pagar',
     ])
     expect(text()).toContain('Neto del mes$ 0')
     expect(screen.queryByRole('button', { name: /Abrir/ })).toBeNull()
@@ -177,5 +181,74 @@ describe('apertura del mes', () => {
     expect([...(vi.mocked(addMovements).mock.lastCall?.[1].keys() ?? [])]).toEqual([
       '2026-12-internet',
     ])
+  })
+})
+
+describe('pendientes', () => {
+  const click = (name: string) => userEvent.click(screen.getByRole('button', { name }))
+  const amount = () => screen.getByRole<HTMLInputElement>('textbox', { name: /monto real/ })
+
+  it('confirma con la fecha de hoy y propone el nuevo monto para el próximo mes', async () => {
+    withData([internet], [pending(internet)])
+    open()
+    await click('Pagar Internet')
+    expect(amount().value).toBe('19.900')
+    // El monto queda seleccionado: lo que se escribe lo reemplaza.
+    await userEvent.keyboard('21.500{Enter}')
+
+    expect(updateMovement).toHaveBeenCalledExactlyOnceWith('ana', '2026-12-internet', {
+      status: 'confirmed',
+      cents: 2_150_000,
+      date: '2026-12-24',
+    })
+    expect(updateRecurring).toHaveBeenCalledExactlyOnceWith('ana', 'internet', { cents: 2_150_000 })
+  })
+
+  it('si el monto no cambió, no toca el fijo', async () => {
+    withData([pay], [pending(pay)])
+    open()
+    await click('Cobrar Sueldo')
+    await click('Confirmar')
+    expect(updateMovement).toHaveBeenCalledOnce()
+    expect(updateRecurring).not.toHaveBeenCalled()
+  })
+
+  it.each(['', '0', 'hola'])('no confirma con el monto "%s"', async (value) => {
+    withData([internet], [pending(internet)])
+    open()
+    await click('Pagar Internet')
+    await userEvent.clear(amount())
+    if (value) await userEvent.type(amount(), value)
+    await click('Confirmar')
+    expect(screen.getByRole('alert').textContent).toContain('Escribí un monto')
+    expect(updateMovement).not.toHaveBeenCalled()
+  })
+
+  it('permite omitirlo solo por este mes', async () => {
+    withData([internet], [pending(internet)])
+    open()
+    await click('Pagar Internet')
+    await click('Omitir este mes')
+    expect(updateMovement).toHaveBeenCalledExactlyOnceWith('ana', '2026-12-internet', {
+      status: 'skipped',
+    })
+  })
+
+  it('muestra los que ya están listos y permite deshacer', async () => {
+    withData(
+      [internet, pay],
+      [
+        { ...pending(internet), status: 'confirmed', date: '2026-12-20' },
+        { ...pending(pay), status: 'skipped' },
+        { ...lunch, date: '2026-12-02' },
+      ],
+    )
+    open()
+    expect(text()).toContain('ListosInternet−$ 19.900DeshacerSueldoOmitido en este mesDeshacer')
+    await click('Deshacer Internet')
+    expect(updateMovement).toHaveBeenCalledExactlyOnceWith('ana', '2026-12-internet', {
+      status: 'pending',
+      date: '2026-12-15',
+    })
   })
 })

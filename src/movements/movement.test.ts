@@ -33,3 +33,10 @@ it('señala todos los problemas juntos', () => {
   const problems = findProblems({ ...valid, cents: null, date: '', categoryId: '' })
   expect(Object.keys(problems)).toEqual(['cents', 'date', 'categoryId'])
 })
+
+it('un fijo no puede pasar a otro mes', () => {
+  expect(findProblems(valid, '2026-12')).toEqual({})
+  expect(findProblems({ ...valid, date: '2027-01-02' }, '2026-12')).toEqual({
+    date: 'Es un fijo: elegí un día de diciembre de 2026',
+  })
+})

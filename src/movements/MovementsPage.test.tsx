@@ -122,6 +122,18 @@ it('al borrar ofrece deshacer', async () => {
   expect(screen.queryByRole('button', { name: 'Deshacer' })).toBeNull()
 })
 
+it('un fijo se omite en lugar de borrarse, y deja de verse en la lista', async () => {
+  const internet: SavedMovement = { ...pizza, id: 'internet', note: 'Internet', recurringId: 'a' }
+  open('/movimientos/internet?mes=2026-12', [internet, { ...salary, status: 'skipped' }])
+  await userEvent.click(screen.getByRole('button', { name: 'Omitir este mes' }))
+  expect(updateMovement).toHaveBeenCalledWith('ana', 'internet', { status: 'skipped' })
+  expect(deleteMovement).not.toHaveBeenCalled()
+  expect(rows()).toHaveLength(1)
+
+  await userEvent.click(screen.getByRole('button', { name: 'Deshacer' }))
+  expect(updateMovement).toHaveBeenLastCalledWith('ana', 'internet', { status: 'confirmed' })
+})
+
 it('avisa si el movimiento ya no está, por ejemplo porque se borró en otro dispositivo', () => {
   open('/movimientos/otro?mes=2026-12')
   expect(screen.getByText(/ya no está/)).toBeDefined()

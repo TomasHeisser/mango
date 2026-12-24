@@ -1,4 +1,4 @@
-import { type Day, isDay } from '../shared/dates.ts'
+import { type Day, formatMonth, isDay, type Month, monthOf } from '../shared/dates.ts'
 
 export type Kind = 'expense' | 'income'
 /** `skipped` es un fijo que se omitió ese mes: se guarda para no volver a crearlo. */
@@ -35,8 +35,14 @@ export const MAX_NOTE = 200
 
 export type Problems = Partial<Record<'cents' | 'date' | 'categoryId' | 'note', string>>
 
-/** Lo que falta corregir para poder guardar. Sin problemas devuelve un objeto vacío. */
-export function findProblems(movement: Omit<Movement, 'cents'> & { cents: number | null }) {
+/**
+ * Lo que falta corregir para poder guardar. Sin problemas devuelve un objeto vacío.
+ * Un fijo no cambia de mes: el suyo volvería a figurar como faltante.
+ */
+export function findProblems(
+  movement: Omit<Movement, 'cents'> & { cents: number | null },
+  recurringMonth?: Month,
+) {
   const { cents, date, categoryId, note } = movement
   const problems: Problems = {}
 
@@ -46,6 +52,9 @@ export function findProblems(movement: Omit<Movement, 'cents'> & { cents: number
     problems.cents = 'El monto es demasiado grande'
   }
   if (!isDay(date)) problems.date = 'Elegí una fecha'
+  else if (recurringMonth && monthOf(date) !== recurringMonth) {
+    problems.date = `Es un fijo: elegí un día de ${formatMonth(recurringMonth).toLowerCase()}`
+  }
   if (!categoryId) problems.categoryId = 'Elegí una categoría'
   if (note.length > MAX_NOTE) problems.note = `Usá hasta ${MAX_NOTE} letras`
 

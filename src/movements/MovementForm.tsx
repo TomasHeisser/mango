@@ -1,7 +1,7 @@
 import { type FormEvent, useId, useState } from 'react'
 import { CategoryPicker } from '../categories/CategoryPicker.tsx'
 import type { Category } from '../categories/category.ts'
-import type { Day } from '../shared/dates.ts'
+import { type Day, monthOf } from '../shared/dates.ts'
 import styles from '../shared/fields.module.css'
 import { AmountField, Field, Options } from '../shared/fields.tsx'
 import { moneyToText, parseMoney } from '../shared/money.ts'
@@ -50,8 +50,9 @@ export function MovementForm({
     note: note.trim(),
     method,
   }
+  const recurringMonth = initial?.recurringId ? monthOf(initial.date) : undefined
   // Los problemas se muestran recién al intentar guardar, no mientras se completa.
-  const problems = wasSubmitted ? findProblems({ ...movement, cents }) : {}
+  const problems = wasSubmitted ? findProblems({ ...movement, cents }, recurringMonth) : {}
 
   function changeKind(next: Kind) {
     setKind(next)
@@ -62,7 +63,7 @@ export function MovementForm({
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setWasSubmitted(true)
-    const found = findProblems({ ...movement, cents })
+    const found = findProblems({ ...movement, cents }, recurringMonth)
     if (cents !== null && Object.keys(found).length === 0) onSave({ ...movement, cents })
     else if (found.cents) document.getElementById(`${id}-amount`)?.focus()
   }
