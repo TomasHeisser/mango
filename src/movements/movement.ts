@@ -27,11 +27,14 @@ export type Movement = {
   method: Method
   /** El fijo del que salió, si salió de uno. */
   recurringId?: string
+  /** Dónde estaba en la planilla histórica y qué se le corrigió, si se importó de ahí. */
+  origin?: string
 }
 
 /** Los mismos límites están en firestore.rules: si cambia uno, cambia el otro. */
 export const MAX_CENTS = 10_000_000_000_000
 export const MAX_NOTE = 200
+export const MAX_ORIGIN = 200
 
 export type Problems = Partial<Record<'cents' | 'date' | 'categoryId' | 'note', string>>
 
