@@ -8,6 +8,8 @@ Hace falta una copia legible fuera de Firebase, que se actualice sin que nadie s
 ## Decisión
 Un script de Google Apps Script, en la cuenta del dueño del proyecto, lee los datos una vez por día y actualiza una planilla de respaldo.
 
+El respaldo y la exportación manual comparten un mismo formato, con la estructura de la planilla original y fórmulas que funcionan. Es más trabajo que volcar una tabla simple, pero permite seguir a mano si algún día se deja la app.
+
 ## Por qué
 | Opción | A favor | En contra |
 |---|---|---|
