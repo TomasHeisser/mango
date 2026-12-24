@@ -1,0 +1,40 @@
+import type { Kind } from '../movements/movement.ts'
+
+export type Category = {
+  id: string
+  name: string
+  kind: Kind
+  order: number
+  /** Ya no se ofrece al cargar, pero los movimientos anteriores la conservan. */
+  archived: boolean
+}
+
+/**
+ * Categorías con las que empieza cada persona. El id es fijo para que, si dos dispositivos las
+ * crean a la vez, escriban lo mismo en lugar de duplicarlas.
+ */
+export const starterCategories: Category[] = (
+  [
+    ['expense', 'super', 'Supermercado'],
+    ['expense', 'kiosco', 'Kiosco'],
+    ['expense', 'salidas', 'Salidas'],
+    ['expense', 'transporte', 'Transporte'],
+    ['expense', 'casa', 'Casa'],
+    ['expense', 'servicios', 'Servicios'],
+    ['expense', 'salud', 'Salud'],
+    ['expense', 'deporte', 'Deporte'],
+    ['expense', 'ropa', 'Ropa'],
+    ['expense', 'regalos', 'Regalos'],
+    ['expense', 'otros-gastos', 'Otros gastos'],
+    ['income', 'sueldo', 'Sueldo'],
+    ['income', 'ventas', 'Ventas'],
+    ['income', 'otros-ingresos', 'Otros ingresos'],
+  ] as const
+).map(([kind, id, name], order) => ({ id, name, kind, order, archived: false }))
+
+/** Las que se pueden elegir para un gasto o un ingreso, en el orden definido por la persona. */
+export function selectable(categories: Category[], kind: Kind): Category[] {
+  return categories
+    .filter((category) => category.kind === kind && !category.archived)
+    .sort((a, b) => a.order - b.order)
+}
