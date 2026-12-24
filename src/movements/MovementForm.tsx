@@ -6,15 +6,8 @@ import { type Day, monthOf } from '../shared/dates.ts'
 import styles from '../shared/fields.module.css'
 import { AmountField, Field, focusFirstProblem, Options } from '../shared/fields.tsx'
 import { moneyToText, parseMoney } from '../shared/money.ts'
-import {
-  findProblems,
-  type Kind,
-  kindOptions,
-  MAX_NOTE,
-  type Method,
-  type Movement,
-  methodOptions,
-} from './movement.ts'
+import type { FormValues } from './draft.ts'
+import { findProblems, kindOptions, MAX_NOTE, type Movement, methodOptions } from './movement.ts'
 
 type MovementFormProps = {
   categories: Category[]
@@ -23,7 +16,18 @@ type MovementFormProps = {
   defaultDate: Day
   /** El movimiento que se corrige. Sin esto, el formulario empieza vacío. */
   initial?: Movement
+  /** Lo que había quedado a medio cargar. */
+  draft?: FormValues | undefined
+  onChange?: (values: FormValues) => void
   onSave: (movement: Movement) => void
+}
+
+const emptyValues: FormValues = {
+  kind: 'expense',
+  amount: '',
+  categoryId: '',
+  note: '',
+  method: 'bank',
 }
 
 export function MovementForm({
@@ -31,17 +35,18 @@ export function MovementForm({
   uses,
   defaultDate,
   initial,
+  draft,
+  onChange,
   onSave,
 }: MovementFormProps) {
-  const [kind, setKind] = useState<Kind>(initial?.kind ?? 'expense')
-  const [amount, setAmount] = useState(initial ? moneyToText(initial.cents) : '')
-  const [categoryId, setCategoryId] = useState(initial?.categoryId ?? '')
-  const [note, setNote] = useState(initial?.note ?? '')
-  const [date, setDate] = useState(initial?.date ?? defaultDate)
-  const [method, setMethod] = useState<Method>(initial?.method ?? 'bank')
+  const [values, setValues] = useState<FormValues>(
+    () => draft ?? (initial ? { ...initial, amount: moneyToText(initial.cents) } : emptyValues),
+  )
   const [wasSubmitted, setWasSubmitted] = useState(false)
   const id = useId()
 
+  const { kind, amount, categoryId, note, method } = values
+  const date = values.date ?? defaultDate
   const cents = parseMoney(amount)
   const movement = {
     kind,
@@ -55,10 +60,10 @@ export function MovementForm({
   // Los problemas se muestran recién al intentar guardar, no mientras se completa.
   const problems = wasSubmitted ? findProblems({ ...movement, cents }, recurringMonth) : {}
 
-  function changeKind(next: Kind) {
-    setKind(next)
-    // Las categorías de gastos y de ingresos son distintas.
-    setCategoryId('')
+  function set(changes: Partial<FormValues>) {
+    const next = { ...values, ...changes }
+    setValues(next)
+    onChange?.(next)
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -73,12 +78,18 @@ export function MovementForm({
 
   return (
     <form className={styles.form} onSubmit={submit} noValidate>
-      <Options legend="Tipo" options={kindOptions} value={kind} onChange={changeKind} />
+      <Options
+        legend="Tipo"
+        options={kindOptions}
+        value={kind}
+        // Las categorías de gastos y de ingresos son distintas.
+        onChange={(kind) => set({ kind, categoryId: '' })}
+      />
 
       <AmountField
         id={`${id}-amount`}
         value={amount}
-        onChange={setAmount}
+        onChange={(amount) => set({ amount })}
         problem={problems.cents}
         autoFocus={!initial}
       />
@@ -88,7 +99,7 @@ export function MovementForm({
         categories={categories}
         kind={kind}
         value={categoryId}
-        onChange={setCategoryId}
+        onChange={(categoryId) => set({ categoryId })}
         uses={uses}
         problem={problems.categoryId}
       />
@@ -98,7 +109,7 @@ export function MovementForm({
         autoComplete="off"
         maxLength={MAX_NOTE}
         value={note}
-        onChange={(event) => setNote(event.target.value)}
+        onChange={(event) => set({ note: event.target.value })}
       />
 
       <div className={styles.row}>
@@ -106,10 +117,15 @@ export function MovementForm({
           label="Fecha"
           type="date"
           value={date}
-          onChange={(event) => setDate(event.target.value)}
+          onChange={(event) => set({ date: event.target.value })}
           problem={problems.date}
         />
-        <Options legend="Medio" options={methodOptions} value={method} onChange={setMethod} />
+        <Options
+          legend="Medio"
+          options={methodOptions}
+          value={method}
+          onChange={(method) => set({ method })}
+        />
       </div>
 
       <button type="submit" className={styles.save}>

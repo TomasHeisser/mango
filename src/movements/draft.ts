@@ -1,0 +1,31 @@
+import type { Day } from '../shared/dates.ts'
+import type { Kind, Method } from './movement.ts'
+
+/** Lo que se completa en el formulario, tal como se escribe. */
+export type FormValues = {
+  kind: Kind
+  amount: string
+  categoryId: string
+  note: string
+  /** Vacía mientras no se la cambie, así un borrador de ayer no se guarda con la fecha de ayer. */
+  date?: Day | undefined
+  method: Method
+}
+
+// Vive en memoria: alcanza para ir a mirar algo y volver, y no deja montos escritos en el equipo.
+let draft: { userId: string; values: FormValues } | undefined
+
+/** Lo que quedó a medio cargar, si hay algo que valga la pena recuperar. */
+export function readDraft(userId: string): FormValues | undefined {
+  if (draft?.userId !== userId) return undefined
+  const { amount, categoryId, note } = draft.values
+  return amount || categoryId || note ? draft.values : undefined
+}
+
+export function keepDraft(userId: string, values: FormValues) {
+  draft = { userId, values }
+}
+
+export function forgetDraft() {
+  draft = undefined
+}

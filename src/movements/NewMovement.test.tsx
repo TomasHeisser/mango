@@ -8,6 +8,7 @@ import { watchCategories } from '../categories/store.ts'
 import { today } from '../shared/dates.ts'
 import { Notice } from '../shared/Notice.tsx'
 import { closeNotice } from '../shared/notices.ts'
+import { forgetDraft } from './draft.ts'
 import { NewMovement } from './NewMovement.tsx'
 import { addMovement, countUses } from './store.ts'
 
@@ -17,13 +18,7 @@ vi.mock('./store.ts', () => ({
 }))
 vi.mock('../categories/store.ts', () => ({ watchCategories: vi.fn() }))
 
-beforeEach(async () => {
-  vi.mocked(addMovement).mockClear()
-  vi.mocked(watchCategories).mockImplementation((_, onChange) => {
-    onChange(starterCategories)
-    return () => {}
-  })
-  closeNotice()
+const open = async () => {
   render(
     <MemoryRouter initialEntries={['/nuevo']}>
       <Notice />
@@ -34,6 +29,17 @@ beforeEach(async () => {
     </MemoryRouter>,
   )
   await screen.findByRole('button', { name: 'Guardar' })
+}
+
+beforeEach(async () => {
+  forgetDraft()
+  vi.mocked(addMovement).mockClear()
+  vi.mocked(watchCategories).mockImplementation((_, onChange) => {
+    onChange(starterCategories)
+    return () => {}
+  })
+  closeNotice()
+  await open()
 })
 afterEach(cleanup)
 
@@ -115,4 +121,29 @@ it('avisa si el servidor lo rechaza, y el aviso no desaparece solo', async () =>
   await userEvent.click(screen.getByRole('radio', { name: 'Kiosco' }))
   await save()
   expect(await screen.findByText(/no se pudo guardar/)).toBeDefined()
+})
+
+it('conserva lo escrito al salir y volver, y deja empezar de nuevo', async () => {
+  await userEvent.keyboard('12500')
+  await userEvent.click(screen.getByRole('radio', { name: 'Kiosco' }))
+  cleanup()
+  await open()
+  const amount = () => screen.getByLabelText<HTMLInputElement>('Monto').value
+  expect(amount()).toBe('12.500')
+  expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Kiosco' }).checked).toBe(true)
+
+  await userEvent.click(screen.getByRole('button', { name: 'Empezar de nuevo' }))
+  expect(amount()).toBe('')
+  cleanup()
+  await open()
+  expect(screen.queryByText(/Recuperamos/)).toBeNull()
+})
+
+it('después de guardar empieza vacío', async () => {
+  await userEvent.keyboard('12500')
+  await userEvent.click(screen.getByRole('radio', { name: 'Kiosco' }))
+  await save()
+  cleanup()
+  await open()
+  expect(screen.getByLabelText<HTMLInputElement>('Monto').value).toBe('')
 })

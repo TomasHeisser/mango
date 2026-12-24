@@ -5,6 +5,7 @@ import { fromHere } from '../navigation/BackLink.tsx'
 import { Page } from '../navigation/Page.tsx'
 import { addMonths, monthOf, today } from '../shared/dates.ts'
 import { showNotice } from '../shared/notices.ts'
+import { forgetDraft, keepDraft, readDraft } from './draft.ts'
 import { MovementForm } from './MovementForm.tsx'
 import type { Movement } from './movement.ts'
 import styles from './SeveralMovements.module.css'
@@ -28,8 +29,15 @@ export function NewMovement({ userId }: { userId: string }) {
   const categories = useCategories(userId)
   const uses = useRecentUses(userId)
   const navigate = useNavigate()
+  const [draft, setDraft] = useState(() => readDraft(userId))
+
+  function startOver() {
+    forgetDraft()
+    setDraft(undefined)
+  }
 
   function save(movement: Movement) {
+    forgetDraft()
     // No se espera al servidor: sin conexión tardaría hasta que vuelva.
     addMovement(userId, movement).catch(() =>
       showNotice({
@@ -51,7 +59,25 @@ export function NewMovement({ userId }: { userId: string }) {
       ) : (
         categories &&
         uses && (
-          <MovementForm categories={categories} uses={uses} defaultDate={today()} onSave={save} />
+          <>
+            {draft && (
+              <p className={styles.draft}>
+                Recuperamos lo que habías escrito.
+                <button type="button" className={styles.startOver} onClick={startOver}>
+                  Empezar de nuevo
+                </button>
+              </p>
+            )}
+            <MovementForm
+              key={draft ? 'draft' : 'empty'}
+              categories={categories}
+              uses={uses}
+              defaultDate={today()}
+              draft={draft}
+              onChange={(values) => keepDraft(userId, values)}
+              onSave={save}
+            />
+          </>
         )
       )}
     </Page>
