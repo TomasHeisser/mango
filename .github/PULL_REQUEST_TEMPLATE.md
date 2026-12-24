@@ -10,6 +10,7 @@ Closes #
 
 ## Verificación
 - [ ] Pruebas agregadas o actualizadas
-- [ ] Probado en tamaño iPhone y escritorio
+- [ ] Probado en tamaño iPhone y escritorio, con teclado y en modo oscuro
 - [ ] Documentación actualizada, si cambió un caso de uso
+- [ ] Revisado contra `docs/seguridad.md`, si toca datos, login o dependencias
 - [ ] Sin datos personales ni credenciales

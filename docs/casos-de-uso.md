@@ -184,7 +184,7 @@ Permite ver los montos en pesos originales, en pesos ajustados por inflación o 
 ## Datos
 
 ### CU-25 Importar el historial
-Se importa un archivo `.xlsx` descargado de la planilla. La app nunca se conecta a la planilla original.
+Se importa un archivo `.xlsx` descargado de la planilla histórica. La app nunca se conecta a la original.
 
 - Antes de guardar muestra una vista previa con las correcciones propuestas y los casos dudosos.
 - El nombre de la hoja define el mes. Si la fecha de una fila no coincide, se corrige y se conserva la original.
@@ -198,24 +198,44 @@ Se importa un archivo `.xlsx` descargado de la planilla. La app nunca se conecta
 ### CU-26 Respaldo automático en Drive
 Una vez por día se actualiza una planilla de respaldo, sobrescribiendo la anterior. Además se guarda una copia por mes, para poder volver atrás si un error llega al respaldo. Usa el formato de CU-27.
 
-### CU-27 Exportar a Excel
-Un botón descarga todos los datos en un Excel que se puede seguir usando a mano si algún día se deja la app.
+Es solo para quien administra la app. Los demás usuarios tienen sus datos en la nube y la exportación manual.
 
-- Mantiene la estructura de la planilla original: una hoja por mes, con fecha, categoría, descripción, gasto e ingreso en las mismas columnas, y el resumen al costado con **fórmulas que funcionan**.
-- Incluye la hoja de configuración con las categorías, sin repetidas.
-- Lo que la planilla original no tenía va en hojas aparte: pendientes, personas, planes de pago y detalle completo de movimientos.
-- El archivo exportado se puede volver a importar. Una prueba automática verifica que exportar e importar no pierda ni cambie nada.
+### CU-27 Exportar a Excel
+Un botón descarga todos los datos. El archivo cumple dos funciones: **restaurar** Mango si se pierde la base de datos y **seguir a mano** si algún día no se puede usar la app.
+
+| Hoja | Contenido |
+|---|---|
+| **Leer primero** | Qué hay en cada hoja y cómo agregar un movimiento a mano |
+| **Resumen** | Una fila por mes: ingresos, gastos, neto, esperado, real, diferencia, falta pagar y falta cobrar |
+| **Por categoría** | Gasto de cada categoría en cada mes |
+| **Movimientos** | Una única tabla con todos los movimientos, incluidos los pendientes |
+| **Cierres** | Efectivo, banco y deudas de cada control |
+| **Deudas** | Anotaciones por persona, con listas abiertas y cerradas |
+| **Planes** | Cuotas y deudas largas, con lo pagado y lo que falta |
+| **Configuración** | Categorías y fijos |
+
+- Hay una sola tabla de movimientos, y no una hoja por mes, para que agregar una fila actualice todo lo demás.
+- *Resumen* y *Por categoría* usan fórmulas, así que siguen funcionando sin la app.
+- El archivo se puede volver a importar para restaurar todo. Una prueba automática verifica que exportar e importar no pierda ni cambie nada.
 
 ### CU-29 Entrar y salir
 - Se entra con la cuenta de Google, y solo pueden hacerlo los emails invitados.
+- Los datos están en la nube. Al reinstalar la app o entrar desde otro dispositivo, con el login vuelve todo.
+- Lo único que se puede perder al desinstalar es lo cargado sin conexión que no llegó a sincronizarse. Por eso la app lo muestra siempre (CU-04).
 - Al salir se borran los datos guardados en ese dispositivo. Si hay cambios sin sincronizar, avisa antes.
+
+### CU-30 Eliminar mi cuenta
+Borra de la nube todos los datos del usuario y su acceso. Antes ofrece exportarlos y pide una confirmación explícita, porque no se puede deshacer.
+
+### CU-31 Ocultar montos
+Un toque reemplaza todos los montos por puntos, para usar la app con gente al lado. La preferencia se recuerda en ese dispositivo.
 
 ## Etapas
 
 | Etapa | Resultado | Casos |
 |---|---|---|
 | **0. Base técnica** | App vacía instalada en el iPhone y la Mac, con login y pruebas automáticas | – |
-| **1. Registro** | Se puede cargar todo y está el historial | CU-01 a 07, 21, 25 a 29 |
+| **1. Registro** | Se puede cargar todo y está el historial | CU-01 a 07, 21, 25 a 31 |
 | **2. Control** | Reemplaza la planilla y las listas de deudas | CU-08 a 16, 18 |
 | **3. Planes y análisis** | Deudas largas, dólares y comparaciones | CU-17, 19, 20, 22 a 24 |
 

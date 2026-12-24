@@ -8,7 +8,7 @@ Hace falta una copia legible fuera de Firebase, que se actualice sin que nadie s
 ## Decisión
 Un script de Google Apps Script, en la cuenta del dueño del proyecto, lee los datos una vez por día y actualiza una planilla de respaldo.
 
-El respaldo y la exportación manual comparten un mismo formato, con la estructura de la planilla original y fórmulas que funcionan. Es más trabajo que volcar una tabla simple, pero permite seguir a mano si algún día se deja la app.
+El respaldo y la exportación manual comparten un mismo formato (CU-27), pensado para restaurar la base y para poder seguir a mano. No replica la planilla histórica: tenía una hoja por mes, y eso obliga a duplicar fórmulas y dificulta comparar meses.
 
 ## Por qué
 | Opción | A favor | En contra |
@@ -18,5 +18,5 @@ El respaldo y la exportación manual comparten un mismo formato, con la estructu
 | Solo exportar a mano | Lo más simple | Depende de acordarse |
 
 ## Consecuencias
-- La exportación manual existe igual, y es la opción para otros usuarios.
+- Los demás usuarios no tienen respaldo en Drive. Sus datos están en Firebase, vuelven con el login y se pueden exportar a mano. Dárselo implicaría pedirles permisos sobre su Drive o guardar sus datos en el Drive de otra persona.
 - La copia diaria se sobrescribe. Una copia mensual protege contra errores que lleguen al respaldo.

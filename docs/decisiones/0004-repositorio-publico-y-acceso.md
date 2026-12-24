@@ -1,6 +1,6 @@
 # 0004. Repositorio público y acceso por invitación
 
-**Estado:** propuesta. Se acepta al publicar el repositorio.
+**Estado:** aceptada
 
 ## Contexto
 El proyecto también sirve como portfolio. Los datos financieros son privados y más adelante podrían usar la app algunos amigos.

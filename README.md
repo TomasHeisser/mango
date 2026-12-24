@@ -6,5 +6,7 @@ App web instalable para registrar gastos personales, controlar cuánta plata deb
 
 ## Documentación
 - [Casos de uso](docs/casos-de-uso.md)
+- [Diseño y experiencia de uso](docs/diseno.md)
+- [Seguridad y privacidad](docs/seguridad.md)
 - [Decisiones técnicas](docs/decisiones/)
 - [Flujo de trabajo](CONTRIBUTING.md)
