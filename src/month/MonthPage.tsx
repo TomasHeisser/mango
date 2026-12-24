@@ -1,6 +1,6 @@
-import { Link } from 'react-router'
 import type { Category } from '../categories/category.ts'
 import { useCategories } from '../categories/useCategories.ts'
+import { MonthStatus } from '../movements/MonthStatus.tsx'
 import { useMonth } from '../movements/useMonth.ts'
 import { Page } from '../navigation/Page.tsx'
 import { Amount } from '../shared/Amount.tsx'
@@ -16,18 +16,10 @@ export function MonthPage({ userId }: { userId: string }) {
   return (
     <Page title="Mes">
       <MonthPicker month={month} />
-      {movements === 'error' || categories === 'error' ? (
-        <p>No pudimos leer tus movimientos. Cerrá Mango y volvé a abrirlo.</p>
+      {Array.isArray(movements) && movements.length > 0 && Array.isArray(categories) ? (
+        <Totals summary={summarize(movements)} categories={categories} />
       ) : (
-        movements &&
-        categories &&
-        (movements.length > 0 ? (
-          <Totals summary={summarize(movements)} categories={categories} />
-        ) : (
-          <p>
-            Todavía no hay movimientos en este mes. <Link to="/nuevo">Cargar uno</Link>
-          </p>
-        ))
+        <MonthStatus movements={categories === 'error' ? 'error' : movements} />
       )}
     </Page>
   )

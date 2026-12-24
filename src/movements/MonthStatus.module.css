@@ -1,0 +1,10 @@
+/* Aparece solo si tarda: casi siempre la respuesta llega antes y sería un parpadeo. */
+.late {
+  animation: appear 1ms 500ms backwards;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}

@@ -41,7 +41,8 @@ export function EditMovement({ userId }: { userId: string }) {
   if (movements === 'error' || categories === 'error') {
     content = <p>No pudimos leer este movimiento. Cerrá Mango y volvé a abrirlo.</p>
   } else if (movements && categories) {
-    const saved = movements.find((movement) => movement.id === id)
+    const saved =
+      movements === 'offline' ? undefined : movements.find((movement) => movement.id === id)
     content = saved ? (
       <>
         <MovementForm

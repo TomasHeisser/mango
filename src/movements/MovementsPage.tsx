@@ -5,6 +5,7 @@ import { MonthPicker, useSelectedMonth } from '../month/MonthPicker.tsx'
 import { Page } from '../navigation/Page.tsx'
 import { Amount } from '../shared/Amount.tsx'
 import { type Day, formatDay, monthOf } from '../shared/dates.ts'
+import { MonthStatus } from './MonthStatus.tsx'
 import styles from './MovementsPage.module.css'
 import type { SavedMovement } from './store.ts'
 import { useMonth } from './useMonth.ts'
@@ -17,18 +18,10 @@ export function MovementsPage({ userId }: { userId: string }) {
   return (
     <Page title="Movimientos">
       <MonthPicker month={month} />
-      {movements === 'error' || categories === 'error' ? (
-        <p>No pudimos leer tus movimientos. Cerrá Mango y volvé a abrirlo.</p>
+      {Array.isArray(movements) && movements.length > 0 && Array.isArray(categories) ? (
+        <Days movements={movements} categories={categories} />
       ) : (
-        movements &&
-        categories &&
-        (movements.length > 0 ? (
-          <Days movements={movements} categories={categories} />
-        ) : (
-          <p>
-            Todavía no hay movimientos en este mes. <Link to="/nuevo">Cargar uno</Link>
-          </p>
-        ))
+        <MonthStatus movements={categories === 'error' ? 'error' : movements} />
       )}
     </Page>
   )
