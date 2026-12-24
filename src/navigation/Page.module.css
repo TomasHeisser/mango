@@ -1,6 +1,8 @@
 .main {
   max-width: 60rem;
-  padding: calc(var(--space-4) + env(safe-area-inset-top)) var(--space-4);
+  /* En horizontal, la cámara del iPhone ocupa un costado. */
+  padding: calc(var(--space-4) + env(safe-area-inset-top))
+    max(var(--space-4), env(safe-area-inset-right)) 0 max(var(--space-4), env(safe-area-inset-left));
   /* Evita que la barra inferior tape el final del contenido. */
   padding-bottom: calc(6rem + env(safe-area-inset-bottom));
 }
@@ -14,6 +16,8 @@
 
 .header h1 {
   flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 /* Recibe el foco solo para que se anuncie: no es algo que se pueda usar. */
@@ -44,7 +48,7 @@
   flex-shrink: 0;
 }
 
-@media (width >= 48rem) {
+@media (width >= 48rem) and (height >= 30rem) {
   .main {
     margin-left: var(--size-sidebar);
     padding: var(--space-6) var(--space-8);

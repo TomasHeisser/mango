@@ -54,7 +54,7 @@
   display: none;
 }
 
-@media (width >= 48rem) {
+@media (width >= 48rem) and (height >= 30rem) {
   .link {
     display: inline-block;
     margin-bottom: var(--space-4);

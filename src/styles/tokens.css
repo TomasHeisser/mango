@@ -29,7 +29,7 @@
   --text-sm: 0.8125rem;
   --text-md: 1rem;
   --text-lg: 1.25rem;
-  --text-title: 1.5rem;
+  --text-title: min(1.5rem, 8vw);
   --text-amount: 2.5rem;
   --weight-regular: 400;
   --weight-medium: 500;
@@ -42,8 +42,8 @@
   --space-8: 2rem;
 
   --radius-control: 0.875rem;
-  /* Tamaño mínimo de lo que se toca con el dedo. */
-  --size-touch: 2.75rem;
+  /* Tamaño mínimo de lo que se toca con el dedo: 44 px. Con letra grande crece hasta donde entra. */
+  --size-touch: min(2.75rem, 14vw);
   --size-sidebar: 15rem;
   /* Solo para lo que flota sobre el contenido. */
   --shadow-floating: 0 0.25rem 1rem light-dark(rgb(28 25 23 / 14%), rgb(0 0 0 / 50%));

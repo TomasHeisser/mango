@@ -19,7 +19,8 @@
   display: flex;
   align-items: baseline;
   gap: var(--space-2);
-  font-size: var(--text-amount);
+  /* Con la letra muy grande, deja lugar para ver el monto completo. */
+  font-size: min(var(--text-amount), 12vw);
   font-weight: var(--weight-medium);
 }
 
@@ -133,8 +134,15 @@
   min-height: 3rem;
 }
 
-@media (width >= 48rem) {
+@media (width >= 48rem) and (height >= 30rem) {
   .save {
     bottom: var(--space-6);
+  }
+}
+
+/* En un teléfono horizontal taparía lo que se está completando. */
+@media (height < 30rem) {
+  .save {
+    position: static;
   }
 }
