@@ -1,8 +1,10 @@
+import styles from './App.module.css'
+
 export function App() {
   return (
-    <main>
+    <main className={styles.main}>
       <h1>Mango</h1>
-      <p>La app está en construcción.</p>
+      <p className={styles.note}>La app está en construcción.</p>
     </main>
   )
 }
