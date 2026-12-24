@@ -5,6 +5,7 @@ import { NoAccess } from './auth/NoAccess.tsx'
 import { SignIn } from './auth/SignIn.tsx'
 import { type Session, useSession } from './auth/session.ts'
 import { MonthPage } from './month/MonthPage.tsx'
+import { EditMovement } from './movements/EditMovement.tsx'
 import { NewMovement } from './movements/NewMovement.tsx'
 import { Navigation } from './navigation/Navigation.tsx'
 import { Page } from './navigation/Page.tsx'
@@ -59,6 +60,7 @@ function Sections({ session }: { session: Session }) {
           />
         ))}
         <Route path="/" element={<MonthPage userId={session.userId} />} />
+        <Route path="/movimientos/:id" element={<EditMovement userId={session.userId} />} />
         <Route path="/nuevo" element={<NewMovement userId={session.userId} />} />
         <Route
           path="*"

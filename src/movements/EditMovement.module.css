@@ -1,0 +1,9 @@
+.remove {
+  width: min(100%, 32rem);
+  min-height: 3rem;
+  margin-top: var(--space-3);
+  background: none;
+  border: 0;
+  color: var(--color-danger);
+  cursor: pointer;
+}

@@ -15,5 +15,10 @@ it('ofrece solo las activas del tipo elegido, en su orden', () => {
     { ...base, id: 'sueldo', name: 'Sueldo', order: 0, kind: 'income' as const },
   ]
   expect(selectable(categories, 'expense').map(({ id }) => id)).toEqual(['a', 'b'])
+  expect(selectable(categories, 'expense', 'vieja').map(({ id }) => id)).toEqual([
+    'vieja',
+    'a',
+    'b',
+  ])
   expect(selectable(categories, 'income').map(({ id }) => id)).toEqual(['sueldo'])
 })
