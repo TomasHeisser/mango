@@ -2,8 +2,15 @@
 import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { App } from './App.tsx'
+import { enterWithGoogle, leave, useSession } from './auth/session.ts'
+
+vi.mock('./auth/session.ts', () => ({
+  useSession: vi.fn(() => ({ email: 'persona@example.com' })),
+  enterWithGoogle: vi.fn(),
+  leave: vi.fn(),
+}))
 
 afterEach(cleanup)
 
@@ -17,6 +24,39 @@ function renderAt(path: string) {
 }
 
 const heading = () => screen.getByRole('heading', { level: 1 }).textContent
+
+describe('ingreso', () => {
+  it('sin sesión solo muestra el ingreso, en cualquier dirección', async () => {
+    vi.mocked(useSession).mockReturnValueOnce(null)
+    render(
+      <MemoryRouter initialEntries={['/movimientos']}>
+        <App />
+      </MemoryRouter>,
+    )
+    expect(heading()).toBe('Mango')
+    expect(screen.queryByRole('navigation')).toBeNull()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Entrar con Google' }))
+    expect(enterWithGoogle).toHaveBeenCalledOnce()
+  })
+
+  it('no muestra nada mientras busca la sesión', () => {
+    vi.mocked(useSession).mockReturnValueOnce(undefined)
+    render(
+      <MemoryRouter>
+        <App />
+      </MemoryRouter>,
+    )
+    expect(screen.queryByRole('main')).toBeNull()
+  })
+
+  it('muestra la cuenta en Ajustes y permite salir', async () => {
+    renderAt('/ajustes')
+    expect(screen.getByText('persona@example.com')).toBeDefined()
+    await userEvent.click(screen.getByRole('button', { name: 'Salir' }))
+    expect(leave).toHaveBeenCalledOnce()
+  })
+})
 
 describe('navegación principal', () => {
   it('empieza en el mes', () => {

@@ -9,8 +9,11 @@ Hace falta [Node.js](https://nodejs.org/) 24 o posterior.
 
 ```bash
 npm install
+cp .env.example .env.local
 npm run dev
 ```
+
+Antes de `npm run dev` hay que completar `.env.local` con los datos de un proyecto de Firebase que tenga habilitado el ingreso con Google.
 
 | Comando | Qué hace |
 |---|---|
