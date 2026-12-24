@@ -2,8 +2,15 @@
 // Prueba el guardado de la app contra el emulador y con las reglas reales.
 import { readFileSync } from 'node:fs'
 import { initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing'
-import { disableNetwork, doc, enableNetwork, type Firestore, setDoc } from 'firebase/firestore'
-import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest'
+import {
+  disableNetwork,
+  doc,
+  enableNetwork,
+  type Firestore,
+  setDoc,
+  waitForPendingWrites,
+} from 'firebase/firestore'
+import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import { type Category, starterCategories } from '../src/categories/category.ts'
 import { watchCategories } from '../src/categories/store.ts'
 import type { Movement } from '../src/movements/movement.ts'
@@ -58,6 +65,9 @@ beforeEach(async () => {
   connection.db = env.authenticatedContext('ana', claims).firestore() as unknown as Firestore
   stop = watchMonth('ana', '2026-12', (next) => (movements = next), fail)
 })
+
+// Los cambios se ven antes de llegar al servidor. Si uno sigue en camino, traba el borrado de la base.
+afterEach(() => waitForPendingWrites(connection.db))
 
 afterAll(() => {
   stop()
