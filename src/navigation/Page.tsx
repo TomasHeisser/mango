@@ -5,6 +5,7 @@ import { toggleHiddenAmounts, useHiddenAmounts } from '../shared/hiddenAmounts.t
 import { useUnsynced } from '../shared/unsynced.ts'
 import { BackLink } from './BackLink.tsx'
 import styles from './Page.module.css'
+import { useScroll } from './useScroll.ts'
 
 type PageProps = {
   title: string
@@ -37,6 +38,7 @@ function useFocusOnTitle() {
 /** Estructura común de cada pantalla: título, acceso a Ajustes, sincronización y contenido. */
 export function Page({ title, back, children }: PageProps) {
   const heading = useFocusOnTitle()
+  useScroll()
   // En Ajustes, el engranaje no llevaría a ningún lado.
   const isInSettings = useLocation().pathname.startsWith('/ajustes')
   const isHidden = useHiddenAmounts()

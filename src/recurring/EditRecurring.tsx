@@ -1,4 +1,4 @@
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { useCategories } from '../categories/useCategories.ts'
 import styles from '../movements/EditMovement.module.css'
 import { Page } from '../navigation/Page.tsx'
@@ -17,6 +17,13 @@ export function EditRecurring({ userId }: { userId: string }) {
   const recurring = useRecurring(userId)
   const categories = useCategories(userId)
   const navigate = useNavigate()
+  const { state } = useLocation()
+
+  /** Vuelve al lugar de la lista donde se estaba. */
+  function leave() {
+    if (state?.cameFromApp) navigate(-1)
+    else navigate(LIST)
+  }
 
   function save(next: Recurring) {
     const saving = id ? updateRecurring(userId, id, next) : addRecurring(userId, next)
@@ -24,7 +31,7 @@ export function EditRecurring({ userId }: { userId: string }) {
     showNotice({ text: 'Fijo guardado' })
     // Si no se pudo averiguar, el fijo ya quedó guardado y el pendiente se puede ajustar a mano.
     if (id) offerToUpdatePending(userId, { ...next, id }).catch(() => {})
-    navigate(LIST)
+    leave()
   }
 
   function remove(saved: SavedRecurring) {
@@ -36,7 +43,7 @@ export function EditRecurring({ userId }: { userId: string }) {
         run: () => restoreRecurring(userId, saved).catch(warnRejected),
       },
     })
-    navigate(LIST)
+    leave()
   }
 
   let content = null

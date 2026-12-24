@@ -6,8 +6,9 @@ import {
   IconSettings,
   IconUsers,
 } from '@tabler/icons-react'
-import { NavLink } from 'react-router'
+import { NavLink, useLocation } from 'react-router'
 import styles from './Navigation.module.css'
+import { scrollToTop } from './useScroll.ts'
 
 const sections = [
   { to: '/', label: 'Mes', Icon: IconCalendar },
@@ -18,6 +19,8 @@ const sections = [
 
 /** Barra inferior en pantallas angostas y menú lateral en las anchas. */
 export function Navigation() {
+  const { pathname } = useLocation()
+
   return (
     <nav className={styles.nav} aria-label="Principal">
       <span className={styles.brand}>Mango</span>
@@ -27,7 +30,13 @@ export function Navigation() {
       </NavLink>
       {sections.map(({ to, label, Icon }) => (
         // Las pantallas internas marcan su sección. Mes es `/`, que si no coincidiría con todas.
-        <NavLink key={to} to={to} end={to === '/'} className={`${styles.link} pressable`}>
+        <NavLink
+          key={to}
+          to={to}
+          end={to === '/'}
+          className={`${styles.link} pressable`}
+          onClick={() => pathname === to && scrollToTop()}
+        >
           <Icon aria-hidden="true" />
           {label}
         </NavLink>
