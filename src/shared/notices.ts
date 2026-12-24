@@ -28,6 +28,11 @@ export function showNotice(notice: NoticeContent) {
   }
 }
 
+/** Para cuando el servidor no acepta un cambio que ya se había mostrado como hecho. */
+export function warnRejected() {
+  showNotice({ text: 'El último cambio no se pudo guardar. Hacelo de nuevo.', isError: true })
+}
+
 export function closeNotice() {
   clearTimeout(timer)
   set(null)

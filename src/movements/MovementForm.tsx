@@ -5,7 +5,15 @@ import type { Day } from '../shared/dates.ts'
 import styles from '../shared/fields.module.css'
 import { AmountField, Field, Options } from '../shared/fields.tsx'
 import { moneyToText, parseMoney } from '../shared/money.ts'
-import { findProblems, type Kind, MAX_NOTE, type Method, type Movement } from './movement.ts'
+import {
+  findProblems,
+  type Kind,
+  kindOptions,
+  MAX_NOTE,
+  type Method,
+  type Movement,
+  methodOptions,
+} from './movement.ts'
 
 type MovementFormProps = {
   categories: Category[]
@@ -16,15 +24,6 @@ type MovementFormProps = {
   initial?: Movement
   onSave: (movement: Movement) => void
 }
-
-const kinds: [Kind, string][] = [
-  ['expense', 'Gasto'],
-  ['income', 'Ingreso'],
-]
-const methods: [Method, string][] = [
-  ['bank', 'Banco'],
-  ['cash', 'Efectivo'],
-]
 
 export function MovementForm({
   categories,
@@ -70,7 +69,7 @@ export function MovementForm({
 
   return (
     <form className={styles.form} onSubmit={submit} noValidate>
-      <Options legend="Tipo" options={kinds} value={kind} onChange={changeKind} />
+      <Options legend="Tipo" options={kindOptions} value={kind} onChange={changeKind} />
 
       <AmountField
         id={`${id}-amount`}
@@ -106,7 +105,7 @@ export function MovementForm({
           onChange={(event) => setDate(event.target.value)}
           problem={problems.date}
         />
-        <Options legend="Medio" options={methods} value={method} onChange={setMethod} />
+        <Options legend="Medio" options={methodOptions} value={method} onChange={setMethod} />
       </div>
 
       <button type="submit" className={styles.save}>

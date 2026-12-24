@@ -6,6 +6,15 @@ export type Status = 'confirmed' | 'pending' | 'skipped'
 /** Solo recuerda cómo se pagó: no interviene en ningún cálculo. */
 export type Method = 'bank' | 'cash'
 
+export const kindOptions: [Kind, string][] = [
+  ['expense', 'Gasto'],
+  ['income', 'Ingreso'],
+]
+export const methodOptions: [Method, string][] = [
+  ['bank', 'Banco'],
+  ['cash', 'Efectivo'],
+]
+
 export type Movement = {
   kind: Kind
   /** Un pendiente se ve en el mes, pero no suma hasta confirmarlo. */
