@@ -9,6 +9,7 @@ import { watchCategories } from '../src/categories/store.ts'
 import type { Movement } from '../src/movements/movement.ts'
 import {
   addMovement,
+  countUses,
   deleteMovement,
   restoreMovement,
   type SavedMovement,
@@ -89,6 +90,19 @@ it('muestra solo el mes pedido, del más nuevo al más viejo', async () => {
     await addMovement('ana', { ...movement, date, note })
   }
   await vi.waitFor(() => expect(notes()).toEqual(['último', 'primero']))
+})
+
+it('cuenta los usos de cada categoría desde un día, también sin conexión', async () => {
+  for (const [date, categoryId] of [
+    ['2026-12-01', 'super'],
+    ['2026-12-02', 'kiosco'],
+    ['2026-12-03', 'kiosco'],
+  ] as const) {
+    await addMovement('ana', { ...movement, date, categoryId })
+  }
+  await vi.waitFor(() => expect(movements).toHaveLength(3))
+  await disableNetwork(connection.db)
+  expect(await countUses('ana', '2026-12-02')).toEqual(new Map([['kiosco', 2]]))
 })
 
 it('sin conexión se ve al instante y se sincroniza al volver', async () => {

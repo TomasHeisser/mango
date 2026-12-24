@@ -32,6 +32,14 @@ export const starterCategories: Category[] = (
   ] as const
 ).map(([kind, id, name], order) => ({ id, name, kind, order, archived: false }))
 
+/** Pone primero las más usadas. Las que empatan conservan el orden definido por la persona. */
+export function mostUsedFirst(categories: Category[], uses: Map<string, number>): Category[] {
+  const usesOf = ({ id }: Category) => uses.get(id) ?? 0
+  return [...categories]
+    .sort((a, b) => usesOf(b) - usesOf(a) || a.order - b.order)
+    .map((category, order) => ({ ...category, order }))
+}
+
 /**
  * Las que se pueden elegir para un gasto o un ingreso, en el orden definido por la persona.
  * Al corregir un movimiento, su categoría sigue disponible aunque esté archivada.
