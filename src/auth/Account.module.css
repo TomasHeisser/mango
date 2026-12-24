@@ -1,0 +1,20 @@
+.account {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+}
+
+.email {
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.button {
+  min-height: var(--size-touch);
+  padding: 0 var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}

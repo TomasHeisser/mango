@@ -1,4 +1,7 @@
 import { Link, Route, Routes } from 'react-router'
+import { Account } from './auth/Account.tsx'
+import { SignIn } from './auth/SignIn.tsx'
+import { type Session, useSession } from './auth/session.ts'
 import { Navigation } from './navigation/Navigation.tsx'
 import { Page } from './navigation/Page.tsx'
 import { UpdateNotice } from './pwa/UpdateNotice.tsx'
@@ -14,10 +17,22 @@ const pages = [
 ]
 
 export function App() {
+  const session = useSession()
+
+  return (
+    <>
+      <UpdateNotice />
+      {/* Mientras se busca la sesión no se muestra nada: tarda un instante. */}
+      {session === null && <SignIn />}
+      {session && <Sections session={session} />}
+    </>
+  )
+}
+
+function Sections({ session }: { session: Session }) {
   return (
     <>
       <Navigation />
-      <UpdateNotice />
       <Routes>
         {pages.map(({ path, title, text }) => (
           <Route
@@ -26,6 +41,7 @@ export function App() {
             element={
               <Page title={title}>
                 <p>{text}</p>
+                {path === '/ajustes' && <Account session={session} />}
               </Page>
             }
           />
