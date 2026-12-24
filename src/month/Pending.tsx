@@ -7,6 +7,7 @@ import { Amount } from '../shared/Amount.tsx'
 import { monthOf, today } from '../shared/dates.ts'
 import fields from '../shared/fields.module.css'
 import { Problem } from '../shared/fields.tsx'
+import { MoneyInput } from '../shared/MoneyInput.tsx'
 import { moneyToText, parseMoney } from '../shared/money.ts'
 import { showNotice, warnRejected } from '../shared/notices.ts'
 import styles from './Pending.module.css'
@@ -156,16 +157,13 @@ function Confirmation({ movement, onConfirm, onSkip, onCancel }: ConfirmationPro
   return (
     <form className={styles.confirmation} onSubmit={submit} noValidate>
       <label htmlFor={id}>{movement.note}: monto real</label>
-      <input
+      <MoneyInput
         id={id}
         className={fields.input}
-        inputMode="decimal"
-        autoComplete="off"
-        // biome-ignore lint/a11y/noAutofocus: aparece al tocar Pagar, para corregir el monto.
         autoFocus
         onFocus={(event) => event.target.select()}
         value={amount}
-        onChange={(event) => setAmount(event.target.value)}
+        onChange={setAmount}
         aria-invalid={Boolean(problem)}
         aria-describedby={`${id}-problem`}
       />

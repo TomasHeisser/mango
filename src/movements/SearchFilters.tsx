@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { CategoryOptions } from '../categories/CategoryOptions.tsx'
 import type { Category } from '../categories/category.ts'
 import fieldStyles from '../shared/fields.module.css'
-import { Field, SelectField } from '../shared/fields.tsx'
+import { Field, MoneyField, SelectField } from '../shared/fields.tsx'
 import { parseMoney } from '../shared/money.ts'
 import styles from './SearchPage.module.css'
 import { type Filters, noFilters, type Period, periods } from './search.ts'
@@ -119,20 +119,16 @@ export function SearchFilters({ categories, filters, onChange }: SearchFiltersPr
             <CategoryOptions categories={categories} />
           </SelectField>
           <div className={fieldStyles.row}>
-            <Field
+            <MoneyField
               label="Monto desde"
-              inputMode="decimal"
-              autoComplete="off"
               value={min}
-              onChange={(event) => set({ min: event.target.value })}
+              onChange={(min) => set({ min })}
               problem={amountProblem(min)}
             />
-            <Field
+            <MoneyField
               label="Monto hasta"
-              inputMode="decimal"
-              autoComplete="off"
               value={max}
-              onChange={(event) => set({ max: event.target.value })}
+              onChange={(max) => set({ max })}
               problem={amountProblem(max)}
             />
           </div>
