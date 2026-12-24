@@ -60,3 +60,16 @@
     margin-bottom: var(--space-4);
   }
 }
+
+.draft {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  max-width: 32rem;
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.startOver {
+  composes: plain from "../shared/buttons.module.css";
+}
