@@ -1,0 +1,139 @@
+/// <reference types="vite/client" />
+// Prueba el guardado de la app contra el emulador y con las reglas reales.
+import { readFileSync } from 'node:fs'
+import { initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing'
+import { disableNetwork, doc, enableNetwork, type Firestore, setDoc } from 'firebase/firestore'
+import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest'
+import { type Category, starterCategories } from '../src/categories/category.ts'
+import { watchCategories } from '../src/categories/store.ts'
+import type { Movement } from '../src/movements/movement.ts'
+import {
+  addMovement,
+  deleteMovement,
+  restoreMovement,
+  type SavedMovement,
+  updateMovement,
+  watchMonth,
+} from '../src/movements/store.ts'
+
+const connection = vi.hoisted(() => ({ db: null as unknown as Firestore }))
+vi.mock('../src/firebase.ts', () => connection)
+
+let env: RulesTestEnvironment
+let movements: SavedMovement[] = []
+let stop = () => {}
+const fail = vi.fn()
+
+const movement: Movement = {
+  kind: 'expense',
+  status: 'confirmed',
+  cents: 1_250_000,
+  date: '2026-12-24',
+  categoryId: 'super',
+  note: 'Pan',
+  method: 'bank',
+}
+
+beforeAll(async () => {
+  env = await initializeTestEnvironment({
+    projectId: 'demo-mango-store',
+    firestore: {
+      host: '127.0.0.1',
+      port: Number(process.env.EMULATOR_PORT),
+      rules: readFileSync(new URL('./firestore.rules', import.meta.url), 'utf8'),
+    },
+  })
+})
+
+beforeEach(async () => {
+  stop()
+  fail.mockClear()
+  await env.clearFirestore()
+  await env.withSecurityRulesDisabled((context) =>
+    setDoc(doc(context.firestore(), 'invites/ana@example.com'), {}),
+  )
+  const claims = { email: 'ana@example.com', email_verified: true }
+  connection.db = env.authenticatedContext('ana', claims).firestore() as unknown as Firestore
+  stop = watchMonth('ana', '2026-12', (next) => (movements = next), fail)
+})
+
+afterAll(() => {
+  stop()
+  return env.cleanup()
+})
+
+const notes = () => movements.map(({ note }) => note)
+
+it('guarda, corrige, borra y recupera un movimiento', async () => {
+  await addMovement('ana', movement)
+  await vi.waitFor(() => expect(movements).toMatchObject([{ ...movement, unsynced: false }]))
+  const saved = movements[0] as SavedMovement
+
+  await updateMovement('ana', saved.id, { cents: 500 })
+  await vi.waitFor(() => expect(movements[0]?.cents).toBe(500))
+
+  await deleteMovement('ana', saved.id)
+  await vi.waitFor(() => expect(movements).toEqual([]))
+
+  await restoreMovement('ana', saved)
+  await vi.waitFor(() => expect(movements).toEqual([saved]))
+})
+
+it('muestra solo el mes pedido, del más nuevo al más viejo', async () => {
+  for (const [date, note] of [
+    ['2026-11-30', 'antes'],
+    ['2026-12-01', 'primero'],
+    ['2026-12-31', 'último'],
+    ['2027-01-01', 'después'],
+  ] as const) {
+    await addMovement('ana', { ...movement, date, note })
+  }
+  await vi.waitFor(() => expect(notes()).toEqual(['último', 'primero']))
+})
+
+it('sin conexión se ve al instante y se sincroniza al volver', async () => {
+  await disableNetwork(connection.db)
+  const sent = addMovement('ana', movement)
+  await vi.waitFor(() => expect(movements).toMatchObject([{ note: 'Pan', unsynced: true }]))
+
+  await enableNetwork(connection.db)
+  await sent
+  await vi.waitFor(() => expect(movements).toMatchObject([{ note: 'Pan', unsynced: false }]))
+})
+
+it('avisa si el servidor rechaza un cambio, y lo quita de la pantalla', async () => {
+  await expect(addMovement('ana', { ...movement, cents: 0 })).rejects.toThrow()
+  await vi.waitFor(() => expect(movements).toEqual([]))
+})
+
+it('crea las categorías iniciales una sola vez y respeta los cambios', async () => {
+  let categories: Category[] = []
+  const watch = () => watchCategories('ana', (next) => (categories = next), fail)
+
+  let stopCategories = watch()
+  await vi.waitFor(() => expect(categories).toHaveLength(starterCategories.length))
+  stopCategories()
+
+  await setDoc(doc(connection.db, 'users/ana/categories/super'), {
+    name: 'Mercado',
+    kind: 'expense',
+    order: 0,
+    archived: false,
+  })
+  categories = []
+  stopCategories = watch()
+  await vi.waitFor(() => expect(categories).toHaveLength(starterCategories.length))
+  expect(categories.find(({ id }) => id === 'super')?.name).toBe('Mercado')
+  stopCategories()
+  expect(fail).not.toHaveBeenCalled()
+})
+
+it('si el servidor rechaza las categorías iniciales, avisa una vez y no insiste', async () => {
+  starterCategories.push({ id: 'rota', name: '', kind: 'expense', order: 99, archived: false })
+  const stopCategories = watchCategories('ana', () => {}, fail)
+  await vi.waitFor(() => expect(fail).toHaveBeenCalled())
+  await new Promise((resolve) => setTimeout(resolve, 500))
+  expect(fail).toHaveBeenCalledOnce()
+  stopCategories()
+  starterCategories.pop()
+})
