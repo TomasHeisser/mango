@@ -1,9 +1,9 @@
-import { IconPencil } from '@tabler/icons-react'
+import { IconChevronRight } from '@tabler/icons-react'
 import { useEffect, useState } from 'react'
 import { Page } from '../navigation/Page.tsx'
 import { showNotice, warnRejected } from '../shared/notices.ts'
 import styles from './CategoriesPage.module.css'
-import { CategoryForm } from './CategoryForm.tsx'
+import { type CategoryAction, CategoryForm } from './CategoryForm.tsx'
 import { type Category, findNameProblem, type Group, groups, kindOf } from './category.ts'
 import {
   addCategory,
@@ -34,9 +34,15 @@ type ManagerProps = { userId: string; categories: Category[] }
 function Manager({ userId, categories }: ManagerProps) {
   /** El id de la que se está cambiando, o `new` si se agrega una. */
   const [editing, setEditing] = useState<string>()
+  const [lastEdited, setLastEdited] = useState<string>()
   // Hasta saber cuáles se usan, a todas se les ofrece archivar, que no pierde nada.
   const [used, setUsed] = useState<Set<string>>()
   const close = () => setEditing(undefined)
+
+  function edit(id: string) {
+    setEditing(id)
+    setLastEdited(id)
+  }
 
   useEffect(() => {
     findUsedCategories(userId).then(setUsed, () => {})
@@ -65,6 +71,7 @@ function Manager({ userId, categories }: ManagerProps) {
     const problem = archived ? undefined : findNameProblem(categories, category)
     if (problem) return showNotice({ text: `${problem}. Cambiale el nombre a una de las dos.` })
     updateCategory(userId, category.id, { archived }).catch(warnRejected)
+    close()
     if (archived) {
       showNotice({
         text: `${category.name} archivada. Su historial sigue igual.`,
@@ -85,6 +92,7 @@ function Manager({ userId, categories }: ManagerProps) {
       return
     }
     deleteCategory(userId, category.id).catch(warnRejected)
+    close()
     showNotice({
       text: `${category.name} borrada`,
       action: {
@@ -92,6 +100,16 @@ function Manager({ userId, categories }: ManagerProps) {
         run: () => restoreCategory(userId, category).catch(warnRejected),
       },
     })
+  }
+
+  /** Sin movimientos ni fijos se puede borrar; si no, se archiva para no perder el historial. */
+  function actionFor(category: Category): CategoryAction {
+    if (category.archived) {
+      return { label: 'Reactivar', run: () => setArchived(category, false) }
+    }
+    return used && !used.has(category.id)
+      ? { label: 'Borrar', run: () => remove(category), isDanger: true }
+      : { label: 'Archivar', run: () => setArchived(category, true) }
   }
 
   const ofGroup = (group: Group) =>
@@ -104,7 +122,7 @@ function Manager({ userId, categories }: ManagerProps) {
       {editing === 'new' ? (
         <CategoryForm categories={categories} onSave={add} onCancel={close} />
       ) : (
-        <button type="button" className={styles.add} onClick={() => setEditing('new')}>
+        <button type="button" className={styles.add} onClick={() => edit('new')}>
           Agregar categoría
         </button>
       )}
@@ -120,38 +138,27 @@ function Manager({ userId, categories }: ManagerProps) {
                     <CategoryForm
                       categories={categories}
                       initial={category}
+                      action={actionFor(category)}
                       onSave={(next) => change(category, next)}
                       onCancel={close}
                     />
                   </li>
                 )
               }
-              const [label, run] = archived
-                ? ['Reactivar', () => setArchived(category, false)]
-                : used && !used.has(id)
-                  ? ['Borrar', () => remove(category)]
-                  : ['Archivar', () => setArchived(category, true)]
               return (
-                <li key={id} className={styles.row}>
-                  <span className={archived ? styles.archived : styles.name}>
-                    {name}
-                    {archived && ' (archivada)'}
-                  </span>
+                <li key={id}>
                   <button
                     type="button"
-                    className={styles.action}
-                    aria-label={`Cambiar ${name}`}
-                    onClick={() => setEditing(id)}
+                    className={styles.row}
+                    // biome-ignore lint/a11y/noAutofocus: al cerrar el formulario, vuelve a donde se estaba.
+                    autoFocus={id === lastEdited}
+                    onClick={() => edit(id)}
                   >
-                    <IconPencil aria-hidden="true" size={20} />
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.action}
-                    aria-label={`${label} ${name}`}
-                    onClick={run}
-                  >
-                    {label}
+                    <span className={archived ? styles.archived : styles.name}>
+                      {name}
+                      {archived && ' (archivada)'}
+                    </span>
+                    <IconChevronRight aria-hidden="true" size={20} />
                   </button>
                 </li>
               )
