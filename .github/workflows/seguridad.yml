@@ -6,7 +6,7 @@ on:
     branches: [main]
   schedule:
     # Todos los lunes: puede aparecer una vulnerabilidad nueva sin que cambie el código.
-    - cron: '23 9 * * 1'
+    - cron: "23 9 * * 1"
 
 permissions: {}
 

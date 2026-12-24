@@ -29,4 +29,4 @@ updates:
     labels: [técnico]
     groups:
       acciones:
-        patterns: ['*']
+        patterns: ["*"]
