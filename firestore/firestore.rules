@@ -82,7 +82,8 @@ service cloud.firestore {
         allow create, update: if isOwner() && isRecurring(request.resource.data);
       }
 
-      // No se borran: se archivan, para que los movimientos anteriores conserven su categoría.
+      // Las reglas no pueden buscar si una categoría se usa: lo comprueba la app antes de borrarla.
+      // Lo peor que puede pasar es que un movimiento propio se vea "Sin categoría".
       match /categories/{id} {
         function isCategory(data) {
           let fields = ['name', 'kind', 'group', 'order', 'archived'];
@@ -95,7 +96,7 @@ service cloud.firestore {
             && data.archived is bool;
         }
 
-        allow read: if isOwner();
+        allow read, delete: if isOwner();
         allow create: if isOwner() && isCategory(request.resource.data);
         allow update: if isOwner() && isCategory(request.resource.data)
           && request.resource.data.kind == resource.data.kind;

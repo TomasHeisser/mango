@@ -167,9 +167,13 @@ describe('categorías', () => {
     await assertSucceeds(updateDoc(saved(), { name: 'Super', order: 3, archived: true }))
   })
 
-  it('no se borran ni pasan de gasto a ingreso, porque cambiaría el historial', async () => {
-    await assertFails(deleteDoc(saved()))
+  it('no pasan de gasto a ingreso, porque cambiaría el historial', async () => {
     await assertFails(updateDoc(saved(), { kind: 'income' }))
+  })
+
+  it('las borra solo su dueño', async () => {
+    await assertFails(deleteDoc(doc(as('beto'), 'users/ana/categories/1')))
+    await assertSucceeds(deleteDoc(saved()))
   })
 
   it.each([

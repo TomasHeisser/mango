@@ -1,4 +1,5 @@
 import type { Kind } from '../movements/movement.ts'
+import { plain } from '../shared/text.ts'
 
 /** Solo ordenan la elección: no intervienen en ningún cálculo. */
 export const groups = [
@@ -24,6 +25,9 @@ export type Category = {
   /** Ya no se ofrece al cargar, pero los movimientos anteriores la conservan. */
   archived: boolean
 }
+
+/** El mismo límite está en firestore.rules. */
+export const MAX_CATEGORY_NAME = 40
 
 const starters: Record<Group, [id: string, name: string][]> = {
   comida: [
@@ -103,7 +107,7 @@ export const starterCategories: Category[] = groups
   .flatMap(([group]) => starters[group].map(([id, name]) => ({ id, name, group })))
   .map((category, order) => ({
     ...category,
-    kind: category.group === 'ingresos' ? 'income' : 'expense',
+    kind: kindOf(category.group),
     order,
     archived: false,
   }))
@@ -127,4 +131,29 @@ export function selectable(categories: Category[], kind: Kind, currentId?: strin
   return categories
     .filter(({ id, kind: ofKind, archived }) => ofKind === kind && (!archived || id === currentId))
     .sort((a, b) => a.order - b.order)
+}
+
+/** El tipo sale del grupo: los ingresos tienen uno solo. */
+export function kindOf(group: Group): Kind {
+  return group === 'ingresos' ? 'income' : 'expense'
+}
+
+/**
+ * Por qué no sirve un nombre, o `undefined` si sirve. Dos activas no pueden llamarse igual: al
+ * cargar no se sabría cuál es cuál.
+ */
+export function findNameProblem(
+  categories: Category[],
+  { id, name, kind }: Pick<Category, 'name' | 'kind'> & { id?: string },
+): string | undefined {
+  if (!name.trim()) return 'Escribí un nombre'
+  if (name.trim().length > MAX_CATEGORY_NAME) return `Usá hasta ${MAX_CATEGORY_NAME} letras`
+  const isTaken = categories.some(
+    (other) =>
+      other.id !== id &&
+      !other.archived &&
+      other.kind === kind &&
+      plain(other.name) === plain(name),
+  )
+  return isTaken ? 'Ya hay una categoría con ese nombre' : undefined
 }

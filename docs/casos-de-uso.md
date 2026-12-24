@@ -69,9 +69,10 @@ En pantallas grandes, una tabla permite cargar varias filas seguidas con el tecl
 
 ### CU-05 Administrar categorías
 - Se empieza con una lista ya armada, dividida en grupos: Comida, Casa, Transporte, Moto, Auto, Personal, Compras, Ocio, Otros e Ingresos.
-- Se pueden crear, renombrar, ordenar y archivar.
+- Se pueden crear, renombrar, cambiar de grupo y archivar. Al renombrar una, cambia también en lo ya cargado.
+- No se ordenan a mano: al cargar, las más usadas aparecen primero.
 - Los grupos son fijos y solo sirven para encontrar la categoría. No intervienen en ningún total.
-- Una categoría con movimientos no se borra: se archiva y conserva su historial.
+- Se borra solo si no tiene movimientos ni fijos, y hace falta conexión para confirmarlo. Si tiene, se archiva y conserva su historial.
 - No puede haber dos categorías activas con el mismo nombre y tipo.
 
 ### CU-33 Buscar y filtrar

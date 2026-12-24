@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { mostUsed, selectable, starterCategories } from './category.ts'
+import { findNameProblem, mostUsed, selectable, starterCategories } from './category.ts'
 
 it('las categorías iniciales no repiten id, ni nombre dentro del mismo tipo', () => {
   const names = starterCategories.map(({ kind, name }) => `${kind} ${name}`)
@@ -34,4 +34,18 @@ it('ofrece solo las activas del tipo elegido, en su orden', () => {
     'b',
   ])
   expect(selectable(categories, 'income').map(({ id }) => id)).toEqual(['sueldo'])
+})
+
+it('no acepta un nombre vacío, largo o que ya usa otra activa del mismo tipo', () => {
+  const problemOf = (name: string, id?: string, categories = starterCategories) =>
+    findNameProblem(categories, { id, name, kind: 'expense' })
+  expect(problemOf('Mascotas')).toBeUndefined()
+  expect(problemOf('  ')).toBe('Escribí un nombre')
+  expect(problemOf('a'.repeat(41))).toBe('Usá hasta 40 letras')
+  expect(problemOf(' verduleria')).toBe('Ya hay una categoría con ese nombre')
+  // La misma, una de ingresos o una archivada no molestan.
+  expect(problemOf('Verdulería', 'verduleria')).toBeUndefined()
+  expect(problemOf('Sueldo')).toBeUndefined()
+  const archived = starterCategories.map((category) => ({ ...category, archived: true }))
+  expect(problemOf('Kiosco', undefined, archived)).toBeUndefined()
 })
