@@ -16,7 +16,7 @@ export function SettingsPage({ session }: { session: Session }) {
     <Page title="Ajustes">
       <nav className={styles.links} aria-label="Ajustes">
         {sections.map(({ to, name, details }) => (
-          <Link key={to} to={to} state={fromHere} className={styles.link}>
+          <Link key={to} to={to} state={fromHere} className={`${styles.link} pressable-row`}>
             <span>
               {name}
               <span className={styles.details}>{details}</span>

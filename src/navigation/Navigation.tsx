@@ -21,18 +21,18 @@ export function Navigation() {
   return (
     <nav className={styles.nav} aria-label="Principal">
       <span className={styles.brand}>Mango</span>
-      <NavLink to="/nuevo" className={styles.add}>
+      <NavLink to="/nuevo" className={`${styles.add} pressable`}>
         <IconPlus aria-hidden="true" />
         <span className={styles.addLabel}>Nuevo movimiento</span>
       </NavLink>
       {sections.map(({ to, label, Icon }) => (
         // Las pantallas internas marcan su sección. Mes es `/`, que si no coincidiría con todas.
-        <NavLink key={to} to={to} end={to === '/'} className={styles.link}>
+        <NavLink key={to} to={to} end={to === '/'} className={`${styles.link} pressable`}>
           <Icon aria-hidden="true" />
           {label}
         </NavLink>
       ))}
-      <NavLink to="/ajustes" className={`${styles.link} ${styles.settings}`}>
+      <NavLink to="/ajustes" className={`${styles.link} ${styles.settings} pressable`}>
         <IconSettings aria-hidden="true" />
         Ajustes
       </NavLink>

@@ -91,6 +91,7 @@
 }
 
 .option:has(:checked) {
+  --pressed: var(--color-accent-soft);
   background: var(--color-accent-soft);
   border-color: var(--color-accent);
   color: var(--color-accent);

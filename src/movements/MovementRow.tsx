@@ -30,7 +30,7 @@ export function MovementRow({
     <Link
       to={`/movimientos/${id}?mes=${monthOf(date)}`}
       state={{ ...fromHere, isResult }}
-      className={styles.row}
+      className={`${styles.row} pressable-row`}
     >
       <span className={styles.name}>{note || category}</span>
       <span className={styles.amount}>

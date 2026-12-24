@@ -23,7 +23,7 @@ export function BackLink({ to }: { to: string }) {
   return (
     <Link
       to={to}
-      className={`${styles.action} ${styles.back}`}
+      className={`${styles.action} ${styles.back} pressable`}
       aria-label="Volver"
       onClick={goBack}
     >

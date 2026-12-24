@@ -22,7 +22,7 @@
   color: var(--color-text-muted);
   font-size: 0.6875rem;
   text-decoration: none;
-  transition: color var(--duration-short);
+  border-radius: var(--radius-control);
 }
 
 .link[aria-current="page"] {
@@ -42,6 +42,7 @@
   border-radius: 50%;
   background: var(--color-accent-fill);
   color: var(--color-on-accent);
+  --pressed: var(--color-accent-fill-pressed);
   text-decoration: none;
 }
 
@@ -95,6 +96,7 @@
 
   .link[aria-current="page"] {
     background: var(--color-accent-soft);
+    --pressed: var(--color-accent-soft);
   }
 
   .add {

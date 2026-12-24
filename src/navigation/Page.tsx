@@ -64,7 +64,7 @@ export function Page({ title, back, children }: PageProps) {
         {!isInSettings && (
           <Link
             to="/ajustes"
-            className={`${styles.action} ${styles.settings}`}
+            className={`${styles.action} ${styles.settings} pressable`}
             aria-label="Abrir ajustes"
           >
             <IconSettings aria-hidden="true" />
