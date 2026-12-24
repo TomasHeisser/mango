@@ -3,7 +3,7 @@ import type { Category } from '../categories/category.ts'
 import { useCategories } from '../categories/useCategories.ts'
 import { useMonth } from '../movements/useMonth.ts'
 import { Page } from '../navigation/Page.tsx'
-import { formatMoney } from '../shared/money.ts'
+import { Amount } from '../shared/Amount.tsx'
 import styles from './MonthPage.module.css'
 import { MonthPicker, useSelectedMonth } from './MonthPicker.tsx'
 import { type Summary, summarize } from './summary.ts'
@@ -42,15 +42,21 @@ function Totals({ summary, categories }: { summary: Summary; categories: Categor
       <dl className={styles.figures}>
         <div className={styles.net}>
           <dt>Neto del mes</dt>
-          <dd>{formatMoney(net)}</dd>
+          <dd>
+            <Amount cents={net} />
+          </dd>
         </div>
         <div>
           <dt>Ingresos</dt>
-          <dd>{formatMoney(income)}</dd>
+          <dd>
+            <Amount cents={income} />
+          </dd>
         </div>
         <div>
           <dt>Gastos</dt>
-          <dd>{formatMoney(expenses)}</dd>
+          <dd>
+            <Amount cents={expenses} />
+          </dd>
         </div>
       </dl>
 
@@ -61,7 +67,9 @@ function Totals({ summary, categories }: { summary: Summary; categories: Categor
             {byCategory.map(({ categoryId, cents }) => (
               <li key={categoryId}>
                 <span>{nameOf(categoryId) ?? 'Sin categoría'}</span>
-                <span>{formatMoney(cents)}</span>
+                <span>
+                  <Amount cents={cents} />
+                </span>
                 <progress value={cents} max={expenses} aria-hidden="true" />
               </li>
             ))}

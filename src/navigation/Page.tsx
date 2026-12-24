@@ -1,6 +1,7 @@
-import { IconSettings } from '@tabler/icons-react'
+import { IconEye, IconEyeOff, IconSettings } from '@tabler/icons-react'
 import { type ReactNode, useEffect } from 'react'
 import { Link } from 'react-router'
+import { toggleHiddenAmounts, useHiddenAmounts } from '../shared/hiddenAmounts.ts'
 import styles from './Page.module.css'
 
 type PageProps = {
@@ -10,6 +11,8 @@ type PageProps = {
 
 /** Estructura común de cada pantalla: título, acceso a Ajustes y contenido. */
 export function Page({ title, children }: PageProps) {
+  const isHidden = useHiddenAmounts()
+
   useEffect(() => {
     document.title = `${title} · Mango`
   }, [title])
@@ -18,7 +21,19 @@ export function Page({ title, children }: PageProps) {
     <main className={styles.main}>
       <header className={styles.header}>
         <h1>{title}</h1>
-        <Link to="/ajustes" className={styles.settings} aria-label="Abrir ajustes">
+        <button
+          type="button"
+          className={styles.action}
+          aria-label={isHidden ? 'Mostrar montos' : 'Ocultar montos'}
+          onClick={toggleHiddenAmounts}
+        >
+          {isHidden ? <IconEyeOff aria-hidden="true" /> : <IconEye aria-hidden="true" />}
+        </button>
+        <Link
+          to="/ajustes"
+          className={`${styles.action} ${styles.settings}`}
+          aria-label="Abrir ajustes"
+        >
           <IconSettings aria-hidden="true" />
         </Link>
       </header>
