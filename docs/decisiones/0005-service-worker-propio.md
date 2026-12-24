@@ -18,5 +18,6 @@ Mango solo necesita guardar sus propios archivos. Los datos sin conexión los re
 
 ## Consecuencias
 - La versión nueva se descarga sola, pero se activa cuando el usuario toca *Actualizar*, para no recargar en medio de una carga.
+- Las dependencias van en un archivo aparte y lo que no cambió se copia de la versión anterior, así una actualización común descarga unos 24 kB en lugar de casi 300. Separar cada pantalla se descartó: todo el código de Mango pesa 19 kB comprimido, y habría más archivos y esperas sin una mejora que se note.
 - El servidor no debe guardar `sw.js` en caché, o las versiones nuevas llegarían tarde. Se configura al publicar.
 - Si algún día hacen falta notificaciones o reglas de caché más complejas, conviene revisar esta decisión.

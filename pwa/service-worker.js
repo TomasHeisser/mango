@@ -7,10 +7,16 @@ const PREFIX = 'mango-'
 const CACHE = PREFIX + VERSION
 
 self.addEventListener('install', (event) => {
-  // "reload" evita guardar una copia vieja que tenga el navegador.
-  const requests = FILES.map((file) => new Request(file, { cache: 'reload' }))
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(requests)))
+  event.waitUntil(caches.open(CACHE).then((cache) => Promise.all(FILES.map((f) => save(cache, f)))))
 })
+
+async function save(cache, file) {
+  // El nombre de estos archivos cambia con su contenido: si ya está, es el mismo y no se descarga.
+  const saved = file.startsWith('/assets/') && (await caches.match(file))
+  if (saved) return cache.put(file, saved)
+  // "reload" evita guardar una copia vieja que tenga el navegador.
+  return cache.add(new Request(file, { cache: 'reload' }))
+}
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
