@@ -1,6 +1,20 @@
-.section {
-  max-width: 32rem;
-  margin: var(--space-6) 0;
+.pending {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+}
+
+.section summary {
+  min-height: var(--size-touch);
+  padding: var(--space-2) var(--space-3);
+  margin: 0 calc(-1 * var(--space-3));
+  border-radius: var(--radius-control);
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.section summary h2 {
+  display: inline;
 }
 
 .list {
@@ -35,6 +49,10 @@
   display: block;
   color: var(--color-text-muted);
   font-size: var(--text-sm);
+}
+
+.late {
+  color: var(--color-danger);
 }
 
 .action {

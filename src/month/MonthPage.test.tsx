@@ -161,16 +161,21 @@ describe('apertura del mes', () => {
     )
   })
 
-  it('muestra los pendientes en el orden de los fijos y no los suma', () => {
-    withData([pay, internet], [pending(internet), pending(pay)])
+  it('muestra primero lo vencido, después el orden de los fijos, y no los suma', () => {
+    const phone = { ...internet, id: 'celular', name: 'Celular', day: 28 }
+    withData(
+      [pay, phone, internet],
+      [pending(internet), { ...pending(phone), date: '2026-12-28' }, pending(pay)],
+    )
     open()
     const items = screen.getAllByRole('listitem').map((item) => item.textContent)
     expect(items.map((item) => item?.replace(/\u00a0/g, ' '))).toEqual([
+      'Internet−$ 19.900 · venció el 15Pagar',
       'Sueldo+$ 19.900Cobrar',
-      'Internet−$ 19.900 · día 15Pagar',
+      'Celular−$ 19.900 · vence el 28Pagar',
     ])
     expect(text()).toContain('Neto del mes$ 0')
-    expect(text()).toContain('Falta cobrar$ 19.900Falta pagar$ 19.900')
+    expect(text()).toContain('Falta cobrar$ 19.900Falta pagar$ 39.800')
     expect(screen.queryByRole('button', { name: /Abrir/ })).toBeNull()
   })
 
@@ -255,7 +260,7 @@ describe('pendientes', () => {
       ],
     )
     open()
-    expect(text()).toContain('ListosInternet−$ 19.900DeshacerSueldoOmitido en este mesDeshacer')
+    expect(text()).toContain('Listos (2)Internet−$ 19.900DeshacerSueldoOmitido en este mesDeshacer')
     await click('Deshacer Internet')
     expect(updateMovement).toHaveBeenCalledExactlyOnceWith('ana', '2026-12-internet', {
       status: 'pending',

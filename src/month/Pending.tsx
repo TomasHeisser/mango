@@ -4,7 +4,7 @@ import { type SavedMovement, updateMovement } from '../movements/store.ts'
 import { confirmationDate, dueDate, type SavedRecurring } from '../recurring/recurring.ts'
 import { updateRecurring } from '../recurring/store.ts'
 import { Amount } from '../shared/Amount.tsx'
-import { monthOf, today } from '../shared/dates.ts'
+import { type Day, monthOf, today } from '../shared/dates.ts'
 import fields from '../shared/fields.module.css'
 import { Problem } from '../shared/fields.tsx'
 import { MoneyInput } from '../shared/MoneyInput.tsx'
@@ -26,7 +26,12 @@ export function Pending({ userId, movements, recurring }: PendingProps) {
     return source ? recurring.indexOf(source) : recurring.length
   }
   const sorted = [...movements].sort((a, b) => position(a) - position(b))
-  const pending = sorted.filter(({ status }) => status === 'pending')
+  // Lo que ya venció va primero, desde lo más atrasado.
+  const lateDate = (movement: SavedMovement) =>
+    sourceOf(movement)?.day && movement.date < today() ? movement.date : '9999'
+  const pending = sorted
+    .filter(({ status }) => status === 'pending')
+    .sort((a, b) => lateDate(a).localeCompare(lateDate(b)))
   const done = sorted.filter(({ status, recurringId }) => status !== 'pending' && recurringId)
 
   function change(movement: SavedMovement, next: Partial<Movement>, text: string) {
@@ -52,8 +57,9 @@ export function Pending({ userId, movements, recurring }: PendingProps) {
     change(movement, { status: 'pending', date }, 'vuelve a pendientes')
   }
 
+  if (pending.length === 0 && done.length === 0) return null
   return (
-    <>
+    <div className={styles.pending}>
       {pending.length > 0 && (
         <section className={styles.section}>
           <h2>Pendientes</h2>
@@ -71,7 +77,7 @@ export function Pending({ userId, movements, recurring }: PendingProps) {
                   <>
                     <Item
                       movement={movement}
-                      detail={sourceOf(movement)?.day && ` · día ${Number(movement.date.slice(8))}`}
+                      due={sourceOf(movement)?.day ? movement.date : undefined}
                     />
                     <Action movement={movement} onClick={() => setEditingId(movement.id)}>
                       {movement.kind === 'expense' ? 'Pagar' : 'Cobrar'}
@@ -84,8 +90,10 @@ export function Pending({ userId, movements, recurring }: PendingProps) {
         </section>
       )}
       {done.length > 0 && (
-        <section className={styles.section}>
-          <h2>Listos</h2>
+        <details className={styles.section}>
+          <summary className="pressable-row">
+            <h2>Listos ({done.length})</h2>
+          </summary>
           <ul className={styles.list}>
             {done.map((movement) => (
               <li key={movement.id}>
@@ -96,13 +104,23 @@ export function Pending({ userId, movements, recurring }: PendingProps) {
               </li>
             ))}
           </ul>
-        </section>
+        </details>
       )}
-    </>
+    </div>
   )
 }
 
-function Item({ movement, detail }: { movement: SavedMovement; detail?: string | 0 | null }) {
+/** Cuándo hay que pagarlo o cobrarlo, contado desde hoy. */
+function dueText({ kind, date }: SavedMovement) {
+  const now = today()
+  const [, month, day] = date.split('-').map(Number)
+  const when = monthOf(date) === monthOf(now) ? `${day}` : `${day}/${month}`
+  if (kind === 'income') return date < now ? `se esperaba el ${when}` : `día ${day}`
+  if (date === now) return 'vence hoy'
+  return date < now ? `venció el ${when}` : `vence el ${day}`
+}
+
+function Item({ movement, due }: { movement: SavedMovement; due?: Day | undefined }) {
   const { kind, status, cents, note } = movement
   return (
     <p className={styles.item}>
@@ -113,7 +131,12 @@ function Item({ movement, detail }: { movement: SavedMovement; detail?: string |
         ) : (
           <Amount cents={cents} sign={kind === 'expense' ? '−' : '+'} />
         )}
-        {detail}
+        {due && ' · '}
+        {due && (
+          <span className={kind === 'expense' && due < today() ? styles.late : undefined}>
+            {dueText(movement)}
+          </span>
+        )}
       </span>
     </p>
   )
@@ -172,8 +195,13 @@ function Confirmation({ movement, onConfirm, onSkip, onCancel }: ConfirmationPro
         <button type="submit" className={styles.confirm}>
           Confirmar
         </button>
-        <button type="button" className={styles.action} onClick={onSkip}>
-          Omitir este mes
+        <button
+          type="button"
+          className={styles.action}
+          aria-label="Omitir este mes"
+          onClick={onSkip}
+        >
+          Omitir
         </button>
         <button type="button" className={styles.action} onClick={onCancel}>
           Cancelar
