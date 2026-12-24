@@ -42,7 +42,7 @@ Tres pasos como máximo, con la opción de saltear los que no son imprescindible
 
 | Elemento | Definición |
 |---|---|
-| **Color** | Neutros y acento mango. En claro, `#B45309` para textos y enlaces; `#FFB020` para rellenos con texto oscuro. En oscuro, `#FFB020` |
+| **Color** | Neutros y acento mango. En claro, `#B45309` para textos y enlaces; `#FFB020` para rellenos con texto oscuro. En oscuro, `#FFB020`. Todos los valores están en `src/styles/tokens.css` |
 | **Tipografía** | La del sistema, con cifras del mismo ancho para que las columnas alineen |
 | **Montos** | Formato argentino: `$ 12.500`. Los centavos se muestran solo si existen |
 | **Modo claro y oscuro** | Sigue al dispositivo |
