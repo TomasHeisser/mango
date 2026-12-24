@@ -27,6 +27,19 @@ export function addMonths(month: Month, count: number): Month {
   return date.toISOString().slice(0, 7)
 }
 
+/** Cuántos meses hay de uno a otro. Es negativo si el segundo es anterior. */
+export function monthsBetween(from: Month, to: Month): number {
+  const count = (month: Month) => Number(month.slice(0, 4)) * 12 + Number(month.slice(5, 7))
+  return count(to) - count(from)
+}
+
+/** Un día de un mes. Si el mes es más corto, da el último: el 31 de febrero es el 28 o el 29. */
+export function dayIn(month: Month, day: number): Day {
+  const last = new Date(`${addMonths(month, 1)}-01T00:00:00Z`)
+  last.setUTCDate(0)
+  return `${month}-${pad(Math.min(day, last.getUTCDate()))}`
+}
+
 const monthName = new Intl.DateTimeFormat('es-AR', {
   month: 'long',
   year: 'numeric',

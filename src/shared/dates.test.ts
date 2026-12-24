@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { addMonths, formatDay, formatMonth, isDay, monthOf, today } from './dates.ts'
+import {
+  addMonths,
+  dayIn,
+  formatDay,
+  formatMonth,
+  isDay,
+  monthOf,
+  monthsBetween,
+  today,
+} from './dates.ts'
 
 describe('today', () => {
   it('usa el día del dispositivo, también cerca de la medianoche', () => {
@@ -18,6 +27,19 @@ describe('isDay', () => {
 })
 
 describe('meses', () => {
+  it('cuenta los que hay entre dos', () => {
+    expect(monthsBetween('2026-11', '2027-02')).toBe(3)
+    expect(monthsBetween('2027-02', '2026-11')).toBe(-3)
+    expect(monthsBetween('2026-12', '2026-12')).toBe(0)
+  })
+
+  it('un día que el mes no tiene pasa a ser el último', () => {
+    expect(dayIn('2027-02', 31)).toBe('2027-02-28')
+    expect(dayIn('2028-02', 30)).toBe('2028-02-29')
+    expect(dayIn('2026-12', 31)).toBe('2026-12-31')
+    expect(dayIn('2026-12', 5)).toBe('2026-12-05')
+  })
+
   it('avanza y retrocede, también al cambiar de año', () => {
     expect(addMonths('2026-12', 1)).toBe('2027-01')
     expect(addMonths('2027-01', -1)).toBe('2026-12')

@@ -23,6 +23,15 @@ import {
   updateMovement,
   watchMonth,
 } from '../src/movements/store.ts'
+import type { Recurring, SavedRecurring } from '../src/recurring/recurring.ts'
+import {
+  addRecurring,
+  deleteRecurring,
+  restoreRecurring,
+  swapRecurring,
+  updateRecurring,
+  watchRecurring,
+} from '../src/recurring/store.ts'
 import { isSynced } from '../src/shared/sync.ts'
 
 const connection = vi.hoisted(() => ({ db: null as unknown as Firestore }))
@@ -183,4 +192,40 @@ it('si el servidor rechaza las categorías iniciales, avisa una vez y no insiste
   expect(fail).toHaveBeenCalledOnce()
   stopCategories()
   starterCategories.pop()
+})
+
+it('guarda los fijos, los ordena, los pausa y los recupera', async () => {
+  let saved: SavedRecurring[] = []
+  const stopRecurring = watchRecurring('ana', (next) => (saved = next), fail)
+  const names = () => saved.map(({ name }) => name)
+  const recurring: Recurring = {
+    name: 'Internet',
+    kind: 'expense',
+    categoryId: 'internet',
+    cents: 100_000,
+    method: 'bank',
+    every: 1,
+    start: '2026-12',
+    end: null,
+    day: 15,
+    order: 0,
+    paused: false,
+  }
+  await addRecurring('ana', recurring)
+  await addRecurring('ana', { ...recurring, name: 'Luz', order: 1 })
+  await vi.waitFor(() => expect(names()).toEqual(['Internet', 'Luz']))
+
+  const [internet, light] = saved as [SavedRecurring, SavedRecurring]
+  await swapRecurring('ana', light, internet)
+  await vi.waitFor(() => expect(names()).toEqual(['Luz', 'Internet']))
+
+  await updateRecurring('ana', light.id, { paused: true })
+  await vi.waitFor(() => expect(saved[0]?.paused).toBe(true))
+
+  await deleteRecurring('ana', internet.id)
+  await vi.waitFor(() => expect(names()).toEqual(['Luz']))
+  await restoreRecurring('ana', internet)
+  await vi.waitFor(() => expect(saved).toContainEqual(internet))
+  expect(fail).not.toHaveBeenCalled()
+  stopRecurring()
 })

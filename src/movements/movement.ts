@@ -1,7 +1,8 @@
 import { type Day, isDay } from '../shared/dates.ts'
 
 export type Kind = 'expense' | 'income'
-export type Status = 'confirmed' | 'pending'
+/** `skipped` es un fijo que se omitió ese mes: se guarda para no volver a crearlo. */
+export type Status = 'confirmed' | 'pending' | 'skipped'
 /** Solo recuerda cómo se pagó: no interviene en ningún cálculo. */
 export type Method = 'bank' | 'cash'
 
@@ -15,6 +16,8 @@ export type Movement = {
   categoryId: string
   note: string
   method: Method
+  /** El fijo del que salió, si salió de uno. */
+  recurringId?: string
 }
 
 /** Los mismos límites están en firestore.rules: si cambia uno, cambia el otro. */

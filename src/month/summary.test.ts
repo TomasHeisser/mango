@@ -31,9 +31,8 @@ it('suma ingresos, gastos y neto, y ordena las categorías de mayor a menor', ()
   })
 })
 
-it('no cuenta los pendientes', () => {
-  const pending = { status: 'pending' } as const
-  expect(summarize([movement(pending), movement({ ...pending, kind: 'income' })])).toEqual({
+it.each(['pending', 'skipped'] as const)('no cuenta los que están en "%s"', (status) => {
+  expect(summarize([movement({ status }), movement({ status, kind: 'income' })])).toEqual({
     income: 0,
     expenses: 0,
     net: 0,

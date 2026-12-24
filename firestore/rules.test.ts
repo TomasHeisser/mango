@@ -121,6 +121,7 @@ describe('movimientos', () => {
     { cents: 10_000_000_000_000 },
     { note: '' },
     { note: 'ñ'.repeat(200) },
+    { status: 'skipped', recurringId: 'internet' },
   ])('acepta %j', (change) => assertSucceeds(save(change)))
 
   it.each([
@@ -138,6 +139,8 @@ describe('movimientos', () => {
     { kind: 'otro' },
     { status: 'otro' },
     { method: 'otro' },
+    { recurringId: '' },
+    { recurringId: 5 },
     { createdAt: '2026-12-24' },
     { extra: true },
   ])('rechaza %j', (change) => assertFails(save(change)))
@@ -182,6 +185,50 @@ describe('categorías', () => {
 
   it('otra persona no las ve', async () => {
     await assertFails(getDocs(collection(as('beto'), 'users/ana/categories')))
+  })
+})
+
+describe('fijos', () => {
+  const recurring = {
+    name: 'Internet',
+    kind: 'expense',
+    categoryId: 'internet',
+    cents: 100_000,
+    method: 'bank',
+    every: 1,
+    start: '2026-12',
+    end: null,
+    day: null,
+    order: 0,
+    paused: false,
+  }
+  const saved = (uid = 'ana') => doc(as(uid), 'users/ana/recurring/1')
+
+  it('se crean, se cambian y se borran', async () => {
+    await assertSucceeds(setDoc(saved(), recurring))
+    await assertSucceeds(updateDoc(saved(), { day: 31, end: '2026-12', every: 12, paused: true }))
+    await assertSucceeds(deleteDoc(saved()))
+  })
+
+  it.each([
+    { name: '' },
+    { name: 'a'.repeat(41) },
+    { cents: 0 },
+    { every: 4 },
+    { start: '2026-13' },
+    { end: '2026-11' },
+    { end: '' },
+    { day: 0 },
+    { day: 32 },
+    { day: 1.5 },
+    { categoryId: '' },
+    { paused: 'no' },
+    { extra: true },
+  ])('rechaza %j', (change) => assertFails(setDoc(saved(), { ...recurring, ...change })))
+
+  it('otra persona no los ve ni los cambia', async () => {
+    await assertFails(getDoc(saved('beto')))
+    await assertFails(setDoc(saved('beto'), recurring))
   })
 })
 
