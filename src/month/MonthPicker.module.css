@@ -1,0 +1,14 @@
+.picker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 32rem;
+  margin-bottom: var(--space-4);
+}
+
+.arrow {
+  display: grid;
+  place-items: center;
+  width: var(--size-touch);
+  height: var(--size-touch);
+}
