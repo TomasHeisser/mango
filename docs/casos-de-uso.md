@@ -64,6 +64,7 @@ En pantallas grandes, una tabla permite cargar varias filas seguidas con el tecl
 ### CU-04 Usar la app sin conexión
 - Todo lo ya sincronizado se puede consultar, y se puede cargar, editar y borrar.
 - La app muestra si hay cambios sin sincronizar. Se envían cuando está abierta y hay conexión.
+- Al salir de la cuenta se borran los datos del dispositivo. Si hay cambios sin sincronizar, avisa antes que se van a perder.
 - Si el mismo movimiento se editó en dos dispositivos, queda la última edición que llega al servidor.
 
 ### CU-05 Administrar categorías

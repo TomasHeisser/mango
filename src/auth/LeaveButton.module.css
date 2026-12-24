@@ -1,0 +1,14 @@
+.question {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  max-width: 28rem;
+}
+
+.question p {
+  flex-basis: 100%;
+}
+
+.question .lose {
+  color: var(--color-danger);
+}

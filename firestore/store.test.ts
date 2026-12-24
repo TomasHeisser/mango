@@ -16,6 +16,7 @@ import {
   updateMovement,
   watchMonth,
 } from '../src/movements/store.ts'
+import { isSynced } from '../src/shared/sync.ts'
 
 const connection = vi.hoisted(() => ({ db: null as unknown as Firestore }))
 vi.mock('../src/firebase.ts', () => connection)
@@ -106,13 +107,17 @@ it('cuenta los usos de cada categoría desde un día, también sin conexión', a
 })
 
 it('sin conexión se ve al instante y se sincroniza al volver', async () => {
+  expect(await isSynced()).toBe(true)
   await disableNetwork(connection.db)
+  expect(await isSynced()).toBe(true)
   const sent = addMovement('ana', movement)
   await vi.waitFor(() => expect(movements).toMatchObject([{ note: 'Pan', unsynced: true }]))
+  expect(await isSynced()).toBe(false)
 
   await enableNetwork(connection.db)
   await sent
   await vi.waitFor(() => expect(movements).toMatchObject([{ note: 'Pan', unsynced: false }]))
+  expect(await isSynced()).toBe(true)
 })
 
 it('avisa si el servidor rechaza un cambio, y lo quita de la pantalla', async () => {
