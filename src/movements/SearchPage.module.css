@@ -1,0 +1,70 @@
+.page,
+.filters,
+.advanced {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 32rem;
+}
+
+.advanced {
+  padding-top: var(--space-3);
+}
+
+.advanced > div > * {
+  flex: 1 1 9rem;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.chip {
+  min-height: var(--size-touch);
+  padding: 0 var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.chip[aria-pressed="true"] {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  font-weight: var(--weight-medium);
+}
+
+.clear,
+.more {
+  min-height: var(--size-touch);
+  padding: 0 var(--space-2);
+  background: none;
+  border: 0;
+  color: var(--color-accent);
+  cursor: pointer;
+}
+
+.summary {
+  min-height: var(--size-touch);
+  color: var(--color-accent);
+  line-height: var(--size-touch);
+  cursor: pointer;
+}
+
+.totals p {
+  margin: 0;
+  font-weight: var(--weight-medium);
+}
+
+.totals .muted {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+}
+
+.late {
+  composes: late from "./MonthStatus.module.css";
+}
