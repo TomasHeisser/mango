@@ -20,7 +20,7 @@ Los issues de cada etapa se crean al empezarla, para aprovechar lo aprendido en 
 2. **Rama** desde `main`, con tipo, número de issue y tema: `feat/12-validar-movimiento`.
 3. **Commits** chicos.
 4. **Pull request:** explica qué cambia, por qué se hizo así y cómo probarlo.
-5. **Verificaciones automáticas:** formato, tipos, pruebas y build.
+5. **Verificaciones automáticas:** formato, tipos, pruebas y build. Un aviso indica si se superan las 400 líneas, sin bloquear la integración.
 6. **Prueba:** los cambios visibles incluyen un enlace a una versión con datos ficticios. Los técnicos, un resumen corto de qué mirar.
 7. **Aprobación:** el dueño del proyecto aprueba todos los pull requests.
 8. **Integración** con *squash*: cada pull request queda como un solo commit en `main`, y la rama se borra.

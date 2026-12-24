@@ -1,0 +1,65 @@
+name: Verificar
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Sin permisos por defecto: cada trabajo pide solo los que necesita.
+permissions: {}
+
+# Si llega un cambio nuevo a la misma rama, cancela la verificación anterior.
+concurrency:
+  group: verificar-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  codigo:
+    name: Código
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      # Las acciones se fijan por commit: una etiqueta se puede mover, un commit no.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Instalar dependencias
+        # Sin scripts de instalación, para que una dependencia no pueda ejecutar código acá.
+        run: npm ci --ignore-scripts
+      - name: Formato y reglas
+        run: npm run lint
+      - name: Pruebas
+        if: ${{ !cancelled() }}
+        run: npm test
+      - name: Tipos y build
+        if: ${{ !cancelled() }}
+        run: npm run build
+
+  tamano:
+    name: Tamaño
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    steps:
+      - name: Contar líneas, sin archivos generados
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          MAXIMO: 400
+        run: |
+          lineas=$(gh api --paginate "repos/$REPO/pulls/$PR/files" \
+            --jq '.[] | select(.filename != "package-lock.json") | .changes' \
+            | awk '{ total += $1 } END { print total + 0 }')
+          echo "Este pull request cambia **$lineas** líneas (máximo sugerido: $MAXIMO)." >> "$GITHUB_STEP_SUMMARY"
+          if [ "$lineas" -gt "$MAXIMO" ]; then
+            echo "::warning title=Pull request grande::Cambia $lineas líneas y el máximo es $MAXIMO. Dividilo o justificá la excepción en la descripción."
+          fi
