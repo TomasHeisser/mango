@@ -86,6 +86,8 @@
   margin: 0;
   opacity: 0;
   cursor: pointer;
+  /* Al recibir el foco, su título y su error quedan a la vista. */
+  scroll-margin-block: 7rem 10rem;
 }
 
 .option:has(:checked) {
@@ -107,6 +109,8 @@
 }
 
 .problem {
+  /* Entre botones, ocupa su propia línea. */
+  flex-basis: 100%;
   color: var(--color-danger);
   font-size: var(--text-sm);
 }

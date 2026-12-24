@@ -110,6 +110,7 @@ type OptionsProps<Value extends string> = {
   onChange: (value: Value) => void
   /** Para que varios grupos de botones funcionen como una sola elección. */
   name?: string
+  problem?: string
 }
 
 /** Botones donde se elige uno solo. Son radios, así funcionan con las flechas del teclado. */
@@ -119,12 +120,15 @@ export function Options<Value extends string>({
   value,
   onChange,
   name: sharedName,
+  problem,
 }: OptionsProps<Value>) {
   const ownName = useId()
   const name = sharedName ?? ownName
   return (
-    <fieldset className={styles.options}>
+    <fieldset className={styles.options} aria-describedby={`${ownName}-problem`}>
       <legend className={styles.label}>{legend}</legend>
+      {/* Antes de los botones: después de una lista larga quedaría fuera de la vista. */}
+      <Problem id={`${ownName}-problem`}>{problem}</Problem>
       {options.map(([option, label]) => (
         <label key={option} className={styles.option}>
           <input
@@ -139,6 +143,14 @@ export function Options<Value extends string>({
       ))}
     </fieldset>
   )
+}
+
+/**
+ * Lleva al primer dato que falta corregir. Se llama después de mostrar los problemas.
+ * En los botones, el foco va al primero: ahí funcionan las flechas del teclado.
+ */
+export function focusFirstProblem(form: HTMLFormElement) {
+  form.querySelector<HTMLElement>('[aria-invalid="true"], [data-invalid="true"] input')?.focus()
 }
 
 export function Problem({ id, children }: { id?: string; children: ReactNode }) {

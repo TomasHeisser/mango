@@ -100,6 +100,15 @@ it('explica qué falta y no guarda', async () => {
   expect(addMovement).not.toHaveBeenCalled()
 })
 
+it('si solo falta la categoría, lo dice junto al título y lleva ahí', async () => {
+  await userEvent.keyboard('12.500')
+  await save()
+  const group = screen.getByRole('group', { name: 'Categoría' })
+  // Antes de los botones, así no queda debajo de toda la lista.
+  expect(group.textContent).toMatch(/^CategoríaElegí una categoría/)
+  expect(group.contains(document.activeElement)).toBe(true)
+})
+
 it('avisa si el servidor lo rechaza, y el aviso no desaparece solo', async () => {
   vi.mocked(addMovement).mockRejectedValueOnce(new Error('permission-denied'))
   await userEvent.keyboard('100')

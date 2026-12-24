@@ -1,10 +1,11 @@
 import { type FormEvent, useId, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { CategoryPicker } from '../categories/CategoryPicker.tsx'
 import type { Category } from '../categories/category.ts'
 import { type Kind, kindOptions, type Method, methodOptions } from '../movements/movement.ts'
 import { addMonths, formatMonth, type Month, monthOf, today } from '../shared/dates.ts'
 import styles from '../shared/fields.module.css'
-import { AmountField, Field, Options, SelectField } from '../shared/fields.tsx'
+import { AmountField, Field, focusFirstProblem, Options, SelectField } from '../shared/fields.tsx'
 import { moneyToText, parseMoney } from '../shared/money.ts'
 import {
   type Frequency,
@@ -68,18 +69,17 @@ export function RecurringForm({ categories, initial, order, onSave }: RecurringF
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setWasSubmitted(true)
+    const form = event.currentTarget
+    flushSync(() => setWasSubmitted(true))
     const found = findRecurringProblems({ ...recurring, cents })
     if (cents !== null && Object.keys(found).length === 0) onSave({ ...recurring, cents })
-    else if (found.name) document.getElementById(`${id}-name`)?.focus()
-    else if (found.cents) document.getElementById(`${id}-amount`)?.focus()
+    else focusFirstProblem(form)
   }
 
   return (
     <form className={styles.form} onSubmit={submit} noValidate>
       <Options legend="Tipo" options={kindOptions} value={kind} onChange={changeKind} />
       <Field
-        id={`${id}-name`}
         label="Nombre"
         autoComplete="off"
         maxLength={MAX_NAME}

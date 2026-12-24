@@ -1,9 +1,10 @@
 import { type FormEvent, useId, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { CategoryPicker } from '../categories/CategoryPicker.tsx'
 import type { Category } from '../categories/category.ts'
 import { type Day, monthOf } from '../shared/dates.ts'
 import styles from '../shared/fields.module.css'
-import { AmountField, Field, Options } from '../shared/fields.tsx'
+import { AmountField, Field, focusFirstProblem, Options } from '../shared/fields.tsx'
 import { moneyToText, parseMoney } from '../shared/money.ts'
 import {
   findProblems,
@@ -62,10 +63,12 @@ export function MovementForm({
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setWasSubmitted(true)
+    const form = event.currentTarget
+    // Los problemas tienen que estar en la pantalla para poder ir al primero.
+    flushSync(() => setWasSubmitted(true))
     const found = findProblems({ ...movement, cents }, recurringMonth)
     if (cents !== null && Object.keys(found).length === 0) onSave({ ...movement, cents })
-    else if (found.cents) document.getElementById(`${id}-amount`)?.focus()
+    else focusFirstProblem(form)
   }
 
   return (
