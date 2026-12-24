@@ -18,6 +18,8 @@ npm run dev
 | `npm run lint` | Revisa formato y reglas de código |
 | `npm run lint:fix` | Corrige lo que se puede corregir solo |
 | `npm run typecheck` | Revisa los tipos |
+| `npm test` | Ejecuta las pruebas |
+| `npm run test:watch` | Las repite al guardar un archivo |
 | `npm run build` | Genera la versión para publicar en `dist/` |
 | `npm run preview` | Muestra la versión generada |
 
