@@ -104,13 +104,17 @@ Cada fijo tiene nombre, tipo, categoría, monto inicial, medio, frecuencia y mes
 - Se pueden pausar o dar de baja sin perder los movimientos anteriores.
 
 ### CU-06 Abrir un mes
+- Lo abro con un botón, que antes muestra qué se va a agregar.
 - Al abrirlo se crean como pendientes los fijos (CU-32) y las cuotas que correspondan a ese mes, en el orden definido.
 - El monto sugerido es el último confirmado de ese fijo.
+- Si después agrego un fijo que corresponde a ese mes, ofrece sumarlo.
 - Se puede abrir el mes siguiente sin haber cerrado el actual, por ejemplo para pagar o cobrar algo el día 31.
 - Mientras el mes anterior siga abierto, el nuevo muestra su saldo inicial como **provisorio**. Sus movimientos no alteran los totales ni la diferencia del mes anterior.
 
 ### CU-07 Confirmar un pendiente
-Ajusto el monto si cambió y confirmo. Recién ahí suma. También puedo omitirlo solo por ese mes.
+Ajusto el monto si cambió y confirmo. Recién ahí suma. También puedo omitirlo solo por ese mes, y las dos cosas se pueden deshacer.
+
+- Se guarda con la fecha de hoy. Si hoy es de otro mes, conserva la suya: lo de enero que pago el 31 de diciembre queda en enero.
 
 ### CU-28 Ver lo que falta pagar y cobrar
 Desde que se abre el mes, aunque esté todo pendiente, se ve:
@@ -121,7 +125,7 @@ Desde que se abre el mes, aunque esté todo pendiente, se ve:
 | **Falta cobrar** | Suma de los ingresos pendientes |
 | **Estimado a fin de mes** | Esperado + falta cobrar − falta pagar |
 
-Se actualiza con cada confirmación. Es una estimación: no incluye los gastos del día a día que todavía no ocurrieron.
+Se actualiza con cada confirmación. Hasta que exista el cierre (CU-09), el estimado parte del neto del mes. Es una estimación: no incluye los gastos del día a día que todavía no ocurrieron.
 
 ### CU-08 Hacer el control
 Cargo cuánto hay en efectivo y en banco. La app suma el neto de las personas y muestra la diferencia. Se puede hacer en cualquier momento, sin cerrar el mes.

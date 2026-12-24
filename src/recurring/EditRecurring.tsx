@@ -3,6 +3,7 @@ import { useCategories } from '../categories/useCategories.ts'
 import styles from '../movements/EditMovement.module.css'
 import { Page } from '../navigation/Page.tsx'
 import { showNotice, warnRejected } from '../shared/notices.ts'
+import { offerToUpdatePending } from './offerToUpdatePending.ts'
 import { RecurringForm } from './RecurringForm.tsx'
 import type { Recurring, SavedRecurring } from './recurring.ts'
 import { addRecurring, deleteRecurring, restoreRecurring, updateRecurring } from './store.ts'
@@ -21,6 +22,8 @@ export function EditRecurring({ userId }: { userId: string }) {
     const saving = id ? updateRecurring(userId, id, next) : addRecurring(userId, next)
     saving.catch(warnRejected)
     showNotice({ text: 'Fijo guardado' })
+    // Si no se pudo averiguar, el fijo ya quedó guardado y el pendiente se puede ajustar a mano.
+    if (id) offerToUpdatePending(userId, { ...next, id }).catch(() => {})
     navigate(LIST)
   }
 

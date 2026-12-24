@@ -2,8 +2,10 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDocs,
   getDocsFromCache,
   onSnapshot,
+  type QueryDocumentSnapshot,
   query,
   serverTimestamp,
   setDoc,
@@ -86,6 +88,29 @@ export async function countUses(userId: string, since: Day): Promise<Map<string,
   return uses
 }
 
+/** Los pendientes de un fijo, en cualquier mes. */
+export async function findPending(userId: string, recurringId: string): Promise<SavedMovement[]> {
+  const { docs } = await getDocs(
+    query(
+      movementsOf(userId),
+      where('recurringId', '==', recurringId),
+      where('status', '==', 'pending'),
+    ),
+  )
+  return docs.map(toSaved)
+}
+
+function toSaved(saved: QueryDocumentSnapshot): SavedMovement {
+  // Hasta que responde el servidor, la fecha de carga es la del dispositivo.
+  const data = saved.data({ serverTimestamps: 'estimate' })
+  return {
+    ...data,
+    id: saved.id,
+    createdAt: (data.createdAt as Timestamp).toMillis(),
+    unsynced: saved.metadata.hasPendingWrites,
+  } as SavedMovement
+}
+
 /** Sigue en vivo los movimientos de un mes, del más nuevo al más viejo. */
 export function watchMonth(
   userId: string,
@@ -102,17 +127,7 @@ export function watchMonth(
     ),
     { includeMetadataChanges: true },
     ({ docs, metadata }) => {
-      const movements = docs.map((saved) => {
-        // Hasta que responde el servidor, la fecha de carga es la del dispositivo.
-        const data = saved.data({ serverTimestamps: 'estimate' })
-        return {
-          ...data,
-          id: saved.id,
-          createdAt: (data.createdAt as Timestamp).toMillis(),
-          unsynced: saved.metadata.hasPendingWrites,
-        } as SavedMovement
-      })
-      onChange(movements.sort(newestFirst), !metadata.fromCache)
+      onChange(docs.map(toSaved).sort(newestFirst), !metadata.fromCache)
     },
     onError,
   )

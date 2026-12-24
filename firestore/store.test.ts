@@ -19,6 +19,7 @@ import {
   addMovements,
   countUses,
   deleteMovement,
+  findPending,
   restoreMovement,
   type SavedMovement,
   updateMovement,
@@ -116,6 +117,21 @@ it('agrega varios juntos y nunca pisa uno que ya estaba', async () => {
   )
   await expect(again).rejects.toThrow()
   await vi.waitFor(() => expect(movements).toMatchObject([{ status: 'confirmed', cents: 700 }]))
+})
+
+it('encuentra los pendientes de un fijo en cualquier mes', async () => {
+  const pending: Movement = { ...movement, status: 'pending', recurringId: 'luz' }
+  await addMovements(
+    'ana',
+    new Map([
+      ['2026-12-luz', pending],
+      ['2027-01-luz', { ...pending, date: '2027-01-10' }],
+      ['2026-11-luz', { ...pending, date: '2026-11-10', status: 'confirmed' }],
+      ['2026-12-gas', { ...pending, recurringId: 'gas' }],
+    ]),
+  )
+  const found = await findPending('ana', 'luz')
+  expect(found.map(({ id }) => id)).toEqual(['2026-12-luz', '2027-01-luz'])
 })
 
 it('muestra solo el mes pedido, del más nuevo al más viejo', async () => {
