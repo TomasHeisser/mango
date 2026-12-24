@@ -1,6 +1,6 @@
 import type { Access } from './access.ts'
+import { LeaveButton } from './LeaveButton.tsx'
 import styles from './SignIn.module.css'
-import { leave } from './session.ts'
 
 type Reason = Exclude<Access, 'checking' | 'invited'>
 
@@ -32,9 +32,7 @@ export function NoAccess({ reason, email }: { reason: Reason; email: string }) {
           Reintentar
         </button>
       )}
-      <button type="button" className={styles.secondary} onClick={leave}>
-        Salir
-      </button>
+      <LeaveButton className={styles.secondary} />
     </main>
   )
 }

@@ -13,6 +13,7 @@ vi.mock('./auth/session.ts', () => ({
   leave: vi.fn(),
 }))
 
+vi.mock('./shared/sync.ts', () => ({ isSynced: () => Promise.resolve(true) }))
 vi.mock('./auth/access.ts', () => ({ useAccess: vi.fn(() => 'invited') }))
 vi.mock('./categories/store.ts', () => ({ watchCategories: () => () => {} }))
 vi.mock('./movements/store.ts', () => ({
