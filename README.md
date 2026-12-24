@@ -15,6 +15,8 @@ npm run dev
 | Comando | Qué hace |
 |---|---|
 | `npm run dev` | Abre la app en modo desarrollo |
+| `npm run lint` | Revisa formato y reglas de código |
+| `npm run lint:fix` | Corrige lo que se puede corregir solo |
 | `npm run typecheck` | Revisa los tipos |
 | `npm run build` | Genera la versión para publicar en `dist/` |
 | `npm run preview` | Muestra la versión generada |
