@@ -6,6 +6,15 @@ import { serviceWorker } from './pwa/plugin.ts'
 
 export default defineConfig(({ mode }) => ({
   plugins: [react(), serviceWorker()],
+  build: {
+    rolldownOptions: {
+      output: {
+        // Las dependencias pesan mucho más que Mango y cambian poco: en un archivo aparte, una
+        // versión nueva no obliga a descargarlas otra vez.
+        codeSplitting: { groups: [{ name: 'dependencias', test: /node_modules/ }] },
+      },
+    },
+  },
   // Los mismos encabezados que en el sitio publicado, para detectar antes lo que bloquean.
   preview: {
     headers: securityHeaders(loadEnv(mode, process.cwd()).VITE_FIREBASE_AUTH_DOMAIN ?? ''),

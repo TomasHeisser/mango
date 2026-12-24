@@ -19,7 +19,9 @@ Estilo minimalista, cercano a iOS: mucho aire, números protagonistas y un solo 
 | **Análisis** | ¿Cómo cambió con el tiempo? | CU-22 a 24, 37, 38 |
 
 - **iPhone:** barra inferior con las cuatro secciones y el botón **+** al centro, al alcance del pulgar.
-- **Mac y Windows:** menú lateral, tabla editable y atajos de teclado.
+- **iPhone horizontal:** también barra inferior, porque el menú lateral necesita alto.
+- **Mac y Windows:** menú lateral, tabla editable y atajos de teclado. En Mes, los pendientes van en una segunda columna.
+- **Pantallas internas:** tienen Volver arriba a la izquierda, que regresa a donde se estaba, y el menú marca su sección.
 - **Mes** incluye una tarjeta con las cuotas, las deudas largas y los dólares ahorrados (CU-16, 17, 19 y 20). Al tocarla se abre el detalle.
 - **Ajustes** reúne fijos, categorías, etiquetas, datos y cuenta. Invitados aparece solo para quien administra.
 - **Análisis** se divide en tres vistas: Meses, Evolución y Año.
@@ -29,6 +31,8 @@ Se abre con el teclado numérico listo. Después del monto hay dos caminos, y lo
 
 - **Tocar una categoría** entre las más usadas.
 - **Escribir la descripción**, y la categoría sugerida aparece primera y resaltada.
+
+El monto muestra los puntos de miles mientras se escribe, para que un cero de más salte a la vista. Lo escrito se conserva si se pasa a otra pantalla. Si falta algo, el error aparece junto a ese dato y la pantalla va hasta ahí.
 
 Fecha y medio quedan a la vista con sus valores por defecto. Dividir, etiquetas y cuotas están detrás de *Más opciones*, para no frenar la carga habitual.
 
@@ -55,7 +59,8 @@ Tres pasos como máximo, con la opción de saltear los que no son imprescindible
 - Contraste mínimo de 4,5:1 en textos y de 3:1 en el borde de los campos.
 - Zonas táctiles de al menos 44 × 44.
 - Ningún dato depende solo del color: gastos e ingresos llevan signo y texto.
-- Todo se puede usar con teclado y lector de pantalla, y con el texto agrandado.
+- Todo se puede usar con teclado y lector de pantalla, y con el texto agrandado al 200 %.
+- Al cambiar de pantalla, el foco va al título para que un lector anuncie dónde se está.
 
 ## Estados
 Cada pantalla se diseña con sus cinco estados: con datos, vacía, cargando, sin conexión y con error. Los errores dicen qué pasó y cómo seguir.
