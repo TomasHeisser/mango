@@ -1,0 +1,32 @@
+# Una vez por mes propone actualizaciones agrupadas. Las de seguridad llegan
+# apenas se publican, sin esperar a esa fecha.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    # Espera unos días antes de adoptar una versión nueva, por si resulta maliciosa o fallada.
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 1
+    commit-message:
+      prefix: chore
+    labels: [técnico]
+    groups:
+      dependencias:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 1
+    commit-message:
+      prefix: ci
+    labels: [técnico]
+    groups:
+      acciones:
+        patterns: ["*"]
