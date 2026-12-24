@@ -3,8 +3,8 @@ import type { Category } from '../categories/category.ts'
 import { useCategories } from '../categories/useCategories.ts'
 import { MonthPicker, useSelectedMonth } from '../month/MonthPicker.tsx'
 import { Page } from '../navigation/Page.tsx'
+import { Amount } from '../shared/Amount.tsx'
 import { type Day, formatDay, monthOf } from '../shared/dates.ts'
-import { formatMoney } from '../shared/money.ts'
 import styles from './MovementsPage.module.css'
 import type { SavedMovement } from './store.ts'
 import { useMonth } from './useMonth.ts'
@@ -81,8 +81,7 @@ function Row({
     <Link to={`/movimientos/${id}?mes=${monthOf(date)}`} className={styles.row}>
       <span className={styles.name}>{note || category}</span>
       <span className={styles.amount}>
-        {kind === 'expense' ? '−' : '+'}
-        {formatMoney(cents)}
+        <Amount cents={cents} sign={kind === 'expense' ? '−' : '+'} />
       </span>
       {details.length > 0 && <span className={styles.details}>{details.join(' · ')}</span>}
     </Link>

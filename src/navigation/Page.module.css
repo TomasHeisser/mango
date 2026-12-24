@@ -8,17 +8,24 @@
 .header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   min-height: var(--size-touch);
   margin-bottom: var(--space-4);
 }
 
-.settings {
+.header h1 {
+  flex: 1;
+}
+
+.action {
   display: grid;
   place-items: center;
   width: var(--size-touch);
   height: var(--size-touch);
+  padding: 0;
+  background: none;
+  border: 0;
   color: var(--color-text-muted);
+  cursor: pointer;
 }
 
 @media (width >= 48rem) {
@@ -27,7 +34,7 @@
     padding: var(--space-6) var(--space-8);
   }
 
-  .settings {
+  .settings.action {
     display: none;
   }
 }
