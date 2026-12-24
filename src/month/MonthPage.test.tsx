@@ -170,6 +170,7 @@ describe('apertura del mes', () => {
       'Internet−$ 19.900 · día 15Pagar',
     ])
     expect(text()).toContain('Neto del mes$ 0')
+    expect(text()).toContain('Falta cobrar$ 19.900Falta pagar$ 19.900')
     expect(screen.queryByRole('button', { name: /Abrir/ })).toBeNull()
   })
 
@@ -222,6 +223,16 @@ describe('pendientes', () => {
     await click('Confirmar')
     expect(screen.getByRole('alert').textContent).toContain('Escribí un monto')
     expect(updateMovement).not.toHaveBeenCalled()
+  })
+
+  it('el estimado incluye lo que falta, y desaparece cuando no queda nada', () => {
+    withData([internet], [{ ...lunch, kind: 'income', cents: 5_000_000 }, pending(internet)])
+    open()
+    expect(text()).toContain('Neto del mes$ 50.000Estimado a fin de mes$ 30.100')
+    cleanup()
+    withData([internet], [lunch])
+    open()
+    expect(text()).not.toContain('Estimado')
   })
 
   it('permite omitirlo solo por este mes', async () => {
