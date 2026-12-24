@@ -1,5 +1,5 @@
 import { type Kind, MAX_CENTS, type Method, type Movement } from '../movements/movement.ts'
-import { type Day, dayIn, isDay, type Month, monthsBetween } from '../shared/dates.ts'
+import { type Day, dayIn, isDay, type Month, monthOf, monthsBetween } from '../shared/dates.ts'
 
 /** Cada cuántos meses se repite. */
 export const frequencies = [
@@ -74,6 +74,11 @@ export function toPending(recurring: SavedRecurring, month: Month): Movement {
     method,
     recurringId: id,
   }
+}
+
+/** Al confirmar cuenta el día de hoy, salvo que sea de otro mes: lo de enero queda en enero. */
+export function confirmationDate(pendingDate: Day, now: Day): Day {
+  return monthOf(pendingDate) === monthOf(now) ? now : pendingDate
 }
 
 export function frequencyName(every: Frequency): string {
