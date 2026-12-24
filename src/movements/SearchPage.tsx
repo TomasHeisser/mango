@@ -1,0 +1,134 @@
+import { useEffect, useState } from 'react'
+import { useNavigationType } from 'react-router'
+import type { Category } from '../categories/category.ts'
+import { useCategories } from '../categories/useCategories.ts'
+import { Page } from '../navigation/Page.tsx'
+import { Amount } from '../shared/Amount.tsx'
+import { today } from '../shared/dates.ts'
+import { MovementRow } from './MovementRow.tsx'
+import listStyles from './MovementsPage.module.css'
+import { SearchFilters } from './SearchFilters.tsx'
+import styles from './SearchPage.module.css'
+import { type Filters, noFilters, search, totalsOf } from './search.ts'
+import { type SavedMovement, watchAll } from './store.ts'
+
+const PAGE = 50
+
+// La última búsqueda, para encontrarla igual al volver de corregir un resultado. Queda solo en
+// memoria: en la dirección, lo que se busca terminaría en el historial del navegador.
+let lastFilters = noFilters
+
+type Result = { movements: SavedMovement[]; fromServer: boolean }
+
+export function SearchPage({ userId }: { userId: string }) {
+  const categories = useCategories(userId)
+  const [result, setResult] = useState<Result | 'error'>()
+  const isBack = useNavigationType() === 'POP'
+  const [filters, setFilters] = useState(isBack ? lastFilters : noFilters)
+
+  const [visible, setVisible] = useState(PAGE)
+
+  function change(next: Filters) {
+    setFilters(next)
+    lastFilters = next
+    // Con otra búsqueda, la lista vuelve a empezar corta.
+    setVisible(PAGE)
+  }
+
+  useEffect(
+    () =>
+      watchAll(
+        userId,
+        (movements, fromServer) => setResult({ movements, fromServer }),
+        () => setResult('error'),
+      ),
+    [userId],
+  )
+
+  return (
+    <Page title="Buscar">
+      {result === 'error' || categories === 'error' ? (
+        <p>No pudimos leer tus movimientos. Cerrá Mango y volvé a abrirlo.</p>
+      ) : (
+        categories && (
+          <div className={styles.page}>
+            <SearchFilters categories={categories} filters={filters} onChange={change} />
+            {result && (
+              <Results
+                {...result}
+                filters={filters}
+                categories={categories}
+                visible={visible}
+                onMore={() => setVisible(visible + PAGE)}
+              />
+            )}
+          </div>
+        )
+      )}
+    </Page>
+  )
+}
+
+type ResultsProps = Result & {
+  filters: Filters
+  categories: Category[]
+  /** Cuántos se muestran: dibujar miles de una vez haría lenta la escritura. */
+  visible: number
+  onMore: () => void
+}
+
+function Results({ movements, fromServer, filters, categories, visible, onMore }: ResultsProps) {
+  const names = new Map(categories.map(({ id, name }) => [id, name]))
+  const found = search(movements, filters, names, today())
+  const { expenses, income, toPay, toCollect } = totalsOf(found)
+
+  return (
+    <>
+      <div role="status" className={styles.totals}>
+        {found.length === 0 ? (
+          <p>
+            {movements.length === 0
+              ? 'No encontramos ningún movimiento cargado.'
+              : 'No hay movimientos con esa búsqueda.'}
+          </p>
+        ) : (
+          <p>
+            {found.length === 1 ? '1 resultado' : `${found.length} resultados`} · Gastos{' '}
+            <Amount cents={expenses} /> · Ingresos <Amount cents={income} />
+          </p>
+        )}
+        {toPay + toCollect > 0 && (
+          <p className={styles.muted}>
+            Pendientes, aparte: falta pagar <Amount cents={toPay} /> y cobrar{' '}
+            <Amount cents={toCollect} />
+          </p>
+        )}
+        {!fromServer && (
+          <p className={`${styles.muted} ${styles.late}`}>
+            Buscamos en lo que hay en este dispositivo. Con conexión puede haber más.
+          </p>
+        )}
+      </div>
+      {found.length > 0 && (
+        <div className={listStyles.days}>
+          <ul>
+            {found.slice(0, visible).map((movement) => (
+              <li key={movement.id}>
+                <MovementRow
+                  movement={movement}
+                  category={names.get(movement.categoryId)}
+                  isResult
+                />
+              </li>
+            ))}
+          </ul>
+          {found.length > visible && (
+            <button type="button" className={styles.more} onClick={onMore}>
+              Mostrar más
+            </button>
+          )}
+        </div>
+      )}
+    </>
+  )
+}
