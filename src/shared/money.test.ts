@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatMoney, moneyToText, parseMoney } from './money.ts'
+import { formatMoney, groupThousands, moneyToText, parseMoney } from './money.ts'
 
 // Intl separa el signo $ con un espacio que no se corta entre líneas.
 const plain = (text: string) => text.replace(/\u00a0/g, ' ')
@@ -50,6 +50,7 @@ describe('parseMoney', () => {
     // Teclado sin coma.
     ['12.5', 1_250],
     ['12.50', 1_250],
+    ['1.250.5', 125_050],
     // A medio escribir.
     ['12,', 1_200],
   ])('entiende "%s"', (text, cents) => {
@@ -72,5 +73,34 @@ describe('parseMoney', () => {
       expect(parseMoney(formatMoney(cents))).toBe(cents)
       expect(parseMoney(moneyToText(cents))).toBe(cents)
     }
+  })
+})
+
+describe('groupThousands', () => {
+  /** Lo que se va viendo al escribir de a una letra. */
+  const typing = (text: string) =>
+    [...text].reduce((value, letter) => groupThousands(value + letter, value), '')
+
+  it.each([
+    ['310000', '310.000'],
+    ['1250,5', '1.250,5'],
+    ['0,5', '0,5'],
+    ['05', '5'],
+    // Quien escribe los puntos a mano ve lo mismo.
+    ['12.500', '12.500'],
+    ['1.250.000', '1.250.000'],
+    // Teclado sin coma: el punto puede separar los centavos.
+    ['12.50', '12.50'],
+    ['1250.5', '1.250.5'],
+    ['doce', 'doce'],
+  ])('al escribir "%s" se ve "%s"', (text, expected) => {
+    expect(typing(text)).toBe(expected)
+  })
+
+  it('vuelve a separar al borrar, sin tocar los centavos escritos con punto', () => {
+    expect(groupThousands('12.50', '12.500')).toBe('1.250')
+    expect(groupThousands('1.25', '1.250')).toBe('125')
+    expect(groupThousands('12.5', '12.50')).toBe('12.5')
+    expect(groupThousands('', '1')).toBe('')
   })
 })

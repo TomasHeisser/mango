@@ -41,10 +41,29 @@ export function moneyToText(cents: number): string {
 export function parseMoney(text: string): number | null {
   const clean = text.replace(/[$\s]/g, '')
   const match =
-    /^(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,2})?)?$/.exec(clean) ?? /^(\d+)\.(\d{1,2})?$/.exec(clean)
+    /^(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,2})?)?$/.exec(clean) ??
+    /^(\d{1,3}(?:\.\d{3})+|\d+)\.(\d{1,2})?$/.exec(clean)
   if (!match?.[1]) return null
 
   const pesos = Number(match[1].replaceAll('.', ''))
   const cents = pesos * CENTS_PER_PESO + Number((match[2] ?? '').padEnd(2, '0'))
   return Number.isSafeInteger(cents) ? cents : null
+}
+
+const GROUPED = /^\d{1,3}(\.\d{3})*(,\d{0,2})?$/
+
+/**
+ * Pone los puntos de miles a un monto a medio escribir, para que un cero de más salte a la vista.
+ * Un punto recién escrito se respeta, porque no se sabe si separa miles o centavos hasta ver cuántos
+ * números lo siguen. Lo que no parece un monto queda como está.
+ */
+export function groupThousands(text: string, previous: string): string {
+  if (!/^[\d.]*\d[\d.]*(,\d{0,2})?$/.test(text)) return text
+  // Al borrar de un monto ya separado, los puntos eran de esta función y se vuelven a calcular.
+  const isDeleting = text.length < previous.length && GROUPED.test(previous)
+  if (!isDeleting && /\.\d{0,2}$/.test(text)) return text
+
+  const [pesos = '', ...cents] = text.split(',')
+  const digits = pesos.replaceAll('.', '').replace(/^0+(?=\d)/, '')
+  return [digits.replace(/\B(?=(\d{3})+$)/g, '.'), ...cents].join(',')
 }

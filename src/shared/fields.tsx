@@ -1,7 +1,36 @@
 import { type InputHTMLAttributes, type ReactNode, useId } from 'react'
 import styles from './fields.module.css'
+import { MoneyInput } from './MoneyInput.tsx'
 
 type FieldProps = InputHTMLAttributes<HTMLInputElement> & { label: string; problem?: string }
+
+type MoneyFieldProps = {
+  label: string
+  value: string
+  onChange: (value: string) => void
+  problem?: string
+}
+
+/** Un monto del tamaño de los demás campos, para cuando no es lo principal de la pantalla. */
+export function MoneyField({ label, value, onChange, problem }: MoneyFieldProps) {
+  const id = useId()
+  return (
+    <div className={styles.field}>
+      <label className={styles.label} htmlFor={id}>
+        {label}
+      </label>
+      <MoneyInput
+        id={id}
+        className={styles.input}
+        value={value}
+        onChange={onChange}
+        aria-invalid={Boolean(problem)}
+        aria-describedby={`${id}-problem`}
+      />
+      <Problem id={`${id}-problem`}>{problem}</Problem>
+    </div>
+  )
+}
 
 /** Un dato para escribir, con su nombre arriba y lo que falta corregir abajo. */
 export function Field({ label, problem, id: givenId, ...input }: FieldProps) {
@@ -85,15 +114,12 @@ export function AmountField({ id, value, onChange, problem, autoFocus }: AmountF
       </label>
       <div className={styles.amount}>
         <span aria-hidden="true">$</span>
-        <input
+        <MoneyInput
           id={id}
-          inputMode="decimal"
-          autoComplete="off"
           placeholder="0"
-          // biome-ignore lint/a11y/noAutofocus: solo al cargar, donde es lo primero que se escribe.
           autoFocus={autoFocus}
           value={value}
-          onChange={(event) => onChange(event.target.value)}
+          onChange={onChange}
           aria-invalid={Boolean(problem)}
           aria-describedby={`${id}-problem`}
         />

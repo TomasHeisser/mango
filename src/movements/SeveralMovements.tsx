@@ -6,6 +6,7 @@ import { Page } from '../navigation/Page.tsx'
 import { today } from '../shared/dates.ts'
 import fieldStyles from '../shared/fields.module.css'
 import { Problem } from '../shared/fields.tsx'
+import { MoneyInput } from '../shared/MoneyInput.tsx'
 import { showNotice } from '../shared/notices.ts'
 import { isBlank, newRow, type Row, readRows } from './batch.ts'
 import { MAX_NOTE, type Method, methodOptions, type Problems } from './movement.ts'
@@ -118,17 +119,14 @@ function Table({ userId, categories }: { userId: string; categories: Category[] 
                   <Problem>{date}</Problem>
                 </td>
                 <td>
-                  <input
+                  <MoneyInput
                     id={amountId(row)}
                     className={fieldStyles.input}
-                    inputMode="decimal"
-                    autoComplete="off"
-                    // biome-ignore lint/a11y/noAutofocus: es lo primero que se escribe en cada fila nueva.
                     autoFocus
                     aria-label={label('Monto')}
                     aria-invalid={Boolean(cents)}
                     value={row.amount}
-                    onChange={(event) => change(row.id, { amount: event.target.value })}
+                    onChange={(amount) => change(row.id, { amount })}
                   />
                   <Problem>{cents}</Problem>
                 </td>
