@@ -1,0 +1,36 @@
+import { useSyncExternalStore } from 'react'
+
+export type NoticeContent = { text: string; isError?: boolean }
+
+const VISIBLE_MS = 5000
+
+let current: NoticeContent | null = null
+let timer: ReturnType<typeof setTimeout> | undefined
+const listeners = new Set<() => void>()
+
+function set(notice: NoticeContent | null) {
+  current = notice
+  for (const listener of listeners) listener()
+}
+
+/** Muestra un aviso breve. Los errores quedan hasta que se cierran, para que no pasen inadvertidos. */
+export function showNotice(notice: NoticeContent) {
+  clearTimeout(timer)
+  set(notice)
+  if (!notice.isError) timer = setTimeout(closeNotice, VISIBLE_MS)
+}
+
+export function closeNotice() {
+  clearTimeout(timer)
+  set(null)
+}
+
+export function useNotice() {
+  return useSyncExternalStore(
+    (listener) => {
+      listeners.add(listener)
+      return () => listeners.delete(listener)
+    },
+    () => current,
+  )
+}
