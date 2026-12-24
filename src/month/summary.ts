@@ -9,14 +9,14 @@ export type Summary = {
   byCategory: { categoryId: string; cents: number }[]
 }
 
-/** Totales de un mes, en centavos. Los pendientes no suman: todavía no se pagaron ni se cobraron. */
+/** Totales de un mes, en centavos. Suma solo lo confirmado: lo demás no se pagó ni se cobró. */
 export function summarize(movements: Movement[]): Summary {
   let income = 0
   let expenses = 0
   const categories = new Map<string, number>()
 
   for (const { kind, status, cents, categoryId } of movements) {
-    if (status === 'pending') continue
+    if (status !== 'confirmed') continue
     if (kind === 'income') {
       income += cents
     } else {
