@@ -38,6 +38,10 @@
   line-height: 1.25;
 }
 
+.net .estimate {
+  font-size: var(--text-lg);
+}
+
 .categories {
   display: grid;
   gap: var(--space-3);

@@ -45,7 +45,9 @@ export function MonthPage({ userId }: { userId: string }) {
   )
 }
 
-function Figures({ summary: { income, expenses, net } }: { summary: Summary }) {
+function Figures({ summary }: { summary: Summary }) {
+  const { income, expenses, net, toPay, toCollect, estimate } = summary
+  const hasPending = toPay > 0 || toCollect > 0
   return (
     <dl className={styles.figures}>
       <div className={styles.net}>
@@ -53,6 +55,14 @@ function Figures({ summary: { income, expenses, net } }: { summary: Summary }) {
         <dd>
           <Amount cents={net} />
         </dd>
+        {hasPending && (
+          <>
+            <dt>Estimado a fin de mes</dt>
+            <dd className={styles.estimate}>
+              <Amount cents={estimate} />
+            </dd>
+          </>
+        )}
       </div>
       <div>
         <dt>Ingresos</dt>
@@ -66,6 +76,22 @@ function Figures({ summary: { income, expenses, net } }: { summary: Summary }) {
           <Amount cents={expenses} />
         </dd>
       </div>
+      {hasPending && (
+        <>
+          <div>
+            <dt>Falta cobrar</dt>
+            <dd>
+              <Amount cents={toCollect} />
+            </dd>
+          </div>
+          <div>
+            <dt>Falta pagar</dt>
+            <dd>
+              <Amount cents={toPay} />
+            </dd>
+          </div>
+        </>
+      )}
     </dl>
   )
 }
