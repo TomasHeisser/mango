@@ -5,10 +5,31 @@ import {
   initializeTestEnvironment,
   type RulesTestEnvironment,
 } from '@firebase/rules-unit-testing'
-import { collection, deleteDoc, doc, getDoc, getDocs, setDoc } from 'firebase/firestore'
+import {
+  collection,
+  deleteDoc,
+  doc,
+  getDoc,
+  getDocs,
+  setDoc,
+  Timestamp,
+  updateDoc,
+} from 'firebase/firestore'
 import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest'
 
 let env: RulesTestEnvironment
+
+const movement = {
+  kind: 'expense',
+  status: 'confirmed',
+  cents: 1_250_000,
+  date: '2026-12-24',
+  categoryId: 'supermercado',
+  note: 'de Ana',
+  method: 'bank',
+  createdAt: Timestamp.fromMillis(1_800_000_000_000),
+}
+const category = { name: 'Supermercado', kind: 'expense', order: 0, archived: false }
 
 beforeAll(async () => {
   env = await initializeTestEnvironment({
@@ -27,7 +48,8 @@ beforeEach(async () => {
     const db = context.firestore()
     await setDoc(doc(db, 'invites/ana@example.com'), {})
     await setDoc(doc(db, 'invites/beto@example.com'), {})
-    await setDoc(doc(db, 'users/ana/movements/1'), { note: 'de Ana' })
+    await setDoc(doc(db, 'users/ana/movements/1'), movement)
+    await setDoc(doc(db, 'users/ana/categories/1'), category)
   })
 })
 
@@ -42,7 +64,7 @@ describe('datos de cada persona', () => {
   it('quien está invitado lee y escribe lo suyo', async () => {
     const db = as('ana')
     await assertSucceeds(getDoc(doc(db, 'users/ana/movements/1')))
-    await assertSucceeds(setDoc(doc(db, 'users/ana/movements/2'), { note: 'nuevo' }))
+    await assertSucceeds(setDoc(doc(db, 'users/ana/movements/2'), movement))
     await assertSucceeds(getDocs(collection(db, 'users/ana/movements')))
   })
 
@@ -55,14 +77,14 @@ describe('datos de cada persona', () => {
     const db = as('beto')
     await assertFails(getDoc(doc(db, 'users/ana/movements/1')))
     await assertFails(getDocs(collection(db, 'users/ana/movements')))
-    await assertFails(setDoc(doc(db, 'users/ana/movements/1'), { note: 'pisado' }))
+    await assertFails(setDoc(doc(db, 'users/ana/movements/1'), movement))
     await assertFails(deleteDoc(doc(db, 'users/ana/movements/1')))
   })
 
   it('sin invitación no se accede ni a lo propio', async () => {
     const db = as('carla')
-    await assertFails(getDoc(doc(db, 'users/carla')))
-    await assertFails(setDoc(doc(db, 'users/carla'), {}))
+    await assertFails(getDoc(doc(db, 'users/carla/movements/1')))
+    await assertFails(setDoc(doc(db, 'users/carla/movements/1'), movement))
   })
 
   it('al quitar la invitación se pierde el acceso', async () => {
@@ -80,6 +102,75 @@ describe('datos de cada persona', () => {
     ]) {
       await assertFails(getDoc(doc(db, 'users/ana/movements/1')))
     }
+  })
+})
+
+describe('movimientos', () => {
+  const save = (change: object) =>
+    setDoc(doc(as('ana'), 'users/ana/movements/2'), { ...movement, ...change })
+
+  it.each([
+    { kind: 'income', status: 'pending', method: 'cash' },
+    { cents: 1 },
+    { cents: 10_000_000_000_000 },
+    { note: '' },
+    { note: 'ñ'.repeat(200) },
+  ])('acepta %j', (change) => assertSucceeds(save(change)))
+
+  it.each([
+    { cents: 0 },
+    { cents: -100 },
+    { cents: 10.5 },
+    { cents: '100' },
+    { cents: 10_000_000_000_001 },
+    { date: '2026-13-01' },
+    { date: '24/12/2026' },
+    { date: ' 2026-12-24 ' },
+    { categoryId: '' },
+    { note: 'a'.repeat(201) },
+    { note: null },
+    { kind: 'otro' },
+    { status: 'otro' },
+    { method: 'otro' },
+    { createdAt: '2026-12-24' },
+    { extra: true },
+  ])('rechaza %j', (change) => assertFails(save(change)))
+
+  it('rechaza un movimiento incompleto', async () => {
+    const { note, ...incomplete } = movement
+    await assertFails(setDoc(doc(as('ana'), 'users/ana/movements/2'), incomplete))
+  })
+
+  it('se corrige y se borra, pero no cambia cuándo se cargó', async () => {
+    const saved = doc(as('ana'), 'users/ana/movements/1')
+    await assertSucceeds(updateDoc(saved, { cents: 500 }))
+    await assertFails(updateDoc(saved, { cents: 0 }))
+    await assertFails(updateDoc(saved, { createdAt: Timestamp.fromMillis(0) }))
+    await assertSucceeds(deleteDoc(saved))
+  })
+})
+
+describe('categorías', () => {
+  const saved = () => doc(as('ana'), 'users/ana/categories/1')
+
+  it('se crean, se renombran y se archivan', async () => {
+    await assertSucceeds(setDoc(doc(as('ana'), 'users/ana/categories/2'), category))
+    await assertSucceeds(updateDoc(saved(), { name: 'Super', order: 3, archived: true }))
+  })
+
+  it('no se borran ni pasan de gasto a ingreso, porque cambiaría el historial', async () => {
+    await assertFails(deleteDoc(saved()))
+    await assertFails(updateDoc(saved(), { kind: 'income' }))
+  })
+
+  it.each([{ name: '' }, { name: 'a'.repeat(41) }, { order: 1.5 }, { archived: 'no' }, { x: 1 }])(
+    'rechaza %j',
+    (change) =>
+      assertFails(setDoc(doc(as('ana'), 'users/ana/categories/2'), { ...category, ...change })),
+  )
+
+  it('otra persona no las ve', async () => {
+    await assertFails(getDocs(collection(as('beto'), 'users/ana/categories')))
   })
 })
 
@@ -102,4 +193,6 @@ describe('invitaciones', () => {
 it('todo lo demás está negado', async () => {
   await assertFails(getDoc(doc(as('ana'), 'otra/cosa')))
   await assertFails(setDoc(doc(as('ana'), 'otra/cosa'), {}))
+  await assertFails(setDoc(doc(as('ana'), 'users/ana'), {}))
+  await assertFails(setDoc(doc(as('ana'), 'users/ana/otra/cosa'), {}))
 })
