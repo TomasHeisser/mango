@@ -10,10 +10,6 @@
   padding-top: var(--space-3);
 }
 
-.advanced > div > * {
-  flex: 1 1 9rem;
-}
-
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -36,13 +32,6 @@
 .clear,
 .more {
   composes: plain from "../shared/buttons.module.css";
-}
-
-.summary {
-  min-height: var(--size-touch);
-  color: var(--color-accent);
-  padding: var(--space-2) 0;
-  cursor: pointer;
 }
 
 .totals p {

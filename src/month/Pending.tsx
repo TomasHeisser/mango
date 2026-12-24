@@ -4,6 +4,7 @@ import { type SavedMovement, updateMovement } from '../movements/store.ts'
 import { confirmationDate, dueDate, type SavedRecurring } from '../recurring/recurring.ts'
 import { updateRecurring } from '../recurring/store.ts'
 import { Amount } from '../shared/Amount.tsx'
+import { Disclosure } from '../shared/Disclosure.tsx'
 import { type Day, monthOf, today } from '../shared/dates.ts'
 import fields from '../shared/fields.module.css'
 import { Problem } from '../shared/fields.tsx'
@@ -61,7 +62,7 @@ export function Pending({ userId, movements, recurring }: PendingProps) {
   return (
     <div className={styles.pending}>
       {pending.length > 0 && (
-        <section className={styles.section}>
+        <section>
           <h2>Pendientes</h2>
           <ul className={styles.list}>
             {pending.map((movement) => (
@@ -90,10 +91,7 @@ export function Pending({ userId, movements, recurring }: PendingProps) {
         </section>
       )}
       {done.length > 0 && (
-        <details className={styles.section}>
-          <summary className="pressable-row">
-            <h2>Listos ({done.length})</h2>
-          </summary>
+        <Disclosure summary={<h2>Listos ({done.length})</h2>} isQuiet>
           <ul className={styles.list}>
             {done.map((movement) => (
               <li key={movement.id}>
@@ -104,7 +102,7 @@ export function Pending({ userId, movements, recurring }: PendingProps) {
               </li>
             ))}
           </ul>
-        </details>
+        </Disclosure>
       )}
     </div>
   )

@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
 import type { Kind } from '../movements/movement.ts'
+import { Disclosure } from '../shared/Disclosure.tsx'
 import { Options } from '../shared/fields.tsx'
 import styles from './CategoryPicker.module.css'
 import { type Category, groups, mostUsed, selectable } from './category.ts'
@@ -40,10 +41,10 @@ export function CategoryPicker(props: CategoryPickerProps) {
     <div className={styles.picker} data-invalid={Boolean(problem)}>
       <Options legend="Categoría" options={toOptions(frequent)} problem={problem} {...shared} />
       {rest.length > 0 && (
-        <details open={!current && frequent.length < ENOUGH_FREQUENT}>
-          <summary className={styles.more}>
-            {frequent.length > 0 ? 'Más categorías' : 'Todas las categorías'}
-          </summary>
+        <Disclosure
+          summary={frequent.length > 0 ? 'Más categorías' : 'Todas las categorías'}
+          startsOpen={!current && frequent.length < ENOUGH_FREQUENT}
+        >
           <div className={styles.groups}>
             {groups.map(([group, title]) => {
               const ofGroup = rest.filter((category) => category.group === group)
@@ -54,7 +55,7 @@ export function CategoryPicker(props: CategoryPickerProps) {
               )
             })}
           </div>
-        </details>
+        </Disclosure>
       )}
     </div>
   )

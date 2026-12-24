@@ -6,6 +6,7 @@ import { type Day, monthOf } from '../shared/dates.ts'
 import styles from '../shared/fields.module.css'
 import { AmountField, Field, focusFirstProblem, Options } from '../shared/fields.tsx'
 import { moneyToText, parseMoney } from '../shared/money.ts'
+import { SaveBar } from '../shared/SaveBar.tsx'
 import type { FormValues } from './draft.ts'
 import { findProblems, kindOptions, MAX_NOTE, type Movement, methodOptions } from './movement.ts'
 
@@ -128,9 +129,7 @@ export function MovementForm({
         />
       </div>
 
-      <button type="submit" className={styles.save}>
-        Guardar
-      </button>
+      <SaveBar />
     </form>
   )
 }

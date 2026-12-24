@@ -1,3 +1,4 @@
+import { IconChevronDown } from '@tabler/icons-react'
 import { type InputHTMLAttributes, type ReactNode, useId } from 'react'
 import styles from './fields.module.css'
 import { MoneyInput } from './MoneyInput.tsx'
@@ -78,21 +79,24 @@ export function SelectField({
       <label className={styles.label} htmlFor={id}>
         {label}
       </label>
-      <select
-        id={id}
-        className={styles.input}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        aria-invalid={Boolean(problem)}
-        aria-describedby={`${id}-problem`}
-      >
-        {options.map(([option, text]) => (
-          <option key={option} value={option}>
-            {text}
-          </option>
-        ))}
-        {children}
-      </select>
+      <div className={styles.select}>
+        <select
+          id={id}
+          className={styles.input}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          aria-invalid={Boolean(problem)}
+          aria-describedby={`${id}-problem`}
+        >
+          {options.map(([option, text]) => (
+            <option key={option} value={option}>
+              {text}
+            </option>
+          ))}
+          {children}
+        </select>
+        <IconChevronDown aria-hidden="true" size={20} />
+      </div>
       <Problem id={`${id}-problem`}>{problem}</Problem>
     </div>
   )

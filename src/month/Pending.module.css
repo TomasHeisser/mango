@@ -4,19 +4,6 @@
   align-content: start;
 }
 
-.section summary {
-  min-height: var(--size-touch);
-  padding: var(--space-2) var(--space-3);
-  margin: 0 calc(-1 * var(--space-3));
-  border-radius: var(--radius-control);
-  color: var(--color-text-muted);
-  cursor: pointer;
-}
-
-.section summary h2 {
-  display: inline;
-}
-
 .list {
   margin: var(--space-2) 0 0;
   padding: 0;

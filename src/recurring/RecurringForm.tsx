@@ -7,6 +7,7 @@ import { addMonths, formatMonth, type Month, monthOf, today } from '../shared/da
 import styles from '../shared/fields.module.css'
 import { AmountField, Field, focusFirstProblem, Options, SelectField } from '../shared/fields.tsx'
 import { moneyToText, parseMoney } from '../shared/money.ts'
+import { SaveBar } from '../shared/SaveBar.tsx'
 import {
   type Frequency,
   findRecurringProblems,
@@ -101,7 +102,7 @@ export function RecurringForm({ categories, initial, order, onSave }: RecurringF
         onChange={setCategoryId}
         problem={problems.categoryId}
       />
-      <div className={styles.row}>
+      <div className={styles.pair}>
         <SelectField
           label="Se repite"
           options={frequencyOptions}
@@ -109,7 +110,7 @@ export function RecurringForm({ categories, initial, order, onSave }: RecurringF
           onChange={(value) => setEvery(Number(value) as Frequency)}
         />
         <Field
-          label="Día de vencimiento (opcional)"
+          label="Día del mes (opcional)"
           inputMode="numeric"
           autoComplete="off"
           maxLength={2}
@@ -118,7 +119,7 @@ export function RecurringForm({ categories, initial, order, onSave }: RecurringF
           problem={problems.day}
         />
       </div>
-      <div className={styles.row}>
+      <div className={styles.pair}>
         <SelectField
           label="Primer mes"
           options={monthOptions(addMonths(thisMonth, -12), 25, start)}
@@ -135,9 +136,7 @@ export function RecurringForm({ categories, initial, order, onSave }: RecurringF
         />
       </div>
       <Options legend="Medio" options={methodOptions} value={method} onChange={setMethod} />
-      <button type="submit" className={styles.save}>
-        Guardar
-      </button>
+      <SaveBar />
     </form>
   )
 }
