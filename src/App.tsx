@@ -17,6 +17,7 @@ import { UpdateNotice } from './pwa/UpdateNotice.tsx'
 import { EditRecurring } from './recurring/EditRecurring.tsx'
 import { RecurringPage } from './recurring/RecurringPage.tsx'
 import { SettingsPage } from './settings/SettingsPage.tsx'
+import noticeStyles from './shared/Notice.module.css'
 import { Notice } from './shared/Notice.tsx'
 import { trackSync } from './shared/sync.ts'
 
@@ -31,8 +32,10 @@ export function App() {
 
   return (
     <>
-      <UpdateNotice />
-      <Notice />
+      <div className={noticeStyles.stack}>
+        <UpdateNotice />
+        <Notice />
+      </div>
       {/* Mientras se busca la sesión no se muestra nada: tarda un instante. */}
       {session === null && <SignIn />}
       {session && <Invited session={session} />}
