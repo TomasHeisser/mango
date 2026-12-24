@@ -12,6 +12,9 @@ if (!root) {
   throw new Error('No se encontró el elemento #root en index.html')
 }
 
+// Safari en iPhone solo aplica `:active` si la página escucha los toques.
+document.addEventListener('touchstart', () => {}, { passive: true })
+
 createRoot(root).render(
   <StrictMode>
     <BrowserRouter>

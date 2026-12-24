@@ -130,7 +130,7 @@ export function Options<Value extends string>({
       {/* Antes de los botones: después de una lista larga quedaría fuera de la vista. */}
       <Problem id={`${ownName}-problem`}>{problem}</Problem>
       {options.map(([option, label]) => (
-        <label key={option} className={styles.option}>
+        <label key={option} className={`${styles.option} pressable`}>
           <input
             className={styles.radio}
             type="radio"

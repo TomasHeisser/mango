@@ -35,6 +35,11 @@ const pairs: [text: string, background: string][] = [
   ['danger', 'bg'],
   ['danger', 'surface'],
   ['on-accent', 'accent-fill'],
+  ['on-accent', 'accent-fill-pressed'],
+  ['text', 'pressed'],
+  ['text-muted', 'pressed'],
+  ['accent', 'pressed'],
+  ['danger', 'pressed'],
 ]
 
 describe.each<Mode>(['claro', 'oscuro'])('contraste en modo %s', (mode) => {

@@ -20,6 +20,7 @@
     background: var(--color-accent-fill);
     color: var(--color-on-accent);
     font-weight: var(--weight-medium);
+    --pressed: var(--color-accent-fill-pressed);
   }
 
   .outlined {

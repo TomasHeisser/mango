@@ -24,7 +24,7 @@ export function RecurringPage({ userId }: { userId: string }) {
                 : 'Son los gastos e ingresos que se repiten, como el alquiler o el sueldo. Se cargan una vez y aparecen en cada mes que abrís.'}
             </p>
             {recurring.length > 0 && <List userId={userId} recurring={recurring} />}
-            <Link to="/ajustes/fijos/nuevo" className={styles.add}>
+            <Link to="/ajustes/fijos/nuevo" className={`${styles.add} pressable`}>
               Agregar fijo
             </Link>
           </div>
@@ -41,7 +41,7 @@ function List({ userId, recurring }: { userId: string; recurring: SavedRecurring
         const previous = recurring[index - 1]
         return (
           <li key={item.id}>
-            <Link to={`/ajustes/fijos/${item.id}`} className={styles.item}>
+            <Link to={`/ajustes/fijos/${item.id}`} className={`${styles.item} pressable-row`}>
               <span>{item.name}</span>
               <span className={styles.details}>
                 {item.paused ? (

@@ -19,6 +19,9 @@
   /* Fondo suave de un elemento seleccionado. */
   --color-accent-soft: light-dark(#fff4e0, #3a2a0c);
   --color-danger: light-dark(#b42318, #ff8a7a);
+  /* Lo que se está tocando, o tiene el mouse encima. */
+  --color-pressed: light-dark(#f5f3ef, #2a2622);
+  --color-accent-fill-pressed: light-dark(#f7a30c, #ffc04d);
 
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --text-sm: 0.8125rem;

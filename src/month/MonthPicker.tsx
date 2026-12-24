@@ -18,13 +18,17 @@ export function MonthPicker({ month }: { month: Month }) {
     <div className={styles.picker}>
       <Link
         to={`?mes=${previous}`}
-        className={styles.arrow}
+        className={`${styles.arrow} pressable`}
         aria-label={`Ir a ${formatMonth(previous)}`}
       >
         <IconChevronLeft aria-hidden="true" />
       </Link>
       <h2 aria-live="polite">{formatMonth(month)}</h2>
-      <Link to={`?mes=${next}`} className={styles.arrow} aria-label={`Ir a ${formatMonth(next)}`}>
+      <Link
+        to={`?mes=${next}`}
+        className={`${styles.arrow} pressable`}
+        aria-label={`Ir a ${formatMonth(next)}`}
+      >
         <IconChevronRight aria-hidden="true" />
       </Link>
     </div>

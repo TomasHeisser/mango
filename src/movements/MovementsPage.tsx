@@ -21,7 +21,7 @@ export function MovementsPage({ userId }: { userId: string }) {
 
   return (
     <Page title="Movimientos">
-      <Link to="/movimientos/buscar" state={fromHere} className={styles.search}>
+      <Link to="/movimientos/buscar" state={fromHere} className={`${styles.search} pressable-row`}>
         <IconSearch aria-hidden="true" size={20} />
         Buscar en todos los meses
       </Link>
