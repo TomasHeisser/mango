@@ -10,6 +10,7 @@ import {
   Timestamp,
   updateDoc,
   where,
+  writeBatch,
 } from 'firebase/firestore'
 import { db } from '../firebase.ts'
 import type { Day, Month } from '../shared/dates.ts'
@@ -38,6 +39,18 @@ function sending(change: Promise<void>): Promise<void> {
 
 export function addMovement(userId: string, movement: Movement): Promise<void> {
   return sending(setDoc(doc(movementsOf(userId)), { ...movement, createdAt: serverTimestamp() }))
+}
+
+/**
+ * Agrega varios juntos: se guardan todos o ninguno. El servidor rechaza un id que ya existe, así
+ * que nunca pisan un movimiento anterior.
+ */
+export function addMovements(userId: string, movements: Map<string, Movement>): Promise<void> {
+  const batch = writeBatch(db)
+  for (const [id, movement] of movements) {
+    batch.set(doc(movementsOf(userId), id), { ...movement, createdAt: serverTimestamp() })
+  }
+  return sending(batch.commit())
 }
 
 export function updateMovement(userId: string, id: string, change: Partial<Movement>) {

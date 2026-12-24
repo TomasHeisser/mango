@@ -1,5 +1,5 @@
-import { type Kind, MAX_CENTS, type Method } from '../movements/movement.ts'
-import { isDay, type Month, monthsBetween } from '../shared/dates.ts'
+import { type Kind, MAX_CENTS, type Method, type Movement } from '../movements/movement.ts'
+import { type Day, dayIn, isDay, type Month, monthsBetween } from '../shared/dates.ts'
 
 /** Cada cuántos meses se repite. */
 export const frequencies = [
@@ -36,6 +36,44 @@ export const MAX_NAME = 40
 export function isDue({ paused, start, end, every }: Recurring, month: Month): boolean {
   const passed = monthsBetween(start, month)
   return !paused && passed >= 0 && passed % every === 0 && (end === null || month <= end)
+}
+
+/** Sin día de vencimiento, va al primero del mes. */
+export function dueDate({ day }: Recurring, month: Month): Day {
+  return dayIn(month, day ?? 1)
+}
+
+/**
+ * El id del pendiente de un fijo en un mes. Siempre es el mismo: si dos dispositivos abren el mes
+ * sin conexión, el servidor acepta el primero y no quedan duplicados.
+ */
+export function pendingId({ id }: SavedRecurring, month: Month): string {
+  return `${month}-${id}`
+}
+
+/** Los fijos que corresponden a un mes y todavía no están en él. */
+export function missingIn(
+  month: Month,
+  recurring: SavedRecurring[],
+  movements: { id: string }[],
+): SavedRecurring[] {
+  const ids = new Set(movements.map(({ id }) => id))
+  return recurring.filter((item) => isDue(item, month) && !ids.has(pendingId(item, month)))
+}
+
+/** La copia de un fijo para un mes. No suma hasta confirmarla. */
+export function toPending(recurring: SavedRecurring, month: Month): Movement {
+  const { kind, cents, categoryId, name, method, id } = recurring
+  return {
+    kind,
+    status: 'pending',
+    cents,
+    date: dueDate(recurring, month),
+    categoryId,
+    note: name,
+    method,
+    recurringId: id,
+  }
 }
 
 export function frequencyName(every: Frequency): string {
