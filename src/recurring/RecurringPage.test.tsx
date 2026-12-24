@@ -4,11 +4,12 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { starterCategories } from '../categories/category.ts'
+import { findPending, updateMovement } from '../movements/store.ts'
 import { Notice } from '../shared/Notice.tsx'
 import { closeNotice } from '../shared/notices.ts'
 import { EditRecurring } from './EditRecurring.tsx'
 import { RecurringPage } from './RecurringPage.tsx'
-import type { SavedRecurring } from './recurring.ts'
+import { type SavedRecurring, toPending } from './recurring.ts'
 import * as store from './store.ts'
 
 vi.mock('./store.ts', () => {
@@ -22,6 +23,10 @@ vi.mock('./store.ts', () => {
     swapRecurring: done(),
   }
 })
+vi.mock('../movements/store.ts', () => ({
+  findPending: vi.fn(() => Promise.resolve([])),
+  updateMovement: vi.fn(() => Promise.resolve()),
+}))
 vi.mock('../categories/store.ts', () => ({
   watchCategories: (_: string, onChange: (categories: unknown) => void) => {
     onChange(starterCategories)
@@ -144,6 +149,35 @@ it('cambia la frecuencia y el fin de uno, y conserva el resto', async () => {
     every: 2,
     end: '2027-04',
   })
+})
+
+it('si ya está pendiente en un mes, pregunta si también lo cambia ahí', async () => {
+  const saved = { createdAt: 0, unsynced: false }
+  const january = { ...toPending(internet, '2027-01'), ...saved, id: '2027-01-a' }
+  vi.mocked(findPending).mockResolvedValueOnce([january])
+  open('/ajustes/fijos/a', [internet])
+  await userEvent.clear(screen.getByLabelText('Monto'))
+  await userEvent.type(screen.getByLabelText('Monto'), '25.000')
+  await click('Guardar')
+
+  expect(await screen.findByText(/también el pendiente de enero de 2027/)).toBeDefined()
+  expect(updateMovement).not.toHaveBeenCalled()
+  await click('Cambiar')
+  expect(updateMovement).toHaveBeenCalledExactlyOnceWith('ana', '2027-01-a', {
+    ...toPending(internet, '2027-01'),
+    cents: 2_500_000,
+  })
+})
+
+it('no pregunta si el cambio no afecta al pendiente', async () => {
+  const saved = { createdAt: 0, unsynced: false }
+  const january = { ...toPending(internet, '2027-01'), ...saved, id: '2027-01-a' }
+  vi.mocked(findPending).mockResolvedValueOnce([january])
+  open('/ajustes/fijos/a', [internet])
+  await userEvent.selectOptions(screen.getByLabelText('Se repite'), 'Anual')
+  await click('Guardar')
+  expect(findPending).toHaveBeenCalledWith('ana', 'a')
+  expect(screen.queryByRole('button', { name: 'Cambiar' })).toBeNull()
 })
 
 it('da de baja uno y permite deshacerlo', async () => {
