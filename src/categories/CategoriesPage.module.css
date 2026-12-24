@@ -46,9 +46,10 @@
   color: var(--color-text-muted);
 }
 
-/* Los mismos botones que en Fijos. */
 .action {
-  composes: up from "../recurring/RecurringPage.module.css";
+  composes: plain from "../shared/buttons.module.css";
+  min-width: var(--size-touch);
+  padding: 0 var(--space-2);
 }
 
 .form {
@@ -69,18 +70,12 @@
 }
 
 .save {
-  min-height: var(--size-touch);
-  padding: 0 var(--space-4);
-  background: var(--color-accent-fill);
-  border: 0;
-  border-radius: var(--radius-control);
-  color: var(--color-on-accent);
-  font-weight: var(--weight-medium);
-  cursor: pointer;
+  composes: primary from "../shared/buttons.module.css";
 }
 
 .add {
-  composes: add from "../recurring/RecurringPage.module.css";
+  composes: outlined from "../shared/buttons.module.css";
+  min-height: 3rem;
   color: var(--color-accent);
-  cursor: pointer;
+  font-weight: var(--weight-medium);
 }

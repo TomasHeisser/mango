@@ -1,3 +1,6 @@
+/* De menor a mayor prioridad. Lo que define cada pantalla va sin capa y gana siempre. */
+@layer reset, buttons;
+
 *,
 *::before,
 *::after {
@@ -29,16 +32,18 @@ h2 {
   line-height: 1.25;
 }
 
-a {
-  color: var(--color-accent);
-}
+@layer reset {
+  a {
+    color: var(--color-accent);
+  }
 
-button,
-input,
-select,
-textarea {
-  font: inherit;
-  color: inherit;
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
 }
 
 /* Solo para lectores de pantalla. */

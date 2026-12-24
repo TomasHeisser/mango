@@ -37,21 +37,13 @@
   font-size: var(--text-sm);
 }
 
-.action,
-.confirm {
-  min-height: var(--size-touch);
-  padding: 0 var(--space-3);
-  background: none;
-  border: 0;
-  border-radius: var(--radius-control);
-  color: var(--color-accent);
+.action {
+  composes: plain from "../shared/buttons.module.css";
   font-weight: var(--weight-medium);
-  cursor: pointer;
 }
 
 .confirm {
-  background: var(--color-accent-fill);
-  color: var(--color-on-accent);
+  composes: primary from "../shared/buttons.module.css";
 }
 
 .confirmation {

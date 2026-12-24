@@ -26,12 +26,6 @@
 }
 
 .open {
-  min-height: var(--size-touch);
+  composes: primary from "../shared/buttons.module.css";
   margin-top: var(--space-2);
-  background: var(--color-accent-fill);
-  border: 0;
-  border-radius: var(--radius-control);
-  color: var(--color-on-accent);
-  font-weight: var(--weight-medium);
-  cursor: pointer;
 }
