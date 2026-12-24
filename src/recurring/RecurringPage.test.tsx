@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { act, cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -84,19 +84,44 @@ it('sin fijos, explica para qué sirven', () => {
   expect(screen.getByRole('link', { name: 'Agregar fijo' })).toBeDefined()
 })
 
-it('los muestra en orden y permite subirlos, pausarlos y reanudarlos', async () => {
+it('los muestra en orden, y cada uno se abre con todas sus acciones', () => {
   open('/ajustes/fijos', [internet, light])
   const items = screen.getAllByRole('listitem').map((item) => item.textContent)
   expect(items[0]).toMatch(/^Internet.*19\.900 · Mensual · día 15/)
   expect(items[1]).toMatch(/^LuzEn pausa/)
-  expect(screen.queryByRole('button', { name: 'Subir Internet' })).toBeNull()
+  expect(within(screen.getByRole('list')).queryByRole('button')).toBeNull()
+})
+
+it('ordenar es un modo aparte, y se puede seguir moviendo el mismo', async () => {
+  open('/ajustes/fijos', [internet, light])
+  await click('Ordenar')
+  const button = (name: string) => screen.getByRole<HTMLButtonElement>('button', { name })
+  expect(button('Subir Internet').disabled).toBe(true)
+  expect(button('Bajar Luz').disabled).toBe(true)
 
   await click('Subir Luz')
-  expect(store.swapRecurring).toHaveBeenCalledWith('ana', internet, light)
-  await click('Pausar Internet')
-  expect(store.updateRecurring).toHaveBeenCalledWith('ana', 'a', { paused: true })
-  await click('Reanudar Luz')
-  expect(store.updateRecurring).toHaveBeenCalledWith('ana', 'b', { paused: false })
+  expect(store.swapRecurring).toHaveBeenLastCalledWith('ana', light, internet)
+  const onChange = vi.mocked(store.watchRecurring).mock.calls[0]?.[1]
+  act(() => onChange?.([light, internet]))
+  expect(screen.getByText('Luz, 1 de 2')).toBeDefined()
+  // Ya no puede subir más: el foco pasa al otro botón de la misma fila.
+  expect(document.activeElement).toBe(button('Bajar Luz'))
+
+  await click('Listo')
+  expect(screen.getByRole('link', { name: 'Agregar fijo' })).toBeDefined()
+})
+
+it('pausa y reanuda uno, y permite deshacerlo', async () => {
+  open('/ajustes/fijos/a', [internet])
+  await click('Pausar')
+  expect(store.updateRecurring).toHaveBeenLastCalledWith('ana', 'a', { paused: true })
+  await click('Deshacer')
+  expect(store.updateRecurring).toHaveBeenLastCalledWith('ana', 'a', { paused: false })
+  cleanup()
+
+  open('/ajustes/fijos/b', [light])
+  await click('Reanudar')
+  expect(store.updateRecurring).toHaveBeenLastCalledWith('ana', 'b', { paused: false })
 })
 
 it('agrega uno al final con los valores habituales', async () => {

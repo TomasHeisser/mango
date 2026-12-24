@@ -1,4 +1,5 @@
-import { IconArrowUp } from '@tabler/icons-react'
+import { IconArrowDown, IconArrowUp, IconChevronRight } from '@tabler/icons-react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { fromHere } from '../navigation/BackLink.tsx'
 import { Page } from '../navigation/Page.tsx'
@@ -6,7 +7,7 @@ import { Amount } from '../shared/Amount.tsx'
 import { warnRejected } from '../shared/notices.ts'
 import styles from './RecurringPage.module.css'
 import { frequencyName, type SavedRecurring } from './recurring.ts'
-import { swapRecurring, updateRecurring } from './store.ts'
+import { swapRecurring } from './store.ts'
 import { useRecurring } from './useRecurring.ts'
 
 export function RecurringPage({ userId }: { userId: string }) {
@@ -17,37 +18,60 @@ export function RecurringPage({ userId }: { userId: string }) {
       {recurring === 'error' ? (
         <p>No pudimos leer tus fijos. Cerrá Mango y volvé a abrirlo.</p>
       ) : (
-        recurring && (
-          <div className={styles.page}>
-            <p className={styles.intro}>
-              {recurring.length > 0
-                ? 'Se copian a cada mes que abrís, en este orden.'
-                : 'Son los gastos e ingresos que se repiten, como el alquiler o el sueldo. Se cargan una vez y aparecen en cada mes que abrís.'}
-            </p>
-            {recurring.length > 0 && <List userId={userId} recurring={recurring} />}
-            <Link to="/ajustes/fijos/nuevo" state={fromHere} className={`${styles.add} pressable`}>
-              Agregar fijo
-            </Link>
-          </div>
-        )
+        recurring && <Manager userId={userId} recurring={recurring} />
       )}
     </Page>
   )
 }
 
-function List({ userId, recurring }: { userId: string; recurring: SavedRecurring[] }) {
+type ListProps = { userId: string; recurring: SavedRecurring[] }
+
+function Manager({ userId, recurring }: ListProps) {
+  const [isSorting, setIsSorting] = useState(false)
+
+  return (
+    <div className={styles.page}>
+      {recurring.length > 0 ? (
+        <div className={styles.top}>
+          <p className={styles.intro}>Se copian a cada mes que abrís, en este orden.</p>
+          {recurring.length > 1 && (
+            <button type="button" className={styles.sort} onClick={() => setIsSorting(!isSorting)}>
+              {isSorting ? 'Listo' : 'Ordenar'}
+            </button>
+          )}
+        </div>
+      ) : (
+        <p className={styles.intro}>
+          Son los gastos e ingresos que se repiten, como el alquiler o el sueldo. Se cargan una vez
+          y aparecen en cada mes que abrís.
+        </p>
+      )}
+      {isSorting ? (
+        <SortableList userId={userId} recurring={recurring} />
+      ) : (
+        <>
+          {recurring.length > 0 && <List recurring={recurring} />}
+          <Link to="/ajustes/fijos/nuevo" state={fromHere} className={`${styles.add} pressable`}>
+            Agregar fijo
+          </Link>
+        </>
+      )}
+    </div>
+  )
+}
+
+function List({ recurring }: Pick<ListProps, 'recurring'>) {
   return (
     <ul className={styles.list}>
-      {recurring.map((item, index) => {
-        const previous = recurring[index - 1]
-        return (
-          <li key={item.id}>
-            <Link
-              to={`/ajustes/fijos/${item.id}`}
-              state={fromHere}
-              className={`${styles.item} pressable-row`}
-            >
-              <span>{item.name}</span>
+      {recurring.map((item) => (
+        <li key={item.id}>
+          <Link
+            to={`/ajustes/fijos/${item.id}`}
+            state={fromHere}
+            className={`${styles.item} pressable-row`}
+          >
+            <span>
+              {item.name}
               <span className={styles.details}>
                 {item.paused ? (
                   'En pausa'
@@ -59,30 +83,67 @@ function List({ userId, recurring }: { userId: string; recurring: SavedRecurring
                   </>
                 )}
               </span>
-            </Link>
-            {previous && (
-              <button
-                type="button"
-                className={styles.up}
-                aria-label={`Subir ${item.name}`}
-                onClick={() => swapRecurring(userId, previous, item).catch(warnRejected)}
-              >
-                <IconArrowUp aria-hidden="true" size={20} />
-              </button>
-            )}
+            </span>
+            <IconChevronRight aria-hidden="true" size={20} />
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** Con botones y no arrastrando: funciona igual con el dedo, el teclado y un lector de pantalla. */
+function SortableList({ userId, recurring }: ListProps) {
+  const list = useRef<HTMLUListElement>(null)
+  const [moved, setMoved] = useState<{ item: SavedRecurring; step: -1 | 1 }>()
+  const position = recurring.findIndex(({ id }) => id === moved?.item.id)
+
+  // Al cambiar de lugar, la fila puede perder el foco: se lo devuelve para poder seguir moviéndola.
+  useLayoutEffect(() => {
+    if (!moved || position < 0) return
+    const [up, down] = list.current?.children[position]?.querySelectorAll('button') ?? []
+    const [same, other] = moved.step === -1 ? [up, down] : [down, up]
+    ;(same?.disabled ? other : same)?.focus()
+  }, [moved, position])
+
+  function move(index: number, step: -1 | 1) {
+    const item = recurring[index]
+    const other = recurring[index + step]
+    if (!item || !other) return
+    setMoved({ item, step })
+    swapRecurring(userId, item, other).catch(warnRejected)
+  }
+
+  return (
+    <>
+      <ul className={styles.list} ref={list}>
+        {recurring.map(({ id, name }, index) => (
+          <li key={id} className={styles.sortable}>
+            <span>{name}</span>
             <button
               type="button"
-              className={styles.pause}
-              aria-label={`${item.paused ? 'Reanudar' : 'Pausar'} ${item.name}`}
-              onClick={() =>
-                updateRecurring(userId, item.id, { paused: !item.paused }).catch(warnRejected)
-              }
+              className={styles.move}
+              aria-label={`Subir ${name}`}
+              disabled={index === 0}
+              onClick={() => move(index, -1)}
             >
-              {item.paused ? 'Reanudar' : 'Pausar'}
+              <IconArrowUp aria-hidden="true" size={20} />
+            </button>
+            <button
+              type="button"
+              className={styles.move}
+              aria-label={`Bajar ${name}`}
+              disabled={index === recurring.length - 1}
+              onClick={() => move(index, 1)}
+            >
+              <IconArrowDown aria-hidden="true" size={20} />
             </button>
           </li>
-        )
-      })}
-    </ul>
+        ))}
+      </ul>
+      <p role="status" className="visually-hidden">
+        {moved && position >= 0 && `${moved.item.name}, ${position + 1} de ${recurring.length}`}
+      </p>
+    </>
   )
 }

@@ -119,22 +119,20 @@ export function RecurringForm({ categories, initial, order, onSave }: RecurringF
           problem={problems.day}
         />
       </div>
-      <div className={styles.pair}>
-        <SelectField
-          label="Primer mes"
-          options={monthOptions(addMonths(thisMonth, -12), 25, start)}
-          value={start}
-          onChange={setStart}
-          problem={problems.start}
-        />
-        <SelectField
-          label="Último mes"
-          options={[['', 'Sin fin'], ...monthOptions(start, 36, end)]}
-          value={end ?? ''}
-          onChange={(value) => setEnd(value || null)}
-          problem={problems.end}
-        />
-      </div>
+      <SelectField
+        label="Primer mes"
+        options={monthOptions(addMonths(thisMonth, -12), 25, start)}
+        value={start}
+        onChange={setStart}
+        problem={problems.start}
+      />
+      <SelectField
+        label="Último mes"
+        options={[['', 'Sin fin'], ...monthOptions(start, 36, end)]}
+        value={end ?? ''}
+        onChange={(value) => setEnd(value || null)}
+        problem={problems.end}
+      />
       <Options legend="Medio" options={methodOptions} value={method} onChange={setMethod} />
       <SaveBar />
     </form>
