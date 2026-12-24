@@ -37,6 +37,10 @@ jobs:
       - name: Pruebas
         if: ${{ !cancelled() }}
         run: npm test
+      - name: Reglas de acceso a los datos
+        if: ${{ !cancelled() }}
+        # El emulador necesita Java 21, que ya viene instalado pero no es el predeterminado.
+        run: PATH="$JAVA_HOME_21_X64/bin:$PATH" npm run test:rules
       - name: Tipos y build
         if: ${{ !cancelled() }}
         run: npm run build
