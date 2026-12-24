@@ -2,7 +2,7 @@ import { GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from
 import { useEffect, useState } from 'react'
 import { auth, clearLocalData } from '../firebase.ts'
 
-export type Session = { email: string }
+export type Session = { userId: string; email: string }
 
 /** `undefined` mientras se averigua si hay una sesión guardada; `null` si no hay. */
 export function useSession(): Session | null | undefined {
@@ -13,7 +13,7 @@ export function useSession(): Session | null | undefined {
     return onAuthStateChanged(auth, async (user) => {
       if (user) {
         wasInside = true
-        setSession({ email: user.email ?? '' })
+        setSession({ userId: user.uid, email: user.email ?? '' })
       } else if (wasInside) {
         // Corre en cada pestaña abierta: la última en cerrarse es la que logra borrar.
         await clearLocalData().catch(() => {})
