@@ -15,7 +15,11 @@ vi.mock('./auth/session.ts', () => ({
 
 vi.mock('./auth/access.ts', () => ({ useAccess: vi.fn(() => 'invited') }))
 vi.mock('./categories/store.ts', () => ({ watchCategories: () => () => {} }))
-vi.mock('./movements/store.ts', () => ({ addMovement: vi.fn(), watchMonth: () => () => {} }))
+vi.mock('./movements/store.ts', () => ({
+  addMovement: vi.fn(),
+  countUses: () => Promise.resolve(new Map()),
+  watchMonth: () => () => {},
+}))
 
 afterEach(cleanup)
 

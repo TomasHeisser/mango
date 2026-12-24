@@ -2,6 +2,7 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDocsFromCache,
   onSnapshot,
   query,
   serverTimestamp,
@@ -11,7 +12,7 @@ import {
   where,
 } from 'firebase/firestore'
 import { db } from '../firebase.ts'
-import type { Month } from '../shared/dates.ts'
+import type { Day, Month } from '../shared/dates.ts'
 import type { Movement } from './movement.ts'
 
 export type SavedMovement = Movement & {
@@ -48,6 +49,20 @@ export function restoreMovement(userId: string, saved: SavedMovement) {
     ...movement,
     createdAt: Timestamp.fromMillis(createdAt),
   })
+}
+
+/**
+ * Cuántas veces se usó cada categoría desde un día. Mira solo lo que hay en el dispositivo: alcanza
+ * para ordenar los botones, es inmediato y no gasta el cupo de lecturas.
+ */
+export async function countUses(userId: string, since: Day): Promise<Map<string, number>> {
+  const uses = new Map<string, number>()
+  const { docs } = await getDocsFromCache(query(movementsOf(userId), where('date', '>=', since)))
+  for (const saved of docs) {
+    const id: string = saved.get('categoryId')
+    uses.set(id, (uses.get(id) ?? 0) + 1)
+  }
+  return uses
 }
 
 /** Sigue en vivo los movimientos de un mes, del más nuevo al más viejo. */

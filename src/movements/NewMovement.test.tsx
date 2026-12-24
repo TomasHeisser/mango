@@ -9,12 +9,15 @@ import { today } from '../shared/dates.ts'
 import { Notice } from '../shared/Notice.tsx'
 import { closeNotice } from '../shared/notices.ts'
 import { NewMovement } from './NewMovement.tsx'
-import { addMovement } from './store.ts'
+import { addMovement, countUses } from './store.ts'
 
-vi.mock('./store.ts', () => ({ addMovement: vi.fn(() => Promise.resolve()) }))
+vi.mock('./store.ts', () => ({
+  addMovement: vi.fn(() => Promise.resolve()),
+  countUses: vi.fn(() => Promise.resolve(new Map([['kiosco', 3]]))),
+}))
 vi.mock('../categories/store.ts', () => ({ watchCategories: vi.fn() }))
 
-beforeEach(() => {
+beforeEach(async () => {
   vi.mocked(addMovement).mockClear()
   vi.mocked(watchCategories).mockImplementation((_, onChange) => {
     onChange(starterCategories)
@@ -30,6 +33,7 @@ beforeEach(() => {
       </Routes>
     </MemoryRouter>,
   )
+  await screen.findByRole('button', { name: 'Guardar' })
 })
 afterEach(cleanup)
 
@@ -52,6 +56,13 @@ it('con monto y categoría alcanza: el resto ya viene elegido', async () => {
   })
   expect(screen.getByRole('status').textContent).toBe('Gasto guardado')
   expect(screen.getByText('Pantalla del mes')).toBeDefined()
+})
+
+it('muestra primero la categoría más usada de los últimos tres meses', () => {
+  const names = screen.getAllByRole('radio').map((radio) => radio.parentElement?.textContent)
+  // Los dos primeros son Gasto e Ingreso.
+  expect(names.slice(2, 4)).toEqual(['Kiosco', 'Supermercado'])
+  expect(countUses).toHaveBeenCalledWith('ana', expect.stringMatching(/^20\d\d-\d\d-01$/))
 })
 
 it('permite cambiar tipo, medio, fecha y descripción', async () => {
