@@ -4,8 +4,9 @@ import styles from './fields.module.css'
 type FieldProps = InputHTMLAttributes<HTMLInputElement> & { label: string; problem?: string }
 
 /** Un dato para escribir, con su nombre arriba y lo que falta corregir abajo. */
-export function Field({ label, problem, ...input }: FieldProps) {
-  const id = useId()
+export function Field({ label, problem, id: givenId, ...input }: FieldProps) {
+  const ownId = useId()
+  const id = givenId ?? ownId
   return (
     <div className={styles.field}>
       <label className={styles.label} htmlFor={id}>
@@ -18,6 +19,41 @@ export function Field({ label, problem, ...input }: FieldProps) {
         aria-describedby={`${id}-problem`}
         {...input}
       />
+      <Problem id={`${id}-problem`}>{problem}</Problem>
+    </div>
+  )
+}
+
+type SelectFieldProps = {
+  label: string
+  options: (readonly [value: string, label: string])[]
+  value: string
+  onChange: (value: string) => void
+  problem?: string
+}
+
+/** Una lista desplegable, para cuando hay muchas opciones o casi nunca se cambian. */
+export function SelectField({ label, options, value, onChange, problem }: SelectFieldProps) {
+  const id = useId()
+  return (
+    <div className={styles.field}>
+      <label className={styles.label} htmlFor={id}>
+        {label}
+      </label>
+      <select
+        id={id}
+        className={styles.input}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        aria-invalid={Boolean(problem)}
+        aria-describedby={`${id}-problem`}
+      >
+        {options.map(([option, text]) => (
+          <option key={option} value={option}>
+            {text}
+          </option>
+        ))}
+      </select>
       <Problem id={`${id}-problem`}>{problem}</Problem>
     </div>
   )

@@ -3,15 +3,12 @@ import { useCategories } from '../categories/useCategories.ts'
 import { useSelectedMonth } from '../month/MonthPicker.tsx'
 import { Page } from '../navigation/Page.tsx'
 import { monthOf } from '../shared/dates.ts'
-import { showNotice } from '../shared/notices.ts'
+import { showNotice, warnRejected } from '../shared/notices.ts'
 import styles from './EditMovement.module.css'
 import { MovementForm } from './MovementForm.tsx'
 import type { Movement } from './movement.ts'
 import { deleteMovement, restoreMovement, type SavedMovement, updateMovement } from './store.ts'
 import { useMonth } from './useMonth.ts'
-
-const warnRejected = () =>
-  showNotice({ text: 'El último cambio no se pudo guardar. Hacelo de nuevo.', isError: true })
 
 export function EditMovement({ userId }: { userId: string }) {
   const { id } = useParams()
