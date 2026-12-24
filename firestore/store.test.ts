@@ -16,6 +16,7 @@ import { watchCategories } from '../src/categories/store.ts'
 import type { Movement } from '../src/movements/movement.ts'
 import {
   addMovement,
+  addMovements,
   countUses,
   deleteMovement,
   restoreMovement,
@@ -98,6 +99,23 @@ it('guarda, corrige, borra y recupera un movimiento', async () => {
 
   await restoreMovement('ana', saved)
   await vi.waitFor(() => expect(movements).toEqual([saved]))
+})
+
+it('agrega varios juntos y nunca pisa uno que ya estaba', async () => {
+  const pending: Movement = { ...movement, status: 'pending', recurringId: 'luz' }
+  await addMovements('ana', new Map([['2026-12-luz', pending]]))
+  await updateMovement('ana', '2026-12-luz', { status: 'confirmed', cents: 700 })
+
+  // Otro dispositivo, que todavía no lo sabía, abre el mismo mes.
+  const again = addMovements(
+    'ana',
+    new Map([
+      ['2026-12-luz', pending],
+      ['2026-12-gas', pending],
+    ]),
+  )
+  await expect(again).rejects.toThrow()
+  await vi.waitFor(() => expect(movements).toMatchObject([{ status: 'confirmed', cents: 700 }]))
 })
 
 it('muestra solo el mes pedido, del más nuevo al más viejo', async () => {

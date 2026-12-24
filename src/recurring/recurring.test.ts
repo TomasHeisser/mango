@@ -1,5 +1,12 @@
 import { expect, it } from 'vitest'
-import { findRecurringProblems, isDue, type Recurring } from './recurring.ts'
+import {
+  findRecurringProblems,
+  isDue,
+  missingIn,
+  pendingId,
+  type Recurring,
+  toPending,
+} from './recurring.ts'
 
 const internet: Recurring = {
   name: 'Internet',
@@ -31,6 +38,29 @@ it('corresponde según su frecuencia, contando desde el primer mes', () => {
 it('no corresponde en pausa ni después de terminar', () => {
   expect(dueMonths({ paused: true })).toEqual([])
   expect(dueMonths({ end: '2026-12' })).toEqual(['2026-11', '2026-12'])
+})
+
+it('se copia a un mes como pendiente, con su vencimiento', () => {
+  const saved = { ...internet, id: 'a', day: 31 }
+  expect(toPending(saved, '2027-02')).toEqual({
+    kind: 'expense',
+    status: 'pending',
+    cents: 100_000,
+    date: '2027-02-28',
+    categoryId: 'internet',
+    note: 'Internet',
+    method: 'bank',
+    recurringId: 'a',
+  })
+  expect(toPending({ ...saved, day: null }, '2027-02').date).toBe('2027-02-01')
+})
+
+it('faltan en un mes los que corresponden y todavía no se copiaron', () => {
+  const saved = ['a', 'b', 'c'].map((id) => ({ ...internet, id, paused: id === 'c' }))
+  const copied = { id: pendingId({ ...internet, id: 'a' }, '2026-12') }
+  expect(missingIn('2026-12', saved, [copied]).map(({ id }) => id)).toEqual(['b'])
+  // Lo copiado en diciembre no cuenta para enero.
+  expect(missingIn('2027-01', saved, [copied]).map(({ id }) => id)).toEqual(['a', 'b'])
 })
 
 it('acepta un fijo completo, con o sin vencimiento y fin', () => {
