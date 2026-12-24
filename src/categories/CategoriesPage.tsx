@@ -19,7 +19,7 @@ export function CategoriesPage({ userId }: { userId: string }) {
   const categories = useCategories(userId)
 
   return (
-    <Page title="Categorías">
+    <Page title="Categorías" back="/ajustes">
       {categories === 'error' ? (
         <p>No pudimos leer tus categorías. Cerrá Mango y volvé a abrirlo.</p>
       ) : (

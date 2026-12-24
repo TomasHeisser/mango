@@ -19,7 +19,7 @@ export function SeveralMovements({ userId }: { userId: string }) {
   const categories = useCategories(userId)
 
   return (
-    <Page title="Cargar varios">
+    <Page title="Cargar varios" back="/nuevo">
       {categories === 'error' ? (
         <p>No pudimos leer tus categorías. Cerrá Mango y volvé a abrirlo.</p>
       ) : (

@@ -2,6 +2,7 @@ import { IconChevronRight } from '@tabler/icons-react'
 import { Link } from 'react-router'
 import { Account } from '../auth/Account.tsx'
 import type { Session } from '../auth/session.ts'
+import { fromHere } from '../navigation/BackLink.tsx'
 import { Page } from '../navigation/Page.tsx'
 import styles from './SettingsPage.module.css'
 
@@ -15,7 +16,7 @@ export function SettingsPage({ session }: { session: Session }) {
     <Page title="Ajustes">
       <nav className={styles.links} aria-label="Ajustes">
         {sections.map(({ to, name, details }) => (
-          <Link key={to} to={to} className={styles.link}>
+          <Link key={to} to={to} state={fromHere} className={styles.link}>
             <span>
               {name}
               <span className={styles.details}>{details}</span>

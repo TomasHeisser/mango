@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import type { Category } from '../categories/category.ts'
 import { useCategories } from '../categories/useCategories.ts'
 import { MonthPicker, useSelectedMonth } from '../month/MonthPicker.tsx'
+import { fromHere } from '../navigation/BackLink.tsx'
 import { Page } from '../navigation/Page.tsx'
 import { type Day, formatDay } from '../shared/dates.ts'
 import { MonthStatus } from './MonthStatus.tsx'
@@ -20,7 +21,7 @@ export function MovementsPage({ userId }: { userId: string }) {
 
   return (
     <Page title="Movimientos">
-      <Link to="/movimientos/buscar" className={styles.search}>
+      <Link to="/movimientos/buscar" state={fromHere} className={styles.search}>
         <IconSearch aria-hidden="true" size={20} />
         Buscar en todos los meses
       </Link>
