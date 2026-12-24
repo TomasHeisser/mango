@@ -31,6 +31,7 @@ import {
   restoreMovement,
   type SavedMovement,
   updateMovement,
+  watchAll,
   watchMonth,
 } from '../src/movements/store.ts'
 import type { Recurring, SavedRecurring } from '../src/recurring/recurring.ts'
@@ -140,6 +141,15 @@ it('encuentra los pendientes de un fijo en cualquier mes', async () => {
   )
   const found = await findPending('ana', 'luz')
   expect(found.map(({ id }) => id)).toEqual(['2026-12-luz', '2027-01-luz'])
+})
+
+it('da todo el historial, del más nuevo al más viejo', async () => {
+  let all: SavedMovement[] = []
+  await addMovement('ana', { ...movement, date: '2023-10-05' })
+  await addMovement('ana', movement)
+  const unwatch = watchAll('ana', (next) => (all = next), fail)
+  await vi.waitFor(() => expect(all.map(({ date }) => date)).toEqual(['2026-12-24', '2023-10-05']))
+  unwatch()
 })
 
 it('muestra solo el mes pedido, del más nuevo al más viejo', async () => {
