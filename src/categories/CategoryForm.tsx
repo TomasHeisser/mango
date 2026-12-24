@@ -10,15 +10,19 @@ import {
   MAX_CATEGORY_NAME,
 } from './category.ts'
 
+/** Lo que se puede hacer con una que ya existe, además de cambiarla. */
+export type CategoryAction = { label: string; run: () => void; isDanger?: boolean }
+
 type CategoryFormProps = {
   categories: Category[]
   /** La que se cambia. Sin esto, es una nueva. */
   initial?: Category
+  action?: CategoryAction
   onSave: (change: Pick<Category, 'name' | 'group'>) => void
   onCancel: () => void
 }
 
-export function CategoryForm({ categories, initial, onSave, onCancel }: CategoryFormProps) {
+export function CategoryForm({ categories, initial, action, onSave, onCancel }: CategoryFormProps) {
   const [name, setName] = useState(initial?.name ?? '')
   const [group, setGroup] = useState<Group>(initial?.group ?? 'otros')
   const [wasSubmitted, setWasSubmitted] = useState(false)
@@ -57,6 +61,15 @@ export function CategoryForm({ categories, initial, onSave, onCancel }: Category
         <button type="button" className={styles.action} onClick={onCancel}>
           Cancelar
         </button>
+        {action && (
+          <button
+            type="button"
+            className={`${styles.action} ${styles.last} ${action.isDanger ? styles.danger : ''}`}
+            onClick={action.run}
+          >
+            {action.label}
+          </button>
+        )}
       </div>
     </form>
   )

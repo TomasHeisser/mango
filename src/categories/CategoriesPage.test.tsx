@@ -48,7 +48,7 @@ async function open(categories = [...starterCategories, old]) {
       <CategoriesPage userId="ana" />
     </MemoryRouter>,
   )
-  await screen.findByRole('button', { name: 'Borrar Gas' })
+  await screen.findByRole('button', { name: 'Agregar categoría' })
 }
 
 const click = (name: string) => userEvent.click(screen.getByRole('button', { name }))
@@ -78,7 +78,7 @@ it('agrega una y saca el tipo de su grupo', async () => {
 
 it('renombra, sin repetir un nombre ni pasar un gasto a ingreso', async () => {
   await open()
-  await click('Cambiar Kiosco')
+  await click('Kiosco')
   expect(within(screen.getByLabelText('Grupo')).queryByText('Ingresos')).toBeNull()
   await rename('delivery')
   expect(screen.getByText('Ya hay una categoría con ese nombre')).toBeDefined()
@@ -92,7 +92,8 @@ it('renombra, sin repetir un nombre ni pasar un gasto a ingreso', async () => {
 
 it('archiva una usada, y se puede deshacer', async () => {
   await open()
-  await click('Archivar Kiosco')
+  await click('Kiosco')
+  await click('Archivar')
   expect(store.updateCategory).toHaveBeenLastCalledWith('ana', 'kiosco', { archived: true })
   await click('Deshacer')
   expect(store.updateCategory).toHaveBeenLastCalledWith('ana', 'kiosco', { archived: false })
@@ -100,14 +101,17 @@ it('archiva una usada, y se puede deshacer', async () => {
 
 it('no reactiva una si otra activa ya tiene su nombre', async () => {
   await open()
-  await click('Reactivar Gas')
+  await click('Gas (archivada)')
+  await click('Reactivar')
   expect(store.updateCategory).not.toHaveBeenCalled()
   expect(notice()).toContain('Ya hay una categoría con ese nombre')
 })
 
 it('borra una sin uso, y se puede deshacer', async () => {
   await open()
-  await click('Borrar Viajes')
+  await click('Viajes')
+  await click('Borrar')
+  expect(screen.queryByLabelText('Nombre')).toBeNull()
   expect(store.deleteCategory).toHaveBeenCalledExactlyOnceWith('ana', 'viajes')
   await click('Deshacer')
   expect(vi.mocked(store.restoreCategory).mock.calls[0]?.[1]).toMatchObject({ name: 'Viajes' })
@@ -115,12 +119,20 @@ it('borra una sin uso, y se puede deshacer', async () => {
 
 it('no borra si el servidor sabe que se usa, ni si no se pudo confirmar', async () => {
   await open()
+  await click('Viajes')
   vi.mocked(store.isCategoryUsed).mockRejectedValueOnce(new Error('offline'))
-  await click('Borrar Viajes')
+  await click('Borrar')
   expect(notice()).toContain('hace falta conexión')
   vi.mocked(store.isCategoryUsed).mockResolvedValueOnce(true)
-  await click('Borrar Viajes')
+  await click('Borrar')
   expect(notice()).toContain('solo se puede archivar')
   expect(store.deleteCategory).not.toHaveBeenCalled()
-  expect(screen.getByRole('button', { name: 'Archivar Viajes' })).toBeDefined()
+  expect(screen.getByRole('button', { name: 'Archivar' })).toBeDefined()
+})
+
+it('al cancelar, el foco vuelve a la categoría', async () => {
+  await open()
+  await click('Kiosco')
+  await click('Cancelar')
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Kiosco' }))
 })
