@@ -12,7 +12,9 @@ import { useMonth } from './useMonth.ts'
 
 export function MovementsPage({ userId }: { userId: string }) {
   const month = useSelectedMonth()
-  const movements = useMonth(userId, month)
+  const all = useMonth(userId, month)
+  // Los fijos que se omitieron ese mes se ven solo en Mes, donde se pueden recuperar.
+  const movements = Array.isArray(all) ? all.filter(({ status }) => status !== 'skipped') : all
   const categories = useCategories(userId)
 
   return (
