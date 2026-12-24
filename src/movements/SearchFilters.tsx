@@ -1,6 +1,6 @@
-import { useState } from 'react'
 import { CategoryOptions } from '../categories/CategoryOptions.tsx'
 import type { Category } from '../categories/category.ts'
+import { dayIn, formatMonth, monthOf } from '../shared/dates.ts'
 import fieldStyles from '../shared/fields.module.css'
 import { Field, MoneyField, SelectField } from '../shared/fields.tsx'
 import { parseMoney } from '../shared/money.ts'
@@ -16,12 +16,28 @@ type SearchFiltersProps = {
 const amountProblem = (text: string) =>
   text.trim() && parseMoney(text) === null ? 'Escribí un monto, por ejemplo 12.500' : undefined
 
+const statuses = [
+  ['', 'Todos'],
+  ['confirmed', 'Confirmados'],
+  ['pending', 'Pendientes'],
+] as const
+
+function nameOfPeriod({ period, from, to }: Filters): string | undefined {
+  if (period !== 'custom') return periods.find(([id]) => id === period)?.[1]
+  const month = monthOf(from)
+  const isWholeMonth = from && from === dayIn(month, 1) && to === dayIn(month, 31)
+  return isWholeMonth ? formatMonth(month) : 'Fechas elegidas'
+}
+
 export function SearchFilters({ categories, filters, onChange }: SearchFiltersProps) {
   const set = (change: Partial<Filters>) => onChange({ ...filters, ...change })
   const { kinds, methods, period, categoryId, status, min, max } = filters
-  const advanced = [period !== 'all', categoryId, status, min.trim() || max.trim()].filter(Boolean)
-  // Después de abrir la pantalla, se despliega y se pliega solo al tocarlo.
-  const [startsOpen] = useState(advanced.length > 0)
+  const advanced = [
+    categories.find(({ id }) => id === categoryId)?.name,
+    period !== 'all' && nameOfPeriod(filters),
+    statuses.find(([id]) => id && id === status)?.[1],
+    (min.trim() || max.trim()) && 'Monto',
+  ].filter(Boolean)
   const hasFilters = advanced.length + kinds.length + methods.length > 0
 
   /** Un botón que se prende y se apaga. Con los dos de un par prendidos, se ven ambos. */
@@ -71,9 +87,10 @@ export function SearchFilters({ categories, filters, onChange }: SearchFiltersPr
           </button>
         )}
       </div>
-      <details open={startsOpen}>
+      {/* Plegado aunque haya filtros puestos: dice cuáles son y deja a la vista los resultados. */}
+      <details>
         <summary className={styles.summary}>
-          Más filtros{advanced.length > 0 && ` (${advanced.length})`}
+          Más filtros{advanced.length > 0 && `: ${advanced.join(', ')}`}
         </summary>
         <div className={styles.advanced}>
           <div className={fieldStyles.row}>
@@ -85,11 +102,7 @@ export function SearchFilters({ categories, filters, onChange }: SearchFiltersPr
             />
             <SelectField
               label="Estado"
-              options={[
-                ['', 'Todos'],
-                ['confirmed', 'Confirmados'],
-                ['pending', 'Pendientes'],
-              ]}
+              options={[...statuses]}
               value={status}
               onChange={(value) => set({ status: value as Filters['status'] })}
             />
