@@ -1,0 +1,160 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter, Route, Routes } from 'react-router'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { starterCategories } from '../categories/category.ts'
+import { Notice } from '../shared/Notice.tsx'
+import { closeNotice } from '../shared/notices.ts'
+import { EditRecurring } from './EditRecurring.tsx'
+import { RecurringPage } from './RecurringPage.tsx'
+import type { SavedRecurring } from './recurring.ts'
+import * as store from './store.ts'
+
+vi.mock('./store.ts', () => {
+  const done = () => vi.fn(() => Promise.resolve())
+  return {
+    watchRecurring: vi.fn(),
+    addRecurring: done(),
+    updateRecurring: done(),
+    deleteRecurring: done(),
+    restoreRecurring: done(),
+    swapRecurring: done(),
+  }
+})
+vi.mock('../categories/store.ts', () => ({
+  watchCategories: (_: string, onChange: (categories: unknown) => void) => {
+    onChange(starterCategories)
+    return () => {}
+  },
+}))
+
+const internet: SavedRecurring = {
+  id: 'a',
+  name: 'Internet',
+  kind: 'expense',
+  categoryId: 'internet',
+  cents: 1_990_000,
+  method: 'bank',
+  every: 1,
+  start: '2026-10',
+  end: null,
+  day: 15,
+  order: 4,
+  paused: false,
+}
+const light: SavedRecurring = { ...internet, id: 'b', name: 'Luz', order: 7, paused: true }
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 24) })
+  vi.clearAllMocks()
+  closeNotice()
+})
+afterEach(() => {
+  cleanup()
+  vi.useRealTimers()
+})
+
+function open(path: string, saved: SavedRecurring[]) {
+  vi.mocked(store.watchRecurring).mockImplementation((_, onChange) => {
+    onChange(saved)
+    return () => {}
+  })
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <Notice />
+      <Routes>
+        <Route path="/ajustes/fijos" element={<RecurringPage userId="ana" />} />
+        <Route path="/ajustes/fijos/nuevo" element={<EditRecurring userId="ana" />} />
+        <Route path="/ajustes/fijos/:id" element={<EditRecurring userId="ana" />} />
+      </Routes>
+    </MemoryRouter>,
+  )
+}
+const click = (name: string) => userEvent.click(screen.getByRole('button', { name }))
+
+it('sin fijos, explica para qué sirven', () => {
+  open('/ajustes/fijos', [])
+  expect(screen.getByText(/como el alquiler o el sueldo/)).toBeDefined()
+  expect(screen.getByRole('link', { name: 'Agregar fijo' })).toBeDefined()
+})
+
+it('los muestra en orden y permite subirlos, pausarlos y reanudarlos', async () => {
+  open('/ajustes/fijos', [internet, light])
+  const items = screen.getAllByRole('listitem').map((item) => item.textContent)
+  expect(items[0]).toMatch(/^Internet.*19\.900 · Mensual · día 15/)
+  expect(items[1]).toMatch(/^LuzEn pausa/)
+  expect(screen.queryByRole('button', { name: 'Subir Internet' })).toBeNull()
+
+  await click('Subir Luz')
+  expect(store.swapRecurring).toHaveBeenCalledWith('ana', internet, light)
+  await click('Pausar Internet')
+  expect(store.updateRecurring).toHaveBeenCalledWith('ana', 'a', { paused: true })
+  await click('Reanudar Luz')
+  expect(store.updateRecurring).toHaveBeenCalledWith('ana', 'b', { paused: false })
+})
+
+it('agrega uno al final con los valores habituales', async () => {
+  open('/ajustes/fijos/nuevo', [internet, light])
+  await userEvent.type(screen.getByLabelText('Nombre'), ' Gimnasio ')
+  await userEvent.type(screen.getByLabelText('Monto'), '27.000')
+  await userEvent.click(screen.getByRole('radio', { name: 'Gimnasio' }))
+  await click('Guardar')
+
+  expect(store.addRecurring).toHaveBeenCalledExactlyOnceWith('ana', {
+    name: 'Gimnasio',
+    kind: 'expense',
+    categoryId: 'gimnasio',
+    cents: 2_700_000,
+    method: 'bank',
+    every: 1,
+    start: '2026-12',
+    end: null,
+    day: null,
+    order: 8,
+    paused: false,
+  })
+  expect(screen.getByRole('status').textContent).toBe('Fijo guardado')
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Fijos')
+})
+
+it('explica qué falta y no guarda', async () => {
+  open('/ajustes/fijos/nuevo', [])
+  await userEvent.type(screen.getByLabelText('Día de vencimiento (opcional)'), '40')
+  await click('Guardar')
+  expect(screen.getByText('Escribí un nombre, por ejemplo Internet')).toBeDefined()
+  expect(screen.getByText('Escribí un día entre 1 y 31, o dejalo vacío')).toBeDefined()
+  expect(document.activeElement).toBe(screen.getByLabelText('Nombre'))
+  expect(store.addRecurring).not.toHaveBeenCalled()
+})
+
+it('cambia la frecuencia y el fin de uno, y conserva el resto', async () => {
+  open('/ajustes/fijos/a', [internet])
+  const select = (name: string) => screen.getByRole('combobox', { name })
+  await userEvent.selectOptions(select('Se repite'), 'Bimestral')
+  await userEvent.selectOptions(select('Último mes'), 'Abril de 2027')
+  expect(within(select('Primer mes')).getByRole('option', { selected: true }).textContent).toBe(
+    'Octubre de 2026',
+  )
+  await click('Guardar')
+
+  const { id, ...rest } = internet
+  expect(store.updateRecurring).toHaveBeenCalledExactlyOnceWith('ana', id, {
+    ...rest,
+    every: 2,
+    end: '2027-04',
+  })
+})
+
+it('da de baja uno y permite deshacerlo', async () => {
+  open('/ajustes/fijos/a', [internet])
+  await click('Dar de baja')
+  expect(store.deleteRecurring).toHaveBeenCalledWith('ana', 'a')
+  await click('Deshacer')
+  expect(store.restoreRecurring).toHaveBeenCalledWith('ana', internet)
+})
+
+it('avisa si el fijo ya no existe', () => {
+  open('/ajustes/fijos/otro', [internet])
+  expect(screen.getByRole('link', { name: 'Ver los fijos' })).toBeDefined()
+})
