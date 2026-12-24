@@ -14,16 +14,29 @@ Estilo minimalista, cercano a iOS: mucho aire, números protagonistas y un solo 
 | Sección | Pregunta que responde | Casos |
 |---|---|---|
 | **Mes** (inicio) | ¿Cómo vengo y qué me falta pagar? | CU-06 a 10, 21, 28 |
-| **Movimientos** | ¿En qué gasté? | CU-02, 03 |
+| **Movimientos** | ¿En qué gasté? | CU-02, 03, 33, 39 |
 | **Personas** | ¿Quién me debe y a quién le debo? | CU-11 a 15 |
-| **Análisis** | ¿Cómo cambió con el tiempo? | CU-19, 20, 22 a 24 |
+| **Análisis** | ¿Cómo cambió con el tiempo? | CU-22 a 24, 37, 38 |
 
 - **iPhone:** barra inferior con las cuatro secciones y el botón **+** al centro, al alcance del pulgar.
 - **Mac y Windows:** menú lateral, tabla editable y atajos de teclado.
-- Planes, categorías, fijos, datos y cuenta están en Ajustes.
+- **Mes** incluye una tarjeta con las cuotas, las deudas largas y los dólares ahorrados (CU-16, 17, 19 y 20). Al tocarla se abre el detalle.
+- **Ajustes** reúne fijos, categorías, etiquetas, datos y cuenta. Invitados aparece solo para quien administra.
+- **Análisis** se divide en tres vistas: Meses, Evolución y Año.
 
 ## Carga rápida
-Se abre con el teclado numérico listo. Después del monto aparecen las categorías más usadas. Tocar una alcanza para poder guardar; fecha, medio, descripción y división quedan a la vista con sus valores por defecto.
+Se abre con el teclado numérico listo. Después del monto hay dos caminos, y los dos terminan en Guardar:
+
+- **Tocar una categoría** entre las más usadas.
+- **Escribir la descripción**, y la categoría sugerida aparece primera y resaltada.
+
+Fecha y medio quedan a la vista con sus valores por defecto. Dividir, etiquetas y cuotas están detrás de *Más opciones*, para no frenar la carga habitual.
+
+## Buscar
+Un campo de búsqueda siempre visible en Movimientos y filtros en botones debajo. Los activos se ven y se quitan con un toque. El total de los resultados queda fijo mientras se recorre la lista.
+
+## Primer uso
+Tres pasos como máximo, con la opción de saltear los que no son imprescindibles. Se llega a cargar el primer gasto en menos de dos minutos.
 
 ## Sistema visual
 

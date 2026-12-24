@@ -11,7 +11,8 @@ Los montos y nombres son ejemplos inventados. Los números de caso no se reutili
 | **Movimiento** | Un gasto o un ingreso, con fecha, categoría, monto en pesos, descripción opcional y etiqueta de medio de pago: banco, efectivo o crédito. |
 | **Pendiente** | Movimiento precargado que todavía no se pagó o cobró. Se ve en el mes, pero no suma en ningún total. |
 | **Confirmado** | Movimiento que ya ocurrió. Es el único que cuenta. |
-| **Fijo** | Plantilla de algo que se repite todos los meses, como el alquiler o el sueldo. |
+| **Fijo** | Plantilla de algo que se repite, todos los meses o cada cierta cantidad de meses, como el alquiler, el sueldo o un seguro. |
+| **Etiqueta** | Marca opcional que agrupa movimientos de distintas categorías, como un viaje. |
 | **Persona** | Alguien con quien hay deudas cruzadas. Tiene un único saldo neto: positivo si me debe, negativo si le debo. |
 | **Plan de pago** | Deuda larga que se paga de a partes: una compra en cuotas o un monto que se devuelve de a poco. Tiene nombre y categoría propios. |
 | **Control** | Comparación entre la plata que debería haber y la que hay. |
@@ -70,10 +71,37 @@ En pantallas grandes, una tabla permite cargar varias filas seguidas con el tecl
 - Una categoría con movimientos no se borra: se archiva y conserva su historial.
 - No puede haber dos categorías activas con el mismo nombre y tipo.
 
+### CU-33 Buscar y filtrar
+- La búsqueda por texto mira la descripción, la categoría y las etiquetas, sin distinguir mayúsculas ni acentos.
+- Se puede filtrar por período, tipo, categoría, etiqueta, medio de pago, estado y rango de montos. Los filtros se combinan.
+- Muestra la cantidad de resultados y sus totales de gastos e ingresos. Los pendientes se ven, pero se suman aparte.
+- Funciona sin conexión y sobre todo el historial.
+
+### CU-36 Sugerir la categoría
+- Al escribir la descripción, propone la categoría que más usé con descripciones parecidas y completa descripciones anteriores.
+- Es solo una sugerencia: nunca cambia una categoría que ya elegí.
+- Si corrijo la sugerencia, la próxima vez lo tiene en cuenta.
+- Sin coincidencias, muestra las categorías más usadas.
+- Se calcula en el dispositivo. Ningún dato sale a otro servicio.
+
+### CU-39 Etiquetar movimientos
+- Un movimiento puede tener varias etiquetas o ninguna. Se agregan al cargarlo o después.
+- Desde una búsqueda se puede aplicar una etiqueta a varios movimientos a la vez.
+- Cada etiqueta muestra su total, sus categorías y las fechas que abarca.
+- Se pueden renombrar y archivar. No intervienen en el control ni en los totales por categoría.
+
 ## Mes
 
+### CU-32 Administrar fijos
+Cada fijo tiene nombre, tipo, categoría, monto inicial, medio, frecuencia y mes de inicio. El día de vencimiento y la fecha de fin son opcionales.
+
+- La frecuencia puede ser mensual, bimestral, trimestral, semestral o anual. El pendiente se crea solo en los meses que corresponden.
+- Se ordenan a mano, y ese orden es el que se ve en el mes.
+- Un cambio se aplica a los próximos meses que se abran. Si el mes abierto todavía tiene ese pendiente, pregunta si también lo cambia.
+- Se pueden pausar o dar de baja sin perder los movimientos anteriores.
+
 ### CU-06 Abrir un mes
-- Al abrirlo se crean como pendientes los fijos y las cuotas que correspondan, en el orden definido.
+- Al abrirlo se crean como pendientes los fijos (CU-32) y las cuotas que correspondan a ese mes, en el orden definido.
 - El monto sugerido es el último confirmado de ese fijo.
 - Se puede abrir el mes siguiente sin haber cerrado el actual, por ejemplo para pagar o cobrar algo el día 31.
 - Mientras el mes anterior siga abierto, el nuevo muestra su saldo inicial como **provisorio**. Sus movimientos no alteran los totales ni la diferencia del mes anterior.
@@ -178,10 +206,41 @@ Por defecto usa el mes de pago, que es el que coincide con el control. La vista 
 ### CU-23 Evolución de la plata total
 Saldo real de cada cierre a lo largo del tiempo.
 
+### CU-37 Comparar el sueldo con la inflación
+Elijo qué categorías de ingreso cuentan como sueldo y un mes de referencia. La app muestra si desde entonces le ganó o le perdió a los precios.
+
+```text
+Variación real = (sueldo actual ÷ sueldo de referencia) ÷ (1 + inflación acumulada) − 1
+```
+
+Ejemplo: el sueldo pasó de 100.000 a 150.000 y la inflación acumulada fue del 40 %. Le ganó por 7,1 %.
+
+- Un ingreso extraordinario, como el aguinaldo, se puede excluir para que no distorsione.
+- Los meses sin inflación publicada se muestran como provisorios.
+- Los meses sin sueldo quedan vacíos, no en cero.
+
+### CU-38 Ver el resumen anual
+- Total de ingresos, gastos y neto, y promedio por mes.
+- Categorías ordenadas por gasto, y las que más subieron y bajaron contra el año anterior.
+- Mes con mejor y peor neto.
+- Se puede ver en pesos originales o en valores comparables (CU-24).
+- Un año incompleto se compara con los mismos meses del año anterior, y se indica.
+
 ### CU-24 Ver valores comparables
 Permite ver los montos en pesos originales, en pesos ajustados por inflación o en dólares blue de cada fecha. Si la fuente externa no responde, usa los últimos datos guardados e indica de cuándo son.
 
 ## Datos
+
+### CU-34 Primer uso
+Quien entra por primera vez elige entre importar un archivo (CU-25) o empezar de cero en tres pasos:
+
+1. Cargar cuánto hay en efectivo y en banco. Es el saldo inicial.
+2. Revisar las categorías sugeridas.
+3. Agregar fijos, si quiere.
+
+- Los pasos 2 y 3 se pueden saltear y completar después desde Ajustes.
+- Las deudas que ya existían se cargan en Personas como saldo inicial y se suman a ese punto de partida, para que no aparezcan como diferencia.
+- Se puede empezar en cualquier día del mes.
 
 ### CU-25 Importar el historial
 Se importa un archivo `.xlsx` descargado de la planilla histórica. La app nunca se conecta a la original.
@@ -212,7 +271,7 @@ Un botón descarga todos los datos. El archivo cumple dos funciones: **restaurar
 | **Cierres** | Efectivo, banco y deudas de cada control |
 | **Deudas** | Anotaciones por persona, con listas abiertas y cerradas |
 | **Planes** | Cuotas y deudas largas, con lo pagado y lo que falta |
-| **Configuración** | Categorías y fijos |
+| **Configuración** | Categorías, etiquetas y fijos |
 
 - Hay una sola tabla de movimientos, y no una hoja por mes, para que agregar una fila actualice todo lo demás.
 - *Resumen* y *Por categoría* usan fórmulas, así que siguen funcionando sin la app.
@@ -224,6 +283,15 @@ Un botón descarga todos los datos. El archivo cumple dos funciones: **restaurar
 - Lo único que se puede perder al desinstalar es lo cargado sin conexión que no llegó a sincronizarse. Por eso la app lo muestra siempre (CU-04).
 - Al salir se borran los datos guardados en ese dispositivo. Si hay cambios sin sincronizar, avisa antes.
 
+### CU-35 Administrar invitados
+Solo lo ve y lo usa quien administra la app.
+
+- Permite agregar un email, ver la lista y quitar el acceso. La app no manda correos: el enlace se comparte a mano.
+- Antes de cargar datos, el invitado ve qué se guarda y quién puede acceder técnicamente.
+- Quien administra no ve en la app los movimientos de los demás.
+- Al quitar el acceso se bloquea la sincronización, pero los datos se conservan por si vuelve a ser invitado. Se borran si la persona lo pide.
+- Nadie puede darse a sí mismo el rol de administrador: se asigna fuera de la app.
+
 ### CU-30 Eliminar mi cuenta
 Borra de la nube todos los datos del usuario y su acceso. Antes ofrece exportarlos y pide una confirmación explícita, porque no se puede deshacer.
 
@@ -234,15 +302,25 @@ Un toque reemplaza todos los montos por puntos, para usar la app con gente al la
 
 | Etapa | Resultado | Casos |
 |---|---|---|
-| **0. Base técnica** | App vacía instalada en el iPhone y la Mac, con login y pruebas automáticas | – |
-| **1. Registro** | Se puede cargar todo y está el historial | CU-01 a 07, 21, 25 a 31 |
-| **2. Control** | Reemplaza la planilla y las listas de deudas | CU-08 a 16, 18 |
-| **3. Planes y análisis** | Deudas largas, dólares y comparaciones | CU-17, 19, 20, 22 a 24 |
+| **0. Base técnica** | App vacía instalada en el iPhone y la Mac, con login, publicación y pruebas automáticas | CU-29 |
+| **1. Registro diario** | Se carga y se consulta un mes completo, con datos de prueba | CU-01 a 07, 21, 28, 31 a 33 |
+| **2. Historial y respaldo** | Está todo el historial y hay copia de seguridad | CU-25 a 27, 30, 36 |
+| **3. Control** | Reemplaza la planilla y las listas de deudas. Es la versión 1.0 | CU-08 a 16, 18 |
+| **4. Planes y análisis** | Deudas largas, dólares, comparaciones e inflación | CU-17, 19, 20, 22 a 24, 37 |
+| **5. Organización** | Etiquetas y resumen anual | CU-38, 39 |
+| **6. Invitados** | Otras personas pueden usarla con sus propios datos | CU-34, 35 |
 
-Todo el desarrollo se prueba con una copia de la planilla. Hasta terminar la etapa 2, la original se sigue usando en paralelo y se vuelve a importar una copia nueva cuando haga falta (CU-25).
+El orden responde a tres criterios:
+- **El respaldo llega antes que el uso real.** Recién al terminar la etapa 2 se cargan copias de datos reales.
+- **Los invitados llegan al final**, cuando la app ya se usó un tiempo y es estable.
+- **Lo que afecta la forma de guardar los datos se prevé desde la etapa 1**, aunque se vea después: etiquetas, fecha de compra, planes y frecuencia de los fijos.
 
-## Fuera de alcance por ahora
-- Deudas que dos usuarios ven y editan a la vez.
-- Conexión con bancos o billeteras.
-- Presupuestos por categoría.
-- Notificaciones y widgets.
+Todo el desarrollo se prueba con una copia de la planilla. Hasta terminar la etapa 3, la original se sigue usando en paralelo y se vuelve a importar una copia nueva cuando haga falta (CU-25).
+
+## Ideas para después
+Compromisos de los próximos meses, metas de ahorro, recordatorios, listas de deudas compartidas entre dos usuarios, importación de resúmenes bancarios, presupuestos por categoría y widgets.
+
+## Descartado
+- **Conexión directa con bancos o billeteras:** el riesgo de seguridad es desproporcionado para el proyecto.
+- **Análisis con IA externa:** tiene costo y envía datos financieros a otro servicio.
+- **Fotos de comprobantes:** suman almacenamiento y complejidad para poco beneficio.

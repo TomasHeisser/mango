@@ -10,6 +10,7 @@ Es una guía propia de trabajo, no una certificación.
 |---|---|
 | Un usuario accede a datos de otro | Reglas de Firestore que niegan todo por defecto y validan al dueño en el servidor, con pruebas de acceso permitido y denegado |
 | Entra alguien no invitado | Login con Google y lista de emails invitados, validada en el servidor |
+| Un usuario se da permisos de administrador | El rol se asigna fuera de la app y las reglas impiden modificarlo. Las pruebas cubren el intento |
 | Roban una cuenta de Google | La app no maneja contraseñas. Se recomienda verificación en dos pasos, imprescindible para quien administra |
 | Código malicioso en la página | Política de seguridad de contenido (CSP) estricta, sin scripts de terceros innecesarios ni HTML armado con texto del usuario |
 | Datos inválidos o manipulados | Validación de tipos, rangos y tamaños en la app y también en las reglas del servidor |

@@ -1,6 +1,6 @@
 # 0003. Respaldo diario en Drive con Apps Script
 
-**Estado:** propuesta. Se valida con una prueba técnica en la etapa 1.
+**Estado:** propuesta. Se valida con una prueba técnica en la etapa 2.
 
 ## Contexto
 Hace falta una copia legible fuera de Firebase, que se actualice sin que nadie se acuerde.
