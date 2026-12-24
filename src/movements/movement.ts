@@ -1,0 +1,41 @@
+import { type Day, isDay } from '../shared/dates.ts'
+
+export type Kind = 'expense' | 'income'
+export type Status = 'confirmed' | 'pending'
+/** Solo recuerda cómo se pagó: no interviene en ningún cálculo. */
+export type Method = 'bank' | 'cash'
+
+export type Movement = {
+  kind: Kind
+  /** Un pendiente se ve en el mes, pero no suma hasta confirmarlo. */
+  status: Status
+  /** Siempre positivo: si entra o sale lo dice `kind`. */
+  cents: number
+  date: Day
+  categoryId: string
+  note: string
+  method: Method
+}
+
+/** Los mismos límites están en firestore.rules: si cambia uno, cambia el otro. */
+export const MAX_CENTS = 10_000_000_000_000
+export const MAX_NOTE = 200
+
+export type Problems = Partial<Record<'cents' | 'date' | 'categoryId' | 'note', string>>
+
+/** Lo que falta corregir para poder guardar. Sin problemas devuelve un objeto vacío. */
+export function findProblems(movement: Omit<Movement, 'cents'> & { cents: number | null }) {
+  const { cents, date, categoryId, note } = movement
+  const problems: Problems = {}
+
+  if (cents === null) problems.cents = 'Escribí un monto, por ejemplo 12.500'
+  else if (cents <= 0) problems.cents = 'El monto tiene que ser mayor a cero'
+  else if (!Number.isSafeInteger(cents) || cents > MAX_CENTS) {
+    problems.cents = 'El monto es demasiado grande'
+  }
+  if (!isDay(date)) problems.date = 'Elegí una fecha'
+  if (!categoryId) problems.categoryId = 'Elegí una categoría'
+  if (note.length > MAX_NOTE) problems.note = `Usá hasta ${MAX_NOTE} letras`
+
+  return problems
+}
