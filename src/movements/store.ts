@@ -5,6 +5,7 @@ import {
   getDocs,
   getDocsFromCache,
   onSnapshot,
+  type Query,
   type QueryDocumentSnapshot,
   query,
   serverTimestamp,
@@ -111,20 +112,41 @@ function toSaved(saved: QueryDocumentSnapshot): SavedMovement {
   } as SavedMovement
 }
 
+type OnMovements = (
+  movements: SavedMovement[],
+  /** Es falso si solo se sabe lo que hay en el dispositivo. */
+  fromServer: boolean,
+) => void
+
 /** Sigue en vivo los movimientos de un mes, del más nuevo al más viejo. */
 export function watchMonth(
   userId: string,
   month: Month,
-  /** `fromServer` es falso si solo se sabe lo que hay en el dispositivo. */
-  onChange: (movements: SavedMovement[], fromServer: boolean) => void,
+  onChange: OnMovements,
   onError: () => void,
 ) {
-  return onSnapshot(
+  return watch(
     query(
       movementsOf(userId),
       where('date', '>=', `${month}-01`),
       where('date', '<=', `${month}-31`),
     ),
+    onChange,
+    onError,
+  )
+}
+
+/**
+ * Sigue en vivo todo el historial. Muestra enseguida lo que hay en el dispositivo, pero al abrirlo
+ * vuelve a leer todo del servidor: usar solo donde haga falta.
+ */
+export function watchAll(userId: string, onChange: OnMovements, onError: () => void) {
+  return watch(movementsOf(userId), onChange, onError)
+}
+
+function watch(movements: Query, onChange: OnMovements, onError: () => void) {
+  return onSnapshot(
+    movements,
     { includeMetadataChanges: true },
     ({ docs, metadata }) => {
       onChange(docs.map(toSaved).sort(newestFirst), !metadata.fromCache)

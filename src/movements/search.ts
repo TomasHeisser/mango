@@ -1,0 +1,101 @@
+import { addMonths, type Day, type Month, monthOf } from '../shared/dates.ts'
+import { parseMoney } from '../shared/money.ts'
+import { plain } from '../shared/text.ts'
+import type { Kind, Method, Movement, Status } from './movement.ts'
+
+export const periods = [
+  ['all', 'Todo'],
+  ['month', 'Este mes'],
+  ['last-month', 'Mes pasado'],
+  ['year', 'Este año'],
+  ['last-year', 'Año pasado'],
+  ['custom', 'Elegir fechas'],
+] as const
+export type Period = (typeof periods)[number][0]
+
+export type Filters = {
+  text: string
+  /** Vacío es lo mismo que elegir los dos. */
+  kinds: Kind[]
+  methods: Method[]
+  period: Period
+  /** Solo con `custom`. Si falta uno, ese lado queda abierto. */
+  from: Day | ''
+  to: Day | ''
+  categoryId: string
+  status: Exclude<Status, 'skipped'> | ''
+  /** Como se escribieron: uno que no se entiende no filtra. */
+  min: string
+  max: string
+}
+
+export const noFilters: Filters = {
+  text: '',
+  kinds: [],
+  methods: [],
+  period: 'all',
+  from: '',
+  to: '',
+  categoryId: '',
+  status: '',
+  min: '',
+  max: '',
+}
+
+function rangeOf({ period, from, to }: Filters, thisMonth: Month): [from: Day, to: Day] {
+  const wholeMonth = (month: Month): [Day, Day] => [`${month}-01`, `${month}-31`]
+  const year = Number(thisMonth.slice(0, 4))
+  switch (period) {
+    case 'month':
+      return wholeMonth(thisMonth)
+    case 'last-month':
+      return wholeMonth(addMonths(thisMonth, -1))
+    case 'year':
+      return [`${year}-01-01`, `${year}-12-31`]
+    case 'last-year':
+      return [`${year - 1}-01-01`, `${year - 1}-12-31`]
+    case 'custom':
+      return [from, to || '9999']
+    default:
+      return ['', '9999']
+  }
+}
+
+/** Los movimientos que cumplen todos los filtros, en el mismo orden. Los fijos omitidos no cuentan. */
+export function search<Item extends Movement>(
+  movements: Item[],
+  filters: Filters,
+  categoryNames: Map<string, string>,
+  today: Day,
+): Item[] {
+  const words = plain(filters.text).split(/\s+/)
+  const [from, to] = rangeOf(filters, monthOf(today))
+  const min = parseMoney(filters.min) ?? 0
+  const max = parseMoney(filters.max) ?? Number.POSITIVE_INFINITY
+  const { kinds, methods, categoryId, status } = filters
+
+  return movements.filter((movement) => {
+    const { date, cents } = movement
+    if (movement.status === 'skipped' || (status && movement.status !== status)) return false
+    if (kinds.length > 0 && !kinds.includes(movement.kind)) return false
+    if (methods.length > 0 && !methods.includes(movement.method)) return false
+    if (categoryId && movement.categoryId !== categoryId) return false
+    if (date < from || date > to || cents < min || cents > max) return false
+    const text = plain(`${movement.note} ${categoryNames.get(movement.categoryId) ?? ''}`)
+    return words.every((word) => text.includes(word))
+  })
+}
+
+/** Lo que suma cada tipo, con los pendientes aparte porque todavía no se pagaron ni se cobraron. */
+export function totalsOf(movements: Movement[]) {
+  const sum = (kind: Kind, status: Status) =>
+    movements
+      .filter((movement) => movement.kind === kind && movement.status === status)
+      .reduce((total, { cents }) => total + cents, 0)
+  return {
+    expenses: sum('expense', 'confirmed'),
+    income: sum('income', 'confirmed'),
+    toPay: sum('expense', 'pending'),
+    toCollect: sum('income', 'pending'),
+  }
+}
