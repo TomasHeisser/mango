@@ -54,7 +54,8 @@ export function restoreMovement(userId: string, saved: SavedMovement) {
 export function watchMonth(
   userId: string,
   month: Month,
-  onChange: (movements: SavedMovement[]) => void,
+  /** `fromServer` es falso si solo se sabe lo que hay en el dispositivo. */
+  onChange: (movements: SavedMovement[], fromServer: boolean) => void,
   onError: () => void,
 ) {
   return onSnapshot(
@@ -64,7 +65,7 @@ export function watchMonth(
       where('date', '<=', `${month}-31`),
     ),
     { includeMetadataChanges: true },
-    ({ docs }) => {
+    ({ docs, metadata }) => {
       const movements = docs.map((saved) => {
         // Hasta que responde el servidor, la fecha de carga es la del dispositivo.
         const data = saved.data({ serverTimestamps: 'estimate' })
@@ -75,7 +76,7 @@ export function watchMonth(
           unsynced: saved.metadata.hasPendingWrites,
         } as SavedMovement
       })
-      onChange(movements.sort(newestFirst))
+      onChange(movements.sort(newestFirst), !metadata.fromCache)
     },
     onError,
   )

@@ -55,7 +55,7 @@ const salary: SavedMovement = {
 
 function open(path: string, movements = [pizza, salary]) {
   vi.mocked(watchMonth).mockImplementation((_, __, onChange) => {
-    onChange(movements)
+    onChange(movements, true)
     return () => {}
   })
   render(

@@ -2,10 +2,16 @@ import { useEffect, useState } from 'react'
 import type { Month } from '../shared/dates.ts'
 import { type SavedMovement, watchMonth } from './store.ts'
 
-type Result = { month: Month; movements: SavedMovement[] | 'error' }
+/**
+ * `undefined` mientras cargan, `'error'` si no se pudieron leer y `'offline'` si no hay ninguno en
+ * el dispositivo pero podría haberlos en el servidor.
+ */
+export type MonthMovements = SavedMovement[] | 'error' | 'offline' | undefined
 
-/** Los movimientos de un mes en vivo, `undefined` mientras cargan o `'error'` si no se pudieron leer. */
-export function useMonth(userId: string, month: Month): SavedMovement[] | 'error' | undefined {
+type Result = { month: Month; movements: MonthMovements }
+
+/** Los movimientos de un mes, en vivo. */
+export function useMonth(userId: string, month: Month): MonthMovements {
   const [result, setResult] = useState<Result>()
 
   useEffect(
@@ -13,7 +19,11 @@ export function useMonth(userId: string, month: Month): SavedMovement[] | 'error
       watchMonth(
         userId,
         month,
-        (movements) => setResult({ month, movements }),
+        (movements, fromServer) =>
+          setResult({
+            month,
+            movements: movements.length > 0 || fromServer ? movements : 'offline',
+          }),
         () => setResult({ month, movements: 'error' }),
       ),
     [userId, month],

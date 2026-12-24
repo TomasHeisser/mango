@@ -1,0 +1,26 @@
+import { Link } from 'react-router'
+import styles from './MonthStatus.module.css'
+import type { MonthMovements } from './useMonth.ts'
+
+/** Explica por qué no hay movimientos para mostrar: cargando, vacío, sin conexión o con error. */
+export function MonthStatus({ movements }: { movements: MonthMovements }) {
+  if (movements === 'error') {
+    return <p>No pudimos leer tus movimientos. Cerrá Mango y volvé a abrirlo.</p>
+  }
+  if (movements === 'offline') {
+    return (
+      <p className={styles.late}>
+        Sin conexión no podemos saber si hay movimientos en este mes. Los que cargues ahora se
+        guardan igual. <Link to="/nuevo">Cargar uno</Link>
+      </p>
+    )
+  }
+  if (movements === undefined || movements.length > 0) {
+    return <p className={styles.late}>Buscando tus movimientos…</p>
+  }
+  return (
+    <p>
+      Todavía no hay movimientos en este mes. <Link to="/nuevo">Cargar uno</Link>
+    </p>
+  )
+}

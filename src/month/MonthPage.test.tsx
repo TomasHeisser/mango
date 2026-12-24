@@ -31,7 +31,7 @@ const lunch: SavedMovement = {
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 24) })
   vi.mocked(watchMonth).mockImplementation((_, month, onChange) => {
-    onChange(month === '2026-11' ? [lunch] : [])
+    onChange(month === '2026-11' ? [lunch] : [], true)
     return () => {}
   })
 })
@@ -65,6 +65,22 @@ it('permite ir a otro mes y ver sus totales', async () => {
 it('ignora un mes mal escrito en la dirección', () => {
   open('/?mes=2026-99')
   expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Diciembre de 2026')
+})
+
+it('sin conexión no afirma que el mes está vacío', () => {
+  vi.mocked(watchMonth).mockImplementation((_, __, onChange) => {
+    onChange([], false)
+    return () => {}
+  })
+  open()
+  expect(text()).toContain('Sin conexión no podemos saber')
+  expect(text()).not.toContain('Todavía no hay movimientos')
+})
+
+it('avisa que está buscando mientras no hay respuesta', () => {
+  vi.mocked(watchMonth).mockReturnValue(() => {})
+  open()
+  expect(text()).toContain('Buscando tus movimientos')
 })
 
 it('explica qué hacer si no se pueden leer los datos', () => {
