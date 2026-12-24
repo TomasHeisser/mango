@@ -74,7 +74,7 @@
   composes: icon from "./buttons.module.css";
 }
 
-@media (width >= 48rem) {
+@media (width >= 48rem) and (height >= 30rem) {
   .stack {
     inset: var(--space-4) var(--space-6) auto auto;
     width: 24rem;

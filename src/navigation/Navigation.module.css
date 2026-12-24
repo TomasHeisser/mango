@@ -6,7 +6,8 @@
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   align-items: center;
-  padding: var(--space-2) var(--space-1);
+  padding: var(--space-2) max(var(--space-1), env(safe-area-inset-right)) var(--space-2)
+    max(var(--space-1), env(safe-area-inset-left));
   /* Deja libre la barra de inicio del iPhone. */
   padding-bottom: calc(var(--space-2) + env(safe-area-inset-bottom));
   background: var(--color-surface);
@@ -20,7 +21,8 @@
   justify-content: center;
   min-height: var(--size-touch);
   color: var(--color-text-muted);
-  font-size: 0.6875rem;
+  /* Con la letra muy grande, los nombres se pisarían: crecen hasta donde entran. */
+  font-size: min(0.6875rem, 3.2vw);
   text-decoration: none;
   border-radius: var(--radius-control);
 }
@@ -55,15 +57,18 @@
   white-space: nowrap;
 }
 
-/* En pantallas angostas, Ajustes se abre desde el encabezado de cada pantalla. */
-@media (width < 48rem) {
+/*
+ * El menú lateral necesita ancho y también alto: un teléfono horizontal tiene lo primero, pero no lo
+ * segundo. Con la barra inferior, Ajustes se abre desde el encabezado de cada pantalla.
+ */
+@media (width < 48rem) or (height < 30rem) {
   .brand,
   .settings.link {
     display: none;
   }
 }
 
-@media (width >= 48rem) {
+@media (width >= 48rem) and (height >= 30rem) {
   .nav {
     inset: 0 auto 0 0;
     width: var(--size-sidebar);

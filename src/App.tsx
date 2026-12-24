@@ -23,8 +23,16 @@ import { trackSync } from './shared/sync.ts'
 
 // Pantallas vacías: cada una se reemplaza al programar sus casos de uso.
 const pages = [
-  { path: '/personas', title: 'Personas', text: 'Acá vas a ver quién te debe y a quién le debés.' },
-  { path: '/analisis', title: 'Análisis', text: 'Acá vas a comparar tus gastos en el tiempo.' },
+  {
+    path: '/personas',
+    title: 'Personas',
+    text: 'Todavía no está lista. Acá vas a ver quién te debe y a quién le debés.',
+  },
+  {
+    path: '/analisis',
+    title: 'Análisis',
+    text: 'Todavía no está lista. Acá vas a comparar tus gastos en el tiempo.',
+  },
 ]
 
 export function App() {
