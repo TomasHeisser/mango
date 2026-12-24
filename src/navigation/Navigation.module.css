@@ -1,5 +1,7 @@
 .nav {
   position: fixed;
+  /* Por encima del contenido que se desplaza. */
+  z-index: 1;
   inset: auto 0 0;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));

@@ -2,8 +2,15 @@
 // Prueba el guardado de la app contra el emulador y con las reglas reales.
 import { readFileSync } from 'node:fs'
 import { initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing'
-import { disableNetwork, doc, enableNetwork, type Firestore, setDoc } from 'firebase/firestore'
-import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest'
+import {
+  disableNetwork,
+  doc,
+  enableNetwork,
+  type Firestore,
+  setDoc,
+  waitForPendingWrites,
+} from 'firebase/firestore'
+import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import { type Category, starterCategories } from '../src/categories/category.ts'
 import { watchCategories } from '../src/categories/store.ts'
 import type { Movement } from '../src/movements/movement.ts'
@@ -58,6 +65,9 @@ beforeEach(async () => {
   connection.db = env.authenticatedContext('ana', claims).firestore() as unknown as Firestore
   stop = watchMonth('ana', '2026-12', (next) => (movements = next), fail)
 })
+
+// Los cambios se ven antes de llegar al servidor. Si uno sigue en camino, traba el borrado de la base.
+afterEach(() => waitForPendingWrites(connection.db))
 
 afterAll(() => {
   stop()
@@ -136,6 +146,7 @@ it('crea las categorías iniciales una sola vez y respeta los cambios', async ()
   await setDoc(doc(connection.db, 'users/ana/categories/super'), {
     name: 'Mercado',
     kind: 'expense',
+    group: 'comida',
     order: 0,
     archived: false,
   })
@@ -147,8 +158,25 @@ it('crea las categorías iniciales una sola vez y respeta los cambios', async ()
   expect(fail).not.toHaveBeenCalled()
 })
 
+it('completa las categorías anteriores a los grupos sin perder ninguna', async () => {
+  const old = { kind: 'expense', order: 0, archived: false }
+  await env.withSecurityRulesDisabled(async (context) => {
+    const saved = (id: string) => doc(context.firestore(), 'users/ana/categories', id)
+    await setDoc(saved('super'), { ...old, name: 'Supermercado' })
+    await setDoc(saved('servicios'), { ...old, name: 'Servicios' })
+  })
+  let categories: Category[] = []
+  const stopCategories = watchCategories('ana', (next) => (categories = next), fail)
+  await vi.waitFor(() => expect(categories).toHaveLength(starterCategories.length + 1))
+  const find = (id: string) => categories.find((category) => category.id === id)
+  expect(find('super')).toMatchObject({ group: 'comida', archived: false })
+  expect(find('servicios')).toMatchObject({ name: 'Servicios', group: 'otros', archived: true })
+  expect(fail).not.toHaveBeenCalled()
+  stopCategories()
+})
+
 it('si el servidor rechaza las categorías iniciales, avisa una vez y no insiste', async () => {
-  starterCategories.push({ id: 'rota', name: '', kind: 'expense', order: 99, archived: false })
+  starterCategories.push({ ...(starterCategories[0] as Category), id: 'rota', name: '' })
   const stopCategories = watchCategories('ana', () => {}, fail)
   await vi.waitFor(() => expect(fail).toHaveBeenCalled())
   await new Promise((resolve) => setTimeout(resolve, 500))

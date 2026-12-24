@@ -58,10 +58,11 @@ it('con monto y categoría alcanza: el resto ya viene elegido', async () => {
   expect(screen.getByText('Pantalla del mes')).toBeDefined()
 })
 
-it('muestra primero la categoría más usada de los últimos tres meses', () => {
+it('muestra primero la categoría más usada de los últimos tres meses y agrupa las demás', () => {
   const names = screen.getAllByRole('radio').map((radio) => radio.parentElement?.textContent)
   // Los dos primeros son Gasto e Ingreso.
   expect(names.slice(2, 4)).toEqual(['Kiosco', 'Supermercado'])
+  expect(screen.getByRole('group', { name: 'Comida' }).textContent).not.toContain('Kiosco')
   expect(countUses).toHaveBeenCalledWith('ana', expect.stringMatching(/^20\d\d-\d\d-01$/))
 })
 
