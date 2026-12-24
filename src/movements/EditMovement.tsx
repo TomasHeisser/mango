@@ -12,14 +12,15 @@ import { useMonth } from './useMonth.ts'
 
 export function EditMovement({ userId }: { userId: string }) {
   const { id } = useParams()
-  const movements = useMonth(userId, useSelectedMonth())
+  const month = useSelectedMonth()
+  const movements = useMonth(userId, month)
   const categories = useCategories(userId)
   const navigate = useNavigate()
   const { state } = useLocation()
 
-  /** Vuelve de donde se vino: la búsqueda, con sus resultados, o el mes del movimiento. */
+  /** Vuelve al lugar de la lista donde se estaba. Si cambió de mes, va al mes nuevo. */
   function leave(date: Day) {
-    if (state?.isResult) navigate(-1)
+    if (state?.isResult || (state?.cameFromApp && monthOf(date) === month)) navigate(-1)
     else navigate(`/movimientos?mes=${monthOf(date)}`)
   }
 
@@ -83,5 +84,9 @@ export function EditMovement({ userId }: { userId: string }) {
     )
   }
 
-  return <Page title="Editar movimiento">{content}</Page>
+  return (
+    <Page title="Editar movimiento" back={`/movimientos?mes=${month}`}>
+      {content}
+    </Page>
+  )
 }

@@ -66,5 +66,9 @@ export function EditRecurring({ userId }: { userId: string }) {
       )
   }
 
-  return <Page title={id ? 'Editar fijo' : 'Nuevo fijo'}>{content}</Page>
+  return (
+    <Page title={id ? 'Editar fijo' : 'Nuevo fijo'} back={LIST}>
+      {content}
+    </Page>
+  )
 }

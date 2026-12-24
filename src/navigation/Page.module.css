@@ -16,6 +16,11 @@
   flex: 1;
 }
 
+/* Recibe el foco solo para que se anuncie: no es algo que se pueda usar. */
+.header h1:focus {
+  outline: 0;
+}
+
 .action {
   display: grid;
   place-items: center;
@@ -26,6 +31,12 @@
   border: 0;
   color: var(--color-text-muted);
   cursor: pointer;
+}
+
+.back {
+  /* El dibujo de la flecha queda alineado con el contenido. */
+  margin-left: calc(-1 * var(--space-3));
+  color: var(--color-accent);
 }
 
 .unsynced {

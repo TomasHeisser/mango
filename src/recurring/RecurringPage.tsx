@@ -12,7 +12,7 @@ export function RecurringPage({ userId }: { userId: string }) {
   const recurring = useRecurring(userId)
 
   return (
-    <Page title="Fijos">
+    <Page title="Fijos" back="/ajustes">
       {recurring === 'error' ? (
         <p>No pudimos leer tus fijos. Cerrá Mango y volvé a abrirlo.</p>
       ) : (

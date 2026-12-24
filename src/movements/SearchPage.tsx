@@ -46,7 +46,7 @@ export function SearchPage({ userId }: { userId: string }) {
   )
 
   return (
-    <Page title="Buscar">
+    <Page title="Buscar" back="/movimientos">
       {result === 'error' || categories === 'error' ? (
         <p>No pudimos leer tus movimientos. Cerrá Mango y volvé a abrirlo.</p>
       ) : (

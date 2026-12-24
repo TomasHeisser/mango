@@ -23,6 +23,7 @@ vi.mock('./recurring/store.ts', () => ({ watchRecurring: () => () => {} }))
 vi.mock('./movements/store.ts', () => ({
   addMovement: vi.fn(),
   countUses: () => Promise.resolve(new Map()),
+  watchAll: () => () => {},
   watchMonth: () => () => {},
 }))
 
@@ -98,7 +99,37 @@ it('desde Ajustes se llega a los fijos', async () => {
   expect(heading()).toBe('Fijos')
 })
 
+describe('pantallas internas', () => {
+  it.each([
+    ['/movimientos/buscar', 'Movimientos', 'Movimientos'],
+    ['/nuevo/varios', 'Nuevo movimiento', 'Nuevo movimiento'],
+    ['/ajustes/fijos', 'Ajustes', 'Ajustes'],
+    ['/ajustes/categorias', 'Ajustes', 'Ajustes'],
+    ['/ajustes/fijos/nuevo', 'Ajustes', 'Fijos'],
+  ])('%s marca %s en el menú y permite volver', async (path, section, parent) => {
+    const nav = renderAt(path)
+    expect(nav.getAllByRole('link', { current: 'page' }).map((a) => a.textContent)).toEqual([
+      section,
+    ])
+    await userEvent.click(screen.getByRole('link', { name: 'Volver' }))
+    expect(heading()).toBe(parent)
+  })
+
+  it('Volver regresa a la pantalla anterior, con el mes que se estaba viendo', async () => {
+    renderAt('/movimientos?mes=2026-03')
+    await userEvent.click(screen.getByRole('link', { name: /Buscar/ }))
+    await userEvent.click(screen.getByRole('link', { name: 'Volver' }))
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Marzo de 2026')
+  })
+})
+
 describe('navegación principal', () => {
+  it('al cambiar de sección lleva el foco al título', async () => {
+    const nav = renderAt('/')
+    await userEvent.click(nav.getByRole('link', { name: 'Personas' }))
+    expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 }))
+  })
+
   it('empieza en el mes', () => {
     renderAt('/')
     expect(heading()).toBe('Mes')
@@ -120,6 +151,8 @@ describe('navegación principal', () => {
 
   it('se puede recorrer con el teclado', async () => {
     renderAt('/')
+    // El foco quedó en el título: se empieza desde el principio, como al abrir la app.
+    screen.getByRole('heading', { level: 1 }).blur()
     await userEvent.tab()
     await userEvent.keyboard('{Enter}')
     expect(heading()).toBe('Nuevo movimiento')

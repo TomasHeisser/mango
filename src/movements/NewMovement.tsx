@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useCategories } from '../categories/useCategories.ts'
+import { fromHere } from '../navigation/BackLink.tsx'
 import { Page } from '../navigation/Page.tsx'
 import { addMonths, monthOf, today } from '../shared/dates.ts'
 import { showNotice } from '../shared/notices.ts'
@@ -42,7 +43,7 @@ export function NewMovement({ userId }: { userId: string }) {
 
   return (
     <Page title="Nuevo movimiento">
-      <Link to="/nuevo/varios" className={styles.link}>
+      <Link to="/nuevo/varios" state={fromHere} className={styles.link}>
         Cargar varios en una tabla
       </Link>
       {categories === 'error' ? (

@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { fromHere } from '../navigation/BackLink.tsx'
 import { Amount } from '../shared/Amount.tsx'
 import { formatShortDay, monthOf } from '../shared/dates.ts'
 import styles from './MovementsPage.module.css'
@@ -28,7 +29,7 @@ export function MovementRow({
   return (
     <Link
       to={`/movimientos/${id}?mes=${monthOf(date)}`}
-      state={{ isResult }}
+      state={{ ...fromHere, isResult }}
       className={styles.row}
     >
       <span className={styles.name}>{note || category}</span>

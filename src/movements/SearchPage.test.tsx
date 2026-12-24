@@ -64,7 +64,7 @@ async function open(movements = all, fromServer = true) {
 }
 
 const click = (name: string | RegExp) => userEvent.click(screen.getByRole('button', { name }))
-const results = () => screen.queryAllByRole('link').map(({ textContent }) => textContent)
+const results = () => screen.queryAllByRole('listitem').map(({ textContent }) => textContent)
 const status = () => screen.getByRole('status').textContent
 const textBox = () => screen.getByLabelText<HTMLInputElement>('Descripción o categoría')
 
@@ -107,7 +107,7 @@ it('filtra por categoría, fechas y monto, y avisa si un monto no se entiende', 
 it('al corregir un resultado vuelve a la misma búsqueda, y al entrar de nuevo empieza vacía', async () => {
   await open()
   await userEvent.type(textBox(), 'pizza')
-  await userEvent.click(screen.getByRole('link'))
+  await userEvent.click(screen.getByRole('link', { name: /pizza/i }))
   await click('Guardar')
   expect(textBox().value).toBe('pizza')
   expect(results()).toHaveLength(1)

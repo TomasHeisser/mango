@@ -26,7 +26,8 @@ export function Navigation() {
         <span className={styles.addLabel}>Nuevo movimiento</span>
       </NavLink>
       {sections.map(({ to, label, Icon }) => (
-        <NavLink key={to} to={to} end className={styles.link}>
+        // Las pantallas internas marcan su sección. Mes es `/`, que si no coincidiría con todas.
+        <NavLink key={to} to={to} end={to === '/'} className={styles.link}>
           <Icon aria-hidden="true" />
           {label}
         </NavLink>
