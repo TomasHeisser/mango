@@ -13,7 +13,7 @@ import { useMonth } from './useMonth.ts'
 export function EditMovement({ userId }: { userId: string }) {
   const { id } = useParams()
   const month = useSelectedMonth()
-  const movements = useMonth(userId, month)
+  const { movements } = useMonth(userId, month)
   const categories = useCategories(userId)
   const navigate = useNavigate()
   const { state } = useLocation()

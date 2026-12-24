@@ -6,6 +6,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { starterCategories } from '../categories/category.ts'
 import { EditMovement } from './EditMovement.tsx'
 import { SearchPage } from './SearchPage.tsx'
+import { filtersFor } from './search.ts'
 import { type SavedMovement, watchAll, watchMonth } from './store.ts'
 
 vi.mock('./store.ts', () => ({
@@ -126,4 +127,28 @@ it('muestra de a 50, y dice si no hay nada o si puede faltar algo', async () => 
   cleanup()
   await open([], false)
   expect(status()).toContain('Con conexión puede haber más')
+})
+
+it('al llegar desde una categoría de Mes muestra solo sus gastos de ese mes', async () => {
+  vi.mocked(watchAll).mockImplementation((_, onChange) => {
+    const inMonth = { ...pizza, date: '2026-11-30' }
+    onChange([{ ...pizza, id: 'otro', date: '2026-12-01' }, inMonth], true)
+    return () => {}
+  })
+  const state = { filters: filtersFor('2026-11', pizza.categoryId) }
+  const link = (
+    <Link to="/movimientos/buscar" state={state}>
+      Salidas
+    </Link>
+  )
+  render(
+    <MemoryRouter>
+      <Routes>
+        <Route path="/" element={link} />
+        <Route path="/movimientos/buscar" element={<SearchPage userId="ana" />} />
+      </Routes>
+    </MemoryRouter>,
+  )
+  await userEvent.click(screen.getByRole('link', { name: 'Salidas' }))
+  expect(results()).toHaveLength(1)
 })

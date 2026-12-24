@@ -13,8 +13,8 @@ import type { SavedMovement } from './store.ts'
 import { useMonth } from './useMonth.ts'
 
 export function MovementsPage({ userId }: { userId: string }) {
-  const month = useSelectedMonth()
-  const all = useMonth(userId, month)
+  const selected = useSelectedMonth()
+  const { month, movements: all } = useMonth(userId, selected)
   // Los fijos que se omitieron ese mes se ven solo en Mes, donde se pueden recuperar.
   const movements = Array.isArray(all) ? all.filter(({ status }) => status !== 'skipped') : all
   const categories = useCategories(userId)
@@ -25,7 +25,7 @@ export function MovementsPage({ userId }: { userId: string }) {
         <IconSearch aria-hidden="true" size={20} />
         Buscar en todos los meses
       </Link>
-      <MonthPicker month={month} />
+      <MonthPicker selected={selected} shown={month} />
       {Array.isArray(movements) && movements.length > 0 && Array.isArray(categories) ? (
         <Days movements={movements} categories={categories} />
       ) : (
