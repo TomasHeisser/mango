@@ -1,11 +1,18 @@
 import { IconPencil } from '@tabler/icons-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Page } from '../navigation/Page.tsx'
 import { showNotice, warnRejected } from '../shared/notices.ts'
 import styles from './CategoriesPage.module.css'
 import { CategoryForm } from './CategoryForm.tsx'
 import { type Category, findNameProblem, type Group, groups, kindOf } from './category.ts'
-import { addCategory, updateCategory } from './store.ts'
+import {
+  addCategory,
+  deleteCategory,
+  findUsedCategories,
+  isCategoryUsed,
+  restoreCategory,
+  updateCategory,
+} from './store.ts'
 import { useCategories } from './useCategories.ts'
 
 export function CategoriesPage({ userId }: { userId: string }) {
@@ -27,7 +34,13 @@ type ManagerProps = { userId: string; categories: Category[] }
 function Manager({ userId, categories }: ManagerProps) {
   /** El id de la que se está cambiando, o `new` si se agrega una. */
   const [editing, setEditing] = useState<string>()
+  // Hasta saber cuáles se usan, a todas se les ofrece archivar, que no pierde nada.
+  const [used, setUsed] = useState<Set<string>>()
   const close = () => setEditing(undefined)
+
+  useEffect(() => {
+    findUsedCategories(userId).then(setUsed, () => {})
+  }, [userId])
 
   function add({ name, group }: Pick<Category, 'name' | 'group'>) {
     const order = Math.max(-1, ...categories.map((category) => category.order)) + 1
@@ -58,6 +71,27 @@ function Manager({ userId, categories }: ManagerProps) {
         action: { label: 'Deshacer', run: () => setArchived(category, false) },
       })
     }
+  }
+
+  async function remove(category: Category) {
+    try {
+      if (await isCategoryUsed(userId, category.id)) {
+        setUsed(new Set(used).add(category.id))
+        showNotice({ text: `${category.name} tiene movimientos o fijos: solo se puede archivar.` })
+        return
+      }
+    } catch {
+      showNotice({ text: 'Para borrarla hace falta conexión. Probá de nuevo más tarde.' })
+      return
+    }
+    deleteCategory(userId, category.id).catch(warnRejected)
+    showNotice({
+      text: `${category.name} borrada`,
+      action: {
+        label: 'Deshacer',
+        run: () => restoreCategory(userId, category).catch(warnRejected),
+      },
+    })
   }
 
   const ofGroup = (group: Group) =>
@@ -94,7 +128,9 @@ function Manager({ userId, categories }: ManagerProps) {
               }
               const [label, run] = archived
                 ? ['Reactivar', () => setArchived(category, false)]
-                : ['Archivar', () => setArchived(category, true)]
+                : used && !used.has(id)
+                  ? ['Borrar', () => remove(category)]
+                  : ['Archivar', () => setArchived(category, true)]
               return (
                 <li key={id} className={styles.row}>
                   <span className={archived ? styles.archived : styles.name}>

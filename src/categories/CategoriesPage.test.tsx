@@ -13,8 +13,12 @@ vi.mock('./store.ts', () => {
   const done = () => vi.fn(() => Promise.resolve())
   return {
     watchCategories: vi.fn(),
+    findUsedCategories: vi.fn(() => Promise.resolve(new Set(['kiosco']))),
+    isCategoryUsed: vi.fn(() => Promise.resolve(false)),
     addCategory: done(),
     updateCategory: done(),
+    deleteCategory: done(),
+    restoreCategory: done(),
   }
 })
 
@@ -44,7 +48,7 @@ async function open(categories = [...starterCategories, old]) {
       <CategoriesPage userId="ana" />
     </MemoryRouter>,
   )
-  await screen.findByRole('button', { name: 'Reactivar Gas' })
+  await screen.findByRole('button', { name: 'Borrar Gas' })
 }
 
 const click = (name: string) => userEvent.click(screen.getByRole('button', { name }))
@@ -99,4 +103,24 @@ it('no reactiva una si otra activa ya tiene su nombre', async () => {
   await click('Reactivar Gas')
   expect(store.updateCategory).not.toHaveBeenCalled()
   expect(notice()).toContain('Ya hay una categoría con ese nombre')
+})
+
+it('borra una sin uso, y se puede deshacer', async () => {
+  await open()
+  await click('Borrar Viajes')
+  expect(store.deleteCategory).toHaveBeenCalledExactlyOnceWith('ana', 'viajes')
+  await click('Deshacer')
+  expect(vi.mocked(store.restoreCategory).mock.calls[0]?.[1]).toMatchObject({ name: 'Viajes' })
+})
+
+it('no borra si el servidor sabe que se usa, ni si no se pudo confirmar', async () => {
+  await open()
+  vi.mocked(store.isCategoryUsed).mockRejectedValueOnce(new Error('offline'))
+  await click('Borrar Viajes')
+  expect(notice()).toContain('hace falta conexión')
+  vi.mocked(store.isCategoryUsed).mockResolvedValueOnce(true)
+  await click('Borrar Viajes')
+  expect(notice()).toContain('solo se puede archivar')
+  expect(store.deleteCategory).not.toHaveBeenCalled()
+  expect(screen.getByRole('button', { name: 'Archivar Viajes' })).toBeDefined()
 })
