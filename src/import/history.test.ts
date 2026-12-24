@@ -103,6 +103,15 @@ it('saltea las filas sin monto, y no importa si algo no coincide', () => {
   expect(readHistory([]).errors).toHaveLength(1)
 })
 
+it('encuentra las fechas aunque su título esté pisado', () => {
+  const january = sheet('ENE27', [[day('2027-01-05'), 'Luz', '', 10]], 10)
+  january.rows[0] = ['fe', ...HEADER.slice(1)]
+  expect(readHistory([january])).toMatchObject({
+    errors: [],
+    entries: [{ movement: { date: '2027-01-05' }, isDateFixed: false }],
+  })
+})
+
 it('busca la categoría por nombre o equivalencia, y junta las que hay que elegir', () => {
   const history = readHistory([
     sheet(
