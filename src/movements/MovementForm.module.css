@@ -1,0 +1,135 @@
+.form {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 32rem;
+}
+
+.label {
+  padding: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.field {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.amount {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: var(--text-amount);
+  font-weight: var(--weight-medium);
+}
+
+.amount input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--color-border);
+  border-radius: 0;
+}
+
+.amount input:focus-visible {
+  outline: 0;
+  border-bottom: 2px solid var(--color-accent);
+}
+
+.amount input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.input {
+  width: 100%;
+  min-height: var(--size-touch);
+  padding: 0 var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.options .label {
+  margin-bottom: var(--space-1);
+}
+
+.option {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: var(--size-touch);
+  padding: 0 var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  color: var(--color-text);
+  font-size: var(--text-md);
+  cursor: pointer;
+}
+
+.radio {
+  /* Invisible pero presente, para el teclado y los lectores de pantalla. */
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.option:has(:checked) {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  font-weight: var(--weight-medium);
+}
+
+.option:has(:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.problem {
+  color: var(--color-danger);
+  font-size: var(--text-sm);
+}
+
+.problem:empty {
+  display: none;
+}
+
+.save {
+  /* Siempre a la vista, por encima de la barra inferior. */
+  position: sticky;
+  bottom: calc(5rem + env(safe-area-inset-bottom));
+  min-height: 3rem;
+  background: var(--color-accent-fill);
+  border: 0;
+  border-radius: var(--radius-control);
+  color: var(--color-on-accent);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
+@media (width >= 48rem) {
+  .save {
+    bottom: var(--space-6);
+  }
+}
