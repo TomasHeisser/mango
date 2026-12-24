@@ -1,9 +1,0 @@
-.main {
-  display: grid;
-  gap: var(--space-1);
-  padding: var(--space-6) var(--space-4);
-}
-
-.note {
-  color: var(--color-text-muted);
-}

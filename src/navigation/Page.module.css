@@ -1,0 +1,33 @@
+.main {
+  max-width: 60rem;
+  padding: calc(var(--space-4) + env(safe-area-inset-top)) var(--space-4);
+  /* Evita que la barra inferior tape el final del contenido. */
+  padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--size-touch);
+  margin-bottom: var(--space-4);
+}
+
+.settings {
+  display: grid;
+  place-items: center;
+  width: var(--size-touch);
+  height: var(--size-touch);
+  color: var(--color-text-muted);
+}
+
+@media (width >= 48rem) {
+  .main {
+    margin-left: var(--size-sidebar);
+    padding: var(--space-6) var(--space-8);
+  }
+
+  .settings {
+    display: none;
+  }
+}

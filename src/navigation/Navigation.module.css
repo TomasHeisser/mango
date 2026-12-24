@@ -1,0 +1,117 @@
+.nav {
+  position: fixed;
+  inset: auto 0 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: center;
+  padding: var(--space-2) var(--space-1);
+  /* Deja libre la barra de inicio del iPhone. */
+  padding-bottom: calc(var(--space-2) + env(safe-area-inset-bottom));
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+}
+
+.link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--size-touch);
+  color: var(--color-text-muted);
+  font-size: 0.6875rem;
+  text-decoration: none;
+  transition: color var(--duration-short);
+}
+
+.link[aria-current="page"] {
+  color: var(--color-accent);
+  font-weight: var(--weight-medium);
+}
+
+.add {
+  /* En el código va primero, como en el menú lateral. Acá se ubica al centro. */
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--color-accent-fill);
+  color: var(--color-on-accent);
+  text-decoration: none;
+}
+
+.addLabel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* En pantallas angostas, Ajustes se abre desde el encabezado de cada pantalla. */
+@media (width < 48rem) {
+  .brand,
+  .settings.link {
+    display: none;
+  }
+}
+
+@media (width >= 48rem) {
+  .nav {
+    inset: 0 auto 0 0;
+    width: var(--size-sidebar);
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-1);
+    padding: var(--space-6) var(--space-3);
+    border-top: 0;
+    border-right: 1px solid var(--color-border);
+  }
+
+  .brand {
+    padding: 0 var(--space-3) var(--space-4);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-medium);
+  }
+
+  .link,
+  .add {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--space-3);
+    min-height: var(--size-touch);
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-control);
+    font-size: var(--text-md);
+  }
+
+  .link[aria-current="page"] {
+    background: var(--color-accent-soft);
+  }
+
+  .add {
+    justify-self: stretch;
+    align-items: center;
+    width: auto;
+    height: auto;
+    margin-bottom: var(--space-3);
+    font-weight: var(--weight-medium);
+  }
+
+  .addLabel {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+
+  .settings {
+    margin-top: auto;
+  }
+}
