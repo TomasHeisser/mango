@@ -1,6 +1,7 @@
 import { Link, Route, Routes } from 'react-router'
 import { Navigation } from './navigation/Navigation.tsx'
 import { Page } from './navigation/Page.tsx'
+import { UpdateNotice } from './pwa/UpdateNotice.tsx'
 
 // Pantallas vacías: cada una se reemplaza al programar sus casos de uso.
 const pages = [
@@ -16,6 +17,7 @@ export function App() {
   return (
     <>
       <Navigation />
+      <UpdateNotice />
       <Routes>
         {pages.map(({ path, title, text }) => (
           <Route
