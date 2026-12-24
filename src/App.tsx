@@ -1,6 +1,5 @@
 import { useEffect } from 'react'
 import { Link, Route, Routes } from 'react-router'
-import { Account } from './auth/Account.tsx'
 import { useAccess } from './auth/access.ts'
 import { NoAccess } from './auth/NoAccess.tsx'
 import { SignIn } from './auth/SignIn.tsx'
@@ -12,6 +11,9 @@ import { NewMovement } from './movements/NewMovement.tsx'
 import { Navigation } from './navigation/Navigation.tsx'
 import { Page } from './navigation/Page.tsx'
 import { UpdateNotice } from './pwa/UpdateNotice.tsx'
+import { EditRecurring } from './recurring/EditRecurring.tsx'
+import { RecurringPage } from './recurring/RecurringPage.tsx'
+import { SettingsPage } from './settings/SettingsPage.tsx'
 import { Notice } from './shared/Notice.tsx'
 import { trackSync } from './shared/sync.ts'
 
@@ -19,7 +21,6 @@ import { trackSync } from './shared/sync.ts'
 const pages = [
   { path: '/personas', title: 'Personas', text: 'Acá vas a ver quién te debe y a quién le debés.' },
   { path: '/analisis', title: 'Análisis', text: 'Acá vas a comparar tus gastos en el tiempo.' },
-  { path: '/ajustes', title: 'Ajustes', text: 'Acá vas a administrar fijos, categorías y datos.' },
 ]
 
 export function App() {
@@ -59,7 +60,6 @@ function Sections({ session }: { session: Session }) {
             element={
               <Page title={title}>
                 <p>{text}</p>
-                {path === '/ajustes' && <Account session={session} />}
               </Page>
             }
           />
@@ -67,6 +67,10 @@ function Sections({ session }: { session: Session }) {
         <Route path="/" element={<MonthPage userId={session.userId} />} />
         <Route path="/movimientos" element={<MovementsPage userId={session.userId} />} />
         <Route path="/movimientos/:id" element={<EditMovement userId={session.userId} />} />
+        <Route path="/ajustes" element={<SettingsPage session={session} />} />
+        <Route path="/ajustes/fijos" element={<RecurringPage userId={session.userId} />} />
+        <Route path="/ajustes/fijos/nuevo" element={<EditRecurring userId={session.userId} />} />
+        <Route path="/ajustes/fijos/:id" element={<EditRecurring userId={session.userId} />} />
         <Route path="/nuevo" element={<NewMovement userId={session.userId} />} />
         <Route
           path="*"
