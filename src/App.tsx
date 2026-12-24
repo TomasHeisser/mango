@@ -6,6 +6,7 @@ import { SignIn } from './auth/SignIn.tsx'
 import { type Session, useSession } from './auth/session.ts'
 import { MonthPage } from './month/MonthPage.tsx'
 import { EditMovement } from './movements/EditMovement.tsx'
+import { MovementsPage } from './movements/MovementsPage.tsx'
 import { NewMovement } from './movements/NewMovement.tsx'
 import { Navigation } from './navigation/Navigation.tsx'
 import { Page } from './navigation/Page.tsx'
@@ -14,7 +15,6 @@ import { Notice } from './shared/Notice.tsx'
 
 // Pantallas vacías: cada una se reemplaza al programar sus casos de uso.
 const pages = [
-  { path: '/movimientos', title: 'Movimientos', text: 'Acá van a estar tus gastos e ingresos.' },
   { path: '/personas', title: 'Personas', text: 'Acá vas a ver quién te debe y a quién le debés.' },
   { path: '/analisis', title: 'Análisis', text: 'Acá vas a comparar tus gastos en el tiempo.' },
   { path: '/ajustes', title: 'Ajustes', text: 'Acá vas a administrar fijos, categorías y datos.' },
@@ -60,6 +60,7 @@ function Sections({ session }: { session: Session }) {
           />
         ))}
         <Route path="/" element={<MonthPage userId={session.userId} />} />
+        <Route path="/movimientos" element={<MovementsPage userId={session.userId} />} />
         <Route path="/movimientos/:id" element={<EditMovement userId={session.userId} />} />
         <Route path="/nuevo" element={<NewMovement userId={session.userId} />} />
         <Route
