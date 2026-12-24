@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { useCategories } from '../categories/useCategories.ts'
 import { Page } from '../navigation/Page.tsx'
 import { addMonths, monthOf, today } from '../shared/dates.ts'
 import { showNotice } from '../shared/notices.ts'
 import { MovementForm } from './MovementForm.tsx'
 import type { Movement } from './movement.ts'
+import styles from './SeveralMovements.module.css'
 import { addMovement, countUses } from './store.ts'
 
 /** Las categorías que se usaron en los últimos tres meses, contando el actual. */
@@ -41,6 +42,9 @@ export function NewMovement({ userId }: { userId: string }) {
 
   return (
     <Page title="Nuevo movimiento">
+      <Link to="/nuevo/varios" className={styles.link}>
+        Cargar varios en una tabla
+      </Link>
       {categories === 'error' ? (
         <p>No pudimos leer tus categorías. Cerrá Mango y volvé a abrirlo.</p>
       ) : (
