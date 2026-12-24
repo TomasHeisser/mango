@@ -1,0 +1,79 @@
+.page {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 60rem;
+  overflow-x: auto;
+  /* Para que no se corte el borde del campo elegido. */
+  padding: 4px;
+  margin: -4px;
+}
+
+.table {
+  min-width: 44rem;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+
+.table th {
+  width: 17%;
+  padding: 0 var(--space-2) var(--space-1) 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+  text-align: left;
+}
+
+.table th:nth-child(3) {
+  width: 22%;
+}
+
+.table th:nth-child(4) {
+  width: auto;
+}
+
+.table td {
+  padding: 0 var(--space-2) var(--space-2) 0;
+  vertical-align: top;
+}
+
+.table [aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+
+.buttons {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.save,
+.add {
+  min-height: var(--size-touch);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-control);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
+.save {
+  background: var(--color-accent-fill);
+  border: 0;
+  color: var(--color-on-accent);
+}
+
+.add {
+  background: none;
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+
+/* En el teléfono no entra una tabla: ahí se carga de a uno. */
+.link {
+  display: none;
+}
+
+@media (width >= 48rem) {
+  .link {
+    display: inline-block;
+    margin-bottom: var(--space-4);
+  }
+}

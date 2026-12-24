@@ -10,6 +10,7 @@ import { EditMovement } from './movements/EditMovement.tsx'
 import { MovementsPage } from './movements/MovementsPage.tsx'
 import { NewMovement } from './movements/NewMovement.tsx'
 import { SearchPage } from './movements/SearchPage.tsx'
+import { SeveralMovements } from './movements/SeveralMovements.tsx'
 import { Navigation } from './navigation/Navigation.tsx'
 import { Page } from './navigation/Page.tsx'
 import { UpdateNotice } from './pwa/UpdateNotice.tsx'
@@ -75,6 +76,7 @@ function Sections({ session }: { session: Session }) {
         <Route path="/ajustes/fijos" element={<RecurringPage userId={session.userId} />} />
         <Route path="/ajustes/fijos/nuevo" element={<EditRecurring userId={session.userId} />} />
         <Route path="/ajustes/fijos/:id" element={<EditRecurring userId={session.userId} />} />
+        <Route path="/nuevo/varios" element={<SeveralMovements userId={session.userId} />} />
         <Route path="/nuevo" element={<NewMovement userId={session.userId} />} />
         <Route
           path="*"
