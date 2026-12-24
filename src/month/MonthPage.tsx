@@ -1,23 +1,38 @@
 import type { Category } from '../categories/category.ts'
 import { useCategories } from '../categories/useCategories.ts'
 import { MonthStatus } from '../movements/MonthStatus.tsx'
+import type { SavedMovement } from '../movements/store.ts'
 import { useMonth } from '../movements/useMonth.ts'
 import { Page } from '../navigation/Page.tsx'
+import { useRecurring } from '../recurring/useRecurring.ts'
 import { Amount } from '../shared/Amount.tsx'
 import styles from './MonthPage.module.css'
 import { MonthPicker, useSelectedMonth } from './MonthPicker.tsx'
+import { OpenMonth } from './OpenMonth.tsx'
+import { Pending } from './Pending.tsx'
 import { type Summary, summarize } from './summary.ts'
 
 export function MonthPage({ userId }: { userId: string }) {
   const month = useSelectedMonth()
   const movements = useMonth(userId, month)
   const categories = useCategories(userId)
+  const recurring = useRecurring(userId)
+  // Sin conexión también se puede abrir un mes: si ya estaba abierto, el servidor no lo repite.
+  const list: SavedMovement[] | undefined =
+    movements === 'offline' ? [] : Array.isArray(movements) ? movements : undefined
 
   return (
     <Page title="Mes">
       <MonthPicker month={month} />
-      {Array.isArray(movements) && movements.length > 0 && Array.isArray(categories) ? (
-        <Totals summary={summarize(movements)} categories={categories} />
+      {list && Array.isArray(recurring) && (
+        <OpenMonth userId={userId} month={month} movements={list} recurring={recurring} />
+      )}
+      {list && list.length > 0 && Array.isArray(categories) ? (
+        <>
+          <Figures summary={summarize(list)} />
+          <Pending movements={list} recurring={Array.isArray(recurring) ? recurring : []} />
+          <ByCategory summary={summarize(list)} categories={categories} />
+        </>
       ) : (
         <MonthStatus movements={categories === 'error' ? 'error' : movements} />
       )}
@@ -25,49 +40,50 @@ export function MonthPage({ userId }: { userId: string }) {
   )
 }
 
-function Totals({ summary, categories }: { summary: Summary; categories: Category[] }) {
-  const { income, expenses, net, byCategory } = summary
+function Figures({ summary: { income, expenses, net } }: { summary: Summary }) {
+  return (
+    <dl className={styles.figures}>
+      <div className={styles.net}>
+        <dt>Neto del mes</dt>
+        <dd>
+          <Amount cents={net} />
+        </dd>
+      </div>
+      <div>
+        <dt>Ingresos</dt>
+        <dd>
+          <Amount cents={income} />
+        </dd>
+      </div>
+      <div>
+        <dt>Gastos</dt>
+        <dd>
+          <Amount cents={expenses} />
+        </dd>
+      </div>
+    </dl>
+  )
+}
+
+function ByCategory({ summary, categories }: { summary: Summary; categories: Category[] }) {
+  const { byCategory, expenses } = summary
   const nameOf = (id: string) => categories.find((category) => category.id === id)?.name
 
+  if (byCategory.length === 0) return null
   return (
-    <div className={styles.totals}>
-      <dl className={styles.figures}>
-        <div className={styles.net}>
-          <dt>Neto del mes</dt>
-          <dd>
-            <Amount cents={net} />
-          </dd>
-        </div>
-        <div>
-          <dt>Ingresos</dt>
-          <dd>
-            <Amount cents={income} />
-          </dd>
-        </div>
-        <div>
-          <dt>Gastos</dt>
-          <dd>
-            <Amount cents={expenses} />
-          </dd>
-        </div>
-      </dl>
-
-      {byCategory.length > 0 && (
-        <section>
-          <h2>En qué gastaste</h2>
-          <ul className={styles.categories}>
-            {byCategory.map(({ categoryId, cents }) => (
-              <li key={categoryId}>
-                <span>{nameOf(categoryId) ?? 'Sin categoría'}</span>
-                <span>
-                  <Amount cents={cents} />
-                </span>
-                <progress value={cents} max={expenses} aria-hidden="true" />
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-    </div>
+    <section className={styles.section}>
+      <h2>En qué gastaste</h2>
+      <ul className={styles.categories}>
+        {byCategory.map(({ categoryId, cents }) => (
+          <li key={categoryId}>
+            <span>{nameOf(categoryId) ?? 'Sin categoría'}</span>
+            <span>
+              <Amount cents={cents} />
+            </span>
+            <progress value={cents} max={expenses} aria-hidden="true" />
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }
