@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import type { Kind } from '../movements/movement.ts'
-import { Options, Problem } from '../shared/fields.tsx'
+import { Options } from '../shared/fields.tsx'
 import styles from './CategoryPicker.module.css'
 import { type Category, groups, mostUsed, selectable } from './category.ts'
 
@@ -37,8 +37,8 @@ export function CategoryPicker(props: CategoryPickerProps) {
   const shared = { value, onChange, name }
 
   return (
-    <div className={styles.picker}>
-      <Options legend="Categoría" options={toOptions(frequent)} {...shared} />
+    <div className={styles.picker} data-invalid={Boolean(problem)}>
+      <Options legend="Categoría" options={toOptions(frequent)} problem={problem} {...shared} />
       {rest.length > 0 && (
         <details open={!current && frequent.length < ENOUGH_FREQUENT}>
           <summary className={styles.more}>
@@ -56,7 +56,6 @@ export function CategoryPicker(props: CategoryPickerProps) {
           </div>
         </details>
       )}
-      <Problem>{problem}</Problem>
     </div>
   )
 }
