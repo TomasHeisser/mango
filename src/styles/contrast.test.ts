@@ -46,4 +46,9 @@ describe.each<Mode>(['claro', 'oscuro'])('contraste en modo %s', (mode) => {
   it.each(pairs)('%s sobre %s llega a 4,5:1', (text, background) => {
     expect(contrast(readColor(text, mode), readColor(background, mode))).toBeGreaterThanOrEqual(4.5)
   })
+
+  it.each(['bg', 'surface'])('el borde de los campos sobre %s llega a 3:1', (background) => {
+    const border = readColor('field-border', mode)
+    expect(contrast(border, readColor(background, mode))).toBeGreaterThanOrEqual(3)
+  })
 })
