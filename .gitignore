@@ -1,0 +1,35 @@
+# Datos personales: nunca se versionan
+/data/
+/private/
+*.xlsx
+*.xls
+*.csv
+*.ods
+*.numbers
+
+# Credenciales y configuración local
+.env
+.env.*
+!.env.example
+*service-account*.json
+*.pem
+*.key
+
+# Dependencias y builds
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+
+# Firebase
+.firebase/
+*-debug.log
+/emulator-data/
+
+# Sistema y editor
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json

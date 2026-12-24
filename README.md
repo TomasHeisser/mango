@@ -1,0 +1,5 @@
+# Mango
+
+App web instalable para registrar gastos personales, controlar cuánta plata debería haber contra la que hay y llevar las deudas con otras personas. Pensada para iPhone, Mac y Windows, con uso sin conexión.
+
+**Estado:** en definición. Todavía no hay código de la aplicación.
