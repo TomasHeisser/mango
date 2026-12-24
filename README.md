@@ -22,6 +22,7 @@ Antes de `npm run dev` hay que completar `.env.local` con los datos de un proyec
 | `npm run lint:fix` | Corrige lo que se puede corregir solo |
 | `npm run typecheck` | Revisa los tipos |
 | `npm test` | Ejecuta las pruebas |
+| `npm run test:rules` | Prueba las reglas de acceso a los datos. Necesita Java 25 o posterior |
 | `npm run test:watch` | Las repite al guardar un archivo |
 | `npm run build` | Genera la versión para publicar en `dist/` |
 | `npm run preview` | Muestra la versión generada |

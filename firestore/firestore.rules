@@ -1,0 +1,31 @@
+rules_version = '2';
+
+// Lo que no está permitido acá queda negado.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function hasVerifiedEmail() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    // Los invitados se guardan en minúsculas.
+    function email() {
+      return request.auth.token.email.lower();
+    }
+
+    function isInvited() {
+      return hasVerifiedEmail() && exists(/databases/$(database)/documents/invites/$(email()));
+    }
+
+    // Cada persona puede consultar solo su invitación. La lista se modifica desde la consola de
+    // Firebase, así nadie puede invitarse ni darse un rol desde la app.
+    match /invites/{invitedEmail} {
+      allow get: if hasVerifiedEmail() && invitedEmail == email();
+    }
+
+    // Cada persona accede solo a lo suyo. Al definir cada tipo de dato, esta regla general se
+    // reemplaza por una propia que también valida su contenido.
+    match /users/{userId}/{document=**} {
+      allow read, write: if isInvited() && request.auth.uid == userId;
+    }
+  }
+}

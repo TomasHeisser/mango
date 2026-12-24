@@ -37,6 +37,9 @@ jobs:
       - name: Pruebas
         if: ${{ !cancelled() }}
         run: npm test
+      - name: Reglas de acceso a los datos
+        if: ${{ !cancelled() }}
+        run: npm run test:rules
       - name: Tipos y build
         if: ${{ !cancelled() }}
         run: npm run build
