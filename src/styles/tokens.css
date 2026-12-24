@@ -10,6 +10,8 @@
   --color-text: light-dark(#1c1917, #f5f2ee);
   --color-text-muted: light-dark(#6b645c, #a8a097);
   --color-border: light-dark(#e7e3dd, #332e29);
+  /* Borde de lo que se completa: es lo único que muestra dónde está el campo. */
+  --color-field-border: light-dark(#8a8178, #7a7168);
 
   /* Acento para textos, enlaces e íconos que se pueden tocar. */
   --color-accent: light-dark(#b45309, #ffb020);

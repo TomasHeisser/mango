@@ -46,10 +46,13 @@ Tres pasos como máximo, con la opción de saltear los que no son imprescindible
 | **Tipografía** | La del sistema, con cifras del mismo ancho para que las columnas alineen |
 | **Montos** | Formato argentino: `$ 12.500`. Los centavos se muestran solo si existen |
 | **Modo claro y oscuro** | Sigue al dispositivo |
-| **Movimiento** | Transiciones breves, desactivadas si el usuario prefiere menos animación |
+| **Botones** | Salen de `src/shared/buttons.module.css`. Hay una sola acción principal por pantalla o tarjeta |
+| **Respuesta** | Lo que se toca responde al apoyar el dedo: los botones se hunden apenas y las filas cambian de fondo |
+| **Avisos** | Aparecen arriba, para no tapar Guardar, y no se van mientras se los lee |
+| **Movimiento** | Transiciones breves, solo para responder o para que algo no aparezca de golpe. Las pantallas no se animan. Si el usuario prefiere menos movimiento, solo cambian el color y la opacidad |
 
 ## Accesibilidad
-- Contraste mínimo de 4,5:1 en textos.
+- Contraste mínimo de 4,5:1 en textos y de 3:1 en el borde de los campos.
 - Zonas táctiles de al menos 44 × 44.
 - Ningún dato depende solo del color: gastos e ingresos llevan signo y texto.
 - Todo se puede usar con teclado y lector de pantalla, y con el texto agrandado.
