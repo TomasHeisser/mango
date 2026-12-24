@@ -1,9 +1,13 @@
 import { IconX } from '@tabler/icons-react'
+import { useState } from 'react'
 import styles from './Notice.module.css'
-import { closeNotice, useNotice } from './notices.ts'
+import { closeNotice, pauseNotice, resumeNotice, useNotice } from './notices.ts'
 
 export function Notice() {
   const notice = useNotice()
+  // El último sigue dibujado al cerrarse, para que se vaya de a poco y no de golpe.
+  const [last, setLast] = useState(notice)
+  if (notice && notice !== last) setLast(notice)
 
   function runAction() {
     closeNotice()
@@ -13,12 +17,21 @@ export function Notice() {
   return (
     // El contenedor existe siempre, para que los lectores de pantalla anuncien el aviso.
     <div role="status">
-      {notice && (
-        <div className={`${styles.notice} ${notice.isError ? styles.error : ''}`}>
-          <span className={styles.text}>{notice.text}</span>
-          {notice.action && (
+      {last && (
+        <div
+          key={last.id}
+          className={`${styles.notice} ${last.isError ? styles.error : ''}`}
+          aria-hidden={!notice}
+          inert={!notice}
+          onPointerEnter={pauseNotice}
+          onPointerLeave={resumeNotice}
+          onFocus={pauseNotice}
+          onBlur={resumeNotice}
+        >
+          <span className={styles.text}>{last.text}</span>
+          {last.action && (
             <button type="button" className={styles.action} onClick={runAction}>
-              {notice.action.label}
+              {last.action.label}
             </button>
           )}
           <button type="button" className={styles.close} aria-label="Cerrar" onClick={closeNotice}>

@@ -1,17 +1,59 @@
-.notice {
+/* Arriba: abajo taparían el botón Guardar y la barra de navegación. */
+.stack {
   position: fixed;
   z-index: 2;
-  inset: auto var(--space-4) calc(5.5rem + env(safe-area-inset-bottom));
+  inset: calc(var(--space-2) + env(safe-area-inset-top)) var(--space-4) auto;
+  display: grid;
+  gap: var(--space-2);
+  max-width: 28rem;
+  margin: 0 auto;
+  /* El lugar vacío entre avisos no bloquea lo que hay detrás. */
+  pointer-events: none;
+}
+
+.notice {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  max-width: 28rem;
-  margin: 0 auto;
   padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
+  box-shadow: var(--shadow-floating);
+  pointer-events: auto;
+  /* Entra y se va por el mismo lado. */
+  transition:
+    opacity 200ms ease,
+    transform 200ms var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(-50%);
+  }
+}
+
+.notice[aria-hidden="true"] {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-50%);
+  transition:
+    opacity 150ms ease,
+    transform 150ms var(--ease-out),
+    visibility 0ms 150ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notice,
+  .notice[aria-hidden="true"] {
+    transform: none;
+  }
+
+  .notice {
+    @starting-style {
+      transform: none;
+    }
+  }
 }
 
 .error {
@@ -46,7 +88,8 @@
 }
 
 @media (width >= 48rem) {
-  .notice {
-    bottom: var(--space-6);
+  .stack {
+    inset: var(--space-4) var(--space-6) auto auto;
+    width: 24rem;
   }
 }
