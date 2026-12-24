@@ -29,7 +29,13 @@ const movement = {
   method: 'bank',
   createdAt: Timestamp.fromMillis(1_800_000_000_000),
 }
-const category = { name: 'Supermercado', kind: 'expense', order: 0, archived: false }
+const category = {
+  name: 'Supermercado',
+  kind: 'expense',
+  group: 'comida',
+  order: 0,
+  archived: false,
+}
 
 beforeAll(async () => {
   env = await initializeTestEnvironment({
@@ -163,10 +169,15 @@ describe('categorías', () => {
     await assertFails(updateDoc(saved(), { kind: 'income' }))
   })
 
-  it.each([{ name: '' }, { name: 'a'.repeat(41) }, { order: 1.5 }, { archived: 'no' }, { x: 1 }])(
-    'rechaza %j',
-    (change) =>
-      assertFails(setDoc(doc(as('ana'), 'users/ana/categories/2'), { ...category, ...change })),
+  it.each([
+    { name: '' },
+    { name: 'a'.repeat(41) },
+    { group: 'otra' },
+    { order: 1.5 },
+    { archived: 'no' },
+    { x: 1 },
+  ])('rechaza %j', (change) =>
+    assertFails(setDoc(doc(as('ana'), 'users/ana/categories/2'), { ...category, ...change })),
   )
 
   it('otra persona no las ve', async () => {

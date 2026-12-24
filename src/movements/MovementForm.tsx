@@ -1,13 +1,16 @@
 import { type FormEvent, useId, useState } from 'react'
-import { type Category, selectable } from '../categories/category.ts'
+import { CategoryPicker } from '../categories/CategoryPicker.tsx'
+import type { Category } from '../categories/category.ts'
 import type { Day } from '../shared/dates.ts'
 import styles from '../shared/fields.module.css'
-import { AmountField, Field, Options, Problem } from '../shared/fields.tsx'
+import { AmountField, Field, Options } from '../shared/fields.tsx'
 import { moneyToText, parseMoney } from '../shared/money.ts'
 import { findProblems, type Kind, MAX_NOTE, type Method, type Movement } from './movement.ts'
 
 type MovementFormProps = {
   categories: Category[]
+  /** Cuántas veces se usó cada categoría, para mostrar primero las habituales. */
+  uses?: Map<string, number>
   defaultDate: Day
   /** El movimiento que se corrige. Sin esto, el formulario empieza vacío. */
   initial?: Movement
@@ -23,7 +26,13 @@ const methods: [Method, string][] = [
   ['cash', 'Efectivo'],
 ]
 
-export function MovementForm({ categories, defaultDate, initial, onSave }: MovementFormProps) {
+export function MovementForm({
+  categories,
+  uses,
+  defaultDate,
+  initial,
+  onSave,
+}: MovementFormProps) {
   const [kind, setKind] = useState<Kind>(initial?.kind ?? 'expense')
   const [amount, setAmount] = useState(initial ? moneyToText(initial.cents) : '')
   const [categoryId, setCategoryId] = useState(initial?.categoryId ?? '')
@@ -71,18 +80,15 @@ export function MovementForm({ categories, defaultDate, initial, onSave }: Movem
         autoFocus={!initial}
       />
 
-      <div>
-        <Options
-          legend="Categoría"
-          options={selectable(categories, kind, initial?.categoryId).map((category) => [
-            category.id,
-            category.name,
-          ])}
-          value={categoryId}
-          onChange={setCategoryId}
-        />
-        <Problem>{problems.categoryId}</Problem>
-      </div>
+      <CategoryPicker
+        key={kind}
+        categories={categories}
+        kind={kind}
+        value={categoryId}
+        onChange={setCategoryId}
+        uses={uses}
+        problem={problems.categoryId}
+      />
 
       <Field
         label="Descripción (opcional)"

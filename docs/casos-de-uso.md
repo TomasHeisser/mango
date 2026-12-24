@@ -68,7 +68,9 @@ En pantallas grandes, una tabla permite cargar varias filas seguidas con el tecl
 - Si el mismo movimiento se editó en dos dispositivos, queda la última edición que llega al servidor.
 
 ### CU-05 Administrar categorías
+- Se empieza con una lista ya armada, dividida en grupos: Comida, Casa, Transporte, Moto, Auto, Personal, Compras, Ocio, Otros e Ingresos.
 - Se pueden crear, renombrar, ordenar y archivar.
+- Los grupos son fijos y solo sirven para encontrar la categoría. No intervienen en ningún total.
 - Una categoría con movimientos no se borra: se archiva y conserva su historial.
 - No puede haber dos categorías activas con el mismo nombre y tipo.
 

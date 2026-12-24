@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { mostUsedFirst } from '../categories/category.ts'
 import { useCategories } from '../categories/useCategories.ts'
 import { Page } from '../navigation/Page.tsx'
 import { addMonths, monthOf, today } from '../shared/dates.ts'
@@ -47,11 +46,7 @@ export function NewMovement({ userId }: { userId: string }) {
       ) : (
         categories &&
         uses && (
-          <MovementForm
-            categories={mostUsedFirst(categories, uses)}
-            defaultDate={today()}
-            onSave={save}
-          />
+          <MovementForm categories={categories} uses={uses} defaultDate={today()} onSave={save} />
         )
       )}
     </Page>

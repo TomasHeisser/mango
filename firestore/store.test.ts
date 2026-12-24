@@ -136,6 +136,7 @@ it('crea las categorías iniciales una sola vez y respeta los cambios', async ()
   await setDoc(doc(connection.db, 'users/ana/categories/super'), {
     name: 'Mercado',
     kind: 'expense',
+    group: 'comida',
     order: 0,
     archived: false,
   })
@@ -147,8 +148,25 @@ it('crea las categorías iniciales una sola vez y respeta los cambios', async ()
   expect(fail).not.toHaveBeenCalled()
 })
 
+it('completa las categorías anteriores a los grupos sin perder ninguna', async () => {
+  const old = { kind: 'expense', order: 0, archived: false }
+  await env.withSecurityRulesDisabled(async (context) => {
+    const saved = (id: string) => doc(context.firestore(), 'users/ana/categories', id)
+    await setDoc(saved('super'), { ...old, name: 'Supermercado' })
+    await setDoc(saved('servicios'), { ...old, name: 'Servicios' })
+  })
+  let categories: Category[] = []
+  const stopCategories = watchCategories('ana', (next) => (categories = next), fail)
+  await vi.waitFor(() => expect(categories).toHaveLength(starterCategories.length + 1))
+  const find = (id: string) => categories.find((category) => category.id === id)
+  expect(find('super')).toMatchObject({ group: 'comida', archived: false })
+  expect(find('servicios')).toMatchObject({ name: 'Servicios', group: 'otros', archived: true })
+  expect(fail).not.toHaveBeenCalled()
+  stopCategories()
+})
+
 it('si el servidor rechaza las categorías iniciales, avisa una vez y no insiste', async () => {
-  starterCategories.push({ id: 'rota', name: '', kind: 'expense', order: 99, archived: false })
+  starterCategories.push({ ...(starterCategories[0] as Category), id: 'rota', name: '' })
   const stopCategories = watchCategories('ana', () => {}, fail)
   await vi.waitFor(() => expect(fail).toHaveBeenCalled())
   await new Promise((resolve) => setTimeout(resolve, 500))

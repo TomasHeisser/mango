@@ -57,10 +57,12 @@ service cloud.firestore {
       // No se borran: se archivan, para que los movimientos anteriores conserven su categoría.
       match /categories/{id} {
         function isCategory(data) {
-          let fields = ['name', 'kind', 'order', 'archived'];
+          let fields = ['name', 'kind', 'group', 'order', 'archived'];
           return data.keys().hasOnly(fields) && data.keys().hasAll(fields)
             && isText(data.name, 1, 40)
             && data.kind in ['expense', 'income']
+            && data.group in ['comida', 'casa', 'transporte', 'moto', 'auto', 'personal', 'compras',
+              'ocio', 'otros', 'ingresos']
             && data.order is int
             && data.archived is bool;
         }

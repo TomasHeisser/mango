@@ -62,6 +62,8 @@ type OptionsProps<Value extends string> = {
   options: [Value, string][]
   value: Value | ''
   onChange: (value: Value) => void
+  /** Para que varios grupos de botones funcionen como una sola elección. */
+  name?: string
 }
 
 /** Botones donde se elige uno solo. Son radios, así funcionan con las flechas del teclado. */
@@ -70,8 +72,10 @@ export function Options<Value extends string>({
   options,
   value,
   onChange,
+  name: sharedName,
 }: OptionsProps<Value>) {
-  const name = useId()
+  const ownName = useId()
+  const name = sharedName ?? ownName
   return (
     <fieldset className={styles.options}>
       <legend className={styles.label}>{legend}</legend>
