@@ -1,0 +1,129 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { Link, MemoryRouter, Route, Routes } from 'react-router'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { starterCategories } from '../categories/category.ts'
+import { EditMovement } from './EditMovement.tsx'
+import { SearchPage } from './SearchPage.tsx'
+import { type SavedMovement, watchAll, watchMonth } from './store.ts'
+
+vi.mock('./store.ts', () => ({
+  watchAll: vi.fn(),
+  watchMonth: vi.fn(),
+  updateMovement: vi.fn(() => Promise.resolve()),
+}))
+vi.mock('../categories/store.ts', () => ({
+  watchCategories: (_: string, onChange: (categories: unknown) => void) => {
+    onChange(starterCategories)
+    return () => {}
+  },
+}))
+
+const pizza: SavedMovement = {
+  id: 'pizza',
+  kind: 'expense',
+  status: 'confirmed',
+  cents: 1_800_000,
+  date: '2026-12-20',
+  categoryId: 'delivery',
+  note: 'Pizza',
+  method: 'bank',
+  createdAt: 2,
+  unsynced: false,
+}
+const all: SavedMovement[] = [
+  pizza,
+  { ...pizza, id: 'cafe', note: 'Café', categoryId: 'kiosco', method: 'cash', cents: 320_000 },
+  { ...pizza, id: 'luz', note: 'Luz', categoryId: 'luz', status: 'pending', cents: 500_000 },
+  { ...pizza, id: 'sueldo', note: '', categoryId: 'sueldo', kind: 'income', date: '2024-03-01' },
+]
+
+beforeEach(() => vi.clearAllMocks())
+afterEach(cleanup)
+
+async function open(movements = all, fromServer = true) {
+  vi.mocked(watchAll).mockImplementation((_, onChange) => {
+    onChange(movements, fromServer)
+    return () => {}
+  })
+  vi.mocked(watchMonth).mockImplementation((_, __, onChange) => {
+    onChange(movements, true)
+    return () => {}
+  })
+  render(
+    <MemoryRouter>
+      <Routes>
+        <Route path="/" element={<Link to="/movimientos/buscar">Buscar</Link>} />
+        <Route path="/movimientos/buscar" element={<SearchPage userId="ana" />} />
+        <Route path="/movimientos/:id" element={<EditMovement userId="ana" />} />
+      </Routes>
+    </MemoryRouter>,
+  )
+  await userEvent.click(screen.getByRole('link', { name: 'Buscar' }))
+}
+
+const click = (name: string | RegExp) => userEvent.click(screen.getByRole('button', { name }))
+const results = () => screen.queryAllByRole('link').map(({ textContent }) => textContent)
+const status = () => screen.getByRole('status').textContent
+const textBox = () => screen.getByLabelText<HTMLInputElement>('Descripción o categoría')
+
+it('muestra todo con su fecha, y suma los pendientes aparte', async () => {
+  await open()
+  expect(results()).toHaveLength(4)
+  expect(results()[0]).toMatch(/^Pizza−\$\s18\.000.*2026 · Delivery$/)
+  expect(status()).toMatch(/4 resultados · Gastos \$\s21\.200 · Ingresos \$\s18\.000/)
+  expect(status()).toMatch(/falta pagar \$\s5\.000/)
+})
+
+it('combina texto y botones, y los quita con un toque', async () => {
+  await open()
+  await userEvent.type(textBox(), 'ca')
+  await click('Gastos')
+  await click('Efectivo')
+  expect(results()).toEqual([expect.stringContaining('Café')])
+  expect(status()).toContain('1 resultado ·')
+  await click('Quitar filtros')
+  expect(screen.getByRole('button', { name: 'Efectivo' }).getAttribute('aria-pressed')).toBe(
+    'false',
+  )
+  expect(textBox().value).toBe('ca')
+})
+
+it('filtra por categoría, fechas y monto, y avisa si un monto no se entiende', async () => {
+  await open()
+  await userEvent.selectOptions(screen.getByLabelText('Período'), 'Elegir fechas')
+  await userEvent.type(screen.getByLabelText('Desde'), '2025-01-01')
+  expect(results()).toHaveLength(3)
+  await userEvent.type(screen.getByLabelText('Monto desde'), '4.000')
+  expect(results()).toHaveLength(2)
+  await userEvent.selectOptions(screen.getByLabelText('Categoría'), 'Luz')
+  expect(results()).toEqual([expect.stringContaining('Pendiente')])
+  expect(screen.getByText('Más filtros (3)')).toBeDefined()
+  await userEvent.type(screen.getByLabelText('Monto hasta'), 'x')
+  expect(screen.getByText(/Escribí un monto/)).toBeDefined()
+})
+
+it('al corregir un resultado vuelve a la misma búsqueda, y al entrar de nuevo empieza vacía', async () => {
+  await open()
+  await userEvent.type(textBox(), 'pizza')
+  await userEvent.click(screen.getByRole('link'))
+  await click('Guardar')
+  expect(textBox().value).toBe('pizza')
+  expect(results()).toHaveLength(1)
+  cleanup()
+  await open()
+  expect(textBox().value).toBe('')
+})
+
+it('muestra de a 50, y dice si no hay nada o si puede faltar algo', async () => {
+  await open(Array.from({ length: 60 }, (_, id) => ({ ...pizza, id: String(id) })))
+  expect(results()).toHaveLength(50)
+  await click('Mostrar más')
+  expect(results()).toHaveLength(60)
+  await userEvent.type(textBox(), 'nada')
+  expect(status()).toBe('No hay movimientos con esa búsqueda.')
+  cleanup()
+  await open([], false)
+  expect(status()).toContain('Con conexión puede haber más')
+})

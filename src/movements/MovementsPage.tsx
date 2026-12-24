@@ -1,3 +1,5 @@
+import { IconSearch } from '@tabler/icons-react'
+import { Link } from 'react-router'
 import type { Category } from '../categories/category.ts'
 import { useCategories } from '../categories/useCategories.ts'
 import { MonthPicker, useSelectedMonth } from '../month/MonthPicker.tsx'
@@ -18,6 +20,10 @@ export function MovementsPage({ userId }: { userId: string }) {
 
   return (
     <Page title="Movimientos">
+      <Link to="/movimientos/buscar" className={styles.search}>
+        <IconSearch aria-hidden="true" size={20} />
+        Buscar en todos los meses
+      </Link>
       <MonthPicker month={month} />
       {Array.isArray(movements) && movements.length > 0 && Array.isArray(categories) ? (
         <Days movements={movements} categories={categories} />

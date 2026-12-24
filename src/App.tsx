@@ -9,6 +9,7 @@ import { MonthPage } from './month/MonthPage.tsx'
 import { EditMovement } from './movements/EditMovement.tsx'
 import { MovementsPage } from './movements/MovementsPage.tsx'
 import { NewMovement } from './movements/NewMovement.tsx'
+import { SearchPage } from './movements/SearchPage.tsx'
 import { Navigation } from './navigation/Navigation.tsx'
 import { Page } from './navigation/Page.tsx'
 import { UpdateNotice } from './pwa/UpdateNotice.tsx'
@@ -67,6 +68,7 @@ function Sections({ session }: { session: Session }) {
         ))}
         <Route path="/" element={<MonthPage userId={session.userId} />} />
         <Route path="/movimientos" element={<MovementsPage userId={session.userId} />} />
+        <Route path="/movimientos/buscar" element={<SearchPage userId={session.userId} />} />
         <Route path="/movimientos/:id" element={<EditMovement userId={session.userId} />} />
         <Route path="/ajustes" element={<SettingsPage session={session} />} />
         <Route path="/ajustes/categorias" element={<CategoriesPage userId={session.userId} />} />
