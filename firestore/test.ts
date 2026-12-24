@@ -1,7 +1,6 @@
-// Prueba las reglas contra el emulador oficial de Firestore. Necesita Java 21 o posterior.
+// Prueba las reglas contra el emulador oficial de Firestore. Necesita Java 25 o posterior.
 import { spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync } from 'node:fs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:net'
 import { homedir } from 'node:os'
@@ -13,18 +12,27 @@ const SHA256 = '05fc86a1b77fd2c2cb145b54a23755a48fdd990699aff2916b8d560bff55867a
 const URL = `https://storage.googleapis.com/firebase-preview-drop/emulator/${FILE}`
 const CACHE = join(homedir(), '.cache', 'mango')
 
+function checkHash(content: Buffer, origin: string) {
+  if (createHash('sha256').update(content).digest('hex') !== SHA256) {
+    throw new Error(`El emulador de ${origin} no es el esperado: su huella no coincide.`)
+  }
+}
+
 async function getEmulator(): Promise<string> {
   const path = join(CACHE, FILE)
-  if (!existsSync(path)) {
-    process.stdout.write('Descargando el emulador de Firestore (140 MB)…\n')
-    const response = await fetch(URL)
-    if (!response.ok) throw new Error(`No se pudo descargar el emulador: ${response.status}`)
-    await mkdir(CACHE, { recursive: true })
-    await writeFile(path, Buffer.from(await response.arrayBuffer()))
+  const saved = await readFile(path).catch(() => null)
+  if (saved) {
+    checkHash(saved, path)
+    return path
   }
-  // Se comprueba siempre, también si ya estaba descargado.
-  const hash = createHash('sha256').update(await readFile(path))
-  if (hash.digest('hex') !== SHA256) throw new Error(`La huella de ${path} no coincide. Borralo.`)
+  process.stdout.write('Descargando el emulador de Firestore (140 MB)…\n')
+  const response = await fetch(URL)
+  if (!response.ok) throw new Error(`No se pudo descargar el emulador: ${response.status}`)
+  const content = Buffer.from(await response.arrayBuffer())
+  // Se comprueba antes de guardarlo: lo que no es el emulador esperado nunca llega al disco.
+  checkHash(content, URL)
+  await mkdir(CACHE, { recursive: true })
+  await writeFile(path, content)
   return path
 }
 
@@ -38,8 +46,11 @@ function getFreePort(): Promise<number> {
   })
 }
 
+let errors = ''
+let lastOutput = ''
+
 async function waitUntilReady(port: number) {
-  for (let attempt = 0; attempt < 100; attempt++) {
+  for (let attempt = 0; attempt < 100 && !errors; attempt++) {
     const ready = await fetch(`http://127.0.0.1:${port}`).then(
       (response) => response.ok,
       () => false,
@@ -47,16 +58,26 @@ async function waitUntilReady(port: number) {
     if (ready) return
     await new Promise((resolve) => setTimeout(resolve, 200))
   }
-  throw new Error('El emulador no arrancó. Revisá que esté instalado Java 21 o posterior.')
+  throw new Error(
+    `El emulador no arrancó. Revisá que esté instalado Java 25 o posterior.\n${errors}`,
+  )
 }
 
 const jar = await getEmulator()
 const port = await getFreePort()
 // En español el emulador falla al armar sus mensajes de error, así que se lo fuerza a inglés.
 const java = ['-Duser.language=en', '-jar', jar, '--host', '127.0.0.1', '--port', String(port)]
-const emulator = spawn('java', java, { stdio: 'ignore' })
-// Sin Java no hay proceso: waitUntilReady lo informa.
-emulator.on('error', () => {})
+const emulator = spawn('java', java, { stdio: ['ignore', 'ignore', 'pipe'] })
+emulator.on('error', (error) => {
+  errors += error.message
+})
+emulator.stderr.on('data', (data) => {
+  lastOutput = `${lastOutput}${data}`.slice(-2000)
+})
+// Si se cierra antes de estar listo, no hay nada que esperar.
+emulator.on('exit', () => {
+  errors += lastOutput || 'Se cerró sin dar un motivo.'
+})
 
 try {
   await waitUntilReady(port)
