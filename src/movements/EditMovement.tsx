@@ -1,8 +1,8 @@
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { useCategories } from '../categories/useCategories.ts'
 import { useSelectedMonth } from '../month/MonthPicker.tsx'
 import { Page } from '../navigation/Page.tsx'
-import { monthOf } from '../shared/dates.ts'
+import { type Day, monthOf } from '../shared/dates.ts'
 import { showNotice, warnRejected } from '../shared/notices.ts'
 import styles from './EditMovement.module.css'
 import { MovementForm } from './MovementForm.tsx'
@@ -15,11 +15,18 @@ export function EditMovement({ userId }: { userId: string }) {
   const movements = useMonth(userId, useSelectedMonth())
   const categories = useCategories(userId)
   const navigate = useNavigate()
+  const { state } = useLocation()
+
+  /** Vuelve de donde se vino: la búsqueda, con sus resultados, o el mes del movimiento. */
+  function leave(date: Day) {
+    if (state?.isResult) navigate(-1)
+    else navigate(`/movimientos?mes=${monthOf(date)}`)
+  }
 
   function save(movement: Movement) {
     if (id) updateMovement(userId, id, movement).catch(warnRejected)
     showNotice({ text: 'Cambios guardados' })
-    navigate(`/movimientos?mes=${monthOf(movement.date)}`)
+    leave(movement.date)
   }
 
   function remove(saved: SavedMovement) {
@@ -31,7 +38,7 @@ export function EditMovement({ userId }: { userId: string }) {
         run: () => restoreMovement(userId, saved).catch(warnRejected),
       },
     })
-    navigate(`/movimientos?mes=${monthOf(saved.date)}`)
+    leave(saved.date)
   }
 
   /** Un fijo no se borra del mes: se omite, para no volver a ofrecerlo. */
@@ -44,7 +51,7 @@ export function EditMovement({ userId }: { userId: string }) {
         run: () => updateMovement(userId, saved.id, { status: saved.status }).catch(warnRejected),
       },
     })
-    navigate(`/movimientos?mes=${monthOf(saved.date)}`)
+    leave(saved.date)
   }
 
   let content = null
