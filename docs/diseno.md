@@ -21,7 +21,8 @@ Estilo minimalista, cercano a iOS: mucho aire, números protagonistas y un solo 
 - **iPhone:** barra inferior con las cuatro secciones y el botón **+** al centro, al alcance del pulgar.
 - **iPhone horizontal:** también barra inferior, porque el menú lateral necesita alto.
 - **Mac y Windows:** menú lateral, tabla editable y atajos de teclado. En Mes, los pendientes van en una segunda columna.
-- **Pantallas internas:** tienen Volver arriba a la izquierda, que regresa a donde se estaba, y el menú marca su sección.
+- **Pantallas internas:** tienen Volver arriba a la izquierda, que regresa a donde se estaba, a la misma altura de la lista, y el menú marca su sección.
+- **Listas de Ajustes:** cada fila se abre con todas sus acciones. Ordenar los fijos es un modo aparte.
 - **Mes** incluye una tarjeta con las cuotas, las deudas largas y los dólares ahorrados (CU-16, 17, 19 y 20). Al tocarla se abre el detalle.
 - **Ajustes** reúne fijos, categorías, etiquetas, datos y cuenta. Invitados aparece solo para quien administra.
 - **Análisis** se divide en tres vistas: Meses, Evolución y Año.
@@ -52,11 +53,11 @@ Tres pasos como máximo, con la opción de saltear los que no son imprescindible
 | **Modo claro y oscuro** | Sigue al dispositivo |
 | **Botones** | Salen de `src/shared/buttons.module.css`. Hay una sola acción principal por pantalla o tarjeta |
 | **Respuesta** | Lo que se toca responde al apoyar el dedo: los botones se hunden apenas y las filas cambian de fondo |
-| **Avisos** | Aparecen arriba, para no tapar Guardar, y no se van mientras se los lee |
+| **Avisos** | Aparecen arriba, para no tapar Guardar, y no se van mientras se los lee ni si se cambia de aplicación |
 | **Movimiento** | Transiciones breves, solo para responder o para que algo no aparezca de golpe. Las pantallas no se animan. Si el usuario prefiere menos movimiento, solo cambian el color y la opacidad |
 
 ## Accesibilidad
-- Contraste mínimo de 4,5:1 en textos y de 3:1 en el borde de los campos.
+- Contraste mínimo de 4,5:1 en textos y de 3:1 en el borde de los campos. Si el dispositivo pide más contraste, aumenta.
 - Zonas táctiles de al menos 44 × 44.
 - Ningún dato depende solo del color: gastos e ingresos llevan signo y texto.
 - Todo se puede usar con teclado y lector de pantalla, y con el texto agrandado al 200 %.

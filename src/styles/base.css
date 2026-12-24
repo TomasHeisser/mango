@@ -17,6 +17,14 @@ body {
   /* Cifras del mismo ancho, para que los montos queden alineados en columnas. */
   font-variant-numeric: tabular-nums;
   -webkit-text-size-adjust: 100%;
+  /* El cursor al escribir y los controles del sistema, como el calendario. */
+  caret-color: var(--color-accent);
+  accent-color: var(--color-accent);
+}
+
+::selection {
+  background: var(--color-accent-fill);
+  color: var(--color-on-accent);
 }
 
 h1,
@@ -71,6 +79,15 @@ summary,
 label {
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
+}
+
+/* Al dejar el dedo apoyado, un botón no selecciona su texto. */
+button,
+summary,
+.pressable {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 button,

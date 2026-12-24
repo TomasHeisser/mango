@@ -1,5 +1,5 @@
 import { IconX } from '@tabler/icons-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import styles from './Notice.module.css'
 import { closeNotice, pauseNotice, resumeNotice, useNotice } from './notices.ts'
 
@@ -8,6 +8,13 @@ export function Notice() {
   // El último sigue dibujado al cerrarse, para que se vaya de a poco y no de golpe.
   const [last, setLast] = useState(notice)
   if (notice && notice !== last) setLast(notice)
+
+  // Al cambiar de aplicación, el aviso espera: si no, Deshacer desaparecería sin haberlo visto.
+  useEffect(() => {
+    const onChange = () => (document.hidden ? pauseNotice() : resumeNotice())
+    document.addEventListener('visibilitychange', onChange)
+    return () => document.removeEventListener('visibilitychange', onChange)
+  }, [])
 
   function runAction() {
     closeNotice()

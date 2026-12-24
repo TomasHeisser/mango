@@ -74,7 +74,7 @@ it('muestra todo con su fecha, y suma los pendientes aparte', async () => {
   expect(results()).toHaveLength(4)
   expect(results()[0]).toMatch(/^Pizza−\$\s18\.000.*2026 · Delivery$/)
   expect(status()).toMatch(/4 resultados · Gastos \$\s21\.200 · Ingresos \$\s18\.000/)
-  expect(status()).toMatch(/falta pagar \$\s5\.000/)
+  expect(status()).toMatch(/Falta pagar \$\s5\.000/)
 })
 
 it('combina texto y botones, y los quita con un toque', async () => {

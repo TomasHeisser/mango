@@ -45,6 +45,10 @@
   font-weight: var(--weight-regular);
 }
 
+.total {
+  white-space: nowrap;
+}
+
 .late {
   composes: late from "./MonthStatus.module.css";
 }
