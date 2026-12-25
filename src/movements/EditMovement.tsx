@@ -45,7 +45,8 @@ export function EditMovement({ userId }: { userId: string }) {
             userId,
             editShared(saved, movement, categoryName, debts, locks?.closings ?? []),
           )
-        : updateMovement(userId, saved.id, movement)
+        : // Sin la cantidad, se borra la que había.
+          updateMovement(userId, saved.id, { ...movement, usd: movement.usd })
     change.catch(warnRejected)
     showNotice({ text: 'Cambios guardados' })
     leave(movement.date)

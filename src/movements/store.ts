@@ -1,6 +1,7 @@
 import {
   collection,
   deleteDoc,
+  deleteField,
   doc,
   getDocs,
   getDocsFromCache,
@@ -57,8 +58,12 @@ export function addMovements(userId: string, movements: Map<string, Movement>): 
   return sending(batch.commit())
 }
 
-export function updateMovement(userId: string, id: string, change: Partial<Movement>) {
-  return sending(updateDoc(doc(movementsOf(userId), id), change))
+type MovementChange = { [Name in keyof Movement]?: Movement[Name] | undefined }
+
+/** Un dato en `undefined` se borra. */
+export function updateMovement(userId: string, id: string, change: MovementChange) {
+  const data = Object.entries(change).map(([name, value]) => [name, value ?? deleteField()])
+  return sending(updateDoc(doc(movementsOf(userId), id), Object.fromEntries(data)))
 }
 
 /** Cambia varios juntos: todos o ninguno. */

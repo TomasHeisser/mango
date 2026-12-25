@@ -5,6 +5,8 @@ import { type Category, selectable } from '../categories/category.ts'
 import type { SavedPerson } from '../people/debts.ts'
 import { SplitFields } from '../people/SplitFields.tsx'
 import { noSplit, readSplit } from '../people/split.ts'
+import { DollarField } from '../plans/DollarField.tsx'
+import { isDollarCategory } from '../plans/trade.ts'
 import { Amount } from '../shared/Amount.tsx'
 import { addMonths, type Day, isDay, type Month, monthOf } from '../shared/dates.ts'
 import styles from '../shared/fields.module.css'
@@ -52,6 +54,12 @@ const latest = (...months: Month[]) => months.sort().at(-1) as Month
 /** Con un peso por cuota alcanza para que ninguna quede en cero al dividirla. */
 const MIN_INSTALLMENT = 100
 
+const valuesOf = ({ usd, ...movement }: Movement): FormValues => ({
+  ...movement,
+  amount: moneyToText(movement.cents),
+  usd: usd === undefined ? undefined : moneyToText(usd),
+})
+
 const emptyValues: FormValues = {
   kind: 'expense',
   amount: '',
@@ -75,7 +83,7 @@ export function MovementForm({
   onSave,
 }: MovementFormProps) {
   const [values, setValues] = useState<FormValues>(
-    () => draft ?? (initial ? { ...initial, amount: moneyToText(initial.cents) } : emptyValues),
+    () => draft ?? (initial ? valuesOf(initial) : emptyValues),
   )
   const [wasSubmitted, setWasSubmitted] = useState(false)
   const id = useId()
@@ -111,9 +119,20 @@ export function MovementForm({
   const split = isSplit
     ? readSplit(cents ?? 0, hasCredit ? { ...splitValues, payerId: '' } : splitValues)
     : undefined
+  // Un pago con dólares los conserva aunque cambie de categoría.
+  const hasDollars =
+    (isDollarCategory(categoryId) || initial?.usd !== undefined) &&
+    !hasCredit &&
+    !isSplit &&
+    !isShared
+  const dollars = hasDollars ? (values.usd ?? '') : ''
+  const usd = dollars.trim() ? parseMoney(dollars) : undefined
   const recurringMonth = initial?.recurringId ? monthOf(initial.date) : undefined
-  function find(): Problems & { split?: string | undefined } {
-    const found = findProblems({ ...movement, cents }, recurringMonth, isLocked)
+  function find(): Problems & { split?: string | undefined; usd?: string } {
+    const found = {
+      ...findProblems({ ...movement, cents }, recurringMonth, isLocked),
+      ...((usd === null || usd === 0) && { usd: 'Escribí cuántos dólares, por ejemplo 100' }),
+    }
     if (found.cents) return found
     if (hasCredit && (cents ?? 0) < installments * MIN_INSTALLMENT) {
       return { ...found, cents: 'El monto es muy chico para tantas cuotas' }
@@ -136,7 +155,7 @@ export function MovementForm({
     flushSync(() => setWasSubmitted(true))
     if (cents === null || Object.keys(find()).length > 0) return focusFirstProblem(form)
     onSave(
-      { ...movement, cents },
+      { ...movement, cents, ...(usd && { usd }) },
       {
         shares: split?.shares,
         credit: hasCredit ? { installments, firstMonth } : undefined,
@@ -195,6 +214,18 @@ export function MovementForm({
         suggested={suggested}
         problem={problems.categoryId}
       />
+
+      {hasDollars && (
+        <DollarField
+          label="Cuántos dólares (opcional)"
+          value={dollars}
+          onChange={(usd) => set({ usd })}
+          cents={cents}
+          date={date}
+          isBuying={kind === 'expense'}
+          problem={problems.usd}
+        />
+      )}
 
       <div className={styles.row}>
         <Field
