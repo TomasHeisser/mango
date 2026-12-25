@@ -8,6 +8,7 @@ import { applyChanges } from '../data/changes.ts'
 import type { SavedMovement } from '../movements/store.ts'
 import { Notice } from '../shared/Notice.tsx'
 import { closeNotice } from '../shared/notices.ts'
+import { DollarsPage } from './DollarsPage.tsx'
 import { PlanPage } from './PlanPage.tsx'
 import { PlansPage } from './PlansPage.tsx'
 import type { SavedDollarEntry, SavedPlan } from './plans.ts'
@@ -73,6 +74,7 @@ function open(path: string, changes: Partial<typeof data> = {}) {
       <Notice />
       <Routes>
         <Route path="/planes" element={<PlansPage userId="yo" />} />
+        <Route path="/planes/dolares" element={<DollarsPage userId="yo" />} />
         <Route path="/planes/:id" element={<PlanPage userId="yo" />} />
       </Routes>
     </MemoryRouter>,
@@ -166,4 +168,30 @@ it('al borrar un plan se puede deshacer', async () => {
   await click('Deshacer')
   const { id: _, ...saved } = bike
   expect(lastChanges()).toEqual([{ in: 'plans', id: 'bici', data: saved }])
+})
+
+it('empieza con los dólares que ya había, y después los vende', async () => {
+  open('/planes/dolares')
+  await click('Corregir total')
+  await type('Cuántos dólares tenés ahorrados', '300')
+  await click('Guardar')
+  expect(lastChanges()).toMatchObject([
+    { in: 'dollars', data: { usd: 30_000, note: 'Los que ya tenías' } },
+  ])
+  cleanup()
+
+  open('/planes/dolares', { entries: [savings] })
+  expect(page()).toContain('US$ 300Al blue de hoy, $ 474.000')
+  await click('Vender')
+  await type('Cuántos pesos recibiste', '158000')
+  await type('Cuántos dólares vendiste', '500')
+  await click('Guardar')
+  expect(page()).toContain('Es más de lo que tenés')
+  await userEvent.clear(screen.getByLabelText('Cuántos dólares vendiste'))
+  await click(/Usar US\$\s100, según el blue/)
+  await click('Guardar')
+  expect(lastChanges()).toMatchObject([
+    { in: 'categories', id: 'venta-dolares' },
+    { in: 'movements', data: { kind: 'income', cents: 15_800_000, usd: 10_000 } },
+  ])
 })

@@ -1,3 +1,4 @@
+import { IconChevronRight } from '@tabler/icons-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useCategories } from '../categories/useCategories.ts'
@@ -11,7 +12,7 @@ import { showNotice, warnRejected } from '../shared/notices.ts'
 import { PlanForm } from './PlanForm.tsx'
 import { PlanProgress } from './PlanProgress.tsx'
 import planStyles from './Plans.module.css'
-import { type Plan, paidOf, type SavedPlan } from './plans.ts'
+import { type Plan, paidOf, type SavedPlan, savedDollars } from './plans.ts'
 import { type Plans, usePlans } from './usePlans.ts'
 
 /** Lo que se paga o se junta a lo largo de varios meses. */
@@ -46,6 +47,17 @@ export function PlansPage({ userId }: { userId: string }) {
   return (
     <Page title="Planes" back="/">
       <div className={styles.page}>
+        <ul>
+          <li>
+            <Link to="/planes/dolares" state={fromHere} className={`${styles.row} pressable-row`}>
+              <span className={styles.name}>Dólares ahorrados</span>
+              <strong>
+                <Amount cents={savedDollars(all.trades, all.entries)} currency="USD" />
+              </strong>
+              <IconChevronRight aria-hidden="true" size={20} />
+            </Link>
+          </li>
+        </ul>
         <section>
           <h2>Deudas que devolvés de a poco</h2>
           {open.length === 0 && !isAdding && (
