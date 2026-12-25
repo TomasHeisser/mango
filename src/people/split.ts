@@ -1,3 +1,5 @@
+import { parseMoney } from '../shared/money.ts'
+
 /** Cuánto le toca a cada uno, en centavos. */
 export type Split = { mine: number; others: number[] }
 
@@ -21,4 +23,36 @@ export function findSplitProblem({ mine, others }: Split): string | undefined {
   if (others.some((cents) => cents <= 0)) return 'Escribí cuánto le toca a cada persona'
   if (mine < 0) return 'Las partes suman más que el total'
   return undefined
+}
+
+/** Cómo se divide un gasto, tal como se completa. */
+export type SplitValues = {
+  personIds: string[]
+  isByHand: boolean
+  /** Lo que le toca a cada persona, si se escribe a mano. */
+  amounts: Record<string, string>
+  /** Quién pagó. Vacío, yo. */
+  payerId: string
+}
+export const noSplit: SplitValues = { personIds: [], isByHand: false, amounts: {}, payerId: '' }
+
+/** Las partes que resultan de lo que se completó, y qué falta corregir. */
+export function readSplit(total: number, values: SplitValues) {
+  const { personIds, isByHand, amounts } = values
+  const split = isByHand
+    ? splitByHand(
+        total,
+        personIds.map((id) => parseMoney(amounts[id] ?? '') ?? 0),
+      )
+    : splitEvenly(total, personIds.length)
+  const payerId = personIds.find((id) => id === values.payerId)
+  const problem =
+    findSplitProblem(split) ??
+    // Si no hay nada mío, no tengo nada que anotar.
+    (payerId && split.mine === 0 ? 'Si pagó otra persona, tu parte no puede ser cero' : undefined)
+  const others = personIds.map((personId, index) => ({
+    personId,
+    cents: split.others[index] ?? 0,
+  }))
+  return { shares: { mine: split.mine, others, payerId }, problem }
 }

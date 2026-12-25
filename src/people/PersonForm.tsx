@@ -21,7 +21,7 @@ type PersonFormProps = {
   onCancel: () => void
 }
 
-function findNameProblem(people: SavedPerson[], name: string, id?: string) {
+export function findNameProblem(people: SavedPerson[], name: string, id?: string) {
   if (!name.trim()) return 'Escribí un nombre'
   const isTaken = people.some((other) => other.id !== id && plain(other.name) === plain(name))
   return isTaken ? 'Ya hay una persona con ese nombre' : undefined

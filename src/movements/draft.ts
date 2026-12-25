@@ -1,4 +1,5 @@
-import type { Day } from '../shared/dates.ts'
+import type { SplitValues } from '../people/split.ts'
+import type { Day, Month } from '../shared/dates.ts'
 import type { Kind, Method } from './movement.ts'
 
 /** Lo que se completa en el formulario, tal como se escribe. */
@@ -10,6 +11,10 @@ export type FormValues = {
   /** Vacía mientras no se la cambie, así un borrador de ayer no se guarda con la fecha de ayer. */
   date?: Day | undefined
   method: Method
+  split?: SplitValues | undefined
+  /** Solo con crédito. */
+  installments?: number | undefined
+  firstMonth?: Month | undefined
 }
 
 // Vive en memoria: alcanza para ir a mirar algo y volver, y no deja montos escritos en el equipo.

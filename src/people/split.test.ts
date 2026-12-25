@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { findSplitProblem, splitByHand, splitEvenly } from './split.ts'
+import { findSplitProblem, readSplit, splitByHand, splitEvenly } from './split.ts'
 
 it.each([
   [3_000_000, 2, 1_000_000, 1_000_000],
@@ -20,4 +20,12 @@ it('explica qué falta corregir', () => {
   expect(findSplitProblem(splitByHand(1_000, []))).toMatch(/con quién/)
   expect(findSplitProblem(splitByHand(1_000, [500, 0]))).toMatch(/cuánto le toca/)
   expect(findSplitProblem(splitByHand(1_000, [600, 500]))).toMatch(/más que el total/)
+})
+
+it('si pagó otra persona, tengo que tener una parte', () => {
+  const values = { personIds: ['ana'], isByHand: true, amounts: { ana: '10' }, payerId: 'ana' }
+  expect(readSplit(1_000, values).problem).toMatch(/tu parte no puede ser cero/)
+  expect(readSplit(1_000, { ...values, payerId: '' }).problem).toBeUndefined()
+  // Quien pagó tiene que seguir en la lista.
+  expect(readSplit(1_000, { ...values, payerId: 'beto' }).shares.payerId).toBeUndefined()
 })
