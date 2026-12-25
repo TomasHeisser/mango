@@ -6,6 +6,8 @@ import { MonthPicker, useSelectedMonth } from '../month/MonthPicker.tsx'
 import { fromHere } from '../navigation/BackLink.tsx'
 import { Page } from '../navigation/Page.tsx'
 import { type Day, formatDay } from '../shared/dates.ts'
+import { type SavedTag, tagNames } from '../tags/tags.ts'
+import { useOptionalTags } from '../tags/useTags.ts'
 import { MonthStatus } from './MonthStatus.tsx'
 import { MovementRow } from './MovementRow.tsx'
 import styles from './MovementsPage.module.css'
@@ -18,6 +20,7 @@ export function MovementsPage({ userId }: { userId: string }) {
   // Los fijos que se omitieron ese mes se ven solo en Mes, donde se pueden recuperar.
   const movements = Array.isArray(all) ? all.filter(({ status }) => status !== 'skipped') : all
   const categories = useCategories(userId)
+  const tags = useOptionalTags(userId)
 
   return (
     <Page title="Movimientos">
@@ -27,7 +30,7 @@ export function MovementsPage({ userId }: { userId: string }) {
       </Link>
       <MonthPicker selected={selected} shown={month} />
       {Array.isArray(movements) && movements.length > 0 && Array.isArray(categories) ? (
-        <Days movements={movements} categories={categories} />
+        <Days movements={movements} categories={categories} tags={tags} />
       ) : (
         <MonthStatus movements={categories === 'error' ? 'error' : movements} />
       )}
@@ -35,9 +38,9 @@ export function MovementsPage({ userId }: { userId: string }) {
   )
 }
 
-type DaysProps = { movements: SavedMovement[]; categories: Category[] }
+type DaysProps = { movements: SavedMovement[]; categories: Category[]; tags: SavedTag[] }
 
-function Days({ movements, categories }: DaysProps) {
+function Days({ movements, categories, tags }: DaysProps) {
   const names = new Map(categories.map(({ id, name }) => [id, name]))
   // Ya vienen ordenados del más nuevo al más viejo, y los grupos conservan ese orden.
   const days = new Map<Day, SavedMovement[]>()
@@ -53,7 +56,11 @@ function Days({ movements, categories }: DaysProps) {
           <ul>
             {ofDay.map((movement) => (
               <li key={movement.id}>
-                <MovementRow movement={movement} category={names.get(movement.categoryId)} />
+                <MovementRow
+                  movement={movement}
+                  category={names.get(movement.categoryId)}
+                  tags={tagNames(tags, movement.tagIds)}
+                />
               </li>
             ))}
           </ul>

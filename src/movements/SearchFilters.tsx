@@ -5,11 +5,13 @@ import { dayIn, formatMonth, monthOf } from '../shared/dates.ts'
 import fieldStyles from '../shared/fields.module.css'
 import { Field, MoneyField, SelectField } from '../shared/fields.tsx'
 import { parseMoney } from '../shared/money.ts'
+import type { SavedTag } from '../tags/tags.ts'
 import styles from './SearchPage.module.css'
 import { type Filters, noFilters, type Period, periods } from './search.ts'
 
 type SearchFiltersProps = {
   categories: Category[]
+  tags: SavedTag[]
   filters: Filters
   onChange: (filters: Filters) => void
 }
@@ -30,11 +32,12 @@ function nameOfPeriod({ period, from, to }: Filters): string | undefined {
   return isWholeMonth ? formatMonth(month) : 'Fechas elegidas'
 }
 
-export function SearchFilters({ categories, filters, onChange }: SearchFiltersProps) {
+export function SearchFilters({ categories, tags, filters, onChange }: SearchFiltersProps) {
   const set = (change: Partial<Filters>) => onChange({ ...filters, ...change })
-  const { kinds, methods, period, categoryId, status, min, max } = filters
+  const { kinds, methods, period, categoryId, tagId, status, min, max } = filters
   const advanced = [
     categories.find(({ id }) => id === categoryId)?.name,
+    tags.find(({ id }) => id === tagId)?.name,
     period !== 'all' && nameOfPeriod(filters),
     statuses.find(([id]) => id && id === status)?.[1],
     (min.trim() || max.trim()) && 'Monto',
@@ -64,7 +67,7 @@ export function SearchFilters({ categories, filters, onChange }: SearchFiltersPr
   return (
     <search className={styles.filters}>
       <Field
-        label="Descripción o categoría"
+        label="Descripción, categoría o etiqueta"
         type="search"
         autoComplete="off"
         enterKeyHint="search"
@@ -130,6 +133,14 @@ export function SearchFilters({ categories, filters, onChange }: SearchFiltersPr
           >
             <CategoryOptions categories={categories} />
           </SelectField>
+          {tags.length > 0 && (
+            <SelectField
+              label="Etiqueta"
+              options={[['', 'Todas'], ...tags.map(({ id, name }) => [id, name] as const)]}
+              value={tagId}
+              onChange={(value) => set({ tagId: value })}
+            />
+          )}
           <div className={fieldStyles.pair}>
             <MoneyField
               label="Monto desde"

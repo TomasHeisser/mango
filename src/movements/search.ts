@@ -1,6 +1,7 @@
 import { addMonths, type Day, dayIn, type Month, monthOf } from '../shared/dates.ts'
 import { parseMoney } from '../shared/money.ts'
 import { plain } from '../shared/text.ts'
+import { type SavedTag, tagNames } from '../tags/tags.ts'
 import type { Kind, Method, Movement, Status } from './movement.ts'
 
 export const periods = [
@@ -23,6 +24,7 @@ export type Filters = {
   from: Day | ''
   to: Day | ''
   categoryId: string
+  tagId: string
   status: Exclude<Status, 'skipped'> | ''
   /** Como se escribieron: uno que no se entiende no filtra. */
   min: string
@@ -37,6 +39,7 @@ export const noFilters: Filters = {
   from: '',
   to: '',
   categoryId: '',
+  tagId: '',
   status: '',
   min: '',
   max: '',
@@ -72,13 +75,14 @@ export function search<Item extends Movement>(
   movements: Item[],
   filters: Filters,
   categoryNames: Map<string, string>,
+  tags: SavedTag[],
   today: Day,
 ): Item[] {
   const words = plain(filters.text).split(/\s+/)
   const [from, to] = rangeOf(filters, monthOf(today))
   const min = parseMoney(filters.min) ?? 0
   const max = parseMoney(filters.max) ?? Number.POSITIVE_INFINITY
-  const { kinds, methods, categoryId, status } = filters
+  const { kinds, methods, categoryId, tagId, status } = filters
 
   return movements.filter((movement) => {
     const { date, cents } = movement
@@ -86,8 +90,10 @@ export function search<Item extends Movement>(
     if (kinds.length > 0 && !kinds.includes(movement.kind)) return false
     if (methods.length > 0 && !methods.includes(movement.method)) return false
     if (categoryId && movement.categoryId !== categoryId) return false
+    if (tagId && !movement.tagIds?.includes(tagId)) return false
     if (date < from || date > to || cents < min || cents > max) return false
-    const text = plain(`${movement.note} ${categoryNames.get(movement.categoryId) ?? ''}`)
+    const names = [categoryNames.get(movement.categoryId), ...tagNames(tags, movement.tagIds)]
+    const text = plain([movement.note, ...names].join(' '))
     return words.every((word) => text.includes(word))
   })
 }

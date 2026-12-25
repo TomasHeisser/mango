@@ -88,7 +88,7 @@ async function open(movements = all, fromServer = true) {
 const click = (name: string | RegExp) => userEvent.click(screen.getByRole('button', { name }))
 const results = () => screen.queryAllByRole('listitem').map(({ textContent }) => textContent)
 const status = () => screen.getByRole('status').textContent
-const textBox = () => screen.getByLabelText<HTMLInputElement>('Descripción o categoría')
+const textBox = () => screen.getByLabelText<HTMLInputElement>('Descripción, categoría o etiqueta')
 
 it('muestra todo con su fecha, y suma los pendientes aparte', async () => {
   await open()
@@ -173,4 +173,15 @@ it('al llegar desde una categoría de Mes muestra solo sus gastos de ese mes', a
   await userEvent.click(screen.getByRole('link', { name: 'Salidas' }))
   expect(results()).toHaveLength(1)
   expect(screen.getByText(/^Más filtros/).textContent).toMatch(/Noviembre de 2026, Confirmados$/)
+})
+
+it('busca por etiqueta, escribiendo o eligiéndola', async () => {
+  await open([{ ...pizza, tagIds: ['viaje'] }, ...all.slice(1)])
+  expect(results()[0]).toContain('Delivery · Viaje')
+  await userEvent.type(textBox(), 'viaje')
+  expect(results()).toHaveLength(1)
+  await userEvent.clear(textBox())
+  await userEvent.selectOptions(screen.getByLabelText('Etiqueta'), 'Viaje')
+  expect(results()).toHaveLength(1)
+  expect(screen.getByText('Más filtros: Viaje')).toBeDefined()
 })
