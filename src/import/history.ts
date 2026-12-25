@@ -9,6 +9,10 @@ import { type Cell, type Sheet, toDay } from '../xlsx/read.ts'
  * CATEGORIA, DESCRIPCION, GASTO e INGRESO. Es puro: no guarda nada.
  */
 
+const PREFIX = 'planilla-'
+/** Si un movimiento guardado vino de la planilla. */
+export const isImported = (id: string) => id.startsWith(PREFIX)
+
 /** Un movimiento leído, todavía sin saber qué categoría de Mango le toca. */
 export type Entry = {
   id: string
@@ -117,7 +121,7 @@ function readMonth(
       const isPreloaded = kinds.length > 1 && usualKinds !== undefined
       if (isPreloaded && kind !== (usualKinds.get(plain(text)) ?? 'expense')) continue
       history.entries.push({
-        id: `planilla-${month}-${row}${kind === 'income' ? '-i' : ''}`,
+        id: `${PREFIX}${month}-${row}${kind === 'income' ? '-i' : ''}`,
         createdAt: Date.parse(`${month}-01T12:00:00Z`) + row * 1000,
         category: text,
         isDateFixed,
