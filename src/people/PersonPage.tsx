@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
+import type { Category } from '../categories/category.ts'
+import { useCategories } from '../categories/useCategories.ts'
 import { adjustClosings, openDay, type SavedClosing } from '../control/closing.ts'
 import { useClosings } from '../control/useClosings.ts'
 import { type Change, newId, saving } from '../data/change.ts'
@@ -15,7 +17,8 @@ import { NetFigure } from './NetFigure.tsx'
 import { PaymentForm } from './PaymentForm.tsx'
 import styles from './People.module.css'
 import { PersonForm } from './PersonForm.tsx'
-import { pay } from './settle.ts'
+import { evenUp, pay } from './settle.ts'
+import { share } from './share.ts'
 import { useDebts, usePeople } from './usePeople.ts'
 
 export function PersonPage({ userId }: { userId: string }) {
@@ -23,10 +26,11 @@ export function PersonPage({ userId }: { userId: string }) {
   const people = usePeople(userId)
   const debts = useDebts(userId)
   const closings = useClosings(userId)
+  const categories = useCategories(userId)
   const person = Array.isArray(people) ? people.find((one) => one.id === id) : undefined
 
   let content = null
-  if ([people, debts, closings].includes('error')) {
+  if ([people, debts, closings, categories].includes('error')) {
     content = <p>No pudimos leer esta cuenta. Cerrá Mango y volvé a abrirlo.</p>
   } else if (people && !person) {
     content = (
@@ -34,7 +38,13 @@ export function PersonPage({ userId }: { userId: string }) {
         Esta persona ya no está. <Link to="/personas">Ver las personas</Link>
       </p>
     )
-  } else if (person && Array.isArray(people) && Array.isArray(debts) && Array.isArray(closings)) {
+  } else if (
+    person &&
+    Array.isArray(people) &&
+    Array.isArray(debts) &&
+    Array.isArray(closings) &&
+    Array.isArray(categories)
+  ) {
     content = (
       <Account
         userId={userId}
@@ -42,6 +52,7 @@ export function PersonPage({ userId }: { userId: string }) {
         people={people}
         debts={debts.filter(({ personId }) => personId === id)}
         closings={closings}
+        categories={categories}
       />
     )
   }
@@ -59,9 +70,10 @@ type AccountProps = {
   people: SavedPerson[]
   debts: SavedDebt[]
   closings: SavedClosing[]
+  categories: Category[]
 }
 
-function Account({ userId, person, people, debts, closings }: AccountProps) {
+function Account({ userId, person, people, debts, closings, categories }: AccountProps) {
   /** Qué formulario está abierto, o el id de la anotación que se corrige. */
   const [editing, setEditing] = useState<string>()
   const navigate = useNavigate()
@@ -131,6 +143,20 @@ function Account({ userId, person, people, debts, closings }: AccountProps) {
           <button type="button" className={styles.outlined} onClick={() => setEditing('add')}>
             Anotar deuda
           </button>
+          {open.length > 0 && (
+            <button
+              type="button"
+              className={styles.outlined}
+              onClick={() => apply(evenUp(person, open, categories, day), 'Quedaron a mano')}
+            >
+              {net === 0 ? 'Cerrar lista' : 'Quedar a mano'}
+            </button>
+          )}
+          {open.length > 0 && (
+            <button type="button" className={styles.outlined} onClick={() => share(open)}>
+              Compartir
+            </button>
+          )}
         </div>
       )}
 

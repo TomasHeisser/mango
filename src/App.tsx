@@ -14,6 +14,7 @@ import { SearchPage } from './movements/SearchPage.tsx'
 import { SeveralMovements } from './movements/SeveralMovements.tsx'
 import { Navigation } from './navigation/Navigation.tsx'
 import { Page } from './navigation/Page.tsx'
+import { PeoplePage } from './people/PeoplePage.tsx'
 import { PersonPage } from './people/PersonPage.tsx'
 import { UpdateNotice } from './pwa/UpdateNotice.tsx'
 import { EditRecurring } from './recurring/EditRecurring.tsx'
@@ -25,11 +26,6 @@ import { trackSync } from './shared/sync.ts'
 
 // Pantallas vacías: cada una se reemplaza al programar sus casos de uso.
 const pages = [
-  {
-    path: '/personas',
-    title: 'Personas',
-    text: 'Todavía no está lista. Acá vas a ver quién te debe y a quién le debés.',
-  },
   {
     path: '/analisis',
     title: 'Análisis',
@@ -84,6 +80,7 @@ function Sections({ session }: { session: Session }) {
         <Route path="/movimientos" element={<MovementsPage userId={session.userId} />} />
         <Route path="/movimientos/buscar" element={<SearchPage userId={session.userId} />} />
         <Route path="/movimientos/:id" element={<EditMovement userId={session.userId} />} />
+        <Route path="/personas" element={<PeoplePage userId={session.userId} />} />
         <Route path="/personas/:id" element={<PersonPage userId={session.userId} />} />
         <Route path="/ajustes" element={<SettingsPage session={session} />} />
         <Route path="/ajustes/categorias" element={<CategoriesPage userId={session.userId} />} />
