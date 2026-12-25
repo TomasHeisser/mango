@@ -7,6 +7,7 @@ import { balanceOf } from '../control/closing.ts'
 import { summarize } from '../month/summary.ts'
 import type { Movement } from '../movements/movement.ts'
 import { netByPerson } from '../people/debts.ts'
+import { paidOf } from '../plans/plans.ts'
 import { addMonths, type Day, formatShortDay, type Month, monthOf } from '../shared/dates.ts'
 import { columnName, type OutCell, type OutSheet } from '../xlsx/write.ts'
 import { type Backup, COLUMNS, NAMES, NO, SHEETS, YES } from './backup.ts'
@@ -27,11 +28,24 @@ export function toSheets(backup: Backup, now: Day): OutSheet[] {
     writeClosings(backup),
     writePeople(backup),
     writeDebts(backup),
+    writePlans(backup),
+    writeDollars(backup),
   ]
 }
 
 function writeHelp(now: Day): OutSheet {
-  const { summary, byCategory, movements, categories, recurring, closings, people, debts } = SHEETS
+  const {
+    summary,
+    byCategory,
+    movements,
+    categories,
+    recurring,
+    closings,
+    people,
+    debts,
+    plans,
+    dollars,
+  } = SHEETS
   return {
     name: SHEETS.help,
     widths: [18, 100],
@@ -46,6 +60,8 @@ function writeHelp(now: Day): OutSheet {
       [closings, 'Cuánto había al cerrar cada mes. La Diferencia es lo que no se identificó.'],
       [people, 'Cuánto te debe cada persona, o cuánto le debés si es negativo.'],
       [debts, 'El detalle por persona. Lo que tiene fecha en Cerrada ya se saldó.'],
+      [plans, 'Lo que se devuelve de a poco: cuánto se pagó y cuánto falta.'],
+      [dollars, 'Cambios en los dólares ahorrados que no son compras ni ventas.'],
       ['Seguir a mano', `Agregá una fila al final de ${movements}, desde Fecha hasta Estado.`],
       ['Monto', 'Va siempre en positivo: si entra o sale lo dice el Tipo.'],
       ['Dividido', 'En algo compartido, el Monto es solo tu parte.'],
@@ -157,7 +173,7 @@ function writeMovements({ movements, categories }: Backup): OutSheet {
   )
   return {
     name: SHEETS.movements,
-    widths: [12, 10, 22, 36, 16, 14, 12, 30, 24, 12, 12, 12, 16, 16, 8, 8, 12],
+    widths: [12, 10, 22, 36, 16, 14, 12, 30, 24, 12, 12, 12, 16, 16, 8, 8, 12, 12, 12],
     choices: {
       1: Object.values(KIND),
       2: `${SHEETS.categories}!$A$2:$A$500`,
@@ -184,6 +200,8 @@ function writeMovements({ movements, categories }: Backup): OutSheet {
         movement.installment,
         movement.installments,
         movement.purchaseId,
+        movement.usd === undefined ? undefined : { cents: movement.usd },
+        movement.planId,
       ]),
     ],
   }
@@ -308,6 +326,58 @@ function writeDebts({ people, debts }: Backup): OutSheet {
         debt.movementId,
         debt.personId,
         debt.id,
+      ]),
+    ],
+  }
+}
+
+function writePlans({ plans, movements, dollars, categories }: Backup): OutSheet {
+  const names = new Map(categories.map(({ id, name }) => [id, name]))
+  const { dollars: from } = SHEETS
+  return {
+    name: SHEETS.plans,
+    widths: [28, 10, 16, 16, 16, 22, 22, 24],
+    rows: [
+      [...COLUMNS.plans],
+      ...plans.map((plan, index): OutCell[] => {
+        const row = index + 2
+        const paid = paidOf(plan, movements, dollars)
+        const payments = (amount: 'Monto' | 'Dólares') =>
+          `SUMIFS(${column(amount)},${column('Plan')},H${row},${column('Tipo')},"${KIND.expense}",${column('Estado')},"${STATUS.confirmed}")`
+        return [
+          plan.name,
+          NAMES.currency[plan.currency],
+          { cents: plan.total },
+          {
+            formula:
+              plan.currency === 'ARS'
+                ? payments('Monto')
+                : `${payments('Dólares')}-SUMIFS(${from}!$B:$B,${from}!$D:$D,H${row})`,
+            cents: paid,
+          },
+          { formula: `C${row}-D${row}`, cents: plan.total - paid },
+          names.get(plan.categoryId),
+          plan.categoryId,
+          plan.id,
+        ]
+      }),
+    ],
+  }
+}
+
+function writeDollars({ dollars }: Backup): OutSheet {
+  const sorted = [...dollars].sort((a, b) => a.date.localeCompare(b.date) || (a.id < b.id ? -1 : 1))
+  return {
+    name: SHEETS.dollars,
+    widths: [12, 14, 36, 24, 24],
+    rows: [
+      [...COLUMNS.dollars],
+      ...sorted.map(({ id, date, usd, note, planId }): OutCell[] => [
+        { day: date },
+        { cents: usd },
+        note,
+        planId,
+        id,
       ]),
     ],
   }

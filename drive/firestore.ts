@@ -51,5 +51,7 @@ export function readBackupFrom(project: string, userId: string): Backup {
     closings: readAll(project, userId, 'closings'),
     people: readAll(project, userId, 'people'),
     debts: readAll(project, userId, 'debts'),
+    plans: readAll(project, userId, 'plans'),
+    dollars: readAll(project, userId, 'dollars'),
   } as Backup
 }

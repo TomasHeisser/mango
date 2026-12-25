@@ -5,6 +5,7 @@ import { starterCategories } from '../categories/category.ts'
 import type { SavedClosing } from '../control/closing.ts'
 import type { StoredMovement } from '../data/store.ts'
 import type { SavedDebt } from '../people/debts.ts'
+import type { SavedPlan } from '../plans/plans.ts'
 import type { SavedRecurring } from '../recurring/recurring.ts'
 import { toSerial } from '../shared/serial.ts'
 import { type Cell, readWorkbook, type Sheet } from '../xlsx/read.ts'
@@ -71,6 +72,8 @@ const backup: Backup = {
   closings: [],
   people: [],
   debts: [],
+  plans: [],
+  dollars: [],
 }
 const closing: SavedClosing = {
   id: '2027-01',
@@ -83,14 +86,13 @@ const closing: SavedClosing = {
   imported: false,
 }
 const byId = (a: { id: string }, b: { id: string }) => a.id.localeCompare(b.id)
-const sorted = ({ movements, categories, recurring, closings, people, debts }: Backup) => ({
-  movements: movements.toSorted(byId),
-  categories: categories.toSorted(byId),
-  recurring: recurring.toSorted(byId),
-  closings: closings.toSorted(byId),
-  people: people.toSorted(byId),
-  debts: debts.toSorted(byId),
-})
+const sorted = (data: Backup) =>
+  Object.fromEntries(
+    Object.entries(data).map(([name, items]: [string, { id: string }[]]) => [
+      name,
+      items.toSorted(byId),
+    ]),
+  )
 const exported = async (data = backup) =>
   readWorkbook(await writeWorkbook(toSheets(data, '2027-01-20')))
 const rowsOf = (sheets: Sheet[], name: string) =>
@@ -117,7 +119,7 @@ it('lee un respaldo anterior a dividir gastos y al crédito, y rechaza una cuota
   })
   const wrong = rows.map((row, index) => (index === 1 ? [...row.slice(0, at + 2), 7, 6] : row))
   expect(readBackup(withMovements(wrong)).errors).toEqual([
-    'Movimientos, fila 2: revisá la Parte de otros, la Fecha de compra y las Cuotas.',
+    'Movimientos, fila 2: revisá la Parte de otros, la Fecha de compra, las Cuotas y los Dólares.',
   ])
 })
 
@@ -129,6 +131,8 @@ it('funciona sin ningún dato', async () => {
     closings: [],
     people: [],
     debts: [],
+    plans: [],
+    dollars: [],
   }
   expect(readBackup(await exported(empty))).toEqual({ backup: empty, errors: [] })
 })
@@ -292,6 +296,66 @@ describe('las personas y sus deudas', () => {
     expect(errors).toEqual([
       'Deudas, fila 7: revisá la Persona, las fechas y el Monto.',
       'Deudas, fila 8: revisá la Persona, las fechas y el Monto.',
+    ])
+  })
+})
+
+describe('los planes y los dólares', () => {
+  const plan: SavedPlan = {
+    id: 'bici',
+    name: 'Bicicleta',
+    total: 50_000,
+    currency: 'USD',
+    categoryId: 'deudas',
+  }
+  const withPlans: Backup = {
+    ...backup,
+    movements: [
+      { ...movement, planId: 'bici', usd: 10_050 },
+      { ...movement, id: 'compra', categoryId: 'dolares', usd: 30_000 },
+      { ...movement, id: 'pago', planId: 'tele' },
+    ],
+    plans: [plan, { ...plan, id: 'tele', name: 'Tele', total: 9_000_000, currency: 'ARS' }],
+    dollars: [
+      { id: 'antes', date: '2026-12-01', usd: 20_000, note: 'Los que ya tenía' },
+      { id: 'entrega', date: '2026-12-20', usd: -5_000, note: '', planId: 'bici' },
+    ],
+  }
+
+  it('se restauran, con lo pagado y lo que falta de cada plan', async () => {
+    const sheets = await exported(withPlans)
+    const { backup: read, errors } = readBackup(sheets)
+    expect(errors).toEqual([])
+    expect(sorted(read)).toEqual(sorted(withPlans))
+    expect(rowsOf(sheets, SHEETS.plans).map((row) => row.slice(2, 5))).toEqual([
+      ['Total', 'Pagado', 'Falta'],
+      [500, 150.5, 349.5],
+      [90_000, 12_500.5, 77_499.5],
+    ])
+  })
+
+  it('un respaldo anterior, sin esas hojas ni columnas, se sigue pudiendo leer', async () => {
+    const added: string[] = [SHEETS.plans, SHEETS.dollars]
+    const at = COLUMNS.movements.indexOf('Dólares')
+    const sheets = (await exported())
+      .filter(({ name }) => !added.includes(name))
+      .map((sheet) =>
+        sheet.name === SHEETS.movements
+          ? { ...sheet, rows: sheet.rows.map((row) => row.slice(0, at)) }
+          : sheet,
+      )
+    const { backup: read, errors } = readBackup(sheets)
+    expect(errors).toEqual([])
+    expect(sorted(read)).toEqual(sorted(backup))
+  })
+
+  it('explica en qué fila está el error', async () => {
+    const sheets = await exported(withPlans)
+    rowsOf(sheets, SHEETS.plans).push(['Auto', 'Euros', 10])
+    rowsOf(sheets, SHEETS.dollars).push(['ayer', 10])
+    expect(readBackup(sheets).errors).toEqual([
+      'Planes, fila 4: revisá los datos y el Código.',
+      'Dólares, fila 4: revisá la Fecha y los Dólares.',
     ])
   })
 })
