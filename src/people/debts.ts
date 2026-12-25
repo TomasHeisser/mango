@@ -1,6 +1,12 @@
 import { type Day, formatShortDay } from '../shared/dates.ts'
 import { formatMoney } from '../shared/money.ts'
 
+export type Person = { name: string }
+export type SavedPerson = Person & { id: string }
+
+/** El mismo límite está en firestore.rules. */
+export const MAX_PERSON_NAME = 40
+
 /** Una anotación en la lista de una persona. */
 export type Debt = {
   personId: string
@@ -13,6 +19,7 @@ export type Debt = {
   /** Cuándo se cerró la lista en la que estaba. Sin este dato sigue abierta. */
   closedOn?: Day
 }
+export type SavedDebt = Debt & { id: string }
 
 const isOpen = ({ closedOn }: Debt) => closedOn === undefined
 

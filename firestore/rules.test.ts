@@ -278,6 +278,47 @@ describe('cierres', () => {
   })
 })
 
+describe('personas y deudas', () => {
+  const debt = { personId: 'beto', cents: -5_000, date: '2026-12-24', note: 'Pizza' }
+  const saved = (name: 'people' | 'debts', uid = 'ana') => doc(as(uid), `users/ana/${name}/uno`)
+
+  it('se guardan, se corrigen y se borran', async () => {
+    await assertSucceeds(setDoc(saved('people'), { name: 'Beto' }))
+    await assertSucceeds(setDoc(saved('people'), { name: 'Beto P.' }))
+    await assertSucceeds(deleteDoc(saved('people')))
+    await assertSucceeds(setDoc(saved('debts'), debt))
+    await assertSucceeds(
+      setDoc(saved('debts'), { ...debt, movementId: 'pizza', closedOn: '2026-12-30' }),
+    )
+    await assertSucceeds(deleteDoc(saved('debts')))
+  })
+
+  it.each([
+    { cents: 0 },
+    { cents: 1.5 },
+    { cents: 10_000_000_000_001 },
+    { personId: '' },
+    { date: '2026-13-01' },
+    { note: 'a'.repeat(201) },
+    { closedOn: 'ayer' },
+    { movementId: '' },
+    { extra: true },
+  ])('rechaza una deuda con %j', (change) =>
+    assertFails(setDoc(saved('debts'), { ...debt, ...change })),
+  )
+
+  it.each([{ name: '' }, { name: 'a'.repeat(41) }, { name: 'Beto', extra: 1 }, {}])(
+    'rechaza a la persona %j',
+    (person) => assertFails(setDoc(saved('people'), person)),
+  )
+
+  it('nadie más las ve ni las cambia', async () => {
+    await assertFails(getDoc(saved('people', 'beto')))
+    await assertFails(getDoc(saved('debts', 'beto')))
+    await assertFails(setDoc(saved('debts', 'beto'), debt))
+  })
+})
+
 describe('invitaciones', () => {
   it('cada persona consulta solo la suya, exista o no', async () => {
     await assertSucceeds(getDoc(doc(as('ana'), 'invites/ana@example.com')))
