@@ -11,6 +11,7 @@ import {
   doc,
   getDoc,
   getDocs,
+  serverTimestamp,
   setDoc,
   Timestamp,
   updateDoc,
@@ -459,18 +460,56 @@ describe('etiquetas', () => {
 })
 
 describe('invitaciones', () => {
+  const invited = { invitedAt: serverTimestamp() }
+  const invite = (uid: string, email = 'carla@example.com') => doc(as(uid), `invites/${email}`)
+
+  beforeEach(() =>
+    env.withSecurityRulesDisabled((context) =>
+      setDoc(doc(context.firestore(), 'invites/admin@example.com'), { role: 'admin' }),
+    ),
+  )
+
   it('cada persona consulta solo la suya, exista o no', async () => {
-    await assertSucceeds(getDoc(doc(as('ana'), 'invites/ana@example.com')))
-    await assertSucceeds(getDoc(doc(as('carla'), 'invites/carla@example.com')))
-    await assertFails(getDoc(doc(as('ana'), 'invites/beto@example.com')))
+    await assertSucceeds(getDoc(invite('ana', 'ana@example.com')))
+    await assertSucceeds(getDoc(invite('carla')))
+    await assertFails(getDoc(invite('ana', 'beto@example.com')))
     await assertFails(getDocs(collection(as('ana'), 'invites')))
+    await assertFails(getDocs(collection(as('carla'), 'invites')))
   })
 
   it('nadie puede invitarse, invitar a otro ni darse el rol de administrador', async () => {
-    await assertFails(setDoc(doc(as('carla'), 'invites/carla@example.com'), {}))
-    await assertFails(setDoc(doc(as('ana'), 'invites/carla@example.com'), {}))
-    await assertFails(setDoc(doc(as('ana'), 'invites/ana@example.com'), { role: 'admin' }))
-    await assertFails(deleteDoc(doc(as('ana'), 'invites/beto@example.com')))
+    await assertFails(setDoc(invite('carla'), invited))
+    await assertFails(setDoc(invite('ana'), invited))
+    await assertFails(setDoc(invite('ana', 'ana@example.com'), { role: 'admin' }))
+    await assertFails(updateDoc(invite('ana', 'ana@example.com'), { role: 'admin' }))
+    await assertFails(deleteDoc(invite('ana', 'beto@example.com')))
+    await assertFails(deleteDoc(invite('ana', 'ana@example.com')))
+  })
+
+  it('quien administra ve la lista, invita y quita el acceso', async () => {
+    await assertSucceeds(getDocs(collection(as('admin'), 'invites')))
+    await assertSucceeds(setDoc(invite('admin'), invited))
+    await assertSucceeds(getDoc(doc(as('carla'), 'users/carla/movements/1')))
+    await assertSucceeds(deleteDoc(invite('admin')))
+    await assertFails(getDoc(doc(as('carla'), 'users/carla/movements/1')))
+  })
+
+  it('ni quien administra da el rol, lo quita, ni ve datos ajenos', async () => {
+    await assertFails(setDoc(invite('admin'), { ...invited, role: 'admin' }))
+    await assertFails(updateDoc(invite('admin', 'ana@example.com'), { role: 'admin' }))
+    await assertFails(deleteDoc(invite('admin', 'admin@example.com')))
+    await assertFails(getDoc(doc(as('admin'), 'users/ana/movements/1')))
+    await assertFails(getDocs(collection(as('admin'), 'users/ana/movements')))
+  })
+
+  it.each(['Carla@example.com', 'carla', 'carla@example', 'car la@example.com', 'a@b@example.com'])(
+    'no se invita a "%s", porque nunca coincidiría con una cuenta',
+    (email) => assertFails(setDoc(invite('admin', email), invited)),
+  )
+
+  it('la fecha de la invitación es la del servidor', async () => {
+    await assertFails(setDoc(invite('admin'), {}))
+    await assertFails(setDoc(invite('admin'), { invitedAt: Timestamp.fromMillis(0) }))
   })
 })
 
