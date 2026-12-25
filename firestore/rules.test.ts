@@ -278,6 +278,28 @@ describe('cierres', () => {
   })
 })
 
+describe('el último control', () => {
+  const check = { date: '2026-12-24', cash: 0, bank: 90_000, difference: -500 }
+  const saved = (uid = 'ana', id = 'last') => doc(as(uid), `users/ana/control/${id}`)
+
+  it('se guarda y se reemplaza', async () => {
+    await assertSucceeds(setDoc(saved(), check))
+    await assertSucceeds(setDoc(saved(), { ...check, difference: null }))
+    await assertSucceeds(getDoc(saved()))
+  })
+
+  it.each([{ cash: 0.5 }, { bank: null }, { date: 'hoy' }, { difference: '0' }, { extra: 1 }])(
+    'rechaza %j',
+    (change) => assertFails(setDoc(saved(), { ...check, ...change })),
+  )
+
+  it('es uno solo, y nadie más lo ve ni lo cambia', async () => {
+    await assertFails(setDoc(saved('ana', 'otro'), check))
+    await assertFails(getDoc(saved('beto')))
+    await assertFails(setDoc(saved('beto'), check))
+  })
+})
+
 describe('personas y deudas', () => {
   const debt = { personId: 'beto', cents: -5_000, date: '2026-12-24', note: 'Pizza' }
   const saved = (name: 'people' | 'debts', uid = 'ana') => doc(as(uid), `users/ana/${name}/uno`)

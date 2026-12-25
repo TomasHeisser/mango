@@ -2,7 +2,7 @@ import { collection, deleteDoc, doc, onSnapshot, setDoc } from 'firebase/firesto
 import { db } from '../firebase.ts'
 import type { Month } from '../shared/dates.ts'
 import { trackSync } from '../shared/sync.ts'
-import type { Closing, SavedClosing } from './closing.ts'
+import type { Check, Closing, SavedClosing } from './closing.ts'
 
 /*
  * Como en los movimientos, los cambios se ven al instante y la promesa solo sirve para enterarse
@@ -26,6 +26,19 @@ export function watchClosings(
     closingsOf(userId),
     ({ docs }) =>
       onChange(docs.map((saved) => ({ ...saved.data(), id: saved.id }) as SavedClosing)),
+    onError,
+  )
+}
+
+/** El último control, o `null` si todavía no se hizo ninguno. */
+export function watchCheck(
+  userId: string,
+  onChange: (check: Check | null) => void,
+  onError: () => void,
+) {
+  return onSnapshot(
+    doc(db, 'users', userId, 'control', 'last'),
+    (saved) => onChange((saved.data() as Check | undefined) ?? null),
     onError,
   )
 }

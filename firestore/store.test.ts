@@ -21,8 +21,8 @@ import {
   updateCategory,
   watchCategories,
 } from '../src/categories/store.ts'
-import type { Closing, SavedClosing } from '../src/control/closing.ts'
-import { deleteClosing, saveClosing, watchClosings } from '../src/control/store.ts'
+import type { Check, Closing, SavedClosing } from '../src/control/closing.ts'
+import { deleteClosing, saveClosing, watchCheck, watchClosings } from '../src/control/store.ts'
 import { newId } from '../src/data/change.ts'
 import { applyChanges } from '../src/data/changes.ts'
 import {
@@ -45,6 +45,7 @@ import {
   updateMovement,
   watchAll,
   watchMonth,
+  watchSince,
 } from '../src/movements/store.ts'
 import type { SavedDebt, SavedPerson } from '../src/people/debts.ts'
 import { watchDebts, watchPeople } from '../src/people/store.ts'
@@ -357,6 +358,27 @@ it('los cambios juntos se guardan todos o ninguno', async () => {
   await vi.waitFor(() => expect(movements).toHaveLength(1))
   stopPeople()
   stopDebts()
+})
+
+it('sigue el último control y los movimientos desde un día', async () => {
+  const checks: (Check | null)[] = []
+  let recent: SavedMovement[] = []
+  const stopCheck = watchCheck('ana', (next) => checks.push(next), fail)
+  const stopSince = watchSince('ana', '2026-12-01', (next) => (recent = next), fail)
+  await vi.waitFor(() => expect(checks).toEqual([null]))
+
+  const check: Check = { date: '2026-12-24', cash: 1, bank: 2, difference: null }
+  await applyChanges('ana', [
+    { in: 'control', id: 'last', data: check },
+    { in: 'movements', id: 'viejo', data: { ...movement, date: '2026-11-30' } },
+    { in: 'movements', id: 'nuevo', data: { ...movement, date: '2027-03-01' } },
+  ])
+  await vi.waitFor(() => {
+    expect(checks.at(-1)).toEqual(check)
+    expect(recent.map(({ id }) => id)).toEqual(['nuevo'])
+  })
+  stopCheck()
+  stopSince()
 })
 
 it('importar los cierres reemplaza los de la planilla y respeta los propios', async () => {

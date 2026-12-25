@@ -31,6 +31,15 @@ export type Closing = Balances & {
 }
 export type SavedClosing = Closing & { id: Month }
 
+/** El último control que se hizo, que no cierra el mes. */
+export type Check = {
+  date: Day
+  cash: number
+  bank: number
+  /** La de ese momento: después cambian la plata y los movimientos. `null` si no había con qué comparar. */
+  difference: number | null
+}
+
 /** El mismo límite está en firestore.rules. */
 export const MAX_BALANCE = 10_000_000_000_000
 
@@ -122,4 +131,36 @@ export function adjustClosings(
     }
   }
   return [...changed].sort().map((month) => next.get(month) as SavedClosing)
+}
+
+/** El primer mes sin cerrar. Sin ningún cierre, es el del movimiento más viejo. */
+export function currentMonth(closings: SavedClosing[], movements: Movement[], now: Day): Month {
+  const last = lastClosing(closings)
+  if (last) return addMonths(last.id, 1)
+  const months = movements
+    .filter(({ status }) => status === 'confirmed')
+    .map((one) => monthOf(one.date))
+  return [...months, monthOf(now)].sort()[0] as Month
+}
+
+/** Cómo está la cuenta de un mes: lo que debería haber, lo que hay y con cuánto cierra. */
+export type Account = { closing: Closing; expected: number; real: number; difference: number }
+
+/**
+ * La cuenta del primer mes abierto con lo que hay ahora. En el primer control no hay saldo inicial:
+ * se toma el que hace que cierre, y sirve de punto de partida.
+ */
+export function accountOf(
+  month: Month,
+  closings: SavedClosing[],
+  movements: Movement[],
+  balances: Balances,
+): Account {
+  const net = netOf(movements, (one) => one === month)
+  const known = openingOf(month, closings, movements)?.cents
+  const draft = closeMonth(month, known ?? 0, balances, movements)
+  const closing = known === undefined ? { ...draft, opening: balanceOf(draft) - net } : draft
+  const real = balanceOf(closing)
+  const difference = differenceOf(closing, net)
+  return { closing, expected: real - difference, real, difference }
 }
