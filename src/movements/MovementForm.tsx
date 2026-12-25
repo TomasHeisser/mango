@@ -13,6 +13,8 @@ import styles from '../shared/fields.module.css'
 import { AmountField, Field, focusFirstProblem, Options } from '../shared/fields.tsx'
 import { moneyToText, parseMoney } from '../shared/money.ts'
 import { SaveBar } from '../shared/SaveBar.tsx'
+import { TagFields } from '../tags/TagFields.tsx'
+import type { SavedTag } from '../tags/tags.ts'
 import creditStyles from './CreditFields.module.css'
 import { CreditFields } from './CreditFields.tsx'
 import type { FormValues } from './draft.ts'
@@ -47,6 +49,8 @@ type MovementFormProps = {
   /** Con quiénes se puede dividir. Sin esto no ofrece dividir ni comprar con crédito. */
   people?: SavedPerson[]
   onAddPerson?: (name: string) => string
+  tags: SavedTag[]
+  onAddTag: (name: string) => string
   onSave: (movement: Movement, purchase: Omit<Purchase, 'movement'>) => void
 }
 
@@ -80,6 +84,8 @@ export function MovementForm({
   onChange,
   people,
   onAddPerson,
+  tags,
+  onAddTag,
   onSave,
 }: MovementFormProps) {
   const [values, setValues] = useState<FormValues>(
@@ -88,7 +94,7 @@ export function MovementForm({
   const [wasSubmitted, setWasSubmitted] = useState(false)
   const id = useId()
 
-  const { kind, amount, note, method } = values
+  const { kind, amount, note, method, tagIds = [] } = values
   // Solo mientras no se elija una: la sugerencia nunca cambia lo que ya se decidió.
   const suggested = values.categoryId
     ? undefined
@@ -104,6 +110,7 @@ export function MovementForm({
     note: note.trim(),
     method,
     ...(initial?.others && { others: initial.others }),
+    ...(tagIds.length > 0 && { tagIds }),
   }
   const isPurchase = people !== undefined && kind === 'expense'
   const hasCredit = isPurchase && method === 'credit'
@@ -269,6 +276,13 @@ export function MovementForm({
           problem={problems.split}
         />
       )}
+
+      <TagFields
+        tags={tags}
+        value={tagIds}
+        onChange={(tagIds) => set({ tagIds })}
+        onAddTag={onAddTag}
+      />
 
       <SaveBar />
     </form>

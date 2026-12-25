@@ -1,0 +1,28 @@
+/* Botones que se prenden y se apagan, para elegir varios. */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.chip {
+  composes: outlined from "./buttons.module.css";
+}
+
+.chip[aria-pressed="true"] {
+  --pressed: var(--color-accent-soft);
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.new {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-2);
+}
+
+.new > :first-child {
+  flex: 1 12rem;
+}

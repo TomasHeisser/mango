@@ -20,6 +20,15 @@ beforeEach(() => {
 
 vi.mock('../data/changes.ts', () => ({ applyChanges: vi.fn(() => Promise.resolve()) }))
 vi.mock('../people/usePeople.ts', () => ({ useDebts: () => debts }))
+vi.mock('../tags/store.ts', () => ({
+  watchTags: (_: string, onChange: (tags: unknown) => void) => {
+    onChange([
+      { id: 'viaje', name: 'Viaje', archived: false },
+      { id: 'mudanza', name: 'Mudanza', archived: true },
+    ])
+    return () => {}
+  },
+}))
 vi.mock('../control/useClosings.ts', () => ({ useClosings: () => closings }))
 vi.mock('./store.ts', () => ({
   watchAll: vi.fn(),

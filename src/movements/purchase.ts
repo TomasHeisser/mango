@@ -91,7 +91,10 @@ const debtsOf = (saved: SavedMovement, debts: SavedDebt[]) =>
 export const isShared = (saved: SavedMovement, debts: SavedDebt[]) =>
   saved.others !== undefined || debtsOf(saved, debts).length > 0
 
-/** Corregir algo dividido: las anotaciones de los demás siguen con la misma fecha y descripción. */
+/**
+ * Corregir algo dividido: las anotaciones de los demás siguen con la misma fecha y descripción. Las
+ * etiquetas quedan como en `next`: si no trae ninguna, es que se quitaron.
+ */
 export function editShared(
   saved: SavedMovement,
   next: Partial<Movement>,
@@ -99,7 +102,8 @@ export function editShared(
   debts: SavedDebt[],
   closings: SavedClosing[],
 ): Change[] {
-  const movement = { ...saved, ...next }
+  const { tagIds: _, ...rest } = saved
+  const movement = { ...rest, ...next }
   const isCredit = saved.method === 'credit'
   const before = debtsOf(saved, debts)
   const after = before.map((debt) => ({

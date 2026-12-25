@@ -9,6 +9,7 @@ import { Page } from '../navigation/Page.tsx'
 import { usePeople } from '../people/usePeople.ts'
 import { addMonths, monthNameOf, monthOf, today } from '../shared/dates.ts'
 import { showNotice, warnRejected } from '../shared/notices.ts'
+import { addTag, useOptionalTags } from '../tags/useTags.ts'
 import { forgetDraft, keepDraft, readDraft } from './draft.ts'
 import { MovementForm } from './MovementForm.tsx'
 import type { Movement } from './movement.ts'
@@ -54,6 +55,7 @@ export function NewMovement({ userId }: { userId: string }) {
   const history = useHistory(userId)
   const locks = useLocks(userId)
   const people = usePeople(userId)
+  const tags = useOptionalTags(userId)
   const navigate = useNavigate()
   const [draft, setDraft] = useState(() => readDraft(userId))
 
@@ -126,6 +128,8 @@ export function NewMovement({ userId }: { userId: string }) {
               // Si no se pudieron leer, se puede cargar igual sin dividir.
               people={Array.isArray(people) ? people : []}
               onAddPerson={addPerson}
+              tags={tags}
+              onAddTag={(name) => addTag(userId, name)}
               onSave={save}
             />
           </>

@@ -26,6 +26,7 @@ vi.mock('./control/store.ts', () => ({
 vi.mock('./people/store.ts', () => ({ watchDebts: () => () => {}, watchPeople: () => () => {} }))
 vi.mock('./analysis/store.ts', () => ({ watchSalary: () => () => {} }))
 vi.mock('./plans/store.ts', () => ({ watchDollars: () => () => {}, watchPlans: () => () => {} }))
+vi.mock('./tags/store.ts', () => ({ watchTags: () => () => {} }))
 vi.mock('./data/changes.ts', () => ({ applyChanges: vi.fn() }))
 vi.mock('./data/store.ts', () => ({}))
 vi.mock('./recurring/store.ts', () => ({ watchRecurring: () => () => {} }))
