@@ -137,7 +137,11 @@ export function MovementForm({
     if (cents === null || Object.keys(find()).length > 0) return focusFirstProblem(form)
     onSave(
       { ...movement, cents },
-      { shares: split?.shares, credit: hasCredit ? { installments, firstMonth } : undefined },
+      {
+        shares: split?.shares,
+        credit: hasCredit ? { installments, firstMonth } : undefined,
+        categoryName: categories.find(({ id }) => id === categoryId)?.name ?? '',
+      },
     )
   }
 

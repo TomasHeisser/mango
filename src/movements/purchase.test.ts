@@ -34,8 +34,8 @@ const shares = {
 
 const dataIn = <Data>(changes: Change[], name: Change['in']) =>
   changes.filter((change) => change.in === name).map(({ data }) => data as Data)
-const read = (purchase: Purchase, closings = [december]) => {
-  const changes = purchaseChanges(purchase, closings)
+const read = (purchase: Omit<Purchase, 'categoryName'>, closings = [december]) => {
+  const changes = purchaseChanges({ ...purchase, categoryName: 'Salidas' }, closings)
   return {
     changes,
     movements: dataIn<Movement>(changes, 'movements'),
@@ -62,6 +62,12 @@ describe('dividir', () => {
       { personId: 'beto', cents: 10_000, date: '2027-01-10', note: 'Cena', movementId },
     ])
     expect(differenceWith(saved, 70_000)).toBe(0)
+  })
+
+  it('sin descripción, los demás ven la categoría', () => {
+    const { debts, movements } = read({ movement: { ...dinner, note: '' }, shares })
+    expect(debts.map(({ note }) => note)).toEqual(['Salidas', 'Salidas'])
+    expect(movements[0]?.note).toBe('')
   })
 
   it('si pagó otra persona, solo le debo mi parte', () => {
@@ -143,7 +149,7 @@ describe('corregir y borrar', () => {
   }
 
   it('si pasa a un mes cerrado, la deuda lo acompaña y corrige el cierre', () => {
-    const changes = editShared(saved, { date: '2026-12-30' }, [debt], [december])
+    const changes = editShared(saved, { date: '2026-12-30' }, 'Salidas', [debt], [december])
     expect(dataIn(changes, 'debts')).toMatchObject([{ date: '2026-12-30' }])
     expect(dataIn(changes, 'closings')).toMatchObject([{ people: 20_000 }])
   })
