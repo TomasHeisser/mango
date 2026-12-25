@@ -16,10 +16,25 @@ service cloud.firestore {
       return hasVerifiedEmail() && exists(/databases/$(database)/documents/invites/$(email()));
     }
 
-    // Cada persona puede consultar solo su invitación. La lista se modifica desde la consola de
-    // Firebase, así nadie puede invitarse ni darse un rol desde la app.
+    // Si no está invitado, no hay de dónde leer el rol y también queda negado.
+    function isAdmin() {
+      return hasVerifiedEmail()
+        && get(/databases/$(database)/documents/invites/$(email())).data.get('role', '') == 'admin';
+    }
+
+    // Cada persona puede consultar solo su invitación. Quien administra ve la lista, invita y quita
+    // el acceso. El rol se da únicamente desde la consola de Firebase: desde la app nadie puede
+    // dárselo ni quitárselo a otro.
     match /invites/{invitedEmail} {
       allow get: if hasVerifiedEmail() && invitedEmail == email();
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && invitedEmail == invitedEmail.lower()
+        && invitedEmail.size() <= 254
+        && invitedEmail.matches('[^@/[:space:]]+@[^@/[:space:]]+[.][^@/[:space:]]+')
+        && request.resource.data.keys().hasOnly(['invitedAt'])
+        && request.resource.data.invitedAt == request.time;
+      allow delete: if isAdmin() && resource.data.get('role', '') != 'admin';
     }
 
     // Cada persona accede solo a lo suyo, y solo puede guardar datos con la forma esperada.
