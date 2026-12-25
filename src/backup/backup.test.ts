@@ -9,7 +9,7 @@ import type { SavedRecurring } from '../recurring/recurring.ts'
 import { toSerial } from '../shared/serial.ts'
 import { type Cell, readWorkbook, type Sheet } from '../xlsx/read.ts'
 import { writeWorkbook } from '../xlsx/write.ts'
-import { type Backup, SHEETS } from './backup.ts'
+import { type Backup, COLUMNS, SHEETS } from './backup.ts'
 import { isBackup, readBackup } from './read.ts'
 import { toSheets } from './write.ts'
 
@@ -54,6 +54,17 @@ const backup: Backup = {
     { ...movement, id: 'tres', kind: 'income', categoryId: 'regalos-recibidos', cents: 10 ** 13 },
     { ...movement, id: 'cuatro', status: 'pending', recurringId: 'fijo-1', date: '2027-02-28' },
     { ...movement, id: 'cinco', status: 'skipped', origin: 'ENE27, fila 2', date: '2026-11-01' },
+    { ...movement, id: 'siete', cents: 0, others: 750 },
+    {
+      ...movement,
+      id: 'ocho',
+      status: 'pending',
+      method: 'credit',
+      purchasedOn: '2026-12-20',
+      installment: 2,
+      installments: 6,
+      purchaseId: 'siete',
+    },
     // Su categoría ya no existe.
     { ...movement, id: 'seis', categoryId: 'borrada', note: '-' },
   ],
@@ -91,6 +102,23 @@ it('exportar y restaurar no pierde ni cambia nada', async () => {
   const { backup: read, errors } = readBackup(sheets)
   expect(errors).toEqual([])
   expect(sorted(read)).toEqual(sorted(backup))
+})
+
+it('lee un respaldo anterior a dividir gastos y al crédito, y rechaza una cuota imposible', async () => {
+  const sheets = await exported({ ...backup, movements: [movement] })
+  const rows = rowsOf(sheets, SHEETS.movements)
+  const at = COLUMNS.movements.indexOf('Parte de otros')
+  const older = rows.map((row) => row.slice(0, at))
+  const withMovements = (rows: Sheet['rows']) =>
+    sheets.map((sheet) => (sheet.name === SHEETS.movements ? { ...sheet, rows } : sheet))
+  expect(readBackup(withMovements(older))).toMatchObject({
+    errors: [],
+    backup: { movements: [movement] },
+  })
+  const wrong = rows.map((row, index) => (index === 1 ? [...row.slice(0, at + 2), 7, 6] : row))
+  expect(readBackup(withMovements(wrong)).errors).toEqual([
+    'Movimientos, fila 2: revisá la Parte de otros, la Fecha de compra y las Cuotas.',
+  ])
 })
 
 it('funciona sin ningún dato', async () => {
@@ -197,7 +225,7 @@ describe('con cambios hechos a mano', () => {
   ])('explica en qué fila está el error: %j', async (cells, problem) => {
     const { errors } = await withRow(cells)
     expect(errors).toHaveLength(1)
-    expect(errors[0]).toContain('Movimientos, fila 8')
+    expect(errors[0]).toContain('Movimientos, fila 10')
     expect(errors[0]).toContain(problem)
   })
 

@@ -3,8 +3,11 @@ import { type Day, formatMonth, isDay, type Month, monthOf } from '../shared/dat
 export type Kind = 'expense' | 'income'
 /** `skipped` es un fijo que se omitió ese mes: se guarda para no volver a crearlo. */
 export type Status = 'confirmed' | 'pending' | 'skipped'
-/** Solo recuerda cómo se pagó: no interviene en ningún cálculo. */
-export type Method = 'bank' | 'cash'
+/**
+ * Cómo se pagó. Con crédito queda pendiente hasta pagar el resumen, y `other` es algo que pagó otra
+ * persona: ninguno de los dos se elige al anotar un fijo o un ingreso.
+ */
+export type Method = 'bank' | 'cash' | 'credit' | 'other'
 
 export const kindOptions: [Kind, string][] = [
   ['expense', 'Gasto'],
@@ -14,12 +17,21 @@ export const methodOptions: [Method, string][] = [
   ['bank', 'Banco'],
   ['cash', 'Efectivo'],
 ]
+export const methodNames: Record<Method, string> = {
+  bank: 'Banco',
+  cash: 'Efectivo',
+  credit: 'Crédito',
+  other: 'Otra persona',
+}
 
 export type Movement = {
   kind: Kind
   /** Un pendiente se ve en el mes, pero no suma hasta confirmarlo. */
   status: Status
-  /** Siempre positivo: si entra o sale lo dice `kind`. */
+  /**
+   * Siempre positivo: si entra o sale lo dice `kind`. En un gasto dividido es solo mi parte, y puede
+   * ser cero si pagué algo que era todo de otros.
+   */
   cents: number
   date: Day
   categoryId: string
@@ -27,6 +39,15 @@ export type Movement = {
   method: Method
   /** El fijo del que salió, si salió de uno. */
   recurringId?: string
+  /** La parte de los demás en algo dividido que pago yo. También sale de mi plata. */
+  others?: number
+  /** El día de una compra con crédito. `date` es cuando se paga. */
+  purchasedOn?: Day
+  /** Qué cuota es y de cuántas, si es en más de una. */
+  installment?: number
+  installments?: number
+  /** El id de la primera cuota, igual en todas las de la compra. */
+  purchaseId?: string
   /** Dónde estaba en la planilla histórica y qué se le corrigió, si se importó de ahí. */
   origin?: string
 }
@@ -35,6 +56,7 @@ export type Movement = {
 export const MAX_CENTS = 10_000_000_000_000
 export const MAX_NOTE = 200
 export const MAX_ORIGIN = 200
+export const MAX_INSTALLMENTS = 60
 
 export type Problems = Partial<Record<'cents' | 'date' | 'categoryId' | 'note', string>>
 
@@ -47,11 +69,11 @@ export function findProblems(
   recurringMonth?: Month,
   isLocked?: (month: Month) => boolean,
 ) {
-  const { cents, date, categoryId, note } = movement
+  const { cents, date, categoryId, note, others = 0 } = movement
   const problems: Problems = {}
 
   if (cents === null) problems.cents = 'Escribí un monto, por ejemplo 12.500'
-  else if (cents <= 0) problems.cents = 'El monto tiene que ser mayor a cero'
+  else if (cents < 0 || cents + others <= 0) problems.cents = 'El monto tiene que ser mayor a cero'
   else if (!Number.isSafeInteger(cents) || cents > MAX_CENTS) {
     problems.cents = 'El monto es demasiado grande'
   }

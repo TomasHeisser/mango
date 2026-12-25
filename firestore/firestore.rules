@@ -38,16 +38,30 @@ service cloud.firestore {
       }
 
       match /movements/{id} {
+        // Mi parte puede ser cero solo si pagué algo de otros.
+        function isPurchase(data) {
+          return data.get('others', 1) is int && data.get('others', 1) > 0
+            && data.get('others', 1) <= 10000000000000
+            && data.cents + data.get('others', 0) > 0
+            && isDate(data.get('purchasedOn', '2026-01-01'))
+            && data.get('installments', 1) is int && data.get('installments', 1) <= 60
+            && data.get('installment', 1) is int && data.get('installment', 1) >= 1
+            && data.get('installment', 1) <= data.get('installments', 1)
+            && isText(data.get('purchaseId', 'ninguna'), 1, 64);
+        }
+
         function isMovement(data) {
           let fields = ['kind', 'status', 'cents', 'date', 'categoryId', 'note', 'method', 'createdAt'];
-          return data.keys().hasOnly(fields.concat(['recurringId', 'origin'])) && data.keys().hasAll(fields)
+          return data.keys().hasOnly(fields.concat(['recurringId', 'origin', 'others',
+              'purchasedOn', 'installment', 'installments', 'purchaseId'])) && data.keys().hasAll(fields)
             && data.kind in ['expense', 'income']
             && data.status in ['confirmed', 'pending', 'skipped']
-            && data.cents is int && data.cents > 0 && data.cents <= 10000000000000
+            && data.cents is int && data.cents >= 0 && data.cents <= 10000000000000
+            && isPurchase(data)
             && isDate(data.date)
             && isText(data.categoryId, 1, 64)
             && isText(data.note, 0, 200)
-            && data.method in ['bank', 'cash']
+            && data.method in ['bank', 'cash', 'credit', 'other']
             && isText(data.get('recurringId', 'ninguno'), 1, 64)
             && isText(data.get('origin', 'Mango'), 1, 200)
             && data.createdAt is timestamp;
