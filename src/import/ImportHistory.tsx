@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom'
 import { useNavigate } from 'react-router'
 import { CategoryOptions } from '../categories/CategoryOptions.tsx'
 import { type Category, selectable } from '../categories/category.ts'
+import { DownloadButton } from '../data/DownloadButton.tsx'
 import { replaceMovements } from '../data/store.ts'
 import { Amount } from '../shared/Amount.tsx'
 import { Disclosure } from '../shared/Disclosure.tsx'
@@ -10,6 +11,7 @@ import { formatMonth, formatShortDay } from '../shared/dates.ts'
 import fieldStyles from '../shared/fields.module.css'
 import { focusFirstProblem, SelectField } from '../shared/fields.tsx'
 import { showNotice } from '../shared/notices.ts'
+import { count } from '../shared/text.ts'
 import { type Doubt, findCategory, findDoubts, type History, isImported } from './history.ts'
 import styles from './ImportHistory.module.css'
 
@@ -22,33 +24,14 @@ type ImportHistoryProps = {
   onCancel: () => void
 }
 
-const count = (amount: number, one: string, many: string) =>
-  `${amount.toLocaleString('es-AR')} ${amount === 1 ? one : many}`
-
 /** La vista previa: qué se va a importar, qué se corrigió y qué falta decidir. */
-export function ImportHistory(props: ImportHistoryProps) {
-  const { history, onCancel } = props
-
-  if (history.errors.length > 0) {
-    return (
-      <section className={styles.page}>
-        <h2>No se puede importar</h2>
-        <p>No se guardó nada. Corregí esto en tu copia y volvé a elegirla:</p>
-        <ul>
-          {history.errors.map((error) => (
-            <li key={error}>{error}</li>
-          ))}
-        </ul>
-        <button type="button" className={styles.cancel} onClick={onCancel}>
-          Elegir otro archivo
-        </button>
-      </section>
-    )
-  }
-  return <Preview {...props} />
-}
-
-function Preview({ userId, categories, history, savedIds, onCancel }: ImportHistoryProps) {
+export function ImportHistory({
+  userId,
+  categories,
+  history,
+  savedIds,
+  onCancel,
+}: ImportHistoryProps) {
   const { entries, months, skipped } = history
   const [choices, setChoices] = useState(new Map<string, string>())
   const [wasSubmitted, setWasSubmitted] = useState(false)
@@ -59,6 +42,8 @@ function Preview({ userId, categories, history, savedIds, onCancel }: ImportHist
   const undecided = doubts.flatMap((doubt) => doubt.entries).filter(({ id }) => !choices.has(id))
   const replaced = savedIds.filter(isImported).length
   const own = savedIds.length - replaced
+  // Reemplazar no se puede deshacer: antes hay que descargar lo actual.
+  const [isSafe, setIsSafe] = useState(replaced === 0)
   const dates = entries.filter(({ isDateFixed }) => isDateFixed).length
   const pending = entries.filter(({ movement }) => movement.status === 'pending').length
 
@@ -178,8 +163,13 @@ function Preview({ userId, categories, history, savedIds, onCancel }: ImportHist
             <p>
               Se {replaced === 1 ? 'reemplaza' : 'reemplazan'}{' '}
               {count(replaced, 'movimiento', 'movimientos')} de la importación anterior. Si
-              corregiste alguno en Mango, ese cambio se pierde.
+              corregiste alguno en Mango, ese cambio se pierde: descargá primero lo actual.
             </p>
+          )}
+          {replaced > 0 && (
+            <DownloadButton userId={userId} onDone={() => setIsSafe(true)}>
+              Descargar lo actual
+            </DownloadButton>
           )}
           {own > 0 && (
             <p>
@@ -192,7 +182,7 @@ function Preview({ userId, categories, history, savedIds, onCancel }: ImportHist
       )}
 
       <div className={styles.buttons}>
-        <button type="submit" className={styles.save} disabled={isSaving}>
+        <button type="submit" className={styles.save} disabled={!isSafe || isSaving}>
           {isSaving ? 'Importando…' : replaced > 0 ? 'Reemplazar e importar' : 'Importar'}
         </button>
         <button type="button" className={styles.cancel} onClick={onCancel} disabled={isSaving}>

@@ -13,6 +13,11 @@
     cursor: pointer;
   }
 
+  .plain:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
   /* La acción principal: una sola por pantalla o por tarjeta. */
   .primary {
     composes: plain;
