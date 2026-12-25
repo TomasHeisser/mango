@@ -89,6 +89,40 @@ it('una precarga queda pendiente en el mes abierto, y en los anteriores suma com
   expect(new Set(entries.map(({ id }) => id)).size).toBe(entries.length)
 })
 
+it('trae el control de cada mes, salvo el del último, que sigue abierto', () => {
+  const withControl = (name: string, balances: [string, number][]) => {
+    const month = sheet(name, [[undefined, 'Luz', 'banco', 10]], 10)
+    balances.forEach(([label, amount], index) => {
+      month.rows[index + 3] = [...Array.from({ length: 6 }, () => undefined), label, amount]
+    })
+    return month
+  }
+  const balances: [string, number][] = [
+    ['AHORROS', 100.5],
+    ['EFECTIVO', 0],
+    ['BANCO', 60],
+    ['DEUDA', -5],
+  ]
+  const { closings, errors } = readHistory([
+    withControl('NOV26', balances.slice(0, 1)),
+    withControl('DIC26', balances),
+    withControl('ENE27', balances),
+  ])
+  expect(errors).toEqual([])
+  expect(closings).toEqual([
+    {
+      id: '2026-12',
+      opening: 10_050,
+      cash: 0,
+      bank: 6_000,
+      people: -500,
+      card: 0,
+      ahead: 0,
+      imported: true,
+    },
+  ])
+})
+
 it('saltea las filas sin monto, y no importa si algo no coincide', () => {
   const rows = [
     [day('2027-01-05'), 'Gimnasio', '-'],

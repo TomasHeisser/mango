@@ -259,7 +259,8 @@ Se importa un archivo `.xlsx` descargado de la planilla histórica. La app nunca
 - Se aplica una tabla de equivalencias entre categorías viejas y nuevas.
 - Una fila con gasto e ingreso a la vez es una precarga: en el mes abierto entra como pendiente. En meses anteriores se importa tal como sumaba.
 - Los totales de cada mes tienen que coincidir con los de la planilla. Si no coinciden, no se importa.
-- Los meses viejos sin control se importan sin diferencia.
+- También entra el control de cada mes: saldo inicial, efectivo, banco y deudas. El último mes de la planilla queda abierto, y los más viejos, que no tenían control, sin diferencia.
+- Si un mes ya se cerró en Mango, vale ese cierre.
 - Las personas y sus saldos iniciales se cargan a mano.
 - La copia puede traer una hoja *Equivalencias* con la categoría nueva de cada una, también según la descripción. Lo que no figure se elige en la vista previa.
 - Se puede repetir con una copia más nueva. Reemplaza solo lo importado antes, previa confirmación y después de descargar un respaldo. Lo cargado en Mango no se toca.

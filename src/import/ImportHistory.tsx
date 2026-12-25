@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router'
 import { CategoryOptions } from '../categories/CategoryOptions.tsx'
 import { type Category, selectable } from '../categories/category.ts'
 import { DownloadButton } from '../data/DownloadButton.tsx'
-import { replaceMovements } from '../data/store.ts'
+import { importClosings, replaceMovements } from '../data/store.ts'
 import { Amount } from '../shared/Amount.tsx'
 import { Disclosure } from '../shared/Disclosure.tsx'
 import { formatMonth, formatShortDay } from '../shared/dates.ts'
@@ -32,7 +32,7 @@ export function ImportHistory({
   savedIds,
   onCancel,
 }: ImportHistoryProps) {
-  const { entries, months, skipped } = history
+  const { entries, months, closings, skipped } = history
   const [choices, setChoices] = useState(new Map<string, string>())
   const [wasSubmitted, setWasSubmitted] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
@@ -77,6 +77,7 @@ export function ImportHistory({
         })),
         isImported,
       )
+      await importClosings(userId, closings)
       showNotice({
         text: count(entries.length, 'movimiento importado', 'movimientos importados'),
       })
@@ -104,6 +105,12 @@ export function ImportHistory({
           )}
           {pending > 0 && (
             <li>{count(pending, 'precarga queda pendiente', 'precargas quedan pendientes')}.</li>
+          )}
+          {closings.length > 0 && (
+            <li>
+              {count(closings.length, 'control mensual', 'controles mensuales')}, con lo que había
+              en efectivo, banco y deudas.
+            </li>
           )}
           {skipped > 0 && (
             <li>{count(skipped, 'fila sin monto', 'filas sin monto')}: no se importan.</li>

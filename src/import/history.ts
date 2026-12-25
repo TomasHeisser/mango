@@ -1,4 +1,5 @@
 import { type Category, selectable } from '../categories/category.ts'
+import type { SavedClosing } from '../control/closing.ts'
 import { type Kind, MAX_CENTS, MAX_NOTE, MAX_ORIGIN, type Movement } from '../movements/movement.ts'
 import { type Day, dayIn, formatShortDay, type Month } from '../shared/dates.ts'
 import { plain } from '../shared/text.ts'
@@ -31,6 +32,8 @@ export type MonthTotals = { month: Month } & Record<Kind, number>
 export type History = {
   months: MonthTotals[]
   entries: Entry[]
+  /** El control de los meses que lo tenían, salvo el último: todavía está abierto. */
+  closings: SavedClosing[]
   /** Filas a medio completar, sin ningún monto. */
   skipped: number
   /** Por qué no se puede importar. */
@@ -52,6 +55,7 @@ export function readHistory(sheets: Sheet[]): History {
   const history: History = {
     months: [],
     entries: [],
+    closings: [],
     skipped: 0,
     errors: [],
     equivalences: readEquivalences(sheets),
@@ -139,11 +143,15 @@ function readMonth(
   })
 
   history.months.push({ month, ...sums })
+  // Los totales van a la derecha de los movimientos: así no se confunden con una descripción.
+  const aside = rows.map((cells) => cells.slice(Math.max(...columns) + 1))
+  const closing = usualKinds ? undefined : readClosing(aside, month)
+  if (closing) history.closings.push(closing)
   for (const [kind, label] of [
     ['expense', 'gastos totales'],
     ['income', 'ingresos totales'],
   ] as const) {
-    const total = findTotal(rows, label)
+    const total = findTotal(aside, label)
     if (total === undefined) history.errors.push(`${name}: no encontramos ${label.toUpperCase()}.`)
     else if (total !== sums[kind]) {
       history.errors.push(`${name}: la suma de las filas no coincide con ${label.toUpperCase()}.`)
@@ -183,6 +191,15 @@ function originOf(sheet: string, row: number, category: string, date: Day | unde
   const parts = [`${sheet}, fila ${row}`, `categoría ${category || 'vacía'}`]
   if (date) parts.push(`fecha ${formatShortDay(date)}`)
   return parts.join(' · ').slice(0, MAX_ORIGIN)
+}
+
+/** El control del mes, si se hizo: los primeros de la planilla no lo tenían. */
+function readClosing(rows: Cell[][], id: Month): SavedClosing | undefined {
+  const [opening, cash, bank, people] = ['ahorros', 'efectivo', 'banco', 'deuda'].map((label) =>
+    findTotal(rows, label),
+  )
+  if (opening === undefined || cash === undefined || bank === undefined) return undefined
+  return { id, opening, cash, bank, people: people ?? 0, card: 0, ahead: 0, imported: true }
 }
 
 /** El total está a la derecha de su nombre, en cualquier lugar de la hoja. */
