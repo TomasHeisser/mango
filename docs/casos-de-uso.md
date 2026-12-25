@@ -187,7 +187,8 @@ Cargo la compra con su monto total, el medio **crédito** (CU-18), la cantidad d
 Cargo nombre, total, moneda y la categoría de sus pagos. Cada pago es un gasto en pesos que además descuenta del total. Si el plan es en dólares, anoto también cuántos entregué.
 
 - La categoría del plan es independiente de lo que se compró. Ejemplo: "Devolución bicicleta" usa la categoría Deudas, y los arreglos de la bicicleta siguen en Bicicleta.
-- Cuando se completa, se archiva solo.
+- Cuando se completa, pasa solo a *Terminados*.
+- Al borrar un plan, sus pagos quedan como gastos.
 - El saldo del plan no interviene en el control.
 - Si pago con dólares que ya tenía ahorrados, bajan el ahorro y el plan, pero **no** se crea otro gasto: esos pesos ya se contaron al comprar los dólares.
 
@@ -214,12 +215,12 @@ Es un ingreso en pesos y descuenta del ahorro en dólares.
 Total de gastos, ingresos, neto y gasto por categoría.
 
 ### CU-22 Comparar meses
-Variación de cada categoría contra el mes anterior y contra el promedio de los últimos meses.
+Variación de cada categoría contra el mes anterior y contra el promedio de los seis anteriores.
 
 Por defecto usa el mes de pago, que es el que coincide con el control. La vista por mes de compra muestra cuánto consumí realmente en cada mes, por ejemplo en el supermercado.
 
 ### CU-23 Evolución de la plata total
-Saldo real de cada cierre a lo largo del tiempo.
+Saldo real de cada cierre a lo largo del tiempo, sin los dólares ahorrados.
 
 ### CU-37 Comparar el sueldo con la inflación
 Elijo qué categorías de ingreso cuentan como sueldo y un mes de referencia. La app muestra si desde entonces le ganó o le perdió a los precios.
@@ -233,6 +234,8 @@ Ejemplo: el sueldo pasó de 100.000 a 150.000 y la inflación acumulada fue del 
 - Un ingreso extraordinario, como el aguinaldo, se puede excluir para que no distorsione.
 - Los meses sin inflación publicada se muestran como provisorios.
 - Los meses sin sueldo quedan vacíos, no en cero.
+- Si no elijo un mes de referencia, es el de un año antes del último sueldo.
+- Lo elegido se guarda en la cuenta, pero no en el respaldo: se vuelve a marcar en un momento.
 
 ### CU-38 Ver el resumen anual
 - Total de ingresos, gastos y neto, y promedio por mes.
@@ -287,12 +290,12 @@ Un botón descarga todos los datos. El archivo cumple dos funciones: **restaurar
 | **Movimientos** | Una única tabla con todos los movimientos, incluidos los pendientes |
 | **Cierres** | Saldo inicial, efectivo, banco y deudas de cada mes cerrado, con lo esperado, lo real y la diferencia |
 | **Personas** y **Deudas** | El neto de cada persona, y sus anotaciones con listas abiertas y cerradas |
-| **Planes** | Cuotas y deudas largas, con lo pagado y lo que falta |
+| **Planes** | Deudas largas, con lo pagado y lo que falta. Las cuotas están en *Movimientos* |
+| **Dólares** | Los que se sumaron o usaron sin comprar ni vender. Las compras y las ventas están en *Movimientos* |
 | **Categorías** y **Fijos** | Una hoja para cada uno. Las etiquetas se suman en su etapa |
 
 - Hay una sola tabla de movimientos, y no una hoja por mes, para que agregar una fila actualice todo lo demás.
 - *Resumen*, *Por categoría*, *Cierres* y *Personas* usan fórmulas, así que siguen funcionando sin la app.
-- *Planes* se agrega cuando exista en la app.
 - El archivo se puede volver a importar para restaurar todo, también si se le agregaron filas a mano. Antes de reemplazar hay que descargar lo actual. Una prueba automática verifica que exportar e importar no pierda ni cambie nada.
 
 ### CU-29 Entrar y salir

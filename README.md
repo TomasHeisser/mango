@@ -2,7 +2,7 @@
 
 App web instalable para registrar gastos personales, controlar cuánta plata debería haber contra la que hay y llevar las deudas con otras personas. Pensada para iPhone, Mac y Windows, con uso sin conexión.
 
-**Estado:** etapa 0, base técnica. Todavía no se puede usar.
+**Estado:** en uso personal. Terminadas las etapas 0 a 4 de los [casos de uso](docs/casos-de-uso.md#etapas): registro diario, respaldo, control, deudas, planes y análisis.
 
 ## Cómo ejecutarla
 Hace falta [Node.js](https://nodejs.org/) 24 o posterior.
