@@ -21,6 +21,8 @@ import {
   updateCategory,
   watchCategories,
 } from '../src/categories/store.ts'
+import type { Closing, SavedClosing } from '../src/control/closing.ts'
+import { deleteClosing, saveClosing, watchClosings } from '../src/control/store.ts'
 import {
   readBackupData,
   readMovementIds,
@@ -289,6 +291,32 @@ it('guarda los fijos, los ordena, los pausa y los recupera', async () => {
   await vi.waitFor(() => expect(saved).toContainEqual(internet))
   expect(fail).not.toHaveBeenCalled()
   stopRecurring()
+})
+
+it('sigue los cierres del más viejo al más nuevo, y hay uno solo por mes', async () => {
+  const closing: Closing = {
+    opening: 0,
+    cash: 1,
+    bank: 2,
+    people: -3,
+    card: 0,
+    ahead: 0,
+    imported: false,
+  }
+  let closings: SavedClosing[] = []
+  const stopClosings = watchClosings('ana', (next) => (closings = next), fail)
+  await saveClosing('ana', '2027-01', closing)
+  await saveClosing('ana', '2026-12', closing)
+  await saveClosing('ana', '2026-12', { ...closing, cash: 9 })
+  await vi.waitFor(() =>
+    expect(closings.map(({ id, cash }) => [id, cash])).toEqual([
+      ['2026-12', 9],
+      ['2027-01', 1],
+    ]),
+  )
+  await deleteClosing('ana', '2027-01')
+  await vi.waitFor(() => expect(closings).toEqual([{ ...closing, cash: 9, id: '2026-12' }]))
+  stopClosings()
 })
 
 it('agrega, cambia, borra y recupera una categoría', async () => {

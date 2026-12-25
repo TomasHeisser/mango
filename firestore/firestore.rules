@@ -56,12 +56,12 @@ service cloud.firestore {
           && request.resource.data.createdAt == resource.data.createdAt;
       }
 
+      function isMonth(value) {
+        return value is string && value.matches('20[0-9]{2}-(0[1-9]|1[0-2])');
+      }
+
       // Los fijos: lo que se copia como pendiente al abrir cada mes.
       match /recurring/{id} {
-        function isMonth(value) {
-          return value is string && value.matches('20[0-9]{2}-(0[1-9]|1[0-2])');
-        }
-
         function isRecurring(data) {
           let fields = ['name', 'kind', 'categoryId', 'cents', 'method', 'every', 'start', 'end', 'day',
             'order', 'paused'];
@@ -81,6 +81,28 @@ service cloud.firestore {
 
         allow read, delete: if isOwner();
         allow create, update: if isOwner() && isRecurring(request.resource.data);
+      }
+
+      // El control con el que se cerró cada mes. El id es el mes, así no puede haber dos del mismo.
+      match /closings/{month} {
+        function isBalance(value) {
+          return value is int && value >= -10000000000000 && value <= 10000000000000;
+        }
+
+        function isClosing(data) {
+          let fields = ['opening', 'cash', 'bank', 'people', 'card', 'ahead', 'imported'];
+          return data.keys().hasOnly(fields) && data.keys().hasAll(fields)
+            && isBalance(data.opening)
+            && isBalance(data.cash)
+            && isBalance(data.bank)
+            && isBalance(data.people)
+            && isBalance(data.card)
+            && isBalance(data.ahead)
+            && data.imported is bool;
+        }
+
+        allow read, delete: if isOwner();
+        allow create, update: if isOwner() && isMonth(month) && isClosing(request.resource.data);
       }
 
       // Las reglas no pueden buscar si una categoría se usa: lo comprueba la app antes de borrarla.
