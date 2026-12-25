@@ -47,3 +47,16 @@ it('si se repite el mismo texto, es un aviso nuevo', () => {
   act(() => showNotice({ text: 'Gasto guardado' }))
   expect(notice('Gasto guardado')).not.toBe(first)
 })
+
+it('espera mientras se está en otra aplicación', () => {
+  const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true)
+  act(() => showNotice({ text: 'Gasto borrado' }))
+  fireEvent(document, new Event('visibilitychange'))
+  wait(60_000)
+  expect(isVisible('Gasto borrado')).toBe(true)
+
+  hidden.mockReturnValue(false)
+  fireEvent(document, new Event('visibilitychange'))
+  wait(5000)
+  expect(isVisible('Gasto borrado')).toBe(false)
+})

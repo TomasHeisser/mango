@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { useLocation, useNavigationType } from 'react-router'
 import type { Category } from '../categories/category.ts'
 import { useCategories } from '../categories/useCategories.ts'
@@ -97,14 +97,24 @@ function Results({ movements, fromServer, filters, categories, visible, onMore }
           </p>
         ) : (
           <p>
-            {found.length === 1 ? '1 resultado' : `${found.length} resultados`} · Gastos{' '}
-            <Amount cents={expenses} /> · Ingresos <Amount cents={income} />
+            {found.length === 1 ? '1 resultado' : `${found.length} resultados`}
+            <Totals
+              items={[
+                ['Gastos', expenses],
+                ['Ingresos', income],
+              ]}
+            />
           </p>
         )}
         {toPay + toCollect > 0 && (
           <p className={styles.muted}>
-            Pendientes, aparte: falta pagar <Amount cents={toPay} /> y cobrar{' '}
-            <Amount cents={toCollect} />
+            Pendientes, aparte
+            <Totals
+              items={[
+                ['Falta pagar', toPay],
+                ['Falta cobrar', toCollect],
+              ]}
+            />
           </p>
         )}
         {!fromServer && (
@@ -135,4 +145,18 @@ function Results({ movements, fromServer, filters, categories, visible, onMore }
       )}
     </>
   )
+}
+
+/** Solo los que tienen algo, y sin separar un nombre de su monto al cambiar de línea. */
+function Totals({ items }: { items: [name: string, cents: number][] }) {
+  return items
+    .filter(([, cents]) => cents > 0)
+    .map(([name, cents]) => (
+      <Fragment key={name}>
+        {' · '}
+        <span className={styles.total}>
+          {name} <Amount cents={cents} />
+        </span>
+      </Fragment>
+    ))
 }

@@ -54,6 +54,16 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
+/* Quien pide más contraste en su dispositivo ve los textos secundarios y los bordes más marcados. */
+@media (prefers-contrast: more) {
+  :root {
+    --color-text-muted: light-dark(#44403c, #d6cfc7);
+    --color-border: light-dark(#8a8178, #7a7168);
+    --color-field-border: light-dark(#44403c, #d6cfc7);
+    --color-accent: light-dark(#8a3c04, #ffc04d);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root {
     --duration-short: 0ms;
