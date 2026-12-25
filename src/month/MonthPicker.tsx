@@ -19,11 +19,19 @@ type MonthPickerProps = {
 export function MonthPicker({ selected, shown }: MonthPickerProps) {
   const previous = addMonths(selected, -1)
   const next = addMonths(selected, 1)
+  const [params] = useSearchParams()
+
+  // Lo demás que se haya elegido en la pantalla no cambia.
+  function to(month: Month) {
+    const target = new URLSearchParams(params)
+    target.set('mes', month)
+    return `?${target}`
+  }
 
   return (
     <div className={styles.picker}>
       <Link
-        to={`?mes=${previous}`}
+        to={to(previous)}
         className={`${styles.arrow} pressable`}
         aria-label={`Ir a ${formatMonth(previous)}`}
       >
@@ -31,7 +39,7 @@ export function MonthPicker({ selected, shown }: MonthPickerProps) {
       </Link>
       <h2 aria-live="polite">{formatMonth(shown)}</h2>
       <Link
-        to={`?mes=${next}`}
+        to={to(next)}
         className={`${styles.arrow} pressable`}
         aria-label={`Ir a ${formatMonth(next)}`}
       >
