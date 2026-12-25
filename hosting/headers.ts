@@ -14,6 +14,8 @@ export function securityHeaders(authDomain: string): Record<string, string> {
       'https://identitytoolkit.googleapis.com',
       'https://securetoken.googleapis.com',
       'https://firestore.googleapis.com',
+      // El dólar blue y la inflación. Solo se leen: no se le manda nada.
+      'https://api.argentinadatos.com',
     ],
     'frame-src': [`https://${authDomain}`],
     // Nadie puede mostrar Mango dentro de otra página para engañar a quien la usa.
