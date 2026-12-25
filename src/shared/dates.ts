@@ -66,6 +66,11 @@ export function formatMonth(month: Month): string {
   return capitalize(monthName.format(new Date(`${month}-01T00:00:00Z`)))
 }
 
+/** `diciembre`, para cuando ya se sabe de qué año se habla. */
+export function monthNameOf(month: Month): string {
+  return monthName.format(new Date(`${month}-01T00:00:00Z`)).split(' ')[0] as string
+}
+
 /** `Jueves, 24 de diciembre` */
 export function formatDay(day: Day): string {
   return capitalize(dayName.format(new Date(`${day}T00:00:00Z`)))
