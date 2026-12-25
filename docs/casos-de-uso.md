@@ -83,7 +83,8 @@ En pantallas grandes, una tabla permite cargar varias filas seguidas con el tecl
 
 ### CU-36 Sugerir la categoría
 - Al escribir la descripción, propone la categoría que más usé con descripciones parecidas y completa descripciones anteriores.
-- Es solo una sugerencia: nunca cambia una categoría que ya elegí.
+- La sugerida queda marcada y dice que es una sugerencia. Nunca cambia una categoría que ya elegí.
+- Si lo anterior no apunta a una categoría clara, no sugiere ninguna.
 - Si corrijo la sugerencia, la próxima vez lo tiene en cuenta.
 - Sin coincidencias, muestra las categorías más usadas.
 - Se calcula en el dispositivo. Ningún dato sale a otro servicio.

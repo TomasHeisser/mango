@@ -34,6 +34,7 @@ import {
   countUses,
   deleteMovement,
   findPending,
+  readHistory,
   restoreMovement,
   type SavedMovement,
   updateMovement,
@@ -181,6 +182,8 @@ it('cuenta los usos de cada categoría desde un día, también sin conexión', a
   await vi.waitFor(() => expect(movements).toHaveLength(3))
   await disableNetwork(connection.db)
   expect(await countUses('ana', '2026-12-02')).toEqual(new Map([['kiosco', 2]]))
+  const history = await readHistory('ana', '2026-12-02')
+  expect(history.map(({ categoryId }) => categoryId)).toEqual(['kiosco', 'kiosco'])
 })
 
 it('sin conexión se ve al instante y se sincroniza al volver', async () => {

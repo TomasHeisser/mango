@@ -31,7 +31,7 @@ Estilo minimalista, cercano a iOS: mucho aire, números protagonistas y un solo 
 Se abre con el teclado numérico listo. Después del monto hay dos caminos, y los dos terminan en Guardar:
 
 - **Tocar una categoría** entre las más usadas.
-- **Escribir la descripción**, y la categoría sugerida aparece primera y resaltada.
+- **Escribir la descripción**, y la categoría sugerida queda marcada. Está debajo de la descripción, para verla antes de guardar, y se cambia con un toque.
 
 El monto muestra los puntos de miles mientras se escribe, para que un cero de más salte a la vista. Lo escrito se conserva si se pasa a otra pantalla. Si falta algo, el error aparece junto a ese dato y la pantalla va hasta ahí.
 
