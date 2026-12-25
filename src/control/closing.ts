@@ -1,6 +1,6 @@
 import { summarize } from '../month/summary.ts'
 import type { Movement } from '../movements/movement.ts'
-import { type Month, monthOf, monthsBetween } from '../shared/dates.ts'
+import { addMonths, type Day, type Month, monthOf, monthsBetween } from '../shared/dates.ts'
 
 /*
  * La cuenta central de Mango: cuánto debería haber, cuánto hay y la diferencia. Está explicada en
@@ -85,4 +85,41 @@ export function closeMonth(
 ): Closing {
   const ahead = netOf(movements, (one) => one > month)
   return { ...balances, opening, ahead, imported: false }
+}
+
+/** El día con el que se carga algo nuevo: hoy, o el primero que quedó abierto si ya se cerró el mes. */
+export function openDay(now: Day, closings: SavedClosing[]): Day {
+  const last = lastClosing(closings)
+  return last && last.id >= monthOf(now) ? `${addMonths(last.id, 1)}-01` : now
+}
+
+/**
+ * Los cierres que cambian al agregar deudas con fecha de un mes cerrado: ya existían al cerrarlo,
+ * así que se suman a su saldo y al de los siguientes. Las diferencias posteriores no cambian. Para
+ * quitar una deuda se pasa su monto con el signo contrario.
+ *
+ * Los cierres de la planilla ya incluían las deudas anotadas en ese momento, y solo cambian por un
+ * gasto dividido, que es algo que faltaba.
+ */
+export function adjustClosings(
+  closings: SavedClosing[],
+  debts: { cents: number; date: Day; movementId?: string }[],
+): SavedClosing[] {
+  const next = new Map(closings.map((closing) => [closing.id, closing]))
+  const months = [...next.keys()].sort()
+  const changed = new Set<Month>()
+  for (const { cents, date, movementId } of debts) {
+    let carried = 0
+    for (const month of months.filter((one) => one >= monthOf(date))) {
+      const closing = next.get(month) as SavedClosing
+      const opening = closing.opening + carried
+      carried = closing.imported && !movementId ? 0 : cents
+      if (opening === closing.opening && carried === 0) continue
+      // Deja de ser el de la planilla: importar otra vez no lo reemplaza.
+      const people = closing.people + carried
+      next.set(month, { ...closing, opening, people, imported: closing.imported && !carried })
+      changed.add(month)
+    }
+  }
+  return [...changed].sort().map((month) => next.get(month) as SavedClosing)
 }
