@@ -1,6 +1,9 @@
 import { Link } from 'react-router'
 import type { Category } from '../categories/category.ts'
 import { useCategories } from '../categories/useCategories.ts'
+import { openingOf } from '../control/closing.ts'
+import { MonthControl } from '../control/MonthControl.tsx'
+import { useControl } from '../control/useControl.ts'
 import { MonthStatus } from '../movements/MonthStatus.tsx'
 import { filtersFor } from '../movements/search.ts'
 import type { SavedMovement } from '../movements/store.ts'
@@ -21,6 +24,7 @@ export function MonthPage({ userId }: { userId: string }) {
   const { month, movements } = useMonth(userId, selected)
   const categories = useCategories(userId)
   const recurring = useRecurring(userId)
+  const control = useControl(userId)
   // Sin conexión también se puede abrir un mes: si ya estaba abierto, el servidor no lo repite.
   const list: SavedMovement[] | undefined =
     movements === 'offline' ? [] : Array.isArray(movements) ? movements : undefined
@@ -31,9 +35,20 @@ export function MonthPage({ userId }: { userId: string }) {
       {list && Array.isArray(recurring) && (
         <OpenMonth userId={userId} month={month} movements={list} recurring={recurring} />
       )}
-      {list && list.length > 0 && Array.isArray(categories) ? (
+      {/* Sin la cuenta central se muestra igual el mes: solo falta el saldo. */}
+      {list && list.length > 0 && Array.isArray(categories) && control ? (
         <div className={styles.columns}>
-          <Figures summary={summarize(list)} />
+          <div className={styles.main}>
+            <Figures
+              summary={summarize(list)}
+              opening={
+                control === 'error'
+                  ? undefined
+                  : openingOf(month, control.closings, control.movements)?.cents
+              }
+            />
+            {control !== 'error' && <MonthControl control={control} month={month} />}
+          </div>
           <Pending
             key={month}
             userId={userId}
@@ -53,21 +68,40 @@ export function MonthPage({ userId }: { userId: string }) {
   )
 }
 
-function Figures({ summary }: { summary: Summary }) {
+type FiguresProps = {
+  summary: Summary
+  /** Con cuánto empezó el mes. Sin ningún cierre anterior no se sabe. */
+  opening: number | undefined
+}
+
+function Figures({ summary, opening }: FiguresProps) {
   const { income, expenses, net, toPay, toCollect, estimate } = summary
   const hasPending = toPay > 0 || toCollect > 0
+  const start = opening ?? 0
   return (
     <dl className={styles.figures}>
       <div className={styles.net}>
-        <dt>Neto del mes</dt>
+        <dt>{opening === undefined ? 'Neto del mes' : 'Deberías tener'}</dt>
         <dd>
-          <Amount cents={net} />
+          <Amount cents={start + net} />
         </dd>
+        {opening !== undefined && (
+          <>
+            <dt className={styles.origin}>Empezaste con</dt>
+            <dd className={styles.origin}>
+              <Amount cents={opening} />
+            </dd>
+            <dt className={styles.origin}>Neto</dt>
+            <dd className={styles.origin}>
+              <Amount cents={net} />
+            </dd>
+          </>
+        )}
         {hasPending && (
           <>
             <dt>Estimado a fin de mes</dt>
             <dd className={styles.estimate}>
-              <Amount cents={estimate} />
+              <Amount cents={start + estimate} />
             </dd>
           </>
         )}

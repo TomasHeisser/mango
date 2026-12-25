@@ -20,6 +20,13 @@
   }
 }
 
+/* Los totales y el control. */
+.main {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+}
+
 .figures {
   display: grid;
   /* Dos columnas, o una si la letra es muy grande. */
@@ -61,6 +68,24 @@
   font-size: min(var(--text-amount), 12cqi);
   line-height: 1.25;
   letter-spacing: -0.02em;
+}
+
+/* De dónde sale el saldo, en un solo renglón. */
+.net .origin {
+  display: inline;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+  letter-spacing: normal;
+}
+
+.net dt.origin {
+  margin-right: 0.25em;
+}
+
+.net dd.origin + dt.origin::before {
+  content: " · ";
+  white-space: pre;
 }
 
 .net .estimate {
