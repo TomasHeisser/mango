@@ -1,28 +1,28 @@
 const CENTS_PER_PESO = 100
 
-const wholePesos = new Intl.NumberFormat('es-AR', {
-  style: 'currency',
-  currency: 'ARS',
-  maximumFractionDigits: 0,
-})
+export type Currency = 'ARS' | 'USD'
 
-const pesosWithCents = new Intl.NumberFormat('es-AR', {
-  style: 'currency',
-  currency: 'ARS',
-  minimumFractionDigits: 2,
-})
+const formatters = (currency: Currency) => {
+  const options = { style: 'currency', currency } as const
+  return {
+    whole: new Intl.NumberFormat('es-AR', { ...options, maximumFractionDigits: 0 }),
+    withCents: new Intl.NumberFormat('es-AR', { ...options, minimumFractionDigits: 2 }),
+  }
+}
+const byCurrency = { ARS: formatters('ARS'), USD: formatters('USD') }
 
 /**
- * Convierte un monto en centavos al formato argentino: `$ 12.500` o `$ 12.500,50`.
+ * Convierte un monto en centavos al formato argentino: `$ 12.500`, `$ 12.500,50` o `US$ 100`.
  * Los montos se guardan como centavos enteros para evitar errores de redondeo.
  */
-export function formatMoney(cents: number): string {
+export function formatMoney(cents: number, currency: Currency = 'ARS'): string {
   if (!Number.isSafeInteger(cents)) {
     // Sin incluir el valor: los errores no deben exponer montos.
     throw new RangeError('El monto debe ser una cantidad entera de centavos')
   }
 
-  const formatter = cents % CENTS_PER_PESO === 0 ? wholePesos : pesosWithCents
+  const { whole, withCents } = byCurrency[currency]
+  const formatter = cents % CENTS_PER_PESO === 0 ? whole : withCents
 
   // Sumar 0 convierte -0 en 0, que si no se mostraría como "-$ 0".
   return formatter.format(cents / CENTS_PER_PESO + 0)

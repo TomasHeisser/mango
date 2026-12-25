@@ -2,8 +2,8 @@ import { IconChevronRight } from '@tabler/icons-react'
 import { Amount } from '../shared/Amount.tsx'
 import { Disclosure } from '../shared/Disclosure.tsx'
 import { type Day, formatShortDay } from '../shared/dates.ts'
+import styles from '../shared/ledger.module.css'
 import type { SavedDebt } from './debts.ts'
-import styles from './People.module.css'
 
 export const byDate = (a: SavedDebt, b: SavedDebt) => a.date.localeCompare(b.date)
 

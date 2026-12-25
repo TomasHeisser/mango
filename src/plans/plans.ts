@@ -1,7 +1,6 @@
 import type { Movement } from '../movements/movement.ts'
 import type { Day } from '../shared/dates.ts'
-
-export type Currency = 'ARS' | 'USD'
+import type { Currency } from '../shared/money.ts'
 
 /** Una deuda larga que se devuelve de a poco. Lo pagado no se guarda: sale siempre de los pagos. */
 export type Plan = {

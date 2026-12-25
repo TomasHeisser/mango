@@ -1,5 +1,5 @@
 import { Amount } from '../shared/Amount.tsx'
-import styles from './People.module.css'
+import styles from '../shared/ledger.module.css'
 
 type NetFigureProps = {
   cents: number

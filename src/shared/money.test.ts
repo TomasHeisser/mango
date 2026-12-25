@@ -22,6 +22,11 @@ describe('formatMoney', () => {
     expect(plain(formatMoney(cents))).toBe(expected)
   })
 
+  it('distingue los dólares de los pesos', () => {
+    expect(plain(formatMoney(12_000, 'USD'))).toBe('US$ 120')
+    expect(plain(formatMoney(12_050, 'USD'))).toBe('US$ 120,50')
+  })
+
   it('muestra el signo en los montos negativos', () => {
     expect(plain(formatMoney(-1_500_000))).toBe('-$ 15.000')
   })

@@ -1,8 +1,8 @@
 import { type FormEvent, useState } from 'react'
 import { MAX_CENTS } from '../movements/movement.ts'
 import { MoneyField } from '../shared/fields.tsx'
+import styles from '../shared/ledger.module.css'
 import { moneyToText, parseMoney } from '../shared/money.ts'
-import styles from './People.module.css'
 
 type PaymentFormProps = {
   /** El saldo: positivo si me debe. */
