@@ -1,0 +1,150 @@
+.page {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 32rem;
+}
+
+.page h2 {
+  margin: 0 0 var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+}
+
+.page ul {
+  margin: 0;
+  padding: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  list-style: none;
+}
+
+.page li + li {
+  border-top: 1px solid var(--color-border);
+}
+
+.page strong {
+  font-weight: var(--weight-medium);
+}
+
+.figure {
+  container-type: inline-size;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.figure strong {
+  display: block;
+  color: var(--color-text);
+  /* Se achica antes que cortarse en dos renglones. */
+  font-size: min(var(--text-amount), 12cqi);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 3.5rem;
+  padding: var(--space-2) var(--space-4);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+button.row {
+  width: 100%;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-control);
+  text-align: left;
+  cursor: pointer;
+}
+
+.row:focus-visible {
+  outline-offset: -2px;
+}
+
+.row svg {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.net {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  text-align: right;
+}
+
+.net strong {
+  display: block;
+  color: var(--color-text);
+  font-size: var(--text-md);
+}
+
+.details {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.page > .form {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Sin fondo, el texto de un botón queda en la misma línea que lo de arriba. */
+.aligned {
+  margin-left: calc(-1 * var(--space-3));
+}
+
+.action {
+  composes: plain from "../shared/buttons.module.css";
+}
+
+.danger {
+  color: var(--color-danger);
+}
+
+.last {
+  margin-left: auto;
+}
+
+.save {
+  composes: primary from "../shared/buttons.module.css";
+}
+
+.outlined {
+  composes: outlined from "../shared/buttons.module.css";
+}
+
+.add {
+  composes: outlined from "../shared/buttons.module.css";
+  min-height: 3rem;
+  color: var(--color-accent);
+  font-weight: var(--weight-medium);
+}
