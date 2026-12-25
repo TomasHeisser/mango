@@ -275,17 +275,17 @@ Un botón descarga todos los datos. El archivo cumple dos funciones: **restaurar
 | Hoja | Contenido |
 |---|---|
 | **Leer primero** | Qué hay en cada hoja y cómo agregar un movimiento a mano |
-| **Resumen** | Una fila por mes: ingresos, gastos, neto, falta cobrar y falta pagar. Con el control se suman esperado, real y diferencia |
+| **Resumen** | Una fila por mes: ingresos, gastos, neto, falta cobrar y falta pagar |
 | **Por categoría** | Gasto de cada categoría en cada mes |
 | **Movimientos** | Una única tabla con todos los movimientos, incluidos los pendientes |
-| **Cierres** | Efectivo, banco y deudas de cada control |
+| **Cierres** | Saldo inicial, efectivo, banco y deudas de cada mes cerrado, con lo esperado, lo real y la diferencia |
 | **Deudas** | Anotaciones por persona, con listas abiertas y cerradas |
 | **Planes** | Cuotas y deudas largas, con lo pagado y lo que falta |
 | **Categorías** y **Fijos** | Una hoja para cada uno. Las etiquetas se suman en su etapa |
 
 - Hay una sola tabla de movimientos, y no una hoja por mes, para que agregar una fila actualice todo lo demás.
-- *Resumen* y *Por categoría* usan fórmulas, así que siguen funcionando sin la app.
-- *Cierres*, *Deudas* y *Planes* se agregan cuando existan en la app.
+- *Resumen*, *Por categoría* y *Cierres* usan fórmulas, así que siguen funcionando sin la app.
+- *Deudas* y *Planes* se agregan cuando existan en la app.
 - El archivo se puede volver a importar para restaurar todo, también si se le agregaron filas a mano. Antes de reemplazar hay que descargar lo actual. Una prueba automática verifica que exportar e importar no pierda ni cambie nada.
 
 ### CU-29 Entrar y salir

@@ -398,6 +398,16 @@ it('restaurar deja exactamente lo que había al respaldar', async () => {
   await addMovement('ana', { ...movement, note: 'se borra después', recurringId: 'x' })
   await addRecurring('ana', rent)
   await restoreCategory('ana', category)
+  const closing: Closing = {
+    opening: 0,
+    cash: 1,
+    bank: 2,
+    people: 3,
+    card: 0,
+    ahead: 0,
+    imported: true,
+  }
+  await saveClosing('ana', '2026-11', closing)
   const before = await readBackupData('ana')
   expect(before.movements).toHaveLength(2)
 
@@ -408,6 +418,8 @@ it('restaurar deja exactamente lo que había al respaldar', async () => {
   await addMovement('ana', { ...movement, note: 'nuevo' })
   await updateRecurring('ana', before.recurring[0]?.id ?? '', { paused: true })
   await updateCategory('ana', category.id, { name: 'Otra' })
+  await saveClosing('ana', '2026-11', { ...closing, cash: 5 })
+  await saveClosing('ana', '2026-12', closing)
   const { id: _, ...another } = category
   await addCategory('ana', { ...another, name: 'Nueva' })
 
@@ -417,4 +429,5 @@ it('restaurar deja exactamente lo que había al respaldar', async () => {
   expect(after.movements.toSorted(byId)).toEqual(before.movements.toSorted(byId))
   expect(after.recurring).toEqual(before.recurring)
   expect(after.categories).toEqual(before.categories)
+  expect(after.closings).toEqual([{ ...closing, id: '2026-11' }])
 })

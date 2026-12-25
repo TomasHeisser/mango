@@ -3,6 +3,7 @@
  * funciones muy nuevas de JavaScript.
  */
 import { groups } from '../categories/category.ts'
+import { balanceOf } from '../control/closing.ts'
 import { summarize } from '../month/summary.ts'
 import type { Movement } from '../movements/movement.ts'
 import { addMonths, type Day, formatShortDay, type Month, monthOf } from '../shared/dates.ts'
@@ -14,7 +15,7 @@ const MONTHS_AHEAD = 12
 
 /** El respaldo completo: sirve para restaurar Mango y para seguir a mano sin la app. */
 export function toSheets(backup: Backup, now: Day): OutSheet[] {
-  const months = monthsOf(backup.movements, now)
+  const months = monthsOf(backup, now)
   return [
     writeHelp(now),
     writeSummary(backup, months),
@@ -22,11 +23,12 @@ export function toSheets(backup: Backup, now: Day): OutSheet[] {
     writeMovements(backup),
     writeCategories(backup),
     writeRecurring(backup),
+    writeClosings(backup),
   ]
 }
 
 function writeHelp(now: Day): OutSheet {
-  const { summary, byCategory, movements, categories, recurring } = SHEETS
+  const { summary, byCategory, movements, categories, recurring, closings } = SHEETS
   return {
     name: SHEETS.help,
     widths: [18, 100],
@@ -38,6 +40,7 @@ function writeHelp(now: Day): OutSheet {
       [movements, 'Todos los gastos e ingresos. Es la única hoja que hay que completar.'],
       [categories, 'Las categorías que se pueden usar.'],
       [recurring, 'Lo que se paga o se cobra todos los meses.'],
+      [closings, 'Cuánto había al cerrar cada mes. La Diferencia es lo que no se identificó.'],
       ['Seguir a mano', `Agregá una fila al final de ${movements}, desde Fecha hasta Estado.`],
       ['Monto', 'Va siempre en positivo: si entra o sale lo dice el Tipo.'],
       ['Estado', 'Lo Pendiente figura aparte y lo Omitido no suma.'],
@@ -47,10 +50,14 @@ function writeHelp(now: Day): OutSheet {
   }
 }
 
-/** Desde el primer mes con movimientos, sin saltear ninguno. */
-function monthsOf(movements: Movement[], now: Day): Month[] {
+/** Desde el primer mes con datos, sin saltear ninguno. */
+function monthsOf({ movements, closings }: Backup, now: Day): Month[] {
   const current = monthOf(now)
-  const used = [current, ...movements.map(({ date }) => monthOf(date))].sort()
+  const used = [
+    current,
+    ...movements.map(({ date }) => monthOf(date)),
+    ...closings.map(({ id }) => id),
+  ].sort()
   const first = used[0] ?? current
   const last = addMonths(used[used.length - 1] ?? current, MONTHS_AHEAD)
   const months: Month[] = []
@@ -218,6 +225,37 @@ function writeRecurring({ recurring, categories }: Backup): OutSheet {
           one.categoryId,
           one.id,
         ]),
+    ],
+  }
+}
+
+function writeClosings({ closings, movements }: Backup): OutSheet {
+  const { summary } = SHEETS
+  const sorted = [...closings].sort((a, b) => a.id.localeCompare(b.id))
+  return {
+    name: SHEETS.closings,
+    widths: [12, 16, 16, 16, 16, 18, 18, 14, 16, 16, 16],
+    rows: [
+      [...COLUMNS.closings],
+      ...sorted.map((closing, index): OutCell[] => {
+        const row = index + 2
+        const { id, opening, cash, bank, people, card, ahead, imported } = closing
+        const expected = opening + summarize(inMonth(movements, id)).net
+        const real = balanceOf(closing)
+        return [
+          { month: id },
+          { cents: opening },
+          { cents: cash },
+          { cents: bank },
+          { cents: people },
+          { cents: card },
+          { cents: ahead },
+          yesOrNo(imported),
+          { formula: `B${row}+SUMIFS(${summary}!$D:$D,${summary}!$A:$A,A${row})`, cents: expected },
+          { formula: `C${row}+D${row}+E${row}-F${row}-G${row}`, cents: real },
+          { formula: `J${row}-I${row}`, cents: real - expected },
+        ]
+      }),
     ],
   }
 }
