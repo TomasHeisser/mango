@@ -1,6 +1,6 @@
 # 0003. Respaldo diario en Drive con Apps Script
 
-**Estado:** propuesta. El script está programado y probado con un Google simulado. Falta la prueba en la cuenta real, que necesita la autorización del dueño.
+**Estado:** aceptada. La prueba en la cuenta real funcionó: lee la base, crea la planilla y queda programado todos los días.
 
 ## Contexto
 Hace falta una copia legible fuera de Firebase, que se actualice sin que nadie se acuerde.

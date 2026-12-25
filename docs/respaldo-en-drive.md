@@ -21,6 +21,9 @@ El script es de quien lo instala y corre con su cuenta. No guarda ninguna clave.
    - `USUARIO`: el identificador de la persona, que figura en Firebase > Authentication.
 5. Ejecutar la función `instalar` y aceptar los permisos. Hace el primer respaldo y lo programa para todas las madrugadas.
 
+## Si cambia el código
+El script no se actualiza solo. Hay que generar `dist-drive/Codigo.js` otra vez y reemplazar el que está en Apps Script.
+
 ## Si algo falla
 - Google avisa por correo a quien lo instaló.
 - Si de un día para otro queda menos de la mitad de los movimientos, el respaldo no se actualiza: puede ser un error, y ahí hace falta el anterior. Si el cambio es correcto, ejecutar `instalar` otra vez.
