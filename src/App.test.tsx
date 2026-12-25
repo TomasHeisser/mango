@@ -19,6 +19,7 @@ vi.mock('./shared/sync.ts', () => ({
 }))
 vi.mock('./auth/access.ts', () => ({ useAccess: vi.fn(() => 'invited') }))
 vi.mock('./categories/store.ts', () => ({ watchCategories: () => () => {} }))
+vi.mock('./data/store.ts', () => ({}))
 vi.mock('./recurring/store.ts', () => ({ watchRecurring: () => () => {} }))
 vi.mock('./movements/store.ts', () => ({
   addMovement: vi.fn(),
