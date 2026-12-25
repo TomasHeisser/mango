@@ -1,6 +1,7 @@
 import type { Category } from '../categories/category.ts'
 import type { SavedClosing } from '../control/closing.ts'
 import type { StoredMovement } from '../data/store.ts'
+import type { SavedDebt, SavedPerson } from '../people/debts.ts'
 import type { SavedRecurring } from '../recurring/recurring.ts'
 
 /** Todos los datos de una persona. */
@@ -9,6 +10,8 @@ export type Backup = {
   categories: Category[]
   recurring: SavedRecurring[]
   closings: SavedClosing[]
+  people: SavedPerson[]
+  debts: SavedDebt[]
 }
 
 /*
@@ -23,6 +26,8 @@ export const SHEETS = {
   categories: 'Categorías',
   recurring: 'Fijos',
   closings: 'Cierres',
+  people: 'Personas',
+  debts: 'Deudas',
 } as const
 
 export const COLUMNS = {
@@ -68,6 +73,17 @@ export const COLUMNS = {
     'Esperado',
     'Real',
     'Diferencia',
+  ],
+  people: ['Nombre', 'Neto', 'Código'],
+  debts: [
+    'Fecha',
+    'Persona',
+    'Descripción',
+    'Monto',
+    'Cerrada',
+    'Movimiento',
+    'Código de persona',
+    'Código',
   ],
 } as const
 

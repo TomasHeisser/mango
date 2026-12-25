@@ -1,7 +1,8 @@
 import { type Category, groups, kindOf } from '../categories/category.ts'
 import { MAX_BALANCE, type SavedClosing } from '../control/closing.ts'
 import type { StoredMovement } from '../data/store.ts'
-import { findProblems, type Kind, MAX_ORIGIN } from '../movements/movement.ts'
+import { findProblems, type Kind, MAX_CENTS, MAX_NOTE, MAX_ORIGIN } from '../movements/movement.ts'
+import { MAX_PERSON_NAME, type SavedDebt, type SavedPerson } from '../people/debts.ts'
 import {
   type Frequency,
   findRecurringProblems,
@@ -25,22 +26,30 @@ export function readBackup(sheets: Sheet[]): Read {
   const recurring = readRecurring(sheets, categories, errors)
   const movements = readMovements(sheets, categories, errors)
   const closings = readClosings(sheets, errors)
+  const people = readPeople(sheets, errors)
+  const debts = readDebts(sheets, people, errors)
+  const backup = { movements, categories, recurring, closings, people, debts }
 
-  for (const [name, items] of Object.entries({ movements, categories, recurring, closings })) {
+  for (const [name, items] of Object.entries(backup)) {
     const ids = new Set(items.map(({ id }) => id))
     if (ids.size < items.length) {
       const repeated = name === 'closings' ? 'meses' : 'códigos'
       errors.push(`${SHEETS[name as keyof Backup]}: hay ${repeated} repetidos.`)
     }
   }
-  return { backup: { movements, categories, recurring, closings }, errors }
+  return { backup, errors }
 }
 
 type Row = { number: number; get: (column: string) => Cell; text: (column: string) => string }
 
+/** Los respaldos más viejos no tienen estas hojas. */
+const addedLater: (keyof typeof COLUMNS)[] = ['closings', 'people', 'debts']
+
 /** Las filas de una hoja. Busca cada columna por su título, por si alguien las movió. */
 function rowsOf(sheets: Sheet[], name: keyof typeof COLUMNS, errors: string[]): Row[] {
-  const [header = [], ...rows] = sheets.find((sheet) => sheet.name === SHEETS[name])?.rows ?? []
+  const sheet = sheets.find((one) => one.name === SHEETS[name])
+  if (!sheet && addedLater.includes(name)) return []
+  const [header = [], ...rows] = sheet?.rows ?? []
   const missing = COLUMNS[name].filter((title) => !header.includes(title))
   if (missing.length > 0) {
     errors.push(`${SHEETS[name]}: faltan columnas (${missing.join(', ')}).`)
@@ -177,8 +186,6 @@ function readRecurring(
 }
 
 function readClosings(sheets: Sheet[], errors: string[]): SavedClosing[] {
-  // Los respaldos anteriores al control no tienen esta hoja.
-  if (!sheets.some(({ name }) => name === SHEETS.closings)) return []
   return rowsOf(sheets, 'closings', errors).flatMap(({ number, get, text }) => {
     const id = toMonth(get('Mes'))
     // Una celda vacía es cero, para poder completar solo lo que hace falta.
@@ -197,5 +204,43 @@ function readClosings(sheets: Sheet[], errors: string[]): SavedClosing[] {
       return []
     }
     return { id, ...amounts, imported: text('De la planilla') === YES }
+  })
+}
+
+function readPeople(sheets: Sheet[], errors: string[]): SavedPerson[] {
+  return rowsOf(sheets, 'people', errors).flatMap(({ number, text }) => {
+    const name = text('Nombre').trim()
+    if (!name || name.length > MAX_PERSON_NAME || !text('Código')) {
+      errors.push(`${SHEETS.people}, fila ${number}: revisá el Nombre y el Código.`)
+      return []
+    }
+    return { id: text('Código'), name }
+  })
+}
+
+function readDebts(sheets: Sheet[], people: SavedPerson[], errors: string[]): SavedDebt[] {
+  return rowsOf(sheets, 'debts', errors).flatMap(({ number, get, text }) => {
+    const byId = people.find(({ id }) => id === text('Código de persona'))
+    // En una fila agregada a mano alcanza con el nombre.
+    const person = byId ?? people.find(({ name }) => plain(name) === plain(text('Persona')))
+    const date = toDay(get('Fecha')) ?? ''
+    const closedOn = get('Cerrada') === undefined ? undefined : (toDay(get('Cerrada')) ?? '')
+    const cents = toCents(get('Monto'))
+    const note = text('Descripción').slice(0, MAX_NOTE)
+    const movementId = text('Movimiento')
+    const areDays = isDay(date) && (closedOn === undefined || isDay(closedOn))
+    if (!person || !areDays || !cents || Math.abs(cents) > MAX_CENTS) {
+      errors.push(`${SHEETS.debts}, fila ${number}: revisá la Persona, las fechas y el Monto.`)
+      return []
+    }
+    return {
+      personId: person.id,
+      cents,
+      date,
+      note,
+      ...(movementId && { movementId }),
+      ...(closedOn && { closedOn }),
+      id: text('Código') || `a-mano-${date}-${number}`,
+    }
   })
 }

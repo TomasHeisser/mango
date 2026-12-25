@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { starterCategories } from '../categories/category.ts'
 import type { SavedClosing } from '../control/closing.ts'
 import type { StoredMovement } from '../data/store.ts'
+import type { SavedDebt } from '../people/debts.ts'
 import type { SavedRecurring } from '../recurring/recurring.ts'
 import { toSerial } from '../shared/serial.ts'
 import { type Cell, readWorkbook, type Sheet } from '../xlsx/read.ts'
@@ -57,6 +58,8 @@ const backup: Backup = {
     { ...movement, id: 'seis', categoryId: 'borrada', note: '-' },
   ],
   closings: [],
+  people: [],
+  debts: [],
 }
 const closing: SavedClosing = {
   id: '2027-01',
@@ -69,11 +72,13 @@ const closing: SavedClosing = {
   imported: false,
 }
 const byId = (a: { id: string }, b: { id: string }) => a.id.localeCompare(b.id)
-const sorted = ({ movements, categories, recurring, closings }: Backup) => ({
+const sorted = ({ movements, categories, recurring, closings, people, debts }: Backup) => ({
   movements: movements.toSorted(byId),
   categories: categories.toSorted(byId),
   recurring: recurring.toSorted(byId),
   closings: closings.toSorted(byId),
+  people: people.toSorted(byId),
+  debts: debts.toSorted(byId),
 })
 const exported = async (data = backup) =>
   readWorkbook(await writeWorkbook(toSheets(data, '2027-01-20')))
@@ -89,7 +94,14 @@ it('exportar y restaurar no pierde ni cambia nada', async () => {
 })
 
 it('funciona sin ningún dato', async () => {
-  const empty = { movements: [], categories: [], recurring: [], closings: [] }
+  const empty = {
+    movements: [],
+    categories: [],
+    recurring: [],
+    closings: [],
+    people: [],
+    debts: [],
+  }
   expect(readBackup(await exported(empty))).toEqual({ backup: empty, errors: [] })
 })
 
@@ -196,5 +208,62 @@ describe('con cambios hechos a mano', () => {
     expect(readBackup(sheets).errors).toEqual(['Movimientos: hay códigos repetidos.'])
     rows[0] = ['Fecha']
     expect(readBackup(sheets).errors[0]).toContain('faltan columnas')
+  })
+})
+
+describe('las personas y sus deudas', () => {
+  const debt: SavedDebt = {
+    id: 'd1',
+    personId: 'p1',
+    cents: 500_050,
+    date: '2026-12-20',
+    note: 'Pizza',
+    movementId: 'uno',
+  }
+  const withDebts: Backup = {
+    ...backup,
+    people: [
+      { id: 'p1', name: 'Ana' },
+      { id: 'p2', name: 'Beto' },
+    ],
+    debts: [
+      debt,
+      { ...debt, id: 'd2', cents: -100_000, note: '' },
+      { ...debt, id: 'd3', cents: 900, closedOn: '2026-12-22' },
+      { id: 'd4', personId: 'p2', cents: -700, date: '2027-01-02', note: 'Entrada' },
+    ],
+  }
+
+  it('se restauran, con el neto de cada una sin contar lo cerrado', async () => {
+    const sheets = await exported(withDebts)
+    const { backup: read, errors } = readBackup(sheets)
+    expect(errors).toEqual([])
+    expect(sorted(read)).toEqual(sorted(withDebts))
+    expect(rowsOf(sheets, SHEETS.people).map(([name, net]) => [name, net])).toEqual([
+      ['Nombre', 'Neto'],
+      ['Ana', 4_000.5],
+      ['Beto', -7],
+    ])
+  })
+
+  it('un respaldo anterior, sin esas hojas, se sigue pudiendo leer', async () => {
+    const added: string[] = [SHEETS.people, SHEETS.debts]
+    const sheets = (await exported(withDebts)).filter(({ name }) => !added.includes(name))
+    expect(readBackup(sheets)).toMatchObject({ errors: [], backup: { people: [], debts: [] } })
+  })
+
+  it('en una fila a mano alcanza con el nombre, y explica lo que no entiende', async () => {
+    const sheets = await exported(withDebts)
+    rowsOf(sheets, SHEETS.debts).push(
+      [toSerial('2027-01-05'), 'beto', 'A mano', 10],
+      [toSerial('2027-01-05'), 'Carla', '', 10],
+      [toSerial('2027-01-05'), 'Ana', '', 0],
+    )
+    const { backup: read, errors } = readBackup(sheets)
+    expect(read.debts.at(-1)).toMatchObject({ personId: 'p2', cents: 1_000, note: 'A mano' })
+    expect(errors).toEqual([
+      'Deudas, fila 7: revisá la Persona, las fechas y el Monto.',
+      'Deudas, fila 8: revisá la Persona, las fechas y el Monto.',
+    ])
   })
 })

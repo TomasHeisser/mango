@@ -39,7 +39,14 @@ const history = (total = 60) => [{ name: 'ENE27', rows: rows(total) }]
 const backup = () =>
   readableSheets(
     toSheets(
-      { movements: [], categories: starterCategories, recurring: [], closings: [] },
+      {
+        movements: [],
+        categories: starterCategories,
+        recurring: [],
+        closings: [],
+        people: [],
+        debts: [],
+      },
       '2027-01-20',
     ),
   )

@@ -280,13 +280,13 @@ Un botón descarga todos los datos. El archivo cumple dos funciones: **restaurar
 | **Por categoría** | Gasto de cada categoría en cada mes |
 | **Movimientos** | Una única tabla con todos los movimientos, incluidos los pendientes |
 | **Cierres** | Saldo inicial, efectivo, banco y deudas de cada mes cerrado, con lo esperado, lo real y la diferencia |
-| **Deudas** | Anotaciones por persona, con listas abiertas y cerradas |
+| **Personas** y **Deudas** | El neto de cada persona, y sus anotaciones con listas abiertas y cerradas |
 | **Planes** | Cuotas y deudas largas, con lo pagado y lo que falta |
 | **Categorías** y **Fijos** | Una hoja para cada uno. Las etiquetas se suman en su etapa |
 
 - Hay una sola tabla de movimientos, y no una hoja por mes, para que agregar una fila actualice todo lo demás.
-- *Resumen*, *Por categoría* y *Cierres* usan fórmulas, así que siguen funcionando sin la app.
-- *Deudas* y *Planes* se agregan cuando existan en la app.
+- *Resumen*, *Por categoría*, *Cierres* y *Personas* usan fórmulas, así que siguen funcionando sin la app.
+- *Planes* se agrega cuando exista en la app.
 - El archivo se puede volver a importar para restaurar todo, también si se le agregaron filas a mano. Antes de reemplazar hay que descargar lo actual. Una prueba automática verifica que exportar e importar no pierda ni cambie nada.
 
 ### CU-29 Entrar y salir

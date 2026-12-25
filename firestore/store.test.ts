@@ -461,6 +461,11 @@ it('restaurar deja exactamente lo que había al respaldar', async () => {
     imported: true,
   }
   await saveClosing('ana', '2026-11', closing)
+  const debt = { personId: 'beto', cents: -500, date: '2026-12-24', note: 'Pizza' }
+  await applyChanges('ana', [
+    { in: 'people', id: 'beto', data: { name: 'Beto' } },
+    { in: 'debts', id: 'uno', data: debt },
+  ])
   const before = await readBackupData('ana')
   expect(before.movements).toHaveLength(2)
 
@@ -473,6 +478,11 @@ it('restaurar deja exactamente lo que había al respaldar', async () => {
   await updateCategory('ana', category.id, { name: 'Otra' })
   await saveClosing('ana', '2026-11', { ...closing, cash: 5 })
   await saveClosing('ana', '2026-12', closing)
+  await applyChanges('ana', [
+    { in: 'people', id: 'beto', data: null },
+    { in: 'debts', id: 'uno', data: { ...debt, cents: 1 } },
+    { in: 'debts', id: 'dos', data: debt },
+  ])
   const { id: _, ...another } = category
   await addCategory('ana', { ...another, name: 'Nueva' })
 
@@ -483,4 +493,6 @@ it('restaurar deja exactamente lo que había al respaldar', async () => {
   expect(after.recurring).toEqual(before.recurring)
   expect(after.categories).toEqual(before.categories)
   expect(after.closings).toEqual([{ ...closing, id: '2026-11' }])
+  expect(after.people).toEqual([{ id: 'beto', name: 'Beto' }])
+  expect(after.debts).toEqual([{ ...debt, id: 'uno' }])
 })
