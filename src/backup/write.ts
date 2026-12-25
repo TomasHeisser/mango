@@ -6,6 +6,7 @@ import { groups } from '../categories/category.ts'
 import { balanceOf } from '../control/closing.ts'
 import { summarize } from '../month/summary.ts'
 import type { Movement } from '../movements/movement.ts'
+import { netByPerson } from '../people/debts.ts'
 import { addMonths, type Day, formatShortDay, type Month, monthOf } from '../shared/dates.ts'
 import { columnName, type OutCell, type OutSheet } from '../xlsx/write.ts'
 import { type Backup, COLUMNS, NAMES, NO, SHEETS, YES } from './backup.ts'
@@ -24,11 +25,13 @@ export function toSheets(backup: Backup, now: Day): OutSheet[] {
     writeCategories(backup),
     writeRecurring(backup),
     writeClosings(backup),
+    writePeople(backup),
+    writeDebts(backup),
   ]
 }
 
 function writeHelp(now: Day): OutSheet {
-  const { summary, byCategory, movements, categories, recurring, closings } = SHEETS
+  const { summary, byCategory, movements, categories, recurring, closings, people, debts } = SHEETS
   return {
     name: SHEETS.help,
     widths: [18, 100],
@@ -41,6 +44,8 @@ function writeHelp(now: Day): OutSheet {
       [categories, 'Las categorías que se pueden usar.'],
       [recurring, 'Lo que se paga o se cobra todos los meses.'],
       [closings, 'Cuánto había al cerrar cada mes. La Diferencia es lo que no se identificó.'],
+      [people, 'Cuánto te debe cada persona, o cuánto le debés si es negativo.'],
+      [debts, 'El detalle por persona. Lo que tiene fecha en Cerrada ya se saldó.'],
       ['Seguir a mano', `Agregá una fila al final de ${movements}, desde Fecha hasta Estado.`],
       ['Monto', 'Va siempre en positivo: si entra o sale lo dice el Tipo.'],
       ['Estado', 'Lo Pendiente figura aparte y lo Omitido no suma.'],
@@ -256,6 +261,48 @@ function writeClosings({ closings, movements }: Backup): OutSheet {
           { formula: `J${row}-I${row}`, cents: real - expected },
         ]
       }),
+    ],
+  }
+}
+
+function writePeople({ people, debts }: Backup): OutSheet {
+  const nets = netByPerson(debts)
+  const { debts: from } = SHEETS
+  return {
+    name: SHEETS.people,
+    widths: [24, 16, 24],
+    rows: [
+      [...COLUMNS.people],
+      ...people.map(({ id, name }, index): OutCell[] => [
+        name,
+        {
+          formula: `SUMIFS(${from}!$D:$D,${from}!$G:$G,C${index + 2},${from}!$E:$E,"")`,
+          cents: nets.get(id) ?? 0,
+        },
+        id,
+      ]),
+    ],
+  }
+}
+
+function writeDebts({ people, debts }: Backup): OutSheet {
+  const names = new Map(people.map(({ id, name }) => [id, name]))
+  const sorted = [...debts].sort((a, b) => a.date.localeCompare(b.date) || (a.id < b.id ? -1 : 1))
+  return {
+    name: SHEETS.debts,
+    widths: [12, 24, 36, 16, 12, 24, 24, 24],
+    rows: [
+      [...COLUMNS.debts],
+      ...sorted.map((debt): OutCell[] => [
+        { day: debt.date },
+        names.get(debt.personId),
+        debt.note,
+        { cents: debt.cents },
+        debt.closedOn ? { day: debt.closedOn } : undefined,
+        debt.movementId,
+        debt.personId,
+        debt.id,
+      ]),
     ],
   }
 }

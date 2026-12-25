@@ -49,5 +49,7 @@ export function readBackupFrom(project: string, userId: string): Backup {
     categories: readAll(project, userId, 'categories'),
     recurring: readAll(project, userId, 'recurring'),
     closings: readAll(project, userId, 'closings'),
+    people: readAll(project, userId, 'people'),
+    debts: readAll(project, userId, 'debts'),
   } as Backup
 }

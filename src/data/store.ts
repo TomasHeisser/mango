@@ -28,11 +28,13 @@ async function readAll(userId: string, name: keyof Backup): Promise<QueryDocumen
 
 /** Todo lo que hay en el servidor. Sin conexión falla: un respaldo incompleto engañaría. */
 export async function readBackupData(userId: string): Promise<Backup> {
-  const [movements, categories, recurring, closings] = await Promise.all([
+  const [movements, categories, recurring, closings, people, debts] = await Promise.all([
     readAll(userId, 'movements'),
     readAll(userId, 'categories'),
     readAll(userId, 'recurring'),
     readAll(userId, 'closings'),
+    readAll(userId, 'people'),
+    readAll(userId, 'debts'),
   ])
   const withId = (saved: QueryDocumentSnapshot) => ({ ...saved.data(), id: saved.id })
   return {
@@ -43,6 +45,8 @@ export async function readBackupData(userId: string): Promise<Backup> {
     categories: categories.map(withId),
     recurring: recurring.map(withId),
     closings: closings.map(withId),
+    people: people.map(withId),
+    debts: debts.map(withId),
   } as Backup
 }
 
@@ -53,6 +57,8 @@ export async function restoreBackup(userId: string, backup: Backup): Promise<voi
   await replaceAll(userId, 'categories', backup.categories, everything)
   await replaceAll(userId, 'recurring', backup.recurring, everything)
   await replaceAll(userId, 'closings', backup.closings, everything)
+  await replaceAll(userId, 'people', backup.people, everything)
+  await replaceAll(userId, 'debts', backup.debts, everything)
   await replaceMovements(userId, backup.movements, everything)
 }
 
