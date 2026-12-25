@@ -23,6 +23,7 @@ Es una guía propia de trabajo, no una certificación.
 
 ## Privacidad
 - Se guarda solo lo necesario para que la app funcione. Sin publicidad, analítica de terceros ni seguimiento.
+- El dólar y la inflación se leen de una fuente pública, sin mandarle ningún dato ([decisión 0008](decisiones/0008-dolar-e-inflacion.md)).
 - Los registros de errores no incluyen montos, descripciones ni nombres.
 - Cada usuario puede exportar sus datos (CU-27) y eliminarlos (CU-30).
 - Antes de invitar a alguien se le informa qué se guarda, dónde, y que quien administra puede acceder técnicamente a sus datos. Seguimos los principios de la Ley 25.326 de Protección de Datos Personales de Argentina.
