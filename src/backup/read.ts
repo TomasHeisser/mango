@@ -20,6 +20,7 @@ import {
 import { isDay, monthOf } from '../shared/dates.ts'
 import type { Currency } from '../shared/money.ts'
 import { plain } from '../shared/text.ts'
+import { MAX_TAG_NAME, MAX_TAGS, type SavedTag, tagNames } from '../tags/tags.ts'
 import { type Cell, type Sheet, toDay } from '../xlsx/read.ts'
 import { type Backup, COLUMNS, NAMES, SHEETS, YES } from './backup.ts'
 
@@ -33,13 +34,14 @@ export function readBackup(sheets: Sheet[]): Read {
   const errors: string[] = []
   const categories = readCategories(sheets, errors)
   const recurring = readRecurring(sheets, categories, errors)
-  const movements = readMovements(sheets, categories, errors)
+  const tags = readTags(sheets, errors)
+  const movements = readMovements(sheets, categories, tags, errors)
   const closings = readClosings(sheets, errors)
   const people = readPeople(sheets, errors)
   const debts = readDebts(sheets, people, errors)
   const plans = readPlans(sheets, categories, errors)
   const dollars = readDollars(sheets, errors)
-  const backup = { movements, categories, recurring, closings, people, debts, plans, dollars }
+  const backup = { movements, categories, recurring, closings, people, debts, plans, dollars, tags }
 
   for (const [name, items] of Object.entries(backup)) {
     const ids = new Set(items.map(({ id }) => id))
@@ -54,7 +56,14 @@ export function readBackup(sheets: Sheet[]): Read {
 type Row = { number: number; get: (column: string) => Cell; text: (column: string) => string }
 
 /** Los respaldos más viejos no tienen estas hojas. */
-const addedLater: (keyof typeof COLUMNS)[] = ['closings', 'people', 'debts', 'plans', 'dollars']
+const addedLater: (keyof typeof COLUMNS)[] = [
+  'closings',
+  'people',
+  'debts',
+  'plans',
+  'dollars',
+  'tags',
+]
 /** Ni estas columnas. */
 const addedColumns = [
   'Parte de otros',
@@ -64,6 +73,8 @@ const addedColumns = [
   'Compra',
   'Dólares',
   'Plan',
+  'Etiquetas',
+  'Códigos de etiquetas',
 ]
 
 /** Las filas de una hoja. Busca cada columna por su título, por si alguien las movió. */
@@ -133,6 +144,7 @@ const toCents = (cell: Cell) => (typeof cell === 'number' ? Math.round(cell * 10
 function readMovements(
   sheets: Sheet[],
   categories: Category[],
+  tags: SavedTag[],
   errors: string[],
 ): StoredMovement[] {
   return rowsOf(sheets, 'movements', errors).flatMap((row) => {
@@ -157,6 +169,11 @@ function readMovements(
       )
       return []
     }
+    const tagIds = tagsOf(row, tags)
+    if (!tagIds) {
+      errors.push(`${where}: revisá que sus Etiquetas estén en la hoja ${SHEETS.tags}.`)
+      return []
+    }
     const movement = { ...fields, kind, method, status, ...purchase }
     const [problem] = Object.values(findProblems({ ...movement, cents }))
     if (problem || cents === null) {
@@ -172,10 +189,24 @@ function readMovements(
       cents,
       ...(recurringId && { recurringId }),
       ...(origin && { origin }),
+      ...(tagIds.length > 0 && { tagIds }),
       id: text('Código') || `a-mano-${date}-${number}`,
       createdAt,
     }
   })
+}
+
+const listOf = (text: string) =>
+  [...new Set(text.split(',').map((one) => one.trim()))].filter(Boolean)
+
+/** Como en las categorías, los códigos mandan salvo que se hayan cambiado los nombres a mano. */
+function tagsOf({ text }: Row, tags: SavedTag[]): string[] | undefined {
+  const names = listOf(text('Etiquetas'))
+  const ids = listOf(text('Códigos de etiquetas'))
+  if (names.length > MAX_TAGS) return undefined
+  if (tagNames(tags, ids).join() === names.join()) return ids
+  const found = names.map((name) => tags.find((tag) => plain(tag.name) === plain(name))?.id)
+  return found.every((id) => id !== undefined) ? found : undefined
 }
 
 const isAmount = (cents: number | null | undefined) =>
@@ -339,5 +370,16 @@ function readDollars(sheets: Sheet[], errors: string[]): SavedDollarEntry[] {
       ...(planId && { planId }),
       id: text('Código') || `a-mano-${date}-${number}`,
     }
+  })
+}
+
+function readTags(sheets: Sheet[], errors: string[]): SavedTag[] {
+  return rowsOf(sheets, 'tags', errors).flatMap(({ number, text }) => {
+    const name = text('Nombre').trim()
+    if (!name || name.length > MAX_TAG_NAME || name.includes(',') || !text('Código')) {
+      errors.push(`${SHEETS.tags}, fila ${number}: revisá el Nombre y el Código.`)
+      return []
+    }
+    return { id: text('Código'), name, archived: text('Archivada') === YES }
   })
 }

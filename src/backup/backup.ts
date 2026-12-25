@@ -5,6 +5,7 @@ import { methodNames } from '../movements/movement.ts'
 import type { SavedDebt, SavedPerson } from '../people/debts.ts'
 import type { SavedDollarEntry, SavedPlan } from '../plans/plans.ts'
 import type { SavedRecurring } from '../recurring/recurring.ts'
+import type { SavedTag } from '../tags/tags.ts'
 
 /** Todos los datos de una persona. */
 export type Backup = {
@@ -16,6 +17,7 @@ export type Backup = {
   debts: SavedDebt[]
   plans: SavedPlan[]
   dollars: SavedDollarEntry[]
+  tags: SavedTag[]
 }
 
 /*
@@ -34,6 +36,7 @@ export const SHEETS = {
   debts: 'Deudas',
   plans: 'Planes',
   dollars: 'Dólares',
+  tags: 'Etiquetas',
 } as const
 
 export const COLUMNS = {
@@ -57,6 +60,8 @@ export const COLUMNS = {
     'Compra',
     'Dólares',
     'Plan',
+    'Etiquetas',
+    'Códigos de etiquetas',
   ],
   categories: ['Nombre', 'Tipo', 'Grupo', 'Orden', 'Archivada', 'Código'],
   recurring: [
@@ -109,6 +114,7 @@ export const COLUMNS = {
     'Código',
   ],
   dollars: ['Fecha', 'Dólares', 'Descripción', 'Plan', 'Código'],
+  tags: ['Nombre', 'Archivada', 'Código'],
 } as const
 
 export const NAMES = {

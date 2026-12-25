@@ -9,6 +9,7 @@ import type { Movement } from '../movements/movement.ts'
 import { netByPerson } from '../people/debts.ts'
 import { paidOf } from '../plans/plans.ts'
 import { addMonths, type Day, formatShortDay, type Month, monthOf } from '../shared/dates.ts'
+import { tagNames } from '../tags/tags.ts'
 import { columnName, type OutCell, type OutSheet } from '../xlsx/write.ts'
 import { type Backup, COLUMNS, NAMES, NO, SHEETS, YES } from './backup.ts'
 
@@ -30,6 +31,7 @@ export function toSheets(backup: Backup, now: Day): OutSheet[] {
     writeDebts(backup),
     writePlans(backup),
     writeDollars(backup),
+    writeTags(backup),
   ]
 }
 
@@ -45,6 +47,7 @@ function writeHelp(now: Day): OutSheet {
     debts,
     plans,
     dollars,
+    tags,
   } = SHEETS
   return {
     name: SHEETS.help,
@@ -62,6 +65,7 @@ function writeHelp(now: Day): OutSheet {
       [debts, 'El detalle por persona. Lo que tiene fecha en Cerrada ya se saldó.'],
       [plans, 'Lo que se devuelve de a poco: cuánto se pagó y cuánto falta.'],
       [dollars, 'Cambios en los dólares ahorrados que no son compras ni ventas.'],
+      [tags, 'Para agrupar movimientos. En cada uno van sus nombres, separados con comas.'],
       ['Seguir a mano', `Agregá una fila al final de ${movements}, desde Fecha hasta Estado.`],
       ['Monto', 'Va siempre en positivo: si entra o sale lo dice el Tipo.'],
       ['Dividido', 'En algo compartido, el Monto es solo tu parte.'],
@@ -165,7 +169,7 @@ function writeByCategory({ movements, categories }: Backup, months: Month[]): Ou
 
 const byOrder = (a: { order: number }, b: { order: number }) => a.order - b.order
 
-function writeMovements({ movements, categories }: Backup): OutSheet {
+function writeMovements({ movements, categories, tags }: Backup): OutSheet {
   const names = new Map(categories.map(({ id, name }) => [id, name]))
   // Del más viejo al más nuevo, así lo que se agrega a mano va al final.
   const sorted = [...movements].sort(
@@ -173,7 +177,7 @@ function writeMovements({ movements, categories }: Backup): OutSheet {
   )
   return {
     name: SHEETS.movements,
-    widths: [12, 10, 22, 36, 16, 14, 12, 30, 24, 12, 12, 12, 16, 16, 8, 8, 12, 12, 12],
+    widths: [12, 10, 22, 36, 16, 14, 12, 30, 24, 12, 12, 12, 16, 16, 8, 8, 12, 12, 12, 24, 24],
     choices: {
       1: Object.values(KIND),
       2: `${SHEETS.categories}!$A$2:$A$500`,
@@ -202,10 +206,15 @@ function writeMovements({ movements, categories }: Backup): OutSheet {
         movement.purchaseId,
         movement.usd === undefined ? undefined : { cents: movement.usd },
         movement.planId,
+        listed(tagNames(tags, movement.tagIds)),
+        listed(movement.tagIds?.filter((id) => tags.some((tag) => tag.id === id))),
       ]),
     ],
   }
 }
+
+/** Una lista en una celda, o la celda vacía si no hay nada. */
+const listed = (items: string[] = []) => items.join(', ') || undefined
 
 const yesOrNo = (value: boolean) => (value ? YES : NO)
 
@@ -379,6 +388,17 @@ function writeDollars({ dollars }: Backup): OutSheet {
         planId,
         id,
       ]),
+    ],
+  }
+}
+
+function writeTags({ tags }: Backup): OutSheet {
+  return {
+    name: SHEETS.tags,
+    widths: [30, 10, 24],
+    rows: [
+      [...COLUMNS.tags],
+      ...tags.map(({ id, name, archived }): OutCell[] => [name, yesOrNo(archived), id]),
     ],
   }
 }

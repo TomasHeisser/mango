@@ -473,7 +473,7 @@ it('restaurar deja exactamente lo que había al respaldar', async () => {
     paused: false,
   }
   const [category] = starterCategories as [Category]
-  await addMovement('ana', { ...movement, note: 'queda' })
+  await addMovement('ana', { ...movement, note: 'queda', tagIds: ['viaje'] })
   await addMovement('ana', { ...movement, note: 'se borra después', recurringId: 'x' })
   await addRecurring('ana', rent)
   await restoreCategory('ana', category)
@@ -495,6 +495,7 @@ it('restaurar deja exactamente lo que había al respaldar', async () => {
     { in: 'debts', id: 'uno', data: debt },
     { in: 'plans', id: 'bici', data: plan },
     { in: 'dollars', id: 'antes', data: dollars },
+    { in: 'tags', id: 'viaje', data: { name: 'Viaje', archived: false } },
   ])
   const before = await readBackupData('ana')
   expect(before.movements).toHaveLength(2)
@@ -514,6 +515,7 @@ it('restaurar deja exactamente lo que había al respaldar', async () => {
     { in: 'debts', id: 'dos', data: debt },
     { in: 'plans', id: 'bici', data: null },
     { in: 'dollars', id: 'antes', data: { ...dollars, usd: 1 } },
+    { in: 'tags', id: 'viaje', data: { name: 'Costa', archived: true } },
   ])
   const { id: _, ...another } = category
   await addCategory('ana', { ...another, name: 'Nueva' })
@@ -529,6 +531,7 @@ it('restaurar deja exactamente lo que había al respaldar', async () => {
   expect(after.debts).toEqual([{ ...debt, id: 'uno' }])
   expect(after.plans).toEqual([{ ...plan, id: 'bici' }])
   expect(after.dollars).toEqual([{ ...dollars, id: 'antes' }])
+  expect(after.tags).toEqual(before.tags)
 })
 
 it('se corrige un movimiento completo sin cambiar cuándo se cargó', async () => {

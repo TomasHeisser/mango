@@ -74,6 +74,7 @@ const backup: Backup = {
   debts: [],
   plans: [],
   dollars: [],
+  tags: [],
 }
 const closing: SavedClosing = {
   id: '2027-01',
@@ -133,6 +134,7 @@ it('funciona sin ningún dato', async () => {
     debts: [],
     plans: [],
     dollars: [],
+    tags: [],
   }
   expect(readBackup(await exported(empty))).toEqual({ backup: empty, errors: [] })
 })
@@ -356,6 +358,62 @@ describe('los planes y los dólares', () => {
     expect(readBackup(sheets).errors).toEqual([
       'Planes, fila 4: revisá los datos y el Código.',
       'Dólares, fila 4: revisá la Fecha y los Dólares.',
+    ])
+  })
+})
+
+describe('las etiquetas', () => {
+  const withTags: Backup = {
+    ...backup,
+    movements: [
+      { ...movement, tagIds: ['viaje', 'cumple'] },
+      { ...movement, id: 'dos', tagIds: ['cumple'] },
+      { ...movement, id: 'tres' },
+    ],
+    tags: [
+      { id: 'viaje', name: 'Viaje a la costa', archived: false },
+      { id: 'cumple', name: 'Cumpleaños', archived: true },
+    ],
+  }
+  const at = COLUMNS.movements.indexOf('Etiquetas')
+
+  it('se restauran, y cada movimiento muestra sus nombres', async () => {
+    const sheets = await exported(withTags)
+    const { backup: read, errors } = readBackup(sheets)
+    expect(errors).toEqual([])
+    expect(sorted(read)).toEqual(sorted(withTags))
+    expect(rowsOf(sheets, SHEETS.movements).map((row) => row[at])).toEqual([
+      'Etiquetas',
+      'Viaje a la costa, Cumpleaños',
+      'Cumpleaños',
+      undefined,
+    ])
+  })
+
+  it('un respaldo anterior, sin esa hoja ni esas columnas, se sigue pudiendo leer', async () => {
+    const sheets = (await exported())
+      .filter(({ name }) => name !== SHEETS.tags)
+      .map((sheet) =>
+        sheet.name === SHEETS.movements
+          ? { ...sheet, rows: sheet.rows.map((row) => row.slice(0, at)) }
+          : sheet,
+      )
+    const { backup: read, errors } = readBackup(sheets)
+    expect(errors).toEqual([])
+    expect(sorted(read)).toEqual(sorted(backup))
+  })
+
+  it('valen los nombres escritos a mano, y avisa si alguno no existe', async () => {
+    const sheets = await exported(withTags)
+    const [, first = [], second = [], third = []] = rowsOf(sheets, SHEETS.movements)
+    first[at] = undefined
+    second[at] = ' viaje a la costa ,cumpleanos'
+    third[at] = 'Mudanza'
+    const { backup: read, errors } = readBackup(sheets)
+    expect(read.movements[0]).not.toHaveProperty('tagIds')
+    expect(read.movements[1]?.tagIds).toEqual(['viaje', 'cumple'])
+    expect(errors).toEqual([
+      'Movimientos, fila 4: revisá que sus Etiquetas estén en la hoja Etiquetas.',
     ])
   })
 })

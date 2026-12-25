@@ -28,7 +28,7 @@ async function readAll(userId: string, name: keyof Backup): Promise<QueryDocumen
 
 /** Todo lo que hay en el servidor. Sin conexión falla: un respaldo incompleto engañaría. */
 export async function readBackupData(userId: string): Promise<Backup> {
-  const [movements, categories, recurring, closings, people, debts, plans, dollars] =
+  const [movements, categories, recurring, closings, people, debts, plans, dollars, tags] =
     await Promise.all([
       readAll(userId, 'movements'),
       readAll(userId, 'categories'),
@@ -38,6 +38,7 @@ export async function readBackupData(userId: string): Promise<Backup> {
       readAll(userId, 'debts'),
       readAll(userId, 'plans'),
       readAll(userId, 'dollars'),
+      readAll(userId, 'tags'),
     ])
   const withId = (saved: QueryDocumentSnapshot) => ({ ...saved.data(), id: saved.id })
   return {
@@ -52,14 +53,17 @@ export async function readBackupData(userId: string): Promise<Backup> {
     debts: debts.map(withId),
     plans: plans.map(withId),
     dollars: dollars.map(withId),
+    tags: tags.map(withId),
   } as Backup
 }
 
 /** Deja en Mango exactamente lo que hay en un respaldo, y borra lo demás. */
 export async function restoreBackup(userId: string, backup: Backup): Promise<void> {
   const everything = () => true
-  // Las categorías van primero, así ningún movimiento queda sin la suya si se corta la conexión.
+  // Las categorías y las etiquetas van primero, así ningún movimiento queda sin las suyas si se
+  // corta la conexión.
   await replaceAll(userId, 'categories', backup.categories, everything)
+  await replaceAll(userId, 'tags', backup.tags, everything)
   await replaceAll(userId, 'recurring', backup.recurring, everything)
   await replaceAll(userId, 'closings', backup.closings, everything)
   await replaceAll(userId, 'people', backup.people, everything)

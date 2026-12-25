@@ -68,6 +68,7 @@ const movement = (index: number) => ({
     }),
     cents: { integerValue: '1250' },
     createdAt: { timestampValue: '2027-01-05T10:00:00.123456Z' },
+    tagIds: { arrayValue: { values: [{ stringValue: 'viaje' }] } },
   },
 })
 const category = {
@@ -77,6 +78,10 @@ const category = {
     order: { integerValue: '0' },
     archived: { booleanValue: false },
   },
+}
+const tag = {
+  name: 'projects/x/databases/(default)/documents/users/ana/tags/viaje',
+  fields: { ...texts({ name: 'Viaje' }), archived: { booleanValue: false } },
 }
 
 beforeEach(() => {
@@ -129,7 +134,9 @@ beforeEach(() => {
           }
         : url.includes('/categories')
           ? { documents: [category] }
-          : {}
+          : url.includes('/tags')
+            ? { documents: [tag] }
+            : {}
       return { getResponseCode: () => status, getContentText: () => JSON.stringify(page) }
     },
   })
@@ -154,6 +161,7 @@ it('deja una planilla con todo, que se puede restaurar', () => {
     ['m2', '=1+1'],
   ])
   expect(backup.categories).toHaveLength(1)
+  expect(backup.movements[0]?.tagIds).toEqual(['viaje'])
 })
 
 it('solo son fórmulas las que escribe Mango', () => {
