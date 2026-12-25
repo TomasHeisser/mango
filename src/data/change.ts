@@ -2,6 +2,7 @@ import type { Category } from '../categories/category.ts'
 import type { Check, Closing } from '../control/closing.ts'
 import type { Movement } from '../movements/movement.ts'
 import type { Debt, Person } from '../people/debts.ts'
+import type { DollarEntry, Plan } from '../plans/plans.ts'
 
 /** Qué se guarda en cada lista de una persona, sin el id. */
 export type Collections = {
@@ -12,6 +13,8 @@ export type Collections = {
   control: Check
   people: Person
   debts: Debt
+  plans: Plan
+  dollars: DollarEntry
 }
 
 /** Un cambio en un dato: `data` es cómo queda completo, o `null` si se borra. */

@@ -23,7 +23,7 @@ service cloud.firestore {
     }
 
     // Cada persona accede solo a lo suyo, y solo puede guardar datos con la forma esperada.
-    // Los límites son los mismos de movement.ts, category.ts, recurring.ts y debts.ts.
+    // Los límites son los mismos de movement.ts, category.ts, recurring.ts, debts.ts y plans.ts.
     match /users/{userId} {
       function isOwner() {
         return isInvited() && request.auth.uid == userId;
@@ -50,14 +50,22 @@ service cloud.firestore {
             && isText(data.get('purchaseId', 'ninguna'), 1, 64);
         }
 
+        // Un pago de un plan, o dólares comprados o vendidos.
+        function isPlanned(data) {
+          return isText(data.get('planId', 'ninguno'), 1, 64)
+            && data.get('usd', 1) is int && data.get('usd', 1) > 0
+            && data.get('usd', 1) <= 10000000000000;
+        }
+
         function isMovement(data) {
           let fields = ['kind', 'status', 'cents', 'date', 'categoryId', 'note', 'method', 'createdAt'];
           return data.keys().hasOnly(fields.concat(['recurringId', 'origin', 'others',
-              'purchasedOn', 'installment', 'installments', 'purchaseId'])) && data.keys().hasAll(fields)
+              'purchasedOn', 'installment', 'installments', 'purchaseId', 'planId', 'usd'])) && data.keys().hasAll(fields)
             && data.kind in ['expense', 'income']
             && data.status in ['confirmed', 'pending', 'skipped']
             && data.cents is int && data.cents >= 0 && data.cents <= 10000000000000
             && isPurchase(data)
+            && isPlanned(data)
             && isDate(data.date)
             && isText(data.categoryId, 1, 64)
             && isText(data.note, 0, 200)
@@ -159,6 +167,36 @@ service cloud.firestore {
 
         allow read, delete: if isOwner();
         allow create, update: if isOwner() && isDebt(request.resource.data);
+      }
+
+      // Las deudas largas. Lo pagado sale de sus movimientos y no se guarda.
+      match /plans/{id} {
+        function isPlan(data) {
+          let fields = ['name', 'total', 'currency', 'categoryId'];
+          return data.keys().hasOnly(fields) && data.keys().hasAll(fields)
+            && isText(data.name, 1, 40)
+            && data.total is int && data.total > 0 && data.total <= 10000000000000
+            && data.currency in ['ARS', 'USD']
+            && isText(data.categoryId, 1, 64);
+        }
+
+        allow read, delete: if isOwner();
+        allow create, update: if isOwner() && isPlan(request.resource.data);
+      }
+
+      // Cambios en los dólares ahorrados que no mueven pesos.
+      match /dollars/{id} {
+        function isDollarEntry(data) {
+          let fields = ['date', 'usd', 'note'];
+          return data.keys().hasOnly(fields.concat(['planId'])) && data.keys().hasAll(fields)
+            && isDate(data.date)
+            && isBalance(data.usd) && data.usd != 0
+            && isText(data.note, 0, 200)
+            && isText(data.get('planId', 'ninguno'), 1, 64);
+        }
+
+        allow read, delete: if isOwner();
+        allow create, update: if isOwner() && isDollarEntry(request.resource.data);
       }
 
       // Las reglas no pueden buscar si una categoría se usa: lo comprueba la app antes de borrarla.

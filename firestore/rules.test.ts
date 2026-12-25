@@ -127,6 +127,7 @@ describe('movimientos', () => {
     { cents: 0, others: 500 },
     { method: 'credit', purchasedOn: '2026-12-24' },
     { method: 'credit', installment: 6, installments: 6, purchaseId: 'x' },
+    { usd: 10_000, planId: 'bici' },
   ])('acepta %j', (change) => assertSucceeds(save(change)))
 
   it.each([
@@ -158,6 +159,9 @@ describe('movimientos', () => {
     { installment: 0, installments: 6 },
     { installment: 1, installments: 61 },
     { purchaseId: '' },
+    { usd: 0 },
+    { usd: 1.5 },
+    { planId: '' },
   ])('rechaza %j', (change) => assertFails(save(change)))
 
   it('rechaza un movimiento incompleto', async () => {
@@ -350,6 +354,51 @@ describe('personas y deudas', () => {
     await assertFails(getDoc(saved('people', 'beto')))
     await assertFails(getDoc(saved('debts', 'beto')))
     await assertFails(setDoc(saved('debts', 'beto'), debt))
+  })
+})
+
+describe('planes y dólares', () => {
+  const plan = { name: 'Bicicleta', total: 50_000, currency: 'USD', categoryId: 'deudas' }
+  const entry = { date: '2026-12-24', usd: -20_000, note: '' }
+  const saved = (name: 'plans' | 'dollars', uid = 'ana') => doc(as(uid), `users/ana/${name}/uno`)
+
+  it('se guardan, se corrigen y se borran', async () => {
+    await assertSucceeds(setDoc(saved('plans'), plan))
+    await assertSucceeds(setDoc(saved('plans'), { ...plan, currency: 'ARS' }))
+    await assertSucceeds(deleteDoc(saved('plans')))
+    await assertSucceeds(setDoc(saved('dollars'), entry))
+    await assertSucceeds(setDoc(saved('dollars'), { ...entry, planId: 'bici' }))
+    await assertSucceeds(deleteDoc(saved('dollars')))
+  })
+
+  it.each([
+    { name: '' },
+    { name: 'a'.repeat(41) },
+    { total: 0 },
+    { total: 1.5 },
+    { currency: 'EUR' },
+    { categoryId: '' },
+    { extra: true },
+  ])('rechaza un plan con %j', (change) =>
+    assertFails(setDoc(saved('plans'), { ...plan, ...change })),
+  )
+
+  it.each([
+    { usd: 0 },
+    { usd: 0.5 },
+    { usd: 10_000_000_000_001 },
+    { date: 'ayer' },
+    { note: 'a'.repeat(201) },
+    { planId: '' },
+    { extra: true },
+  ])('rechaza un cambio de dólares con %j', (change) =>
+    assertFails(setDoc(saved('dollars'), { ...entry, ...change })),
+  )
+
+  it('nadie más los ve ni los cambia', async () => {
+    await assertFails(getDoc(saved('plans', 'beto')))
+    await assertFails(getDoc(saved('dollars', 'beto')))
+    await assertFails(setDoc(saved('dollars', 'beto'), entry))
   })
 })
 
