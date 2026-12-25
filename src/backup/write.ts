@@ -1,0 +1,224 @@
+import { groups } from '../categories/category.ts'
+import { summarize } from '../month/summary.ts'
+import type { Movement } from '../movements/movement.ts'
+import { addMonths, type Day, formatShortDay, type Month, monthOf } from '../shared/dates.ts'
+import { columnName, type OutCell, type OutSheet } from '../xlsx/write.ts'
+import { type Backup, COLUMNS, NAMES, NO, SHEETS, YES } from './backup.ts'
+
+/** Los meses que ya quedan preparados en los resúmenes, por si hay que seguir a mano. */
+const MONTHS_AHEAD = 12
+
+/** El respaldo completo: sirve para restaurar Mango y para seguir a mano sin la app. */
+export function toSheets(backup: Backup, now: Day): OutSheet[] {
+  const months = monthsOf(backup.movements, now)
+  return [
+    writeHelp(now),
+    writeSummary(backup, months),
+    writeByCategory(backup, months),
+    writeMovements(backup),
+    writeCategories(backup),
+    writeRecurring(backup),
+  ]
+}
+
+function writeHelp(now: Day): OutSheet {
+  const { summary, byCategory, movements, categories, recurring } = SHEETS
+  return {
+    name: SHEETS.help,
+    widths: [18, 100],
+    rows: [
+      ['Mango', `Respaldo del ${formatShortDay(now)}`],
+      [],
+      [summary, 'Una fila por mes. Se calcula solo a partir de Movimientos.'],
+      [byCategory, 'Cuánto se gastó en cada categoría, mes por mes. También se calcula solo.'],
+      [movements, 'Todos los gastos e ingresos. Es la única hoja que hay que completar.'],
+      [categories, 'Las categorías que se pueden usar.'],
+      [recurring, 'Lo que se paga o se cobra todos los meses.'],
+      [],
+      [
+        'Para seguir a mano',
+        `Agregá una fila al final de ${movements} y completá desde Fecha hasta Estado.`,
+      ],
+      ['', 'El monto va siempre en positivo: si entra o sale lo dice el Tipo.'],
+      ['', 'Lo Pendiente figura aparte y lo Omitido no suma.'],
+      ['', 'Las demás columnas quedan vacías. Las completa Mango.'],
+      [],
+      ['Para volver a Mango', 'En la app, andá a Ajustes > Tus datos y elegí este archivo.'],
+    ],
+  }
+}
+
+/** Desde el primer mes con movimientos, sin saltear ninguno. */
+function monthsOf(movements: Movement[], now: Day): Month[] {
+  const current = monthOf(now)
+  const used = [current, ...movements.map(({ date }) => monthOf(date))].sort()
+  const first = used[0] ?? current
+  const last = addMonths(used.at(-1) ?? current, MONTHS_AHEAD)
+  const months: Month[] = []
+  for (let month = first; month <= last; month = addMonths(month, 1)) months.push(month)
+  return months
+}
+
+const column = (name: (typeof COLUMNS.movements)[number]) => {
+  const letter = columnName(COLUMNS.movements.indexOf(name))
+  return `${SHEETS.movements}!$${letter}:$${letter}`
+}
+
+/** La suma de los montos de un mes que cumplen varias condiciones. El mes está en la columna A. */
+function sumOf(row: number, ...conditions: [Parameters<typeof column>[0], string][]): string {
+  const all = [
+    `${column('Fecha')},">="&$A${row}`,
+    `${column('Fecha')},"<"&EDATE($A${row},1)`,
+    ...conditions.map(([name, value]) => `${column(name)},${value}`),
+  ]
+  return `SUMIFS(${column('Monto')},${all.join(',')})`
+}
+
+const { kind: KIND, method: METHOD, status: STATUS } = NAMES
+const quoted = (text: string) => `"${text}"`
+
+const inMonth = (movements: Movement[], month: Month) =>
+  movements.filter(({ date }) => monthOf(date) === month)
+
+function writeSummary({ movements }: Backup, months: Month[]): OutSheet {
+  const rows = months.map((month, index): OutCell[] => {
+    const row = index + 2
+    const sum = (kind: string, status: string) =>
+      sumOf(row, ['Tipo', quoted(kind)], ['Estado', quoted(status)])
+    const { income, expenses, net, toCollect, toPay } = summarize(inMonth(movements, month))
+    return [
+      { month },
+      { formula: sum(KIND.income, STATUS.confirmed), cents: income },
+      { formula: sum(KIND.expense, STATUS.confirmed), cents: expenses },
+      { formula: `B${row}-C${row}`, cents: net },
+      { formula: sum(KIND.income, STATUS.pending), cents: toCollect },
+      { formula: sum(KIND.expense, STATUS.pending), cents: toPay },
+    ]
+  })
+  return {
+    name: SHEETS.summary,
+    widths: [12, 16, 16, 16, 16, 16],
+    rows: [['Mes', 'Ingresos', 'Gastos', 'Neto', 'Falta cobrar', 'Falta pagar'], ...rows],
+  }
+}
+
+function writeByCategory({ movements, categories }: Backup, months: Month[]): OutSheet {
+  const expenses = categories.filter(({ kind }) => kind === 'expense').sort(byOrder)
+  // Una archivada puede llamarse igual que otra: van juntas, porque la fórmula busca por nombre.
+  const names = [...new Set(expenses.map(({ name }) => name))]
+  const nameOf = new Map(expenses.map(({ id, name }) => [id, name]))
+
+  const rows = months.map((month, index): OutCell[] => {
+    const totals = new Map<string, number>()
+    for (const { categoryId, cents } of summarize(inMonth(movements, month)).byCategory) {
+      const name = nameOf.get(categoryId) ?? ''
+      totals.set(name, (totals.get(name) ?? 0) + cents)
+    }
+    const row = index + 2
+    return [
+      { month },
+      ...names.map((name, at) => ({
+        formula: sumOf(
+          row,
+          ['Tipo', quoted(KIND.expense)],
+          ['Estado', quoted(STATUS.confirmed)],
+          ['Categoría', `${columnName(at + 1)}$1`],
+        ),
+        cents: totals.get(name) ?? 0,
+      })),
+    ]
+  })
+  return {
+    name: SHEETS.byCategory,
+    widths: [12, ...names.map(() => 16)],
+    rows: [['Mes', ...names], ...rows],
+  }
+}
+
+const byOrder = (a: { order: number }, b: { order: number }) => a.order - b.order
+
+function writeMovements({ movements, categories }: Backup): OutSheet {
+  const names = new Map(categories.map(({ id, name }) => [id, name]))
+  // Del más viejo al más nuevo, así lo que se agrega a mano va al final.
+  const sorted = [...movements].sort(
+    (a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt,
+  )
+  return {
+    name: SHEETS.movements,
+    widths: [12, 10, 22, 36, 16, 10, 12, 30, 24, 12, 12, 12],
+    choices: {
+      1: Object.values(KIND),
+      2: `${SHEETS.categories}!$A$2:$A$500`,
+      5: Object.values(METHOD),
+      6: Object.values(STATUS),
+    },
+    rows: [
+      [...COLUMNS.movements],
+      ...sorted.map((movement): OutCell[] => [
+        { day: movement.date },
+        KIND[movement.kind],
+        names.get(movement.categoryId),
+        movement.note,
+        { cents: movement.cents },
+        METHOD[movement.method],
+        STATUS[movement.status],
+        movement.origin,
+        new Date(movement.createdAt).toISOString(),
+        movement.recurringId,
+        movement.categoryId,
+        movement.id,
+      ]),
+    ],
+  }
+}
+
+const yesOrNo = (value: boolean) => (value ? YES : NO)
+
+function writeCategories({ categories }: Backup): OutSheet {
+  const groupNames = new Map<string, string>(groups)
+  return {
+    name: SHEETS.categories,
+    widths: [24, 10, 14, 8, 10, 24],
+    rows: [
+      [...COLUMNS.categories],
+      ...categories
+        .toSorted(byOrder)
+        .map(({ id, name, kind, group, order, archived }): OutCell[] => [
+          name,
+          KIND[kind],
+          groupNames.get(group),
+          order,
+          yesOrNo(archived),
+          id,
+        ]),
+    ],
+  }
+}
+
+function writeRecurring({ recurring, categories }: Backup): OutSheet {
+  const names = new Map(categories.map(({ id, name }) => [id, name]))
+  return {
+    name: SHEETS.recurring,
+    widths: [24, 10, 22, 16, 10, 20, 12, 12, 8, 8, 10, 12, 12],
+    rows: [
+      [...COLUMNS.recurring],
+      ...recurring
+        .toSorted(byOrder)
+        .map((one): OutCell[] => [
+          one.name,
+          KIND[one.kind],
+          names.get(one.categoryId),
+          { cents: one.cents },
+          METHOD[one.method],
+          one.every,
+          { month: one.start },
+          one.end ? { month: one.end } : undefined,
+          one.day ?? undefined,
+          one.order,
+          yesOrNo(one.paused),
+          one.categoryId,
+          one.id,
+        ]),
+    ],
+  }
+}

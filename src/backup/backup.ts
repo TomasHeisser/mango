@@ -1,0 +1,65 @@
+import type { Category } from '../categories/category.ts'
+import type { StoredMovement } from '../data/store.ts'
+import type { SavedRecurring } from '../recurring/recurring.ts'
+
+/** Todos los datos de una persona. */
+export type Backup = {
+  movements: StoredMovement[]
+  categories: Category[]
+  recurring: SavedRecurring[]
+}
+
+/*
+ * El formato del archivo: lo usan la exportación, la restauración y el respaldo en Drive. Si cambia
+ * una columna, los archivos anteriores se tienen que poder seguir leyendo.
+ */
+export const SHEETS = {
+  help: 'Leer primero',
+  summary: 'Resumen',
+  byCategory: 'Por categoría',
+  movements: 'Movimientos',
+  categories: 'Categorías',
+  recurring: 'Fijos',
+} as const
+
+export const COLUMNS = {
+  movements: [
+    'Fecha',
+    'Tipo',
+    'Categoría',
+    'Descripción',
+    'Monto',
+    'Medio',
+    'Estado',
+    'Origen',
+    'Cargado',
+    'Fijo',
+    'Código de categoría',
+    'Código',
+  ],
+  categories: ['Nombre', 'Tipo', 'Grupo', 'Orden', 'Archivada', 'Código'],
+  recurring: [
+    'Nombre',
+    'Tipo',
+    'Categoría',
+    'Monto',
+    'Medio',
+    'Cada cuántos meses',
+    'Primer mes',
+    'Último mes',
+    'Día',
+    'Orden',
+    'En pausa',
+    'Código de categoría',
+    'Código',
+  ],
+} as const
+
+export const NAMES = {
+  kind: { expense: 'Gasto', income: 'Ingreso' },
+  method: { bank: 'Banco', cash: 'Efectivo' },
+  status: { confirmed: 'Confirmado', pending: 'Pendiente', skipped: 'Omitido' },
+} as const
+
+export const YES = 'Sí'
+export const NO = 'No'
