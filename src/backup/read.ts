@@ -1,4 +1,5 @@
 import { type Category, groups, kindOf } from '../categories/category.ts'
+import { MAX_BALANCE, type SavedClosing } from '../control/closing.ts'
 import type { StoredMovement } from '../data/store.ts'
 import { findProblems, type Kind, MAX_ORIGIN } from '../movements/movement.ts'
 import {
@@ -7,7 +8,7 @@ import {
   frequencies,
   type SavedRecurring,
 } from '../recurring/recurring.ts'
-import { monthOf } from '../shared/dates.ts'
+import { isDay, monthOf } from '../shared/dates.ts'
 import { plain } from '../shared/text.ts'
 import { type Cell, type Sheet, toDay } from '../xlsx/read.ts'
 import { type Backup, COLUMNS, NAMES, SHEETS, YES } from './backup.ts'
@@ -23,14 +24,16 @@ export function readBackup(sheets: Sheet[]): Read {
   const categories = readCategories(sheets, errors)
   const recurring = readRecurring(sheets, categories, errors)
   const movements = readMovements(sheets, categories, errors)
+  const closings = readClosings(sheets, errors)
 
-  for (const [name, items] of Object.entries({ movements, categories, recurring })) {
+  for (const [name, items] of Object.entries({ movements, categories, recurring, closings })) {
     const ids = new Set(items.map(({ id }) => id))
     if (ids.size < items.length) {
-      errors.push(`${SHEETS[name as keyof Backup]}: hay códigos repetidos.`)
+      const repeated = name === 'closings' ? 'meses' : 'códigos'
+      errors.push(`${SHEETS[name as keyof Backup]}: hay ${repeated} repetidos.`)
     }
   }
-  return { backup: { movements, categories, recurring }, errors }
+  return { backup: { movements, categories, recurring, closings }, errors }
 }
 
 type Row = { number: number; get: (column: string) => Cell; text: (column: string) => string }
@@ -92,6 +95,7 @@ function categoryOf(row: Row, kind: Kind, categories: Category[]): string {
   return (sameName.find(({ archived }) => !archived) ?? sameName[0])?.id ?? ''
 }
 
+const toMonth = (cell: Cell) => monthOf(toDay(cell) ?? '')
 const toCents = (cell: Cell) => (typeof cell === 'number' ? Math.round(cell * 100) : null)
 
 function readMovements(
@@ -140,7 +144,6 @@ function readRecurring(
   categories: Category[],
   errors: string[],
 ): SavedRecurring[] {
-  const toMonth = (cell: Cell) => monthOf(toDay(cell) ?? '')
   return rowsOf(sheets, 'recurring', errors).flatMap((row) => {
     const { number, get, text } = row
     const kind = valueNamed(NAMES.kind, text('Tipo'))
@@ -170,5 +173,29 @@ function readRecurring(
       return []
     }
     return { ...recurring, cents, id: text('Código') }
+  })
+}
+
+function readClosings(sheets: Sheet[], errors: string[]): SavedClosing[] {
+  // Los respaldos anteriores al control no tienen esta hoja.
+  if (!sheets.some(({ name }) => name === SHEETS.closings)) return []
+  return rowsOf(sheets, 'closings', errors).flatMap(({ number, get, text }) => {
+    const id = toMonth(get('Mes'))
+    // Una celda vacía es cero, para poder completar solo lo que hace falta.
+    const cents = (column: string) => toCents(get(column) ?? 0) ?? Number.NaN
+    const amounts = {
+      opening: cents('Saldo inicial'),
+      cash: cents('Efectivo'),
+      bank: cents('Banco'),
+      people: cents('Deudas'),
+      card: cents('Tarjeta de otros'),
+      ahead: cents('Del mes siguiente'),
+    }
+    const areValid = Object.values(amounts).every((amount) => Math.abs(amount) <= MAX_BALANCE)
+    if (!isDay(`${id}-01`) || !areValid) {
+      errors.push(`${SHEETS.closings}, fila ${number}: revisá el Mes y los montos.`)
+      return []
+    }
+    return { id, ...amounts, imported: text('De la planilla') === YES }
   })
 }

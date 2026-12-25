@@ -2,6 +2,7 @@
 
 import { describe, expect, it } from 'vitest'
 import { starterCategories } from '../categories/category.ts'
+import type { SavedClosing } from '../control/closing.ts'
 import type { StoredMovement } from '../data/store.ts'
 import type { SavedRecurring } from '../recurring/recurring.ts'
 import { toSerial } from '../shared/serial.ts'
@@ -55,12 +56,24 @@ const backup: Backup = {
     // Su categoría ya no existe.
     { ...movement, id: 'seis', categoryId: 'borrada', note: '-' },
   ],
+  closings: [],
+}
+const closing: SavedClosing = {
+  id: '2027-01',
+  opening: 9_000_000,
+  cash: 1_050,
+  bank: 9_000_000,
+  people: -250_000,
+  card: 100,
+  ahead: -5_000,
+  imported: false,
 }
 const byId = (a: { id: string }, b: { id: string }) => a.id.localeCompare(b.id)
-const sorted = ({ movements, categories, recurring }: Backup) => ({
+const sorted = ({ movements, categories, recurring, closings }: Backup) => ({
   movements: movements.toSorted(byId),
   categories: categories.toSorted(byId),
   recurring: recurring.toSorted(byId),
+  closings: closings.toSorted(byId),
 })
 const exported = async (data = backup) =>
   readWorkbook(await writeWorkbook(toSheets(data, '2027-01-20')))
@@ -76,7 +89,7 @@ it('exportar y restaurar no pierde ni cambia nada', async () => {
 })
 
 it('funciona sin ningún dato', async () => {
-  const empty = { movements: [], categories: [], recurring: [] }
+  const empty = { movements: [], categories: [], recurring: [], closings: [] }
   expect(readBackup(await exported(empty))).toEqual({ backup: empty, errors: [] })
 })
 
@@ -92,6 +105,39 @@ it('los resúmenes ya vienen calculados, y siguen un año más', async () => {
   const [names = [], , , january = []] = rowsOf(sheets, SHEETS.byCategory)
   expect(names.filter((name) => name === 'Supermercado')).toHaveLength(1)
   expect(january[names.indexOf('Supermercado')]).toBe(12_500.51)
+})
+
+describe('los cierres', () => {
+  const withClosings = {
+    ...backup,
+    closings: [closing, { ...closing, id: '2026-11', imported: true }],
+  }
+
+  it('se restauran, con la diferencia ya calculada', async () => {
+    const sheets = await exported(withClosings)
+    expect(sorted(readBackup(sheets).backup)).toEqual(sorted(withClosings))
+    const [, first, second] = rowsOf(sheets, SHEETS.closings)
+    expect(first?.[0]).toBe(toSerial('2026-11-01'))
+    // En enero entraron 100.000 millones y salieron 25.001,01.
+    const expected = 90_000 + 10 ** 11 - 25_001.01
+    expect(second?.slice(8)).toEqual([expected, 87_559.5, expect.closeTo(87_559.5 - expected, 2)])
+  })
+
+  it('un respaldo anterior, sin esa hoja, se sigue pudiendo leer', async () => {
+    const sheets = (await exported(withClosings)).filter(({ name }) => name !== SHEETS.closings)
+    expect(readBackup(sheets)).toMatchObject({ errors: [], backup: { closings: [] } })
+  })
+
+  it('explica en qué fila está el error', async () => {
+    const sheets = await exported(withClosings)
+    const rows = rowsOf(sheets, SHEETS.closings)
+    rows.push(['enero', 1], [toSerial('2027-02-01'), 'mil'], [...(rows[1] ?? [])])
+    expect(readBackup(sheets).errors).toEqual([
+      'Cierres, fila 4: revisá el Mes y los montos.',
+      'Cierres, fila 5: revisá el Mes y los montos.',
+      'Cierres: hay meses repetidos.',
+    ])
+  })
 })
 
 describe('con cambios hechos a mano', () => {

@@ -37,7 +37,10 @@ const rows = (total: number): Cell[][] => [
 const history = (total = 60) => [{ name: 'ENE27', rows: rows(total) }]
 const backup = () =>
   readableSheets(
-    toSheets({ movements: [], categories: starterCategories, recurring: [] }, '2027-01-20'),
+    toSheets(
+      { movements: [], categories: starterCategories, recurring: [], closings: [] },
+      '2027-01-20',
+    ),
   )
 /** Lo que se leería del archivo. */
 const readableSheets = (sheets: OutSheet[]) =>

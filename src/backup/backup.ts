@@ -1,4 +1,5 @@
 import type { Category } from '../categories/category.ts'
+import type { SavedClosing } from '../control/closing.ts'
 import type { StoredMovement } from '../data/store.ts'
 import type { SavedRecurring } from '../recurring/recurring.ts'
 
@@ -7,6 +8,7 @@ export type Backup = {
   movements: StoredMovement[]
   categories: Category[]
   recurring: SavedRecurring[]
+  closings: SavedClosing[]
 }
 
 /*
@@ -20,6 +22,7 @@ export const SHEETS = {
   movements: 'Movimientos',
   categories: 'Categorías',
   recurring: 'Fijos',
+  closings: 'Cierres',
 } as const
 
 export const COLUMNS = {
@@ -52,6 +55,19 @@ export const COLUMNS = {
     'En pausa',
     'Código de categoría',
     'Código',
+  ],
+  closings: [
+    'Mes',
+    'Saldo inicial',
+    'Efectivo',
+    'Banco',
+    'Deudas',
+    'Tarjeta de otros',
+    'Del mes siguiente',
+    'De la planilla',
+    'Esperado',
+    'Real',
+    'Diferencia',
   ],
 } as const
 
