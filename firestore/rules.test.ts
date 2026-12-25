@@ -255,6 +255,30 @@ describe('fijos', () => {
   })
 })
 
+describe('qué se toma como sueldo', () => {
+  const settings = { categoryIds: ['sueldo'], since: '2026-01', excluded: [] as string[] }
+  const saved = (uid = 'ana') => doc(as(uid), 'users/ana/settings/salary')
+
+  it('se guarda y se corrige', async () => {
+    await assertSucceeds(setDoc(saved(), settings))
+    await assertSucceeds(updateDoc(saved(), { since: null, excluded: ['aguinaldo'] }))
+  })
+
+  it.each([
+    { since: 'ayer' },
+    { categoryIds: 'sueldo' },
+    { excluded: Array.from({ length: 201 }, String) },
+    { extra: true },
+  ])('se rechaza con %o', async (change) => {
+    await assertFails(setDoc(saved(), { ...settings, ...change }))
+  })
+
+  it('nadie más lo ve, y no se guardan otros ajustes', async () => {
+    await assertFails(getDoc(saved('beto')))
+    await assertFails(setDoc(doc(as('ana'), 'users/ana/settings/otro'), settings))
+  })
+})
+
 describe('cierres', () => {
   const closing = {
     opening: 100_000,

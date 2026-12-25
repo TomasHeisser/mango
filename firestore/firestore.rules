@@ -127,6 +127,20 @@ service cloud.firestore {
         allow create, update: if isOwner() && isCheck(request.resource.data);
       }
 
+      // Qué se toma como sueldo en Análisis. Es uno solo.
+      match /settings/salary {
+        function isSalary(data) {
+          let fields = ['categoryIds', 'since', 'excluded'];
+          return data.keys().hasOnly(fields) && data.keys().hasAll(fields)
+            && data.categoryIds is list && data.categoryIds.size() <= 100
+            && (data.since == null || (data.since is string && isMonth(data.since)))
+            && data.excluded is list && data.excluded.size() <= 200;
+        }
+
+        allow read, delete: if isOwner();
+        allow create, update: if isOwner() && isSalary(request.resource.data);
+      }
+
       // El control con el que se cerró cada mes. El id es el mes, así no puede haber dos del mismo.
       match /closings/{month} {
         function isClosing(data) {
