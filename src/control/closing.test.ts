@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import type { Movement } from '../movements/movement.ts'
 import {
+  adjustClosings,
   type Balances,
   balanceOf,
   type Closing,
   closeMonth,
   differenceOf,
+  openDay,
   openingOf,
   type SavedClosing,
 } from './closing.ts'
@@ -92,5 +94,49 @@ describe('el saldo inicial', () => {
   it('no se conoce antes del primer cierre', () => {
     expect(openingOf('2026-12', [closing('2026-12')], [movement])).toBeUndefined()
     expect(openingOf('2026-12', [], [movement])).toBeUndefined()
+  })
+})
+
+it('lo nuevo va al primer día abierto si el mes ya se cerró', () => {
+  expect(openDay('2026-12-31', [])).toBe('2026-12-31')
+  expect(openDay('2026-12-31', [closing('2026-11')])).toBe('2026-12-31')
+  expect(openDay('2026-12-31', [closing('2026-12')])).toBe('2027-01-01')
+})
+
+describe('una deuda olvidada en un mes cerrado', () => {
+  const closings = [
+    closing('2026-10', { imported: true }),
+    closing('2026-11', { opening: 100_000 }),
+    closing('2026-12', { opening: 100_000 }),
+  ]
+  const debt = { cents: 20_000, date: '2026-11-15' }
+
+  it('se suma a ese cierre y a los siguientes, sin cambiar las diferencias posteriores', () => {
+    const [november, december, ...rest] = adjustClosings(closings, [debt])
+    expect(rest).toEqual([])
+    expect(november).toMatchObject({ id: '2026-11', opening: 100_000, people: 20_000 })
+    expect(december).toMatchObject({ id: '2026-12', opening: 120_000, people: 20_000 })
+    // El gasto olvidado era de 30.000, y 10.000 eran míos.
+    const before = closing('2026-11', { opening: 100_000, bank: 50_000 })
+    expect(differenceOf(before, 0)).toBe(-30_000)
+    expect(differenceOf({ ...before, people: 20_000 }, -10_000)).toBe(0)
+    expect(differenceOf(december as Closing, 0)).toBe(0)
+  })
+
+  it('quitarla deja todo como estaba', () => {
+    const adjusted = [closings[0] as SavedClosing, ...adjustClosings(closings, [debt])]
+    expect(adjustClosings(adjusted, [{ ...debt, cents: -20_000 }])).toEqual(closings.slice(1))
+  })
+
+  it('en uno de la planilla ya estaba contada, salvo que salga de un gasto dividido', () => {
+    const old = { ...debt, date: '2026-10-03' }
+    expect(adjustClosings(closings, [old]).map(({ id }) => id)).toEqual(['2026-11', '2026-12'])
+    expect(adjustClosings(closings, [old])[0]).toMatchObject({ opening: 100_000, people: 20_000 })
+    const [october] = adjustClosings(closings, [{ ...old, movementId: 'pizza' }])
+    expect(october).toMatchObject({ id: '2026-10', people: 20_000, imported: false })
+  })
+
+  it('en un mes abierto no cambia ningún cierre', () => {
+    expect(adjustClosings(closings, [{ ...debt, date: '2027-01-02' }])).toEqual([])
   })
 })
