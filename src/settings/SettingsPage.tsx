@@ -13,11 +13,13 @@ const sections = [
   { to: '/ajustes/datos', name: 'Tus datos', details: 'Descargar todo, restaurar o importar' },
 ]
 
-export function SettingsPage({ session }: { session: Session }) {
+const guests = { to: '/ajustes/invitados', name: 'Invitados', details: 'Quiénes pueden usar Mango' }
+
+export function SettingsPage({ session, isAdmin }: { session: Session; isAdmin: boolean }) {
   return (
     <Page title="Ajustes">
       <nav className={styles.links} aria-label="Ajustes">
-        {sections.map(({ to, name, details }) => (
+        {(isAdmin ? [...sections, guests] : sections).map(({ to, name, details }) => (
           <Link key={to} to={to} state={fromHere} className={`${styles.link} pressable-row`}>
             <span>
               {name}

@@ -2,7 +2,7 @@ import type { Access } from './access.ts'
 import { LeaveButton } from './LeaveButton.tsx'
 import styles from './SignIn.module.css'
 
-type Reason = Exclude<Access, 'checking' | 'invited'>
+type Reason = Exclude<Access, 'checking' | 'invited' | 'admin'>
 
 const messages: Record<Reason, { title: string; text: string }> = {
   'not-invited': {
