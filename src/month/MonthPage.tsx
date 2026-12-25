@@ -184,7 +184,7 @@ function ByCategory({ month, summary, categories }: ByCategoryProps) {
               <span>
                 <Amount cents={cents} />
               </span>
-              <progress value={cents} max={expenses} aria-hidden="true" />
+              <progress className={styles.bar} value={cents} max={expenses} aria-hidden="true" />
             </Link>
           </li>
         ))}
