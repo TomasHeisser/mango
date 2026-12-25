@@ -1,14 +1,25 @@
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { useCategories } from '../categories/useCategories.ts'
 import { setLocked, useLocks } from '../control/locks.ts'
+import { applyChanges } from '../data/changes.ts'
+import { applyWithUndo } from '../data/withUndo.ts'
 import { useSelectedMonth } from '../month/MonthPicker.tsx'
 import { Page } from '../navigation/Page.tsx'
-import { type Day, formatMonth, monthOf } from '../shared/dates.ts'
+import type { SavedDebt } from '../people/debts.ts'
+import { useDebts } from '../people/usePeople.ts'
+import { type Day, formatMonth, formatShortDay, monthOf } from '../shared/dates.ts'
 import { showNotice, warnRejected } from '../shared/notices.ts'
 import styles from './EditMovement.module.css'
 import { MovementForm } from './MovementForm.tsx'
 import type { Movement } from './movement.ts'
-import { deleteMovement, restoreMovement, type SavedMovement, updateMovement } from './store.ts'
+import { editShared, isShared, removePurchase } from './purchase.ts'
+import {
+  deleteMovement,
+  findInstallments,
+  restoreMovement,
+  type SavedMovement,
+  updateMovement,
+} from './store.ts'
 import { useMonth } from './useMonth.ts'
 
 export function EditMovement({ userId }: { userId: string }) {
@@ -17,6 +28,7 @@ export function EditMovement({ userId }: { userId: string }) {
   const { movements } = useMonth(userId, month)
   const categories = useCategories(userId)
   const locks = useLocks(userId)
+  const debts = useDebts(userId)
   const navigate = useNavigate()
   const { state } = useLocation()
 
@@ -26,8 +38,12 @@ export function EditMovement({ userId }: { userId: string }) {
     else navigate(`/movimientos?mes=${monthOf(date)}`)
   }
 
-  function save(movement: Movement) {
-    if (id) updateMovement(userId, id, movement).catch(warnRejected)
+  function save(saved: SavedMovement, movement: Movement) {
+    const change =
+      Array.isArray(debts) && isShared(saved, debts)
+        ? applyChanges(userId, editShared(saved, movement, debts, locks?.closings ?? []))
+        : updateMovement(userId, saved.id, movement)
+    change.catch(warnRejected)
     showNotice({ text: 'Cambios guardados' })
     leave(movement.date)
   }
@@ -41,6 +57,23 @@ export function EditMovement({ userId }: { userId: string }) {
         run: () => restoreMovement(userId, saved).catch(warnRejected),
       },
     })
+    leave(saved.date)
+  }
+
+  /** Algo dividido o en cuotas se borra completo: la compra y lo que se anotó en cada persona. */
+  async function removeWhole(saved: SavedMovement, debts: SavedDebt[]) {
+    const closings = locks?.closings ?? []
+    const installments = saved.purchaseId
+      ? await findInstallments(userId, saved.purchaseId)
+      : [saved]
+    const changes = removePurchase(saved, installments, debts, closings)
+    const isPartial = installments.length > changes.filter((one) => one.in === 'movements').length
+    applyWithUndo(
+      userId,
+      changes,
+      { movements: installments, debts, closings },
+      isPartial ? 'Cuotas sin pagar borradas' : 'Compra borrada',
+    )
     leave(saved.date)
   }
 
@@ -58,11 +91,12 @@ export function EditMovement({ userId }: { userId: string }) {
   }
 
   let content = null
-  if (movements === 'error' || categories === 'error') {
+  if (movements === 'error' || categories === 'error' || debts === 'error') {
     content = <p>No pudimos leer este movimiento. Cerrá Mango y volvé a abrirlo.</p>
-  } else if (movements && categories && locks) {
+  } else if (movements && categories && locks && debts) {
     const saved =
       movements === 'offline' ? undefined : movements.find((movement) => movement.id === id)
+    const isWhole = saved && (saved.purchaseId !== undefined || isShared(saved, debts))
     content = !saved ? (
       <p>
         Este movimiento ya no está. <Link to="/movimientos">Ver los movimientos</Link>
@@ -82,15 +116,30 @@ export function EditMovement({ userId }: { userId: string }) {
           defaultDate={saved.date}
           isLocked={locks.isLocked}
           initial={saved}
-          onSave={save}
+          isShared={isShared(saved, debts)}
+          onSave={(movement) => save(saved, movement)}
         />
+        {saved.purchasedOn && (
+          <p className={styles.origin}>
+            Compra del {formatShortDay(saved.purchasedOn)}
+            {saved.installments && ` · Cuota ${saved.installment} de ${saved.installments}`}
+          </p>
+        )}
         {saved.origin && <p className={styles.origin}>De la planilla: {saved.origin}</p>}
         <button
           type="button"
           className={styles.remove}
-          onClick={() => (saved.recurringId ? skip(saved) : remove(saved))}
+          onClick={() => {
+            if (saved.recurringId) skip(saved)
+            else if (isWhole) removeWhole(saved, debts).catch(warnRejected)
+            else remove(saved)
+          }}
         >
-          {saved.recurringId ? 'Omitir este mes' : 'Borrar'}
+          {saved.recurringId
+            ? 'Omitir este mes'
+            : saved.purchaseId
+              ? 'Borrar las cuotas sin pagar'
+              : 'Borrar'}
         </button>
       </>
     )

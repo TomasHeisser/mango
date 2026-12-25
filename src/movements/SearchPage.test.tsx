@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { Link, MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { starterCategories } from '../categories/category.ts'
+import type { SavedDebt } from '../people/debts.ts'
 import { EditMovement } from './EditMovement.tsx'
 import { SearchPage } from './SearchPage.tsx'
 import { filtersFor } from './search.ts'
@@ -11,10 +12,14 @@ import { type SavedMovement, watchAll, watchMonth } from './store.ts'
 
 /** Los meses cerrados. */
 let closings: { id: string }[] = []
+let debts: SavedDebt[] = []
 beforeEach(() => {
+  debts = []
   closings = []
 })
 
+vi.mock('../data/changes.ts', () => ({ applyChanges: vi.fn(() => Promise.resolve()) }))
+vi.mock('../people/usePeople.ts', () => ({ useDebts: () => debts }))
 vi.mock('../control/useClosings.ts', () => ({ useClosings: () => closings }))
 vi.mock('./store.ts', () => ({
   watchAll: vi.fn(),

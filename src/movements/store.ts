@@ -61,6 +61,13 @@ export function updateMovement(userId: string, id: string, change: Partial<Movem
   return sending(updateDoc(doc(movementsOf(userId), id), change))
 }
 
+/** Cambia varios juntos: todos o ninguno. */
+export function updateMovements(userId: string, changes: Map<string, Partial<Movement>>) {
+  const batch = writeBatch(db)
+  for (const [id, change] of changes) batch.update(doc(movementsOf(userId), id), change)
+  return sending(batch.commit())
+}
+
 export function deleteMovement(userId: string, id: string) {
   return sending(deleteDoc(doc(movementsOf(userId), id)))
 }
@@ -118,6 +125,12 @@ export async function findPending(userId: string, recurringId: string): Promise<
       where('status', '==', 'pending'),
     ),
   )
+  return docs.map(toSaved)
+}
+
+/** Todas las cuotas de una compra. */
+export async function findInstallments(userId: string, purchaseId: string) {
+  const { docs } = await getDocs(query(movementsOf(userId), where('purchaseId', '==', purchaseId)))
   return docs.map(toSaved)
 }
 

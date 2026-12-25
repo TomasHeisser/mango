@@ -5,12 +5,15 @@ import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { starterCategories } from '../categories/category.ts'
 import { setLocked } from '../control/locks.ts'
+import { applyChanges } from '../data/changes.ts'
+import type { SavedDebt } from '../people/debts.ts'
 import { Notice } from '../shared/Notice.tsx'
 import { closeNotice } from '../shared/notices.ts'
 import { EditMovement } from './EditMovement.tsx'
 import { MovementsPage } from './MovementsPage.tsx'
 import {
   deleteMovement,
+  findInstallments,
   restoreMovement,
   type SavedMovement,
   updateMovement,
@@ -19,15 +22,20 @@ import {
 
 /** Los meses cerrados. */
 let closings: { id: string }[] = []
+let debts: SavedDebt[] = []
 beforeEach(() => {
+  debts = []
   closings = []
 })
 
+vi.mock('../data/changes.ts', () => ({ applyChanges: vi.fn(() => Promise.resolve()) }))
+vi.mock('../people/usePeople.ts', () => ({ useDebts: () => debts }))
 vi.mock('../control/useClosings.ts', () => ({ useClosings: () => closings }))
 vi.mock('./store.ts', () => ({
   watchMonth: vi.fn(),
   updateMovement: vi.fn(() => Promise.resolve()),
   deleteMovement: vi.fn(() => Promise.resolve()),
+  findInstallments: vi.fn(),
   restoreMovement: vi.fn(() => Promise.resolve()),
 }))
 vi.mock('../categories/store.ts', () => ({
@@ -154,4 +162,60 @@ it('en un mes cerrado pide confirmar antes de corregir', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Corregir igual' }))
   expect(screen.getByRole('button', { name: 'Guardar' })).toBeDefined()
   setLocked('2026-12', true)
+})
+
+it('en algo dividido no se cambia el monto, y borrarlo borra lo que deben', async () => {
+  const shared = { ...pizza, others: 500_000 }
+  debts = [
+    {
+      id: 'd',
+      personId: 'x',
+      cents: 500_000,
+      date: pizza.date,
+      note: 'Pizza',
+      movementId: 'pizza',
+    },
+  ]
+  open('/movimientos/pizza?mes=2026-12', [shared])
+  expect(screen.queryByLabelText('Monto')).toBeNull()
+  await userEvent.type(screen.getByLabelText('Descripción (opcional)'), ' grande')
+  await userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
+  expect(vi.mocked(applyChanges).mock.lastCall?.[1]).toMatchObject([
+    { in: 'movements', id: 'pizza', data: { note: 'Pizza grande', others: 500_000 } },
+    { in: 'debts', id: 'd', data: { note: 'Pizza grande' } },
+  ])
+  cleanup()
+  open('/movimientos/pizza?mes=2026-12', [shared])
+  await userEvent.click(screen.getByRole('button', { name: 'Borrar' }))
+  await vi.waitFor(() =>
+    expect(vi.mocked(applyChanges).mock.lastCall?.[1]).toEqual([
+      { in: 'movements', id: 'pizza', data: null },
+      { in: 'debts', id: 'd', data: null },
+    ]),
+  )
+})
+
+it('de una compra en cuotas borra las que faltan pagar', async () => {
+  const second: SavedMovement = {
+    ...pizza,
+    status: 'pending',
+    method: 'credit',
+    purchasedOn: '2026-10-05',
+    installment: 2,
+    installments: 3,
+    purchaseId: 'primera',
+  }
+  vi.mocked(findInstallments).mockResolvedValue([
+    { ...second, id: 'primera', status: 'confirmed' },
+    second,
+    { ...second, id: 'tercera' },
+  ])
+  open('/movimientos/pizza?mes=2026-12', [second])
+  expect(screen.getByText('Compra del 5 oct 2026 · Cuota 2 de 3')).toBeDefined()
+  await userEvent.click(screen.getByRole('button', { name: 'Borrar las cuotas sin pagar' }))
+  expect(await screen.findByText('Cuotas sin pagar borradas')).toBeDefined()
+  expect(vi.mocked(applyChanges).mock.lastCall?.[1]).toEqual([
+    { in: 'movements', id: 'pizza', data: null },
+    { in: 'movements', id: 'tercera', data: null },
+  ])
 })

@@ -3,7 +3,7 @@ import { accountOf, type SavedClosing } from '../control/closing.ts'
 import type { Change } from '../data/change.ts'
 import { type Debt, netOf } from '../people/debts.ts'
 import type { Movement } from './movement.ts'
-import { type Purchase, purchaseChanges } from './purchase.ts'
+import { editShared, type Purchase, purchaseChanges, removePurchase } from './purchase.ts'
 
 const dinner: Movement = {
   kind: 'expense',
@@ -128,5 +128,46 @@ describe('con crédito', () => {
       credit: { installments: 1, firstMonth: '2027-01' },
     })
     expect(closings).toEqual([])
+  })
+})
+
+describe('corregir y borrar', () => {
+  const saved = { ...dinner, id: 'cena', others: 20_000, createdAt: 0, unsynced: false }
+  const debt = {
+    id: 'd',
+    personId: 'ana',
+    cents: 20_000,
+    date: '2027-01-10',
+    note: 'Cena',
+    movementId: 'cena',
+  }
+
+  it('si pasa a un mes cerrado, la deuda lo acompaña y corrige el cierre', () => {
+    const changes = editShared(saved, { date: '2026-12-30' }, [debt], [december])
+    expect(dataIn(changes, 'debts')).toMatchObject([{ date: '2026-12-30' }])
+    expect(dataIn(changes, 'closings')).toMatchObject([{ people: 20_000 }])
+  })
+
+  it('las deudas de una compra en cuotas se borran solo si no se pagó ninguna', () => {
+    const first = {
+      ...saved,
+      method: 'credit' as const,
+      status: 'pending' as const,
+      installment: 1,
+      installments: 2,
+      purchaseId: 'cena',
+    }
+    const second = { ...first, id: 'segunda', installment: 2 }
+    const removed = (installments: (typeof first)[]) =>
+      removePurchase(second, installments, [debt], [december]).map(({ id }) => id)
+    expect(removed([first, second])).toEqual(['cena', 'segunda', 'd'])
+    expect(removed([second])).toEqual(['segunda'])
+  })
+
+  it('lo que ya se saldó queda en el historial', () => {
+    const paid = { ...debt, closedOn: '2027-01-12' }
+    expect(removePurchase(saved, [saved], [paid], [])).toEqual([
+      { in: 'movements', id: 'cena', data: null },
+    ])
   })
 })
