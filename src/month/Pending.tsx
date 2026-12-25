@@ -13,10 +13,16 @@ import { moneyToText, parseMoney } from '../shared/money.ts'
 import { showNotice, warnRejected } from '../shared/notices.ts'
 import styles from './Pending.module.css'
 
-type PendingProps = { userId: string; movements: SavedMovement[]; recurring: SavedRecurring[] }
+type PendingProps = {
+  userId: string
+  movements: SavedMovement[]
+  recurring: SavedRecurring[]
+  /** En un mes cerrado se ve lo que se resolvió, sin cambiarlo. */
+  isLocked: boolean
+}
 
 /** Lo previsto para el mes y lo que ya se resolvió, en el orden definido en Fijos. */
-export function Pending({ userId, movements, recurring }: PendingProps) {
+export function Pending({ userId, movements, recurring, isLocked }: PendingProps) {
   const [editingId, setEditingId] = useState<string>()
 
   const sourceOf = ({ recurringId }: SavedMovement) =>
@@ -80,9 +86,11 @@ export function Pending({ userId, movements, recurring }: PendingProps) {
                       movement={movement}
                       due={sourceOf(movement)?.day ? movement.date : undefined}
                     />
-                    <Action movement={movement} onClick={() => setEditingId(movement.id)}>
-                      {movement.kind === 'expense' ? 'Pagar' : 'Cobrar'}
-                    </Action>
+                    {!isLocked && (
+                      <Action movement={movement} onClick={() => setEditingId(movement.id)}>
+                        {movement.kind === 'expense' ? 'Pagar' : 'Cobrar'}
+                      </Action>
+                    )}
                   </>
                 )}
               </li>
@@ -96,9 +104,11 @@ export function Pending({ userId, movements, recurring }: PendingProps) {
             {done.map((movement) => (
               <li key={movement.id}>
                 <Item movement={movement} />
-                <Action movement={movement} onClick={() => undo(movement)}>
-                  Deshacer
-                </Action>
+                {!isLocked && (
+                  <Action movement={movement} onClick={() => undo(movement)}>
+                    Deshacer
+                  </Action>
+                )}
               </li>
             ))}
           </ul>
