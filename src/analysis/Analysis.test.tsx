@@ -36,7 +36,7 @@ const movement = (date: string, pesos: number, changes = {}) => ({
   status: 'confirmed',
   cents: pesos * 100,
   date,
-  categoryId: 'supermercado',
+  categoryId: 'super',
   note: '',
   method: 'bank',
   ...changes,
@@ -150,6 +150,29 @@ it('explica qué hace falta cuando todavía no hay datos', () => {
   open('/analisis?vista=evolucion')
   expect(page()).toContain('por lo menos dos meses cerrados')
   expect(page()).toContain('al menos dos meses con sueldo')
+})
+
+it('resume el año, y lo compara con los mismos meses del anterior', async () => {
+  open('/analisis?vista=anual', {
+    movements: [
+      movement('2025-11-05', 500, { categoryId: 'ropa' }),
+      movement('2026-10-01', 9_000, { kind: 'income', categoryId: 'sueldo' }),
+      ...spent,
+    ],
+  })
+  expect(page()).toContain('Te quedó$ 1.000El año todavía no terminó')
+  expect(page()).toContain('Gastos$ 667 por mes, en promedio$ 8.000')
+  expect(page()).toContain('Gastos$ 6.500 más')
+  expect(page()).toContain('Compara solo noviembre y diciembre de cada año')
+  expect(page()).toContain('Octubre de 2026El mejor+$ 8.000')
+  expect(page()).toContain('Septiembre de 2026$ 0')
+  expect(page()).toContain('Supermercado100 % de los gastos$ 8.000')
+  expect(page()).toContain('Lo que más bajóRopaDe $ 500 a $ 0−$ 500')
+
+  await userEvent.click(screen.getByRole('link', { name: 'Ir a 2025' }))
+  expect(page()).toContain('Con datos de noviembre y diciembre')
+  expect(screen.queryByRole('link', { name: 'Ir a 2024' })).toBeNull()
+  expect(screen.getByRole('link', { name: 'Año' }).getAttribute('aria-current')).toBe('page')
 })
 
 it('el eje incluye el cero y usa números redondos', () => {
