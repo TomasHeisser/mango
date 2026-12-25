@@ -239,6 +239,45 @@ describe('fijos', () => {
   })
 })
 
+describe('cierres', () => {
+  const closing = {
+    opening: 100_000,
+    cash: 0,
+    bank: 90_000,
+    people: -5_000,
+    card: 0,
+    ahead: -1,
+    imported: false,
+  }
+  const saved = (month = '2026-12', uid = 'ana') => doc(as(uid), `users/ana/closings/${month}`)
+
+  it('se guardan, se corrigen y se borran', async () => {
+    await assertSucceeds(setDoc(saved(), closing))
+    await assertSucceeds(updateDoc(saved(), { people: 5_000 }))
+    await assertSucceeds(deleteDoc(saved()))
+  })
+
+  it.each([
+    { cash: 0.5 },
+    { bank: '90000' },
+    { opening: 10_000_000_000_001 },
+    { ahead: -10_000_000_000_001 },
+    { imported: 'no' },
+    { extra: true },
+  ])('rechaza %j', (change) => assertFails(setDoc(saved(), { ...closing, ...change })))
+
+  it('rechaza un mes que no existe o un cierre incompleto', async () => {
+    await assertFails(setDoc(saved('2026-13'), closing))
+    const { card: _, ...incomplete } = closing
+    await assertFails(setDoc(saved(), incomplete))
+  })
+
+  it('otra persona no los ve ni los cambia', async () => {
+    await assertFails(getDoc(saved('2026-12', 'beto')))
+    await assertFails(setDoc(saved('2026-12', 'beto'), closing))
+  })
+})
+
 describe('invitaciones', () => {
   it('cada persona consulta solo la suya, exista o no', async () => {
     await assertSucceeds(getDoc(doc(as('ana'), 'invites/ana@example.com')))
