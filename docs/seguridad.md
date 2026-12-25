@@ -9,8 +9,8 @@ Es una guía propia de trabajo, no una certificación.
 | Riesgo | Medidas |
 |---|---|
 | Un usuario accede a datos de otro | Reglas de Firestore que niegan todo por defecto y validan al dueño en el servidor, con pruebas de acceso permitido y denegado |
-| Entra alguien no invitado | Login con Google y lista de emails invitados, validada en el servidor |
-| Un usuario se da permisos de administrador | El rol se asigna fuera de la app y las reglas impiden modificarlo. Las pruebas cubren el intento |
+| Entra alguien no invitado | Login con Google y lista de emails invitados, validada en el servidor. Solo quien administra puede verla y cambiarla |
+| Un usuario se da permisos de administrador | El rol se asigna fuera de la app y las reglas impiden modificarlo. Quien administra tampoco puede dárselo a otro. Las pruebas cubren cada intento |
 | Roban una cuenta de Google | La app no maneja contraseñas. Se recomienda verificación en dos pasos, imprescindible para quien administra |
 | Código malicioso en la página | Política de seguridad de contenido (CSP) estricta, sin scripts de terceros innecesarios ni HTML armado con texto del usuario |
 | Datos inválidos o manipulados | Validación de tipos, rangos y tamaños en la app y también en las reglas del servidor |
@@ -26,8 +26,13 @@ Es una guía propia de trabajo, no una certificación.
 - El dólar y la inflación se leen de una fuente pública, sin mandarle ningún dato ([decisión 0008](decisiones/0008-dolar-e-inflacion.md)).
 - Los registros de errores no incluyen montos, descripciones ni nombres.
 - Cada usuario puede exportar sus datos (CU-27) y eliminarlos (CU-30).
-- Antes de invitar a alguien se le informa qué se guarda, dónde, y que quien administra puede acceder técnicamente a sus datos. Seguimos los principios de la Ley 25.326 de Protección de Datos Personales de Argentina.
+- Antes de cargar datos, cada persona ve qué se guarda, dónde, y que quien administra puede acceder técnicamente a sus datos. Seguimos los principios de la Ley 25.326 de Protección de Datos Personales de Argentina.
 - Si la app se abriera al público en general, habría que revisar el encuadre legal antes.
+
+## Quién administra
+La lista de invitados está en la colección `invites` de Firestore, con el email en minúsculas como identificador. Administra quien tiene `role: "admin"` en su documento, y ese dato se escribe solo desde la consola de Firebase, en cada proyecto por separado. Así, ni un error en la app ni una sesión robada de un invitado pueden dar ese rol.
+
+Quitar el acceso no borra los datos de la persona. Si pide que se borren, se eliminan desde la consola.
 
 ## Entornos
 Hay dos proyectos de Firebase. El de **pruebas** usa datos ficticios. El **real** solo recibe versiones aprobadas y es el único donde se importan copias de datos reales.

@@ -243,6 +243,8 @@ Ejemplo: el sueldo pasó de 100.000 a 150.000 y la inflación acumulada fue del 
 - Mes con mejor y peor neto.
 - Se puede ver en pesos originales o en valores comparables (CU-24).
 - Un año incompleto se compara con los mismos meses del año anterior, y se indica.
+- El mes en curso no cuenta como el mejor ni el peor.
+- Lo que la planilla histórica anotaba como *Ahorro* era plata del mes anterior: no suma como ingreso, y se informa aparte.
 
 ### CU-24 Ver valores comparables
 Permite ver los montos en pesos originales, en pesos ajustados por inflación o en dólares blue de cada fecha. Si la fuente externa no responde, usa los últimos datos guardados e indica de cuándo son.
@@ -258,7 +260,8 @@ Quien entra por primera vez elige entre importar un archivo (CU-25) o empezar de
 
 - Los pasos 2 y 3 se pueden saltear y completar después desde Ajustes.
 - Las deudas que ya existían se cargan en Personas como saldo inicial y se suman a ese punto de partida, para que no aparezcan como diferencia.
-- Se puede empezar en cualquier día del mes.
+- Se puede empezar en cualquier día del mes: lo que se tiene hoy queda como el cierre del mes anterior.
+- Aparece solo si el servidor confirma que no hay nada cargado. Sin conexión o ante la duda, no se muestra.
 
 ### CU-25 Importar el historial
 Se importa un archivo `.xlsx` descargado de la planilla histórica. La app nunca se conecta a la original.
@@ -292,7 +295,7 @@ Un botón descarga todos los datos. El archivo cumple dos funciones: **restaurar
 | **Personas** y **Deudas** | El neto de cada persona, y sus anotaciones con listas abiertas y cerradas |
 | **Planes** | Deudas largas, con lo pagado y lo que falta. Las cuotas están en *Movimientos* |
 | **Dólares** | Los que se sumaron o usaron sin comprar ni vender. Las compras y las ventas están en *Movimientos* |
-| **Categorías** y **Fijos** | Una hoja para cada uno. Las etiquetas se suman en su etapa |
+| **Categorías**, **Fijos** y **Etiquetas** | Una hoja para cada uno. Las etiquetas de cada movimiento están en *Movimientos* |
 
 - Hay una sola tabla de movimientos, y no una hoja por mes, para que agregar una fila actualice todo lo demás.
 - *Resumen*, *Por categoría*, *Cierres* y *Personas* usan fórmulas, así que siguen funcionando sin la app.
@@ -311,7 +314,7 @@ Solo lo ve y lo usa quien administra la app.
 - Antes de cargar datos, el invitado ve qué se guarda y quién puede acceder técnicamente.
 - Quien administra no ve en la app los movimientos de los demás.
 - Al quitar el acceso se bloquea la sincronización, pero los datos se conservan por si vuelve a ser invitado. Se borran si la persona lo pide.
-- Nadie puede darse a sí mismo el rol de administrador: se asigna fuera de la app.
+- Nadie puede darse a sí mismo el rol de administrador: se asigna fuera de la app. Tampoco se le puede quitar el acceso a quien administra.
 
 ### CU-30 Eliminar mi cuenta
 Borra de la nube todos los datos del usuario y su acceso. Antes ofrece exportarlos y pide una confirmación explícita, porque no se puede deshacer.
