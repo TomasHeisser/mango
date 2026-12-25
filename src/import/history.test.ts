@@ -1,7 +1,8 @@
 import { expect, it } from 'vitest'
 import { starterCategories } from '../categories/category.ts'
+import { toSerial } from '../shared/serial.ts'
 import type { Cell, Sheet } from '../xlsx/read.ts'
-import { toSerial } from '../xlsx/read.ts'
+
 import { findCategory, findDoubts, monthOfSheet, readHistory } from './history.ts'
 
 const HEADER = ['FECHA', 'CATEGORIA', 'DESCRIPCION', 'GASTO', 'INGRESO']

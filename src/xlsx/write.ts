@@ -1,5 +1,6 @@
 import type { Day, Month } from '../shared/dates.ts'
-import { toSerial } from './read.ts'
+import { toSerial } from '../shared/serial.ts'
+
 import { writeZip } from './zip-write.ts'
 
 /** Un texto se guarda siempre como texto: nunca se interpreta como fórmula. */
