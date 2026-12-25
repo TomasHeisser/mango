@@ -1,5 +1,5 @@
 import type { Category } from '../categories/category.ts'
-import type { Closing } from '../control/closing.ts'
+import type { Check, Closing } from '../control/closing.ts'
 import type { Movement } from '../movements/movement.ts'
 import type { Debt, Person } from '../people/debts.ts'
 
@@ -8,6 +8,8 @@ export type Collections = {
   movements: Movement & { createdAt?: number }
   categories: Omit<Category, 'id'>
   closings: Closing
+  /** Un solo documento, `last`: el último control. */
+  control: Check
   people: Person
   debts: Debt
 }

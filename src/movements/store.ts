@@ -156,6 +156,11 @@ export function watchMonth(
   )
 }
 
+/** Sigue en vivo los movimientos desde un día. Con una fecha vacía son todos. */
+export function watchSince(userId: string, day: Day, onChange: OnMovements, onError: () => void) {
+  return watch(since(userId, day), onChange, onError)
+}
+
 /**
  * Sigue en vivo todo el historial. Muestra enseguida lo que hay en el dispositivo, pero al abrirlo
  * vuelve a leer todo del servidor: usar solo donde haga falta.

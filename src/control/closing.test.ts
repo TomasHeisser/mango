@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import type { Movement } from '../movements/movement.ts'
 import {
+  accountOf,
   adjustClosings,
   type Balances,
   balanceOf,
   type Closing,
   closeMonth,
+  currentMonth,
   differenceOf,
   openDay,
   openingOf,
@@ -139,4 +141,29 @@ describe('una deuda olvidada en un mes cerrado', () => {
   it('en un mes abierto no cambia ningún cierre', () => {
     expect(adjustClosings(closings, [{ ...debt, date: '2027-01-02' }])).toEqual([])
   })
+})
+
+describe('la cuenta del mes abierto', () => {
+  const movements = [movement, { ...movement, cents: 40_000, date: '2027-02-01' }]
+
+  it('compara lo que hay con lo que debería haber, sin lo del mes siguiente', () => {
+    const balances = { ...start, bank: 30_000, people: 5_000 }
+    const account = accountOf('2027-01', [closing('2026-12')], movements, balances)
+    // Empezó con 100.000 y gastó 100. Hay 55.000, y otros 40.000 ya se fueron en febrero.
+    expect(account).toMatchObject({ expected: 99_900, real: 95_000, difference: -4_900 })
+    expect(account.closing).toMatchObject({ opening: 100_000, ahead: -40_000, people: 5_000 })
+  })
+
+  it('la primera vez toma lo que hay como punto de partida', () => {
+    const { closing: first, difference } = accountOf('2027-01', [], movements, start)
+    expect(difference).toBe(0)
+    expect(balanceOf(first)).toBe(140_000)
+    expect(first.opening).toBe(140_100)
+  })
+})
+
+it('el mes abierto es el que sigue al último cierre, o el primero con movimientos', () => {
+  expect(currentMonth([closing('2026-11')], [], '2027-01-03')).toBe('2026-12')
+  expect(currentMonth([], [{ ...movement, date: '2026-12-30' }], '2027-01-03')).toBe('2026-12')
+  expect(currentMonth([], [], '2027-01-03')).toBe('2027-01')
 })

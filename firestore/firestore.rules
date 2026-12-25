@@ -86,12 +86,27 @@ service cloud.firestore {
         allow create, update: if isOwner() && isRecurring(request.resource.data);
       }
 
-      // El control con el que se cerró cada mes. El id es el mes, así no puede haber dos del mismo.
-      match /closings/{month} {
-        function isBalance(value) {
-          return value is int && value >= -10000000000000 && value <= 10000000000000;
+      function isBalance(value) {
+        return value is int && value >= -10000000000000 && value <= 10000000000000;
+      }
+
+      // El último control. Es uno solo: cada vez se reemplaza.
+      match /control/last {
+        function isCheck(data) {
+          let fields = ['date', 'cash', 'bank', 'difference'];
+          return data.keys().hasOnly(fields) && data.keys().hasAll(fields)
+            && isDate(data.date)
+            && isBalance(data.cash)
+            && isBalance(data.bank)
+            && (data.difference == null || isBalance(data.difference));
         }
 
+        allow read, delete: if isOwner();
+        allow create, update: if isOwner() && isCheck(request.resource.data);
+      }
+
+      // El control con el que se cerró cada mes. El id es el mes, así no puede haber dos del mismo.
+      match /closings/{month} {
         function isClosing(data) {
           let fields = ['opening', 'cash', 'bank', 'people', 'card', 'ahead', 'imported'];
           return data.keys().hasOnly(fields) && data.keys().hasAll(fields)
