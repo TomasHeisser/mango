@@ -2,13 +2,28 @@ import { type FormEvent, useId, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { CategoryPicker } from '../categories/CategoryPicker.tsx'
 import { type Category, selectable } from '../categories/category.ts'
-import { type Day, type Month, monthOf } from '../shared/dates.ts'
+import type { SavedPerson } from '../people/debts.ts'
+import { SplitFields } from '../people/SplitFields.tsx'
+import { noSplit, readSplit } from '../people/split.ts'
+import { Amount } from '../shared/Amount.tsx'
+import { addMonths, type Day, isDay, type Month, monthOf } from '../shared/dates.ts'
 import styles from '../shared/fields.module.css'
 import { AmountField, Field, focusFirstProblem, Options } from '../shared/fields.tsx'
 import { moneyToText, parseMoney } from '../shared/money.ts'
 import { SaveBar } from '../shared/SaveBar.tsx'
+import creditStyles from './CreditFields.module.css'
+import { CreditFields } from './CreditFields.tsx'
 import type { FormValues } from './draft.ts'
-import { findProblems, kindOptions, MAX_NOTE, type Movement, methodOptions } from './movement.ts'
+import {
+  findProblems,
+  kindOptions,
+  MAX_NOTE,
+  type Movement,
+  methodNames,
+  methodOptions,
+  type Problems,
+} from './movement.ts'
+import type { Purchase } from './purchase.ts'
 import { type Past, suggestCategory, suggestNotes } from './suggest.ts'
 
 type MovementFormProps = {
@@ -20,13 +35,22 @@ type MovementFormProps = {
   defaultDate: Day
   /** Un mes cerrado no acepta movimientos. */
   isLocked?: (month: Month) => boolean
+  /** En algo dividido no se cambian el monto, el tipo ni el medio: no coincidirían con las partes. */
+  isShared?: boolean
   /** El movimiento que se corrige. Sin esto, el formulario empieza vacío. */
   initial?: Movement
   /** Lo que había quedado a medio cargar. */
   draft?: FormValues | undefined
   onChange?: (values: FormValues) => void
-  onSave: (movement: Movement) => void
+  /** Con quiénes se puede dividir. Sin esto no ofrece dividir ni comprar con crédito. */
+  people?: SavedPerson[]
+  onAddPerson?: (name: string) => string
+  onSave: (movement: Movement, purchase: Omit<Purchase, 'movement'>) => void
 }
+
+const latest = (...months: Month[]) => months.sort().at(-1) as Month
+/** Con un peso por cuota alcanza para que ninguna quede en cero al dividirla. */
+const MIN_INSTALLMENT = 100
 
 const emptyValues: FormValues = {
   kind: 'expense',
@@ -42,9 +66,12 @@ export function MovementForm({
   history = [],
   defaultDate,
   isLocked,
+  isShared = false,
   initial,
   draft,
   onChange,
+  people,
+  onAddPerson,
   onSave,
 }: MovementFormProps) {
   const [values, setValues] = useState<FormValues>(
@@ -68,12 +95,33 @@ export function MovementForm({
     categoryId,
     note: note.trim(),
     method,
+    ...(initial?.others && { others: initial.others }),
   }
+  const isPurchase = people !== undefined && kind === 'expense'
+  const hasCredit = isPurchase && method === 'credit'
+  // Se puede pagar desde el mes de la compra, si todavía está abierto.
+  const boughtIn = monthOf(isDay(date) ? date : defaultDate)
+  const from = latest(boughtIn, monthOf(defaultDate))
+  const usual = latest(addMonths(boughtIn, 1), from)
+  const { installments = 1 } = values
+  const firstMonth = values.firstMonth && values.firstMonth >= from ? values.firstMonth : usual
+
+  const splitValues = values.split ?? noSplit
+  const isSplit = isPurchase && splitValues.personIds.length > 0
+  const split = isSplit
+    ? readSplit(cents ?? 0, hasCredit ? { ...splitValues, payerId: '' } : splitValues)
+    : undefined
   const recurringMonth = initial?.recurringId ? monthOf(initial.date) : undefined
+  function find(): Problems & { split?: string | undefined } {
+    const found = findProblems({ ...movement, cents }, recurringMonth, isLocked)
+    if (found.cents) return found
+    if (hasCredit && (cents ?? 0) < installments * MIN_INSTALLMENT) {
+      return { ...found, cents: 'El monto es muy chico para tantas cuotas' }
+    }
+    return split?.problem ? { ...found, split: split.problem } : found
+  }
   // Los problemas se muestran recién al intentar guardar, no mientras se completa.
-  const problems = wasSubmitted
-    ? findProblems({ ...movement, cents }, recurringMonth, isLocked)
-    : {}
+  const problems = wasSubmitted ? find() : {}
 
   function set(changes: Partial<FormValues>) {
     const next = { ...values, ...changes }
@@ -86,28 +134,43 @@ export function MovementForm({
     const form = event.currentTarget
     // Los problemas tienen que estar en la pantalla para poder ir al primero.
     flushSync(() => setWasSubmitted(true))
-    const found = findProblems({ ...movement, cents }, recurringMonth, isLocked)
-    if (cents !== null && Object.keys(found).length === 0) onSave({ ...movement, cents })
-    else focusFirstProblem(form)
+    if (cents === null || Object.keys(find()).length > 0) return focusFirstProblem(form)
+    onSave(
+      { ...movement, cents },
+      { shares: split?.shares, credit: hasCredit ? { installments, firstMonth } : undefined },
+    )
   }
 
   return (
     <form className={styles.form} onSubmit={submit} noValidate>
-      <Options
-        legend="Tipo"
-        options={kindOptions}
-        value={kind}
-        // Las categorías de gastos y de ingresos son distintas.
-        onChange={(kind) => set({ kind, categoryId: '' })}
-      />
+      {isShared ? (
+        <p className={creditStyles.hint}>
+          Tu parte es <Amount cents={initial?.cents ?? 0} />. Para cambiar el monto o la división,
+          borralo y cargalo de nuevo.
+        </p>
+      ) : (
+        <>
+          {initial?.method !== 'credit' && (
+            <Options
+              legend="Tipo"
+              options={kindOptions}
+              value={kind}
+              // Las categorías de gastos y de ingresos son distintas.
+              onChange={(kind) =>
+                set({ kind, categoryId: '', method: method === 'credit' ? 'bank' : method })
+              }
+            />
+          )}
 
-      <AmountField
-        id={`${id}-amount`}
-        value={amount}
-        onChange={(amount) => set({ amount })}
-        problem={problems.cents}
-        autoFocus={!initial}
-      />
+          <AmountField
+            id={`${id}-amount`}
+            value={amount}
+            onChange={(amount) => set({ amount })}
+            problem={problems.cents}
+            autoFocus={!initial}
+          />
+        </>
+      )}
 
       <Field
         label="Descripción (opcional)"
@@ -131,19 +194,46 @@ export function MovementForm({
 
       <div className={styles.row}>
         <Field
-          label="Fecha"
+          label={initial?.purchasedOn && initial.status === 'pending' ? 'Se paga el' : 'Fecha'}
           type="date"
           value={date}
           onChange={(event) => set({ date: event.target.value })}
           problem={problems.date}
         />
-        <Options
-          legend="Medio"
-          options={methodOptions}
-          value={method}
-          onChange={(method) => set({ method })}
-        />
+        {/* El crédito no se cambia después: tiene cuotas y fecha de pago. */}
+        {!isShared && initial?.method !== 'credit' && (
+          <Options
+            legend="Medio"
+            options={
+              isPurchase ? [...methodOptions, ['credit', methodNames.credit]] : methodOptions
+            }
+            value={method}
+            onChange={(method) => set({ method })}
+          />
+        )}
       </div>
+
+      {hasCredit && (
+        <CreditFields
+          total={cents ?? 0}
+          installments={installments}
+          onInstallments={(installments) => set({ installments })}
+          from={from}
+          firstMonth={firstMonth}
+          onFirstMonth={(firstMonth) => set({ firstMonth })}
+        />
+      )}
+      {isPurchase && onAddPerson && (
+        <SplitFields
+          people={people}
+          onAddPerson={onAddPerson}
+          total={cents ?? 0}
+          value={splitValues}
+          onChange={(split) => set({ split })}
+          canOthersPay={!hasCredit}
+          problem={problems.split}
+        />
+      )}
 
       <SaveBar />
     </form>

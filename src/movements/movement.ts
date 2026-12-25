@@ -52,6 +52,16 @@ export type Movement = {
   origin?: string
 }
 
+/** Lo que tiene de particular algo dividido o comprado con crédito, para mostrarlo junto a los datos. */
+export function purchaseDetails({ method, others, installment, installments }: Movement) {
+  return [
+    method === 'credit' && methodNames.credit,
+    installments && `Cuota ${installment} de ${installments}`,
+    method === 'other' && 'Pagó otra persona',
+    others && 'Dividido',
+  ].filter((detail) => typeof detail === 'string')
+}
+
 /** Los mismos límites están en firestore.rules: si cambia uno, cambia el otro. */
 export const MAX_CENTS = 10_000_000_000_000
 export const MAX_NOTE = 200

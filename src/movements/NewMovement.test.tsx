@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { starterCategories } from '../categories/category.ts'
 import { watchCategories } from '../categories/store.ts'
+import { applyChanges } from '../data/changes.ts'
 import { today } from '../shared/dates.ts'
 import { Notice } from '../shared/Notice.tsx'
 import { closeNotice } from '../shared/notices.ts'
@@ -18,6 +19,16 @@ beforeEach(() => {
   closings = []
 })
 
+vi.mock('../data/changes.ts', () => ({ applyChanges: vi.fn(() => Promise.resolve()) }))
+vi.mock('../people/store.ts', () => ({
+  watchPeople: (_: string, onChange: (people: unknown) => void) => {
+    onChange([
+      { id: 'ana', name: 'Ana' },
+      { id: 'beto', name: 'Beto' },
+    ])
+    return () => {}
+  },
+}))
 vi.mock('../control/useClosings.ts', () => ({ useClosings: () => closings }))
 vi.mock('./store.ts', () => ({
   addMovement: vi.fn(() => Promise.resolve()),
@@ -48,6 +59,7 @@ const open = async () => {
 beforeEach(async () => {
   forgetDraft()
   vi.mocked(addMovement).mockClear()
+  vi.mocked(applyChanges).mockClear()
   vi.mocked(watchCategories).mockImplementation((_, onChange) => {
     onChange(starterCategories)
     return () => {}
@@ -166,15 +178,15 @@ const checked = () =>
   screen
     .getAllByRole<HTMLInputElement>('radio')
     // Sin Tipo ni Medio.
-    .slice(2, -2)
+    .slice(2, -3)
     .filter((radio) => radio.checked)
     .map((radio) => radio.parentElement?.textContent)
-const describe = (text: string) =>
+const writeNote = (text: string) =>
   userEvent.type(screen.getByLabelText('Descripción (opcional)'), text)
 
 it('sugiere la categoría según la descripción, y alcanza con guardar', async () => {
   await userEvent.keyboard('9000')
-  await describe('pizza')
+  await writeNote('pizza')
   expect(checked()).toEqual(['Delivery'])
   expect(screen.getByRole('group', { name: 'Categoría · sugerida' })).toBeDefined()
   const options = [...document.querySelectorAll('datalist option')]
@@ -188,16 +200,16 @@ it('sugiere la categoría según la descripción, y alcanza con guardar', async 
 
 it('nunca cambia una categoría ya elegida, tampoco si se tocó la sugerida', async () => {
   await userEvent.click(screen.getByRole('radio', { name: 'Kiosco' }))
-  await describe('pizza')
+  await writeNote('pizza')
   expect(checked()).toEqual(['Kiosco'])
 
   cleanup()
   forgetDraft()
   await open()
-  await describe('pizza')
+  await writeNote('pizza')
   await userEvent.click(screen.getByRole('radio', { name: 'Delivery' }))
   await userEvent.clear(screen.getByLabelText('Descripción (opcional)'))
-  await describe('ypf')
+  await writeNote('ypf')
   expect(checked()).toEqual(['Delivery'])
   expect(screen.queryByText(/sugerida/)).toBeNull()
 })
@@ -208,7 +220,7 @@ it('en un dispositivo nuevo trae el último año y lo vuelve a leer', async () =
   vi.mocked(downloadHistory).mockResolvedValueOnce(true)
   await open()
   await vi.waitFor(() => expect(readHistory).toHaveBeenCalledTimes(2))
-  await describe('ypf')
+  await writeNote('ypf')
   expect(checked()).toEqual(['Nafta'])
 })
 
@@ -223,4 +235,73 @@ it('con el mes ya cerrado propone el primer día abierto, y no acepta uno cerrad
   await save()
   expect(screen.getByText('Diciembre de 2098 está cerrado. En Mes lo podés corregir')).toBeDefined()
   expect(addMovement).not.toHaveBeenCalled()
+})
+
+describe('dividir y comprar con crédito', () => {
+  const click = (role: string, name: string) => userEvent.click(screen.getByRole(role, { name }))
+  const changes = () => vi.mocked(applyChanges).mock.lastCall?.[1]
+  const text = () => screen.getByRole('main').textContent?.replaceAll('\u00a0', ' ')
+
+  beforeEach(async () => {
+    await userEvent.type(screen.getByLabelText('Monto'), '30.000')
+    await click('radio', 'Salidas')
+  })
+
+  it('divide en partes iguales: solo la mía es un gasto', async () => {
+    await userEvent.click(screen.getByText('Dividir con alguien'))
+    await click('button', 'Ana')
+    await click('button', 'Beto')
+    expect(text()).toContain('Tu parte, que cuenta como gasto: $ 10.000. A cada uno: $ 10.000')
+    await save()
+    expect(addMovement).not.toHaveBeenCalled()
+    expect(changes()).toMatchObject([
+      { in: 'movements', data: { cents: 1_000_000, others: 2_000_000, method: 'bank' } },
+      { in: 'debts', data: { personId: 'ana', cents: 1_000_000 } },
+      { in: 'debts', data: { personId: 'beto', cents: 1_000_000 } },
+    ])
+  })
+
+  it('a mano y si pagó otra persona, y no deja guardar partes imposibles', async () => {
+    await userEvent.click(screen.getByText('Dividir con alguien'))
+    await click('button', 'Ana')
+    await userEvent.click(
+      within(screen.getByRole('group', { name: 'Quién pagó' })).getByRole('radio', { name: 'Ana' }),
+    )
+    await click('radio', 'A mano')
+    await userEvent.type(screen.getByLabelText('Le toca a Ana'), '40000')
+    await save()
+    expect(screen.getByText('Las partes suman más que el total')).toBeDefined()
+    expect(applyChanges).not.toHaveBeenCalled()
+
+    await userEvent.clear(screen.getByLabelText('Le toca a Ana'))
+    await userEvent.type(screen.getByLabelText('Le toca a Ana'), '25000')
+    await save()
+    expect(changes()).toMatchObject([
+      { in: 'movements', data: { cents: 500_000, method: 'other' } },
+      { in: 'debts', data: { personId: 'ana', cents: -500_000 } },
+    ])
+  })
+
+  it('agrega a alguien nuevo con Enter, sin guardar el gasto', async () => {
+    await userEvent.click(screen.getByText('Dividir con alguien'))
+    await userEvent.type(screen.getByLabelText('Otra persona'), 'Carla{Enter}')
+    expect(changes()).toMatchObject([{ in: 'people', data: { name: 'Carla' } }])
+    expect(screen.queryByText('Pantalla del mes')).toBeNull()
+  })
+
+  it('con crédito propone el mes siguiente y crea una cuota por mes', async () => {
+    const date = screen.getByLabelText('Fecha')
+    await userEvent.clear(date)
+    await userEvent.type(date, '2098-11-20')
+    await click('radio', 'Crédito')
+    expect(text()).toContain('Cuenta como gasto en diciembre')
+    await userEvent.selectOptions(screen.getByLabelText('Cuotas'), '3')
+    expect(text()).toContain('3 cuotas de $ 10.000')
+    await save()
+    expect(changes()).toMatchObject([
+      { data: { date: '2098-12-01', status: 'pending', installment: 1, cents: 1_000_000 } },
+      { data: { date: '2099-01-01', purchasedOn: '2098-11-20', installment: 2 } },
+      { data: { date: '2099-02-01', installments: 3 } },
+    ])
+  })
 })

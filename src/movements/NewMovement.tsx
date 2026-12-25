@@ -2,13 +2,17 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useCategories } from '../categories/useCategories.ts'
 import { useLocks } from '../control/locks.ts'
+import { newId } from '../data/change.ts'
+import { applyChanges } from '../data/changes.ts'
 import { fromHere } from '../navigation/BackLink.tsx'
 import { Page } from '../navigation/Page.tsx'
-import { addMonths, monthOf, today } from '../shared/dates.ts'
-import { showNotice } from '../shared/notices.ts'
+import { usePeople } from '../people/usePeople.ts'
+import { addMonths, monthNameOf, monthOf, today } from '../shared/dates.ts'
+import { showNotice, warnRejected } from '../shared/notices.ts'
 import { forgetDraft, keepDraft, readDraft } from './draft.ts'
 import { MovementForm } from './MovementForm.tsx'
 import type { Movement } from './movement.ts'
+import { type Purchase, purchaseChanges } from './purchase.ts'
 import styles from './SeveralMovements.module.css'
 import { addMovement, countUses, downloadHistory, readHistory } from './store.ts'
 import type { Past } from './suggest.ts'
@@ -49,6 +53,7 @@ export function NewMovement({ userId }: { userId: string }) {
   const uses = useRecentUses(userId)
   const history = useHistory(userId)
   const locks = useLocks(userId)
+  const people = usePeople(userId)
   const navigate = useNavigate()
   const [draft, setDraft] = useState(() => readDraft(userId))
 
@@ -57,16 +62,33 @@ export function NewMovement({ userId }: { userId: string }) {
     setDraft(undefined)
   }
 
-  function save(movement: Movement) {
+  function addPerson(name: string) {
+    const id = newId()
+    applyChanges(userId, [{ in: 'people', id, data: { name } }]).catch(warnRejected)
+    return id
+  }
+
+  function save(movement: Movement, purchase: Omit<Purchase, 'movement'>) {
     forgetDraft()
+    const { shares, credit } = purchase
+    const saved =
+      shares || credit
+        ? applyChanges(userId, purchaseChanges({ movement, ...purchase }, locks?.closings ?? []))
+        : addMovement(userId, movement)
     // No se espera al servidor: sin conexión tardaría hasta que vuelva.
-    addMovement(userId, movement).catch(() =>
+    saved.catch(() =>
       showNotice({
         text: 'El último movimiento no se pudo guardar. Cargalo de nuevo.',
         isError: true,
       }),
     )
-    showNotice({ text: movement.kind === 'expense' ? 'Gasto guardado' : 'Ingreso guardado' })
+    showNotice({
+      text: credit
+        ? `Compra guardada. Se paga en ${monthNameOf(credit.firstMonth)}.`
+        : movement.kind === 'expense'
+          ? 'Gasto guardado'
+          : 'Ingreso guardado',
+    })
     // Si es de otro mes, muestra ese: si no, parecería que no se guardó.
     const month = monthOf(movement.date)
     navigate(month === monthOf(today()) ? '/' : `/?mes=${month}`)
@@ -101,6 +123,9 @@ export function NewMovement({ userId }: { userId: string }) {
               isLocked={locks.isLocked}
               draft={draft}
               onChange={(values) => keepDraft(userId, values)}
+              // Si no se pudieron leer, se puede cargar igual sin dividir.
+              people={Array.isArray(people) ? people : []}
+              onAddPerson={addPerson}
               onSave={save}
             />
           </>

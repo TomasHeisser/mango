@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { type Day, type Month, today } from '../shared/dates.ts'
-import { lastClosing, openDay } from './closing.ts'
+import { lastClosing, openDay, type SavedClosing } from './closing.ts'
 import { useClosings } from './useClosings.ts'
 
 const listeners = new Set<() => void>()
@@ -21,6 +21,7 @@ export type Locks = {
   isLocked: (month: Month) => boolean
   /** El día con el que se carga algo nuevo. */
   openDay: Day
+  closings: SavedClosing[]
 }
 
 /** Qué meses están cerrados. Si no se pudo saber, no traba la carga. */
@@ -28,11 +29,12 @@ export function useLocks(userId: string): Locks | undefined {
   const closings = useClosings(userId)
   const open = useSyncExternalStore(subscribe, () => unlocked)
   if (!closings) return undefined
-  if (closings === 'error') return { isLocked: () => false, openDay: today() }
+  if (closings === 'error') return { isLocked: () => false, openDay: today(), closings: [] }
   const last = lastClosing(closings)
   return {
     // También los anteriores al primer cierre: la cuenta ya no se puede modificar hacia atrás.
     isLocked: (month) => last !== undefined && month <= last.id && !open.includes(month),
     openDay: openDay(today(), closings),
+    closings,
   }
 }
