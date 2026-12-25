@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { Link, Route, Routes } from 'react-router'
+import { AnalysisPage } from './analysis/AnalysisPage.tsx'
 import { useAccess } from './auth/access.ts'
 import { NoAccess } from './auth/NoAccess.tsx'
 import { SignIn } from './auth/SignIn.tsx'
@@ -28,15 +29,6 @@ import { SettingsPage } from './settings/SettingsPage.tsx'
 import noticeStyles from './shared/Notice.module.css'
 import { Notice } from './shared/Notice.tsx'
 import { trackSync } from './shared/sync.ts'
-
-// Pantallas vacías: cada una se reemplaza al programar sus casos de uso.
-const pages = [
-  {
-    path: '/analisis',
-    title: 'Análisis',
-    text: 'Todavía no está lista. Acá vas a comparar tus gastos en el tiempo.',
-  },
-]
 
 export function App() {
   const session = useSession()
@@ -70,17 +62,6 @@ function Sections({ session }: { session: Session }) {
     <>
       <Navigation />
       <Routes>
-        {pages.map(({ path, title, text }) => (
-          <Route
-            key={path}
-            path={path}
-            element={
-              <Page title={title}>
-                <p>{text}</p>
-              </Page>
-            }
-          />
-        ))}
         <Route path="/" element={<MonthPage userId={session.userId} />} />
         <Route path="/cerrar" element={<ClosePage userId={session.userId} />} />
         <Route path="/control" element={<ControlPage userId={session.userId} />} />
@@ -89,6 +70,7 @@ function Sections({ session }: { session: Session }) {
         <Route path="/movimientos/:id" element={<EditMovement userId={session.userId} />} />
         <Route path="/personas" element={<PeoplePage userId={session.userId} />} />
         <Route path="/personas/:id" element={<PersonPage userId={session.userId} />} />
+        <Route path="/analisis" element={<AnalysisPage userId={session.userId} />} />
         <Route path="/planes" element={<PlansPage userId={session.userId} />} />
         <Route path="/planes/dolares" element={<DollarsPage userId={session.userId} />} />
         <Route path="/planes/:id" element={<PlanPage userId={session.userId} />} />

@@ -1,0 +1,91 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter, Route, Routes } from 'react-router'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { starterCategories } from '../categories/category.ts'
+import { AnalysisPage } from './AnalysisPage.tsx'
+
+const data = vi.hoisted(() => ({
+  movements: [] as unknown[],
+  market: undefined as unknown,
+}))
+const giving = vi.hoisted(
+  () => (read: () => unknown) => (_: string, onChange: (value: never) => void) => {
+    onChange(read() as never)
+    return () => {}
+  },
+)
+vi.mock('../movements/store.ts', () => ({ watchAll: giving(() => data.movements) }))
+vi.mock('../categories/store.ts', () => ({ watchCategories: giving(() => starterCategories) }))
+vi.mock('../market/useMarket.ts', () => ({ useMarket: () => data.market }))
+
+const movement = (date: string, pesos: number, changes = {}) => ({
+  id: `${date}-${pesos}`,
+  kind: 'expense',
+  status: 'confirmed',
+  cents: pesos * 100,
+  date,
+  categoryId: 'supermercado',
+  note: '',
+  method: 'bank',
+  ...changes,
+})
+const market = {
+  savedAt: 0,
+  rates: [{ day: '2026-01-01', sell: 200_000, buy: 199_000 }],
+  inflation: [
+    ['2026-09', 0],
+    ['2026-10', 40],
+    ['2026-11', 0],
+  ],
+}
+
+function open(path: string, changes: Partial<typeof data> = {}) {
+  Object.assign(data, { movements: [], market }, changes)
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <Routes>
+        <Route path="/analisis" element={<AnalysisPage userId="yo" />} />
+      </Routes>
+    </MemoryRouter>,
+  )
+}
+const page = () => screen.getByRole('main').textContent?.replaceAll('\u00a0', ' ')
+
+beforeEach(() => vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 24) }))
+afterEach(() => {
+  cleanup()
+  vi.useRealTimers()
+})
+
+const spent = [
+  movement('2026-10-05', 1_000),
+  movement('2026-11-05', 3_000),
+  movement('2026-12-05', 4_000),
+]
+
+it('compara el mes con el anterior y con el promedio', async () => {
+  open('/analisis', { movements: spent })
+  expect(page()).toContain('$ 4.000$ 1.000 más que en noviembre')
+  expect(page()).toContain('$ 2.000 más que el promedio de los 2 meses anteriores')
+  expect(page()).toContain('En noviembre $ 3.000 Promedio $ 2.000')
+  expect(screen.queryByText('Contar las compras con crédito')).toBeNull()
+
+  await userEvent.click(screen.getByRole('button', { name: /Octubre de 2026/ }))
+  expect(screen.getByRole('heading', { name: 'Octubre de 2026' })).toBeDefined()
+  expect(page()).not.toContain('más que')
+})
+
+it('muestra los montos en dólares, y los conserva al cambiar de mes', async () => {
+  open('/analisis', { movements: spent })
+  await userEvent.click(screen.getByLabelText('Dólares'))
+  expect(page()).toContain('GastasteUS$ 2')
+  await userEvent.click(screen.getByRole('link', { name: 'Ir a Noviembre de 2026' }))
+  expect(screen.getByLabelText<HTMLInputElement>('Dólares').checked).toBe(true)
+})
+
+it('avisa si todavía no están los datos para convertir', async () => {
+  open('/analisis?en=real', { movements: spent, market: undefined })
+  expect(page()).toContain('Todavía no pudimos traer estos datos')
+})
