@@ -1,5 +1,5 @@
 import { IconChevronDown } from '@tabler/icons-react'
-import { type InputHTMLAttributes, type ReactNode, useId } from 'react'
+import { type ComponentProps, type InputHTMLAttributes, type ReactNode, useId } from 'react'
 import styles from './fields.module.css'
 import { MoneyInput } from './MoneyInput.tsx'
 
@@ -10,15 +10,13 @@ type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
   completions?: string[]
 }
 
-type MoneyFieldProps = {
+type MoneyFieldProps = Omit<ComponentProps<typeof MoneyInput>, 'id' | 'className'> & {
   label: string
-  value: string
-  onChange: (value: string) => void
   problem?: string
 }
 
 /** Un monto del tamaño de los demás campos, para cuando no es lo principal de la pantalla. */
-export function MoneyField({ label, value, onChange, problem }: MoneyFieldProps) {
+export function MoneyField({ label, problem, ...input }: MoneyFieldProps) {
   const id = useId()
   return (
     <div className={styles.field}>
@@ -28,10 +26,9 @@ export function MoneyField({ label, value, onChange, problem }: MoneyFieldProps)
       <MoneyInput
         id={id}
         className={styles.input}
-        value={value}
-        onChange={onChange}
         aria-invalid={Boolean(problem)}
         aria-describedby={`${id}-problem`}
+        {...input}
       />
       <Problem id={`${id}-problem`}>{problem}</Problem>
     </div>
