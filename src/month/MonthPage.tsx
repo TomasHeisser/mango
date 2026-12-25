@@ -37,7 +37,11 @@ export function MonthPage({ userId }: { userId: string }) {
           <Pending
             key={month}
             userId={userId}
-            movements={list}
+            movements={list.map((movement) => ({
+              ...movement,
+              // Para reconocerlo en la lista aunque no tenga descripción.
+              note: movement.note || nameOf(categories, movement.categoryId),
+            }))}
             recurring={Array.isArray(recurring) ? recurring : []}
           />
           <ByCategory month={month} summary={summarize(list)} categories={categories} />
@@ -100,12 +104,13 @@ function Figures({ summary }: { summary: Summary }) {
   )
 }
 
+const nameOf = (categories: Category[], id: string) =>
+  categories.find((category) => category.id === id)?.name ?? 'Sin categoría'
+
 type ByCategoryProps = { month: Month; summary: Summary; categories: Category[] }
 
 function ByCategory({ month, summary, categories }: ByCategoryProps) {
   const { byCategory, expenses } = summary
-  const nameOf = (id: string) => categories.find((category) => category.id === id)?.name
-
   if (byCategory.length === 0) return null
   return (
     <section>
@@ -118,7 +123,7 @@ function ByCategory({ month, summary, categories }: ByCategoryProps) {
               state={{ ...fromHere, filters: filtersFor(month, categoryId) }}
               className="pressable-row"
             >
-              <span>{nameOf(categoryId) ?? 'Sin categoría'}</span>
+              <span>{nameOf(categories, categoryId)}</span>
               <span>
                 <Amount cents={cents} />
               </span>
