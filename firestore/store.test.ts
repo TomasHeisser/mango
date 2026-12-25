@@ -23,6 +23,8 @@ import {
 } from '../src/categories/store.ts'
 import type { Closing, SavedClosing } from '../src/control/closing.ts'
 import { deleteClosing, saveClosing, watchClosings } from '../src/control/store.ts'
+import { newId } from '../src/data/change.ts'
+import { applyChanges } from '../src/data/changes.ts'
 import {
   importClosings,
   readBackupData,
@@ -44,6 +46,8 @@ import {
   watchAll,
   watchMonth,
 } from '../src/movements/store.ts'
+import type { SavedDebt, SavedPerson } from '../src/people/debts.ts'
+import { watchDebts, watchPeople } from '../src/people/store.ts'
 import type { Recurring, SavedRecurring } from '../src/recurring/recurring.ts'
 import {
   addRecurring,
@@ -318,6 +322,41 @@ it('sigue los cierres del más viejo al más nuevo, y hay uno solo por mes', asy
   await deleteClosing('ana', '2027-01')
   await vi.waitFor(() => expect(closings).toEqual([{ ...closing, cash: 9, id: '2026-12' }]))
   stopClosings()
+})
+
+it('los cambios juntos se guardan todos o ninguno', async () => {
+  let people: SavedPerson[] = []
+  let debts: SavedDebt[] = []
+  const stopPeople = watchPeople('ana', (next) => (people = next), fail)
+  const stopDebts = watchDebts('ana', (next) => (debts = next), fail)
+  const debt = { personId: 'beto', cents: 500, date: '2026-12-24', note: 'Pizza' }
+
+  await applyChanges('ana', [
+    { in: 'people', id: 'beto', data: { name: 'Beto' } },
+    { in: 'movements', id: 'pizza', data: movement },
+    { in: 'debts', id: newId(2), data: { ...debt, note: 'Segunda' } },
+    { in: 'debts', id: newId(1), data: { ...debt, movementId: 'pizza' } },
+  ])
+  await vi.waitFor(() => {
+    expect(people).toEqual([{ id: 'beto', name: 'Beto' }])
+    expect(debts.map(({ note }) => note)).toEqual(['Pizza', 'Segunda'])
+    expect(movements).toMatchObject([{ id: 'pizza', unsynced: false }])
+  })
+
+  // Al recuperar uno borrado conserva cuándo se cargó.
+  const { id, unsynced: _, ...pizza } = movements[0] as SavedMovement
+  await applyChanges('ana', [{ in: 'movements', id, data: null }])
+  await applyChanges('ana', [{ in: 'movements', id, data: { ...pizza, createdAt: 5 } }])
+  await vi.waitFor(() => expect(movements).toMatchObject([{ id: 'pizza', createdAt: 5 }]))
+
+  const invalid = applyChanges('ana', [
+    { in: 'movements', id, data: null },
+    { in: 'debts', id: 'cero', data: { ...debt, cents: 0 } },
+  ])
+  await expect(invalid).rejects.toThrow()
+  await vi.waitFor(() => expect(movements).toHaveLength(1))
+  stopPeople()
+  stopDebts()
 })
 
 it('importar los cierres reemplaza los de la planilla y respeta los propios', async () => {
