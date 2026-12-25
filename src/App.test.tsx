@@ -24,6 +24,7 @@ vi.mock('./control/store.ts', () => ({
   watchClosings: () => () => {},
 }))
 vi.mock('./people/store.ts', () => ({ watchDebts: () => () => {}, watchPeople: () => () => {} }))
+vi.mock('./plans/store.ts', () => ({ watchDollars: () => () => {}, watchPlans: () => () => {} }))
 vi.mock('./data/changes.ts', () => ({ applyChanges: vi.fn() }))
 vi.mock('./data/store.ts', () => ({}))
 vi.mock('./recurring/store.ts', () => ({ watchRecurring: () => () => {} }))
@@ -33,8 +34,11 @@ vi.mock('./movements/store.ts', () => ({
   readHistory: () => Promise.resolve([]),
   downloadHistory: () => Promise.resolve(false),
   watchAll: () => () => {},
+  watchDollarMovements: () => () => {},
   watchMonth: () => () => {},
+  watchPayments: () => () => {},
   watchSince: () => () => {},
+  watchUnpaidCredit: () => () => {},
 }))
 
 afterEach(cleanup)
