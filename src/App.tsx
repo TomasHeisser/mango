@@ -29,6 +29,8 @@ import { SettingsPage } from './settings/SettingsPage.tsx'
 import noticeStyles from './shared/Notice.module.css'
 import { Notice } from './shared/Notice.tsx'
 import { trackSync } from './shared/sync.ts'
+import { TagPage } from './tags/TagPage.tsx'
+import { TagsPage } from './tags/TagsPage.tsx'
 
 export function App() {
   const session = useSession()
@@ -77,6 +79,8 @@ function Sections({ session }: { session: Session }) {
         <Route path="/ajustes" element={<SettingsPage session={session} />} />
         <Route path="/ajustes/categorias" element={<CategoriesPage userId={session.userId} />} />
         <Route path="/ajustes/datos" element={<DataPage userId={session.userId} />} />
+        <Route path="/ajustes/etiquetas" element={<TagsPage userId={session.userId} />} />
+        <Route path="/ajustes/etiquetas/:id" element={<TagPage userId={session.userId} />} />
         <Route path="/ajustes/fijos" element={<RecurringPage userId={session.userId} />} />
         <Route path="/ajustes/fijos/nuevo" element={<EditRecurring userId={session.userId} />} />
         <Route path="/ajustes/fijos/:id" element={<EditRecurring userId={session.userId} />} />

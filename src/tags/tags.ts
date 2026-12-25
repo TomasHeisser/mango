@@ -1,3 +1,4 @@
+import type { Movement } from '../movements/movement.ts'
 import { plain } from '../shared/text.ts'
 
 /** Agrupa movimientos de distintas categorías, como un viaje. No interviene en ningún total. */
@@ -26,3 +27,13 @@ export function findTagProblem(tags: SavedTag[], name: string, id?: string): str
 /** Los nombres de las etiquetas de un movimiento, sin las que ya no existen. */
 export const tagNames = (tags: SavedTag[], ids: string[] = []): string[] =>
   ids.flatMap((id) => tags.find((tag) => tag.id === id)?.name ?? [])
+
+/** Lo gastado en cada categoría, de mayor a menor. Los pendientes no cuentan. */
+export function spendingByCategory(movements: Movement[]): [categoryId: string, cents: number][] {
+  const spending = new Map<string, number>()
+  for (const { kind, status, categoryId, cents } of movements) {
+    if (kind !== 'expense' || status !== 'confirmed') continue
+    spending.set(categoryId, (spending.get(categoryId) ?? 0) + cents)
+  }
+  return [...spending].sort(([, a], [, b]) => b - a)
+}
