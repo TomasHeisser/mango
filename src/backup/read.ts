@@ -11,6 +11,12 @@ import {
 } from '../movements/movement.ts'
 import { MAX_PERSON_NAME, type SavedDebt, type SavedPerson } from '../people/debts.ts'
 import {
+  type Currency,
+  MAX_PLAN_NAME,
+  type SavedDollarEntry,
+  type SavedPlan,
+} from '../plans/plans.ts'
+import {
   type Frequency,
   findRecurringProblems,
   frequencies,
@@ -35,7 +41,9 @@ export function readBackup(sheets: Sheet[]): Read {
   const closings = readClosings(sheets, errors)
   const people = readPeople(sheets, errors)
   const debts = readDebts(sheets, people, errors)
-  const backup = { movements, categories, recurring, closings, people, debts }
+  const plans = readPlans(sheets, categories, errors)
+  const dollars = readDollars(sheets, errors)
+  const backup = { movements, categories, recurring, closings, people, debts, plans, dollars }
 
   for (const [name, items] of Object.entries(backup)) {
     const ids = new Set(items.map(({ id }) => id))
@@ -50,9 +58,17 @@ export function readBackup(sheets: Sheet[]): Read {
 type Row = { number: number; get: (column: string) => Cell; text: (column: string) => string }
 
 /** Los respaldos más viejos no tienen estas hojas. */
-const addedLater: (keyof typeof COLUMNS)[] = ['closings', 'people', 'debts']
+const addedLater: (keyof typeof COLUMNS)[] = ['closings', 'people', 'debts', 'plans', 'dollars']
 /** Ni estas columnas. */
-const addedColumns = ['Parte de otros', 'Fecha de compra', 'Cuota', 'Cuotas', 'Compra']
+const addedColumns = [
+  'Parte de otros',
+  'Fecha de compra',
+  'Cuota',
+  'Cuotas',
+  'Compra',
+  'Dólares',
+  'Plan',
+]
 
 /** Las filas de una hoja. Busca cada columna por su título, por si alguien las movió. */
 function rowsOf(sheets: Sheet[], name: keyof typeof COLUMNS, errors: string[]): Row[] {
@@ -140,7 +156,9 @@ function readMovements(
     }
     const purchase = readPurchase(row)
     if (!purchase) {
-      errors.push(`${where}: revisá la Parte de otros, la Fecha de compra y las Cuotas.`)
+      errors.push(
+        `${where}: revisá la Parte de otros, la Fecha de compra, las Cuotas y los Dólares.`,
+      )
       return []
     }
     const movement = { ...fields, kind, method, status, ...purchase }
@@ -164,15 +182,21 @@ function readMovements(
   })
 }
 
-/** Los datos de algo dividido o comprado con crédito. No responde nada si hay alguno mal. */
+const isAmount = (cents: number | null | undefined) =>
+  cents === undefined || (cents !== null && cents > 0 && cents <= MAX_CENTS)
+
+/** Los datos de algo dividido, comprado con crédito o de un plan. No responde nada si hay alguno mal. */
 function readPurchase({ get, text }: Row) {
   const isEmpty = (column: string) => get(column) === undefined
   const others = isEmpty('Parte de otros') ? undefined : toCents(get('Parte de otros'))
   const purchasedOn = isEmpty('Fecha de compra') ? undefined : toDay(get('Fecha de compra'))
   const [installment, installments] = ['Cuota', 'Cuotas'].map((column) => Number(get(column) ?? 1))
   const purchaseId = text('Compra')
+  const usd = isEmpty('Dólares') ? undefined : toCents(get('Dólares'))
+  const planId = text('Plan')
   const areValid =
-    (others === undefined || (others !== null && others > 0 && others <= MAX_CENTS)) &&
+    isAmount(others) &&
+    isAmount(usd) &&
     (isEmpty('Fecha de compra') || isDay(purchasedOn ?? '')) &&
     isBetween(installments, 1, MAX_INSTALLMENTS) &&
     isBetween(installment, 1, installments)
@@ -182,6 +206,8 @@ function readPurchase({ get, text }: Row) {
     ...(purchasedOn && { purchasedOn }),
     ...(!isEmpty('Cuotas') && { installment, installments }),
     ...(purchaseId && { purchaseId }),
+    ...(usd && { usd }),
+    ...(planId && { planId }),
   }
 }
 
@@ -280,6 +306,41 @@ function readDebts(sheets: Sheet[], people: SavedPerson[], errors: string[]): Sa
       note,
       ...(movementId && { movementId }),
       ...(closedOn && { closedOn }),
+      id: text('Código') || `a-mano-${date}-${number}`,
+    }
+  })
+}
+
+function readPlans(sheets: Sheet[], categories: Category[], errors: string[]): SavedPlan[] {
+  return rowsOf(sheets, 'plans', errors).flatMap((row) => {
+    const { number, get, text } = row
+    const name = text('Nombre').trim()
+    const currency = valueNamed<Currency>(NAMES.currency, text('Moneda'))
+    const total = toCents(get('Total'))
+    const categoryId = categoryOf(row, 'expense', categories)
+    const isNamed = name && name.length <= MAX_PLAN_NAME && text('Código')
+    if (!isNamed || !currency || !total || !isAmount(total) || !categoryId) {
+      errors.push(`${SHEETS.plans}, fila ${number}: revisá los datos y el Código.`)
+      return []
+    }
+    return { id: text('Código'), name, currency, total, categoryId }
+  })
+}
+
+function readDollars(sheets: Sheet[], errors: string[]): SavedDollarEntry[] {
+  return rowsOf(sheets, 'dollars', errors).flatMap(({ number, get, text }) => {
+    const date = toDay(get('Fecha')) ?? ''
+    const usd = toCents(get('Dólares'))
+    const planId = text('Plan')
+    if (!isDay(date) || !usd || Math.abs(usd) > MAX_CENTS) {
+      errors.push(`${SHEETS.dollars}, fila ${number}: revisá la Fecha y los Dólares.`)
+      return []
+    }
+    return {
+      date,
+      usd,
+      note: text('Descripción').slice(0, MAX_NOTE),
+      ...(planId && { planId }),
       id: text('Código') || `a-mano-${date}-${number}`,
     }
   })

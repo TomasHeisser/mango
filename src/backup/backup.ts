@@ -3,6 +3,7 @@ import type { SavedClosing } from '../control/closing.ts'
 import type { StoredMovement } from '../data/store.ts'
 import { methodNames } from '../movements/movement.ts'
 import type { SavedDebt, SavedPerson } from '../people/debts.ts'
+import type { SavedDollarEntry, SavedPlan } from '../plans/plans.ts'
 import type { SavedRecurring } from '../recurring/recurring.ts'
 
 /** Todos los datos de una persona. */
@@ -13,6 +14,8 @@ export type Backup = {
   closings: SavedClosing[]
   people: SavedPerson[]
   debts: SavedDebt[]
+  plans: SavedPlan[]
+  dollars: SavedDollarEntry[]
 }
 
 /*
@@ -29,6 +32,8 @@ export const SHEETS = {
   closings: 'Cierres',
   people: 'Personas',
   debts: 'Deudas',
+  plans: 'Planes',
+  dollars: 'Dólares',
 } as const
 
 export const COLUMNS = {
@@ -50,6 +55,8 @@ export const COLUMNS = {
     'Cuota',
     'Cuotas',
     'Compra',
+    'Dólares',
+    'Plan',
   ],
   categories: ['Nombre', 'Tipo', 'Grupo', 'Orden', 'Archivada', 'Código'],
   recurring: [
@@ -91,11 +98,23 @@ export const COLUMNS = {
     'Código de persona',
     'Código',
   ],
+  plans: [
+    'Nombre',
+    'Moneda',
+    'Total',
+    'Pagado',
+    'Falta',
+    'Categoría',
+    'Código de categoría',
+    'Código',
+  ],
+  dollars: ['Fecha', 'Dólares', 'Descripción', 'Plan', 'Código'],
 } as const
 
 export const NAMES = {
   kind: { expense: 'Gasto', income: 'Ingreso' },
   method: methodNames,
+  currency: { ARS: 'Pesos', USD: 'Dólares' },
   status: { confirmed: 'Confirmado', pending: 'Pendiente', skipped: 'Omitido' },
 } as const
 

@@ -46,6 +46,8 @@ const backup = () =>
         closings: [],
         people: [],
         debts: [],
+        plans: [],
+        dollars: [],
       },
       '2027-01-20',
     ),

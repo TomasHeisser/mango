@@ -23,7 +23,7 @@ import {
 } from '../src/categories/store.ts'
 import type { Check, Closing, SavedClosing } from '../src/control/closing.ts'
 import { deleteClosing, saveClosing, watchCheck, watchClosings } from '../src/control/store.ts'
-import { newId } from '../src/data/change.ts'
+import { newId, saving } from '../src/data/change.ts'
 import { applyChanges } from '../src/data/changes.ts'
 import {
   importClosings,
@@ -49,6 +49,7 @@ import {
 } from '../src/movements/store.ts'
 import type { SavedDebt, SavedPerson } from '../src/people/debts.ts'
 import { watchDebts, watchPeople } from '../src/people/store.ts'
+import type { Plan } from '../src/plans/plans.ts'
 import type { Recurring, SavedRecurring } from '../src/recurring/recurring.ts'
 import {
   addRecurring,
@@ -484,9 +485,13 @@ it('restaurar deja exactamente lo que había al respaldar', async () => {
   }
   await saveClosing('ana', '2026-11', closing)
   const debt = { personId: 'beto', cents: -500, date: '2026-12-24', note: 'Pizza' }
+  const plan: Plan = { name: 'Bici', total: 50_000, currency: 'USD', categoryId: 'deudas' }
+  const dollars = { date: '2026-12-01', usd: 20_000, note: '' }
   await applyChanges('ana', [
     { in: 'people', id: 'beto', data: { name: 'Beto' } },
     { in: 'debts', id: 'uno', data: debt },
+    { in: 'plans', id: 'bici', data: plan },
+    { in: 'dollars', id: 'antes', data: dollars },
   ])
   const before = await readBackupData('ana')
   expect(before.movements).toHaveLength(2)
@@ -504,6 +509,8 @@ it('restaurar deja exactamente lo que había al respaldar', async () => {
     { in: 'people', id: 'beto', data: null },
     { in: 'debts', id: 'uno', data: { ...debt, cents: 1 } },
     { in: 'debts', id: 'dos', data: debt },
+    { in: 'plans', id: 'bici', data: null },
+    { in: 'dollars', id: 'antes', data: { ...dollars, usd: 1 } },
   ])
   const { id: _, ...another } = category
   await addCategory('ana', { ...another, name: 'Nueva' })
@@ -517,4 +524,14 @@ it('restaurar deja exactamente lo que había al respaldar', async () => {
   expect(after.closings).toEqual([{ ...closing, id: '2026-11' }])
   expect(after.people).toEqual([{ id: 'beto', name: 'Beto' }])
   expect(after.debts).toEqual([{ ...debt, id: 'uno' }])
+  expect(after.plans).toEqual([{ ...plan, id: 'bici' }])
+  expect(after.dollars).toEqual([{ ...dollars, id: 'antes' }])
+})
+
+it('se corrige un movimiento completo sin cambiar cuándo se cargó', async () => {
+  await addMovement('ana', movement)
+  await vi.waitFor(() => expect(movements[0]?.unsynced).toBe(false))
+  const saved = movements[0] as SavedMovement
+  await applyChanges('ana', [saving('movements', { ...saved, note: 'Dividido' })])
+  await vi.waitFor(() => expect(notes()).toEqual(['Dividido']))
 })
