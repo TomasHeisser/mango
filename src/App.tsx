@@ -14,6 +14,7 @@ import { SearchPage } from './movements/SearchPage.tsx'
 import { SeveralMovements } from './movements/SeveralMovements.tsx'
 import { Navigation } from './navigation/Navigation.tsx'
 import { Page } from './navigation/Page.tsx'
+import { PersonPage } from './people/PersonPage.tsx'
 import { UpdateNotice } from './pwa/UpdateNotice.tsx'
 import { EditRecurring } from './recurring/EditRecurring.tsx'
 import { RecurringPage } from './recurring/RecurringPage.tsx'
@@ -83,6 +84,7 @@ function Sections({ session }: { session: Session }) {
         <Route path="/movimientos" element={<MovementsPage userId={session.userId} />} />
         <Route path="/movimientos/buscar" element={<SearchPage userId={session.userId} />} />
         <Route path="/movimientos/:id" element={<EditMovement userId={session.userId} />} />
+        <Route path="/personas/:id" element={<PersonPage userId={session.userId} />} />
         <Route path="/ajustes" element={<SettingsPage session={session} />} />
         <Route path="/ajustes/categorias" element={<CategoriesPage userId={session.userId} />} />
         <Route path="/ajustes/datos" element={<DataPage userId={session.userId} />} />
