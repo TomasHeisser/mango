@@ -48,6 +48,7 @@ function writeHelp(now: Day): OutSheet {
       [debts, 'El detalle por persona. Lo que tiene fecha en Cerrada ya se saldó.'],
       ['Seguir a mano', `Agregá una fila al final de ${movements}, desde Fecha hasta Estado.`],
       ['Monto', 'Va siempre en positivo: si entra o sale lo dice el Tipo.'],
+      ['Dividido', 'En algo compartido, el Monto es solo tu parte.'],
       ['Estado', 'Lo Pendiente figura aparte y lo Omitido no suma.'],
       ['Otras columnas', 'Quedan vacías. Las completa Mango.'],
       ['Volver a Mango', 'En la app, andá a Ajustes > Tus datos y elegí este archivo.'],
@@ -156,7 +157,7 @@ function writeMovements({ movements, categories }: Backup): OutSheet {
   )
   return {
     name: SHEETS.movements,
-    widths: [12, 10, 22, 36, 16, 10, 12, 30, 24, 12, 12, 12],
+    widths: [12, 10, 22, 36, 16, 14, 12, 30, 24, 12, 12, 12, 16, 16, 8, 8, 12],
     choices: {
       1: Object.values(KIND),
       2: `${SHEETS.categories}!$A$2:$A$500`,
@@ -178,6 +179,11 @@ function writeMovements({ movements, categories }: Backup): OutSheet {
         movement.recurringId,
         movement.categoryId,
         movement.id,
+        movement.others === undefined ? undefined : { cents: movement.others },
+        movement.purchasedOn ? { day: movement.purchasedOn } : undefined,
+        movement.installment,
+        movement.installments,
+        movement.purchaseId,
       ]),
     ],
   }

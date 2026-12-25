@@ -1,6 +1,7 @@
 import type { Category } from '../categories/category.ts'
 import type { SavedClosing } from '../control/closing.ts'
 import type { StoredMovement } from '../data/store.ts'
+import { methodNames } from '../movements/movement.ts'
 import type { SavedDebt, SavedPerson } from '../people/debts.ts'
 import type { SavedRecurring } from '../recurring/recurring.ts'
 
@@ -44,6 +45,11 @@ export const COLUMNS = {
     'Fijo',
     'Código de categoría',
     'Código',
+    'Parte de otros',
+    'Fecha de compra',
+    'Cuota',
+    'Cuotas',
+    'Compra',
   ],
   categories: ['Nombre', 'Tipo', 'Grupo', 'Orden', 'Archivada', 'Código'],
   recurring: [
@@ -89,7 +95,7 @@ export const COLUMNS = {
 
 export const NAMES = {
   kind: { expense: 'Gasto', income: 'Ingreso' },
-  method: { bank: 'Banco', cash: 'Efectivo' },
+  method: methodNames,
   status: { confirmed: 'Confirmado', pending: 'Pendiente', skipped: 'Omitido' },
 } as const
 

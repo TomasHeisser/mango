@@ -123,6 +123,10 @@ describe('movimientos', () => {
     { note: 'ñ'.repeat(200) },
     { status: 'skipped', recurringId: 'internet' },
     { origin: 'ENE27, fila 2' },
+    { others: 500, method: 'other' },
+    { cents: 0, others: 500 },
+    { method: 'credit', purchasedOn: '2026-12-24' },
+    { method: 'credit', installment: 6, installments: 6, purchaseId: 'x' },
   ])('acepta %j', (change) => assertSucceeds(save(change)))
 
   it.each([
@@ -146,6 +150,14 @@ describe('movimientos', () => {
     { origin: 'a'.repeat(201) },
     { createdAt: '2026-12-24' },
     { extra: true },
+    { others: 0 },
+    { others: -5 },
+    { cents: -5, others: 500 },
+    { purchasedOn: 'ayer' },
+    { installment: 7, installments: 6 },
+    { installment: 0, installments: 6 },
+    { installment: 1, installments: 61 },
+    { purchaseId: '' },
   ])('rechaza %j', (change) => assertFails(save(change)))
 
   it('rechaza un movimiento incompleto', async () => {

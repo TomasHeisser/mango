@@ -1,7 +1,14 @@
 import { type Category, groups, kindOf } from '../categories/category.ts'
 import { MAX_BALANCE, type SavedClosing } from '../control/closing.ts'
 import type { StoredMovement } from '../data/store.ts'
-import { findProblems, type Kind, MAX_CENTS, MAX_NOTE, MAX_ORIGIN } from '../movements/movement.ts'
+import {
+  findProblems,
+  type Kind,
+  MAX_CENTS,
+  MAX_INSTALLMENTS,
+  MAX_NOTE,
+  MAX_ORIGIN,
+} from '../movements/movement.ts'
 import { MAX_PERSON_NAME, type SavedDebt, type SavedPerson } from '../people/debts.ts'
 import {
   type Frequency,
@@ -44,13 +51,17 @@ type Row = { number: number; get: (column: string) => Cell; text: (column: strin
 
 /** Los respaldos más viejos no tienen estas hojas. */
 const addedLater: (keyof typeof COLUMNS)[] = ['closings', 'people', 'debts']
+/** Ni estas columnas. */
+const addedColumns = ['Parte de otros', 'Fecha de compra', 'Cuota', 'Cuotas', 'Compra']
 
 /** Las filas de una hoja. Busca cada columna por su título, por si alguien las movió. */
 function rowsOf(sheets: Sheet[], name: keyof typeof COLUMNS, errors: string[]): Row[] {
   const sheet = sheets.find((one) => one.name === SHEETS[name])
   if (!sheet && addedLater.includes(name)) return []
   const [header = [], ...rows] = sheet?.rows ?? []
-  const missing = COLUMNS[name].filter((title) => !header.includes(title))
+  const missing = COLUMNS[name].filter(
+    (title) => !header.includes(title) && !addedColumns.includes(title),
+  )
   if (missing.length > 0) {
     errors.push(`${SHEETS[name]}: faltan columnas (${missing.join(', ')}).`)
     return []
@@ -127,7 +138,12 @@ function readMovements(
       errors.push(`${where}: revisá el Tipo, el Medio y el Estado.`)
       return []
     }
-    const movement = { ...fields, kind, method, status }
+    const purchase = readPurchase(row)
+    if (!purchase) {
+      errors.push(`${where}: revisá la Parte de otros, la Fecha de compra y las Cuotas.`)
+      return []
+    }
+    const movement = { ...fields, kind, method, status, ...purchase }
     const [problem] = Object.values(findProblems({ ...movement, cents }))
     if (problem || cents === null) {
       errors.push(`${where}: ${problem?.toLowerCase()}.`)
@@ -147,6 +163,30 @@ function readMovements(
     }
   })
 }
+
+/** Los datos de algo dividido o comprado con crédito. No responde nada si hay alguno mal. */
+function readPurchase({ get, text }: Row) {
+  const isEmpty = (column: string) => get(column) === undefined
+  const others = isEmpty('Parte de otros') ? undefined : toCents(get('Parte de otros'))
+  const purchasedOn = isEmpty('Fecha de compra') ? undefined : toDay(get('Fecha de compra'))
+  const [installment, installments] = ['Cuota', 'Cuotas'].map((column) => Number(get(column) ?? 1))
+  const purchaseId = text('Compra')
+  const areValid =
+    (others === undefined || (others !== null && others > 0 && others <= MAX_CENTS)) &&
+    (isEmpty('Fecha de compra') || isDay(purchasedOn ?? '')) &&
+    isBetween(installments, 1, MAX_INSTALLMENTS) &&
+    isBetween(installment, 1, installments)
+  if (!areValid) return undefined
+  return {
+    ...(others && { others }),
+    ...(purchasedOn && { purchasedOn }),
+    ...(!isEmpty('Cuotas') && { installment, installments }),
+    ...(purchaseId && { purchaseId }),
+  }
+}
+
+const isBetween = (value: number | undefined, min: number, max = 0): value is number =>
+  Number.isInteger(value) && Number(value) >= min && Number(value) <= max
 
 function readRecurring(
   sheets: Sheet[],
