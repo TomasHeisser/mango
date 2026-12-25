@@ -69,6 +69,7 @@ export function EditMovement({ userId }: { userId: string }) {
           initial={saved}
           onSave={save}
         />
+        {saved.origin && <p className={styles.origin}>De la planilla: {saved.origin}</p>}
         <button
           type="button"
           className={styles.remove}

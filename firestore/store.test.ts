@@ -21,6 +21,7 @@ import {
   updateCategory,
   watchCategories,
 } from '../src/categories/store.ts'
+import { readMovementIds, replaceMovements } from '../src/data/store.ts'
 import type { Movement } from '../src/movements/movement.ts'
 import {
   addMovement,
@@ -318,3 +319,26 @@ it('sabe qué categorías se usan, y sin conexión no lo confirma', async () => 
   await expect(isCategoryUsed('ana', 'kiosco')).rejects.toThrow()
   await enableNetwork(connection.db)
 })
+
+it('reemplaza una importación anterior sin tocar lo cargado en Mango', async () => {
+  await addMovement('ana', { ...movement, note: 'propio' })
+  const imported = (count: number, note: string) =>
+    Array.from({ length: count }, (_, index) => ({
+      ...movement,
+      note,
+      origin: 'DIC26, fila 2',
+      id: `planilla-${index}`,
+      createdAt: 1_800_000_000_123 + index,
+    }))
+  const isImported = (id: string) => id.startsWith('planilla-')
+
+  // Más de los que entran en un solo envío.
+  await replaceMovements('ana', imported(501, 'primera'), isImported)
+  expect(await readMovementIds('ana')).toHaveLength(502)
+
+  await replaceMovements('ana', imported(3, 'segunda'), isImported)
+  await vi.waitFor(() =>
+    expect(notes().toSorted()).toEqual(['propio', 'segunda', 'segunda', 'segunda']),
+  )
+  expect(movements.find(({ id }) => id === 'planilla-1')?.createdAt).toBe(1_800_000_000_124)
+}, 20_000)

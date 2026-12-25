@@ -70,8 +70,13 @@ export function readHistory(sheets: Sheet[]): History {
   return history
 }
 
-const findColumns = ([header = []]: Cell[][]) =>
-  COLUMNS.map((title) => header.findIndex((cell) => plain(`${cell}`) === title))
+function findColumns([header = []]: Cell[][]): number[] {
+  const [date = -1, category = -1, ...others] = COLUMNS.map((title) =>
+    header.findIndex((cell) => plain(`${cell}`) === title),
+  )
+  // Un título pisado por error no impide leer las fechas: siempre van antes que la categoría.
+  return [date < 0 ? category - 1 : date, category, ...others]
+}
 
 /** `usualKinds` se pasa solo en el mes abierto, donde una precarga queda pendiente. */
 function readMonth(
@@ -81,7 +86,7 @@ function readMonth(
   history: History,
 ) {
   const columns = findColumns(rows)
-  if (columns.includes(-1)) {
+  if (columns.some((column) => column < 0)) {
     history.errors.push(`${name}: faltan columnas. Tiene que tener ${COLUMNS.join(', ')}.`)
     return
   }

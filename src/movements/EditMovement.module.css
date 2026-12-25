@@ -1,3 +1,10 @@
+.origin {
+  max-width: 32rem;
+  margin: var(--space-4) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
 .remove {
   composes: plain from "../shared/buttons.module.css";
   width: min(100%, 32rem);
