@@ -267,6 +267,12 @@ describe('pendientes', () => {
     expect(text()).not.toContain('Estimado')
   })
 
+  it('uno sin descripción se reconoce por su categoría', () => {
+    withData([], [{ ...pending(internet), note: '' }])
+    open()
+    expect(screen.getByRole('button', { name: 'Pagar Salidas' })).toBeDefined()
+  })
+
   it('permite omitirlo solo por este mes', async () => {
     withData([internet], [pending(internet)])
     open()
