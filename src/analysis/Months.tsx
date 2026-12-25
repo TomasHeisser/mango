@@ -12,6 +12,7 @@ import ledger from '../shared/ledger.module.css'
 import type { Currency } from '../shared/money.ts'
 import styles from './Analysis.module.css'
 import { Columns } from './Columns.tsx'
+import { Difference } from './Difference.tsx'
 import { type Basis, type Comparison, compareMonth, spendingOf } from './spending.ts'
 import { converter, currencyOf, explain, unitOptions } from './units.ts'
 import { useParam, useUnit } from './useUnit.ts'
@@ -112,17 +113,6 @@ function Total({ month, comparison, currency }: TotalProps) {
 }
 
 const previousOf = (month: Month) => addMonths(month, -1)
-
-type DifferenceProps = { cents: number; currency: Currency; to: string }
-
-function Difference({ cents, currency, to }: DifferenceProps) {
-  if (cents === 0) return <>Lo mismo {to}</>
-  return (
-    <>
-      <Amount cents={Math.abs(cents)} currency={currency} /> {cents > 0 ? 'más' : 'menos'} {to}
-    </>
-  )
-}
 
 type ByCategoryProps = TotalProps & { categories: Category[]; isLinked: boolean }
 

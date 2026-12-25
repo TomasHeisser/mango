@@ -9,6 +9,7 @@ import styles from './Analysis.module.css'
 import { Evolution } from './Evolution.tsx'
 import { Months } from './Months.tsx'
 import { Salary } from './Salary.tsx'
+import { YearView } from './YearView.tsx'
 
 /** Qué se ve está en la dirección, así Volver regresa a lo mismo. */
 export function AnalysisPage({ userId }: { userId: string }) {
@@ -17,30 +18,36 @@ export function AnalysisPage({ userId }: { userId: string }) {
   const closings = useClosings(userId)
   const market = useMarket()
   const [params] = useSearchParams()
-  const isEvolution = params.get('vista') === 'evolucion'
+  const view = params.get('vista')
 
   let content = null
   if (movements === 'error' || categories === 'error' || closings === 'error') {
     content = <p>No pudimos leer tus movimientos. Cerrá Mango y volvé a abrirlo.</p>
   } else if (movements && categories && closings) {
-    content = isEvolution ? (
-      <div className={styles.sections}>
-        <Evolution closings={closings} market={market} />
-        <Salary userId={userId} movements={movements} categories={categories} market={market} />
-      </div>
-    ) : (
-      <Months movements={movements} categories={categories} market={market} />
-    )
+    content =
+      view === 'anual' ? (
+        <YearView movements={movements} categories={categories} market={market} />
+      ) : view === 'evolucion' ? (
+        <div className={styles.sections}>
+          <Evolution closings={closings} market={market} />
+          <Salary userId={userId} movements={movements} categories={categories} market={market} />
+        </div>
+      ) : (
+        <Months movements={movements} categories={categories} market={market} />
+      )
   }
 
   return (
     <Page title="Análisis">
       <nav className={styles.tabs} aria-label="Vistas de Análisis">
-        <Tab to="/analisis" isCurrent={!isEvolution}>
+        <Tab to="/analisis" isCurrent={view !== 'anual' && view !== 'evolucion'}>
           Meses
         </Tab>
-        <Tab to="/analisis?vista=evolucion" isCurrent={isEvolution}>
+        <Tab to="/analisis?vista=evolucion" isCurrent={view === 'evolucion'}>
           Evolución
+        </Tab>
+        <Tab to="/analisis?vista=anual" isCurrent={view === 'anual'}>
+          Año
         </Tab>
       </nav>
       {content}
