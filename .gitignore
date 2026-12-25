@@ -18,6 +18,7 @@
 # Dependencias y builds
 node_modules/
 dist/
+dist-drive/
 coverage/
 playwright-report/
 test-results/
