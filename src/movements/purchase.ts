@@ -1,8 +1,9 @@
 import { adjustClosings, type SavedClosing } from '../control/closing.ts'
 import { type Change, newId, saving } from '../data/change.ts'
-import type { Debt } from '../people/debts.ts'
+import type { Debt, SavedDebt } from '../people/debts.ts'
 import { addMonths, type Month } from '../shared/dates.ts'
 import type { Movement } from './movement.ts'
+import type { SavedMovement } from './store.ts'
 
 /** Cómo se repartió un gasto. */
 export type Shares = {
@@ -69,6 +70,67 @@ export function purchaseChanges(
   return [
     ...movements,
     ...debts.map((data): Change => ({ in: 'debts', id: newId(), data })),
+    ...adjusted.map((closing) => saving('closings', closing)),
+  ]
+}
+
+const purchaseIdOf = ({ id, purchaseId }: SavedMovement) => purchaseId ?? id
+
+const debtsOf = (saved: SavedMovement, debts: SavedDebt[]) =>
+  debts.filter(({ movementId }) => movementId === purchaseIdOf(saved))
+
+export const isShared = (saved: SavedMovement, debts: SavedDebt[]) =>
+  saved.others !== undefined || debtsOf(saved, debts).length > 0
+
+/** Corregir algo dividido: las anotaciones de los demás siguen con la misma fecha y descripción. */
+export function editShared(
+  saved: SavedMovement,
+  next: Partial<Movement>,
+  debts: SavedDebt[],
+  closings: SavedClosing[],
+): Change[] {
+  const movement = { ...saved, ...next }
+  const isCredit = saved.method === 'credit'
+  const before = debtsOf(saved, debts)
+  const after = before.map((debt) => ({
+    ...debt,
+    note: movement.note,
+    // Con crédito, la fecha del movimiento es la del pago y la deuda es del día de la compra.
+    date: isCredit ? debt.date : movement.date,
+  }))
+  const moved = isCredit ? [] : [...before.map(negated), ...after]
+  return [
+    saving('movements', movement),
+    ...after.map((debt) => saving('debts', debt)),
+    ...adjustClosings(closings, moved).map((closing) => saving('closings', closing)),
+  ]
+}
+
+const negated = (debt: SavedDebt) => ({ ...debt, cents: -debt.cents })
+
+/**
+ * Borrar un gasto con lo que se anotó junto con él. De una compra en cuotas se borran esta y las que
+ * faltan pagar; si alguna ya se pagó, lo que deben los demás queda como está.
+ *
+ * @param installments todas las cuotas de la compra, o solo el movimiento si no tiene.
+ */
+export function removePurchase(
+  saved: SavedMovement,
+  installments: SavedMovement[],
+  debts: SavedDebt[],
+  closings: SavedClosing[],
+): Change[] {
+  const removed = installments.filter(({ id, status }) => id === saved.id || status === 'pending')
+  // Lo que ya se saldó es historia: borrarlo dejaría una lista cerrada que no suma cero.
+  const open =
+    // Sin conexión pueden faltar cuotas por leer: ante la duda, no se toca lo que deben los demás.
+    removed.length < (saved.installments ?? 1)
+      ? []
+      : debtsOf(saved, debts).filter(({ closedOn }) => !closedOn)
+  const adjusted = saved.method === 'credit' ? [] : adjustClosings(closings, open.map(negated))
+  return [
+    ...removed.map(({ id }): Change => ({ in: 'movements', id, data: null })),
+    ...open.map(({ id }): Change => ({ in: 'debts', id, data: null })),
     ...adjusted.map((closing) => saving('closings', closing)),
   ]
 }
