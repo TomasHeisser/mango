@@ -51,7 +51,8 @@
 }
 
 .total {
-  white-space: nowrap;
+  /* No separa el nombre de su monto, salvo que no entren en una línea. */
+  display: inline-block;
 }
 
 .late {

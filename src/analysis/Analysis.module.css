@@ -1,5 +1,7 @@
 .tabs {
   display: flex;
+  /* Con la letra muy agrandada, las tres no entran en una línea. */
+  flex-wrap: wrap;
   gap: var(--space-1);
   max-width: 32rem;
   margin-bottom: var(--space-4);
