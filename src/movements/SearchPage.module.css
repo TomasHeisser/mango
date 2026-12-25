@@ -34,6 +34,11 @@
   composes: plain from "../shared/buttons.module.css";
 }
 
+.tag {
+  composes: outlined from "../shared/buttons.module.css";
+  justify-self: start;
+}
+
 .totals p {
   margin: 0;
   font-weight: var(--weight-medium);

@@ -13,6 +13,7 @@ import { SearchFilters } from './SearchFilters.tsx'
 import styles from './SearchPage.module.css'
 import { type Filters, noFilters, search, totalsOf } from './search.ts'
 import { type SavedMovement, watchAll } from './store.ts'
+import { TagResults } from './TagResults.tsx'
 
 const PAGE = 50
 
@@ -68,6 +69,7 @@ export function SearchPage({ userId }: { userId: string }) {
             {result && (
               <Results
                 {...result}
+                userId={userId}
                 filters={filters}
                 categories={categories}
                 tags={tags}
@@ -83,6 +85,7 @@ export function SearchPage({ userId }: { userId: string }) {
 }
 
 type ResultsProps = Result & {
+  userId: string
   filters: Filters
   categories: Category[]
   tags: SavedTag[]
@@ -92,6 +95,7 @@ type ResultsProps = Result & {
 }
 
 function Results({
+  userId,
   movements,
   fromServer,
   filters,
@@ -100,6 +104,7 @@ function Results({
   visible,
   onMore,
 }: ResultsProps) {
+  const [isTagging, setIsTagging] = useState(false)
   const names = new Map(categories.map(({ id, name }) => [id, name]))
   const found = search(movements, filters, names, tags, today())
   const { expenses, income, toPay, toCollect } = totalsOf(found)
@@ -141,7 +146,21 @@ function Results({
           </p>
         )}
       </div>
-      {found.length > 0 && (
+      {found.length > 0 && !isTagging && (
+        <button type="button" className={styles.tag} onClick={() => setIsTagging(true)}>
+          Etiquetar estos
+        </button>
+      )}
+      {found.length > 0 && isTagging && (
+        <TagResults
+          userId={userId}
+          movements={found}
+          names={names}
+          tags={tags}
+          onClose={() => setIsTagging(false)}
+        />
+      )}
+      {found.length > 0 && !isTagging && (
         <div className={listStyles.days}>
           <ul>
             {found.slice(0, visible).map((movement) => (

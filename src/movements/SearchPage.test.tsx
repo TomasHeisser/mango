@@ -5,10 +5,11 @@ import { Link, MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { starterCategories } from '../categories/category.ts'
 import type { SavedDebt } from '../people/debts.ts'
+import { Notice } from '../shared/Notice.tsx'
 import { EditMovement } from './EditMovement.tsx'
 import { SearchPage } from './SearchPage.tsx'
 import { filtersFor } from './search.ts'
-import { type SavedMovement, watchAll, watchMonth } from './store.ts'
+import { type SavedMovement, updateMovements, watchAll, watchMonth } from './store.ts'
 
 /** Los meses cerrados. */
 let closings: { id: string }[] = []
@@ -34,6 +35,7 @@ vi.mock('./store.ts', () => ({
   watchAll: vi.fn(),
   watchMonth: vi.fn(),
   updateMovement: vi.fn(() => Promise.resolve()),
+  updateMovements: vi.fn(() => Promise.resolve()),
 }))
 vi.mock('../categories/store.ts', () => ({
   watchCategories: (_: string, onChange: (categories: unknown) => void) => {
@@ -75,6 +77,7 @@ async function open(movements = all, fromServer = true) {
   })
   render(
     <MemoryRouter>
+      <Notice />
       <Routes>
         <Route path="/" element={<Link to="/movimientos/buscar">Buscar</Link>} />
         <Route path="/movimientos/buscar" element={<SearchPage userId="ana" />} />
@@ -87,7 +90,8 @@ async function open(movements = all, fromServer = true) {
 
 const click = (name: string | RegExp) => userEvent.click(screen.getByRole('button', { name }))
 const results = () => screen.queryAllByRole('listitem').map(({ textContent }) => textContent)
-const status = () => screen.getByRole('status').textContent
+// El primero es el lugar de los avisos.
+const status = () => screen.getAllByRole('status').at(-1)?.textContent
 const textBox = () => screen.getByLabelText<HTMLInputElement>('Descripción, categoría o etiqueta')
 
 it('muestra todo con su fecha, y suma los pendientes aparte', async () => {
@@ -184,4 +188,33 @@ it('busca por etiqueta, escribiendo o eligiéndola', async () => {
   await userEvent.selectOptions(screen.getByLabelText('Etiqueta'), 'Viaje')
   expect(results()).toHaveLength(1)
   expect(screen.getByText('Más filtros: Viaje')).toBeDefined()
+})
+
+it('etiqueta varios resultados juntos, sin los que se desmarcan, y se puede deshacer', async () => {
+  await open([{ ...pizza, tagIds: ['otra'] }, ...all.slice(1)])
+  await click('Gastos')
+  await click('Etiquetar estos')
+  await userEvent.click(screen.getByRole('checkbox', { name: /Luz/ }))
+  await click('Etiquetar 2 movimientos')
+  expect(screen.getByText('Elegí una etiqueta')).toBeDefined()
+  expect(screen.queryByRole('radio', { name: 'Mudanza' })).toBeNull()
+  await userEvent.click(screen.getByRole('radio', { name: 'Viaje' }))
+  await click('Etiquetar 2 movimientos')
+  const sent = () => [...(vi.mocked(updateMovements).mock.lastCall?.[1] ?? [])]
+  expect(sent()).toEqual([
+    ['pizza', { tagIds: ['otra', 'viaje'] }],
+    ['cafe', { tagIds: ['viaje'] }],
+  ])
+  expect(results()).toHaveLength(3)
+  await click('Deshacer')
+  expect(sent()).toEqual([
+    ['pizza', { tagIds: ['otra'] }],
+    ['cafe', { tagIds: undefined }],
+  ])
+})
+
+it('no etiqueta más de los que se pueden guardar juntos', async () => {
+  await open(Array.from({ length: 501 }, (_, id) => ({ ...pizza, id: String(id) })))
+  await click('Etiquetar estos')
+  expect(screen.getByText(/hasta 500 juntos/)).toBeDefined()
 })
