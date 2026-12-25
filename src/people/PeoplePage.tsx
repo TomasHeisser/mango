@@ -1,9 +1,9 @@
 import { IconChevronRight } from '@tabler/icons-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { openDay } from '../control/closing.ts'
+import { previousDebt, type SavedClosing } from '../control/closing.ts'
 import { useClosings } from '../control/useClosings.ts'
-import { type Change, newId } from '../data/change.ts'
+import { type Change, newId, saving } from '../data/change.ts'
 import { applyChanges } from '../data/changes.ts'
 import { fromHere } from '../navigation/BackLink.tsx'
 import { Page } from '../navigation/Page.tsx'
@@ -34,14 +34,14 @@ export function PeoplePage({ userId }: { userId: string }) {
   const nets = netByPerson(debts)
   const total = [...nets.values()].reduce((sum, cents) => sum + cents, 0)
   const sorted = people.toSorted((a, b) => a.name.localeCompare(b.name, 'es'))
-  const day = openDay(today(), closings)
-
-  function add(name: string, cents: number) {
+  function add(name: string, cents: number, closings: SavedClosing[]) {
     const id = newId()
     const changes: Change[] = [{ in: 'people', id, data: { name } }]
     if (cents !== 0) {
-      const data = { personId: id, cents, date: day, note: 'Saldo anterior' }
+      const { date, closing } = previousDebt(cents, today(), closings)
+      const data = { personId: id, cents, date, note: 'Saldo anterior' }
       changes.push({ in: 'debts', id: newId(), data })
+      if (closing) changes.push(saving('closings', closing))
     }
     applyChanges(userId, changes).catch(warnRejected)
     showNotice({ text: `${name}: persona agregada` })
@@ -64,7 +64,11 @@ export function PeoplePage({ userId }: { userId: string }) {
           </p>
         )}
         {isAdding ? (
-          <PersonForm people={people} onSave={add} onCancel={() => setIsAdding(false)} />
+          <PersonForm
+            people={people}
+            onSave={(name, cents) => add(name, cents, closings)}
+            onCancel={() => setIsAdding(false)}
+          />
         ) : (
           <button type="button" className={styles.add} onClick={() => setIsAdding(true)}>
             Agregar persona

@@ -1,6 +1,6 @@
 import { summarize } from '../month/summary.ts'
 import type { Movement } from '../movements/movement.ts'
-import { addMonths, type Day, type Month, monthOf, monthsBetween } from '../shared/dates.ts'
+import { addMonths, type Day, dayIn, type Month, monthOf, monthsBetween } from '../shared/dates.ts'
 
 /*
  * La cuenta central de Mango: cuánto debería haber, cuánto hay y la diferencia. Está explicada en
@@ -137,6 +137,35 @@ export function adjustClosings(
     }
   }
   return [...changed].sort().map((month) => next.get(month) as SavedClosing)
+}
+
+/**
+ * El punto de partida de quien empieza: lo que tiene hoy es con lo que cerró el mes anterior. Así lo
+ * que anote desde ahora es lo único que cambia la cuenta, cualquiera sea el día del mes.
+ */
+export const startingPoint = (cash: number, bank: number): Closing => ({
+  opening: cash + bank,
+  cash,
+  bank,
+  people: 0,
+  card: 0,
+  ahead: 0,
+  imported: false,
+})
+
+/**
+ * Cómo anotar lo que alguien ya debía antes de usar Mango. Mientras solo está el punto de partida,
+ * es parte de él: con la fecha de hoy aparecería como plata que sobra o que falta.
+ */
+export function previousDebt(cents: number, now: Day, closings: SavedClosing[]) {
+  const [first] = closings
+  if (closings.length !== 1 || !first || first.imported) {
+    return { date: openDay(now, closings), closing: undefined }
+  }
+  return {
+    date: dayIn(first.id, 31),
+    closing: { ...first, opening: first.opening + cents, people: first.people + cents },
+  }
 }
 
 /** El primer mes sin cerrar. Sin ningún cierre, es el del movimiento más viejo. */
