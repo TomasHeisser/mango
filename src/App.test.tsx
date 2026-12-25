@@ -40,6 +40,7 @@ vi.mock('./movements/store.ts', () => ({
   watchMonth: () => () => {},
   watchPayments: () => () => {},
   watchSince: () => () => {},
+  watchTagged: () => () => {},
   watchUnpaidCredit: () => () => {},
 }))
 
@@ -121,6 +122,7 @@ describe('pantallas internas', () => {
     ['/nuevo/varios', 'Nuevo movimiento', 'Nuevo movimiento'],
     ['/ajustes/fijos', 'Ajustes', 'Ajustes'],
     ['/ajustes/categorias', 'Ajustes', 'Ajustes'],
+    ['/ajustes/etiquetas', 'Ajustes', 'Ajustes'],
     ['/ajustes/fijos/nuevo', 'Ajustes', 'Fijos'],
   ])('%s marca %s en el menú y permite volver', async (path, section, parent) => {
     const nav = renderAt(path)

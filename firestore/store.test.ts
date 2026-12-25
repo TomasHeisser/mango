@@ -43,11 +43,13 @@ import {
   restoreMovement,
   type SavedMovement,
   updateMovement,
+  updateMovements,
   watchAll,
   watchDollarMovements,
   watchMonth,
   watchPayments,
   watchSince,
+  watchTagged,
   watchUnpaidCredit,
 } from '../src/movements/store.ts'
 import type { SavedDebt, SavedPerson } from '../src/people/debts.ts'
@@ -563,4 +565,17 @@ it('sigue los pagos, los dólares y la tarjeta, y borra la cantidad de dólares 
   await vi.waitFor(() => expect(seen.dollars).toEqual([]))
   expect(movements.find(({ note }) => note === 'Pago')).toMatchObject({ cents: 7, planId: 'bici' })
   for (const stop of stops) stop()
+})
+
+it('sigue los movimientos de una etiqueta, y al quitarla el dato desaparece', async () => {
+  let tagged: SavedMovement[] = []
+  const stop = watchTagged('ana', 'viaje', (all) => (tagged = all), fail)
+  await addMovement('ana', { ...movement, tagIds: ['otra', 'viaje'] })
+  await addMovement('ana', { ...movement, tagIds: ['otra'] })
+  await vi.waitFor(() => expect(tagged).toHaveLength(1))
+  const [{ id } = { id: '' }] = tagged
+  await updateMovements('ana', new Map([[id, { tagIds: undefined }]]))
+  await vi.waitFor(() => expect(tagged).toEqual([]))
+  expect(movements.find((one) => one.id === id)).not.toHaveProperty('tagIds')
+  stop()
 })

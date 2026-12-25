@@ -9,6 +9,7 @@ import styles from './SettingsPage.module.css'
 const sections = [
   { to: '/ajustes/fijos', name: 'Fijos', details: 'Lo que pagás o cobrás todos los meses' },
   { to: '/ajustes/categorias', name: 'Categorías', details: 'Agregar, renombrar o archivar' },
+  { to: '/ajustes/etiquetas', name: 'Etiquetas', details: 'Agrupar gastos, como los de un viaje' },
   { to: '/ajustes/datos', name: 'Tus datos', details: 'Descargar todo, restaurar o importar' },
 ]
 

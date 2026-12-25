@@ -58,18 +58,22 @@ export function addMovements(userId: string, movements: Map<string, Movement>): 
   return sending(batch.commit())
 }
 
-type MovementChange = { [Name in keyof Movement]?: Movement[Name] | undefined }
-
 /** Un dato en `undefined` se borra. */
+export type MovementChange = { [Name in keyof Movement]?: Movement[Name] | undefined }
+
+const toData = (change: MovementChange) =>
+  Object.fromEntries(Object.entries(change).map(([name, value]) => [name, value ?? deleteField()]))
+
 export function updateMovement(userId: string, id: string, change: MovementChange) {
-  const data = Object.entries(change).map(([name, value]) => [name, value ?? deleteField()])
-  return sending(updateDoc(doc(movementsOf(userId), id), Object.fromEntries(data)))
+  return sending(updateDoc(doc(movementsOf(userId), id), toData(change)))
 }
 
 /** Cambia varios juntos: todos o ninguno. */
-export function updateMovements(userId: string, changes: Map<string, Partial<Movement>>) {
+export function updateMovements(userId: string, changes: Map<string, MovementChange>) {
   const batch = writeBatch(db)
-  for (const [id, change] of changes) batch.update(doc(movementsOf(userId), id), change)
+  for (const [id, change] of changes) {
+    batch.update(doc(movementsOf(userId), id), toData(change))
+  }
   return sending(batch.commit())
 }
 
@@ -178,6 +182,14 @@ export function watchMonth(
 export function watchSince(userId: string, day: Day, onChange: OnMovements, onError: () => void) {
   return watch(since(userId, day), onChange, onError)
 }
+
+/** Sigue en vivo los que tienen una etiqueta. */
+export const watchTagged = (
+  userId: string,
+  tagId: string,
+  onChange: OnMovements,
+  onError: () => void,
+) => watch(query(movementsOf(userId), where('tagIds', 'array-contains', tagId)), onChange, onError)
 
 /** Sigue en vivo los pagos de los planes. */
 export const watchPayments = (userId: string, onChange: OnMovements, onError: () => void) =>
