@@ -48,6 +48,10 @@ export type Movement = {
   installments?: number
   /** El id de la primera cuota, igual en todas las de la compra. */
   purchaseId?: string
+  /** El plan de pago que baja, si es uno de sus pagos. */
+  planId?: string
+  /** Cuántos dólares se compraron, se vendieron o se entregaron, en centavos. Siempre positivo. */
+  usd?: number
   /** Dónde estaba en la planilla histórica y qué se le corrigió, si se importó de ahí. */
   origin?: string
 }
