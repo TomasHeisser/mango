@@ -25,7 +25,9 @@ Estilo minimalista, cercano a iOS: mucho aire, números protagonistas y un solo 
 - **Listas de Ajustes:** cada fila se abre con todas sus acciones. Ordenar los fijos es un modo aparte.
 - **Mes** incluye una tarjeta con las cuotas, las deudas largas y los dólares ahorrados (CU-16, 17, 19 y 20). Al tocarla se abre el detalle.
 - **Ajustes** reúne fijos, categorías, etiquetas, datos y cuenta. Invitados aparece solo para quien administra.
-- **Análisis** se divide en tres vistas: Meses, Evolución y Año, que llega con el resumen anual.
+- **Análisis** se divide en tres vistas: Meses, Evolución y Año.
+- **Etiquetas:** cada una muestra cuánto suma y en qué. También se ponen a varios movimientos juntos, desde Buscar.
+- **Primer uso:** antes de cargar nada dice qué se guarda, dónde y quién puede verlo. Es la única pantalla sin menú, porque todavía no hay nada que recorrer.
 - **Gráficos:** un solo color para lo elegido y gris para el resto. El valor se lee arriba y no junto al dedo, siempre hay una lista con los mismos números, y ocultar los montos también los oculta ahí.
 
 ## Carga rápida
