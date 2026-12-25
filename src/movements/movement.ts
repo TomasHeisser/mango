@@ -45,6 +45,7 @@ export type Problems = Partial<Record<'cents' | 'date' | 'categoryId' | 'note', 
 export function findProblems(
   movement: Omit<Movement, 'cents'> & { cents: number | null },
   recurringMonth?: Month,
+  isLocked?: (month: Month) => boolean,
 ) {
   const { cents, date, categoryId, note } = movement
   const problems: Problems = {}
@@ -57,6 +58,8 @@ export function findProblems(
   if (!isDay(date)) problems.date = 'Elegí una fecha'
   else if (recurringMonth && monthOf(date) !== recurringMonth) {
     problems.date = `Es un fijo: elegí un día de ${formatMonth(recurringMonth).toLowerCase()}`
+  } else if (isLocked?.(monthOf(date))) {
+    problems.date = `${formatMonth(monthOf(date))} está cerrado. En Mes lo podés corregir`
   }
   if (!categoryId) problems.categoryId = 'Elegí una categoría'
   if (note.length > MAX_NOTE) problems.note = `Usá hasta ${MAX_NOTE} letras`

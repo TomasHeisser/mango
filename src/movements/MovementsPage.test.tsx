@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { starterCategories } from '../categories/category.ts'
+import { setLocked } from '../control/locks.ts'
 import { Notice } from '../shared/Notice.tsx'
 import { closeNotice } from '../shared/notices.ts'
 import { EditMovement } from './EditMovement.tsx'
@@ -16,6 +17,13 @@ import {
   watchMonth,
 } from './store.ts'
 
+/** Los meses cerrados. */
+let closings: { id: string }[] = []
+beforeEach(() => {
+  closings = []
+})
+
+vi.mock('../control/useClosings.ts', () => ({ useClosings: () => closings }))
 vi.mock('./store.ts', () => ({
   watchMonth: vi.fn(),
   updateMovement: vi.fn(() => Promise.resolve()),
@@ -137,4 +145,13 @@ it('un fijo se omite en lugar de borrarse, y deja de verse en la lista', async (
 it('avisa si el movimiento ya no está, por ejemplo porque se borró en otro dispositivo', () => {
   open('/movimientos/otro?mes=2026-12')
   expect(screen.getByText(/ya no está/)).toBeDefined()
+})
+
+it('en un mes cerrado pide confirmar antes de corregir', async () => {
+  closings = [{ id: '2026-12' }]
+  open('/movimientos/pizza?mes=2026-12')
+  expect(screen.queryByRole('button', { name: 'Guardar' })).toBeNull()
+  await userEvent.click(screen.getByRole('button', { name: 'Corregir igual' }))
+  expect(screen.getByRole('button', { name: 'Guardar' })).toBeDefined()
+  setLocked('2026-12', true)
 })

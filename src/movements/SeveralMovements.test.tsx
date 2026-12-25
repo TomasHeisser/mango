@@ -9,6 +9,13 @@ import { closeNotice } from '../shared/notices.ts'
 import { SeveralMovements } from './SeveralMovements.tsx'
 import { addMovements } from './store.ts'
 
+/** Los meses cerrados. */
+let closings: { id: string }[] = []
+beforeEach(() => {
+  closings = []
+})
+
+vi.mock('../control/useClosings.ts', () => ({ useClosings: () => closings }))
 vi.mock('./store.ts', () => ({ addMovements: vi.fn(() => Promise.resolve()) }))
 vi.mock('../categories/store.ts', () => ({
   watchCategories: (_: string, onChange: (categories: unknown) => void) => {

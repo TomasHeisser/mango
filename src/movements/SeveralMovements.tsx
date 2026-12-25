@@ -2,8 +2,8 @@ import { type KeyboardEvent, useState } from 'react'
 import { CategoryOptions } from '../categories/CategoryOptions.tsx'
 import { type Category, selectable } from '../categories/category.ts'
 import { useCategories } from '../categories/useCategories.ts'
+import { type Locks, useLocks } from '../control/locks.ts'
 import { Page } from '../navigation/Page.tsx'
-import { today } from '../shared/dates.ts'
 import fieldStyles from '../shared/fields.module.css'
 import { Problem } from '../shared/fields.tsx'
 import { MoneyInput } from '../shared/MoneyInput.tsx'
@@ -19,13 +19,14 @@ let draft: { userId: string; rows: Row[] } | undefined
 
 export function SeveralMovements({ userId }: { userId: string }) {
   const categories = useCategories(userId)
+  const locks = useLocks(userId)
 
   return (
     <Page title="Cargar varios" back="/nuevo">
       {categories === 'error' ? (
         <p>No pudimos leer tus categorías. Cerrá Mango y volvé a abrirlo.</p>
       ) : (
-        categories && <Table userId={userId} categories={categories} />
+        categories && locks && <Table userId={userId} categories={categories} locks={locks} />
       )}
     </Page>
   )
@@ -33,9 +34,11 @@ export function SeveralMovements({ userId }: { userId: string }) {
 
 const amountId = (row: Row) => `${row.id}-amount`
 
-function Table({ userId, categories }: { userId: string; categories: Category[] }) {
+type TableProps = { userId: string; categories: Category[]; locks: Locks }
+
+function Table({ userId, categories, locks }: TableProps) {
   const [rows, setRows] = useState(() =>
-    draft?.userId === userId ? draft.rows : [newRow(today())],
+    draft?.userId === userId ? draft.rows : [newRow(locks.openDay)],
   )
   const [problems, setProblems] = useState(new Map<string, Problems>())
   const offered = [...selectable(categories, 'expense'), ...selectable(categories, 'income')]
@@ -51,7 +54,7 @@ function Table({ userId, categories }: { userId: string; categories: Category[] 
     setProblems(new Map([...problems].filter(([withProblem]) => withProblem !== id)))
   }
 
-  const addRow = () => update([...rows, newRow(rows.at(-1)?.date || today())])
+  const addRow = () => update([...rows, newRow(rows.at(-1)?.date || locks.openDay)])
 
   /** Enter pasa a la fila siguiente, y desde la última agrega otra. */
   function goToNext(event: KeyboardEvent, index: number) {
@@ -63,13 +66,13 @@ function Table({ userId, categories }: { userId: string; categories: Category[] 
   }
 
   function save() {
-    const { ready, problems: found } = readRows(rows, categories)
+    const { ready, problems: found } = readRows(rows, categories, locks.isLocked)
     setProblems(found)
     if (ready.size === 0 && found.size === 0) {
       showNotice({ text: 'Completá al menos una fila.' })
       return
     }
-    const last = rows.at(-1)?.date || today()
+    const last = rows.at(-1)?.date || locks.openDay
     const left = rows.filter(({ id }) => found.has(id))
     update(left.length > 0 ? left : [newRow(last)])
     if (ready.size > 0) {

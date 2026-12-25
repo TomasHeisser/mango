@@ -12,3 +12,14 @@
   margin-top: var(--space-3);
   color: var(--color-danger);
 }
+
+.locked {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  max-width: 32rem;
+}
+
+.unlock {
+  composes: outlined from "../shared/buttons.module.css";
+}
