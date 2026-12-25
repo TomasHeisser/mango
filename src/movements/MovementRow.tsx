@@ -3,6 +3,7 @@ import { fromHere } from '../navigation/BackLink.tsx'
 import { Amount } from '../shared/Amount.tsx'
 import { formatShortDay, monthOf } from '../shared/dates.ts'
 import styles from './MovementsPage.module.css'
+import { purchaseDetails } from './movement.ts'
 import type { SavedMovement } from './store.ts'
 
 type MovementRowProps = {
@@ -22,6 +23,7 @@ export function MovementRow({
     isResult && formatShortDay(date),
     note && category,
     method === 'cash' && 'Efectivo',
+    ...purchaseDetails(movement),
     status === 'pending' && 'Pendiente',
     unsynced && 'Sin sincronizar',
   ].filter(Boolean)

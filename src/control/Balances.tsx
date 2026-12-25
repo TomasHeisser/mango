@@ -7,7 +7,7 @@ import { monthNameOf, today } from '../shared/dates.ts'
 import { MoneyField } from '../shared/fields.tsx'
 import { moneyToText, parseMoney } from '../shared/money.ts'
 import styles from './Control.module.css'
-import { accountOf, MAX_BALANCE, openingOf } from './closing.ts'
+import { accountOf, cardOf, MAX_BALANCE, openingOf } from './closing.ts'
 import { Difference } from './Difference.tsx'
 import type { Control } from './useControl.ts'
 
@@ -23,9 +23,11 @@ export function useBalances({ closings, debts, movements, month, check }: Contro
   const cashCents = parseMoney(cash)
   const bankCents = parseMoney(bank)
   const people = netOf(debts)
+  const card = cardOf(movements)
   return {
     month,
     people,
+    card,
     /** Sin ningún cierre anterior no hay con qué comparar. */
     isFirst: !openingOf(month, closings, movements),
     cash: { value: cash, onChange: setCash, isValid: isValid(cashCents) },
@@ -36,7 +38,7 @@ export function useBalances({ closings, debts, movements, month, check }: Contro
             cash: cashCents,
             bank: bankCents,
             people,
-            card: 0,
+            card,
           })
         : undefined,
   }
@@ -46,7 +48,7 @@ type BalancesProps = { balances: ReturnType<typeof useBalances>; wasSubmitted: b
 
 /** Los campos para escribir cuánto hay y, a medida que se completan, la comparación. */
 export function Balances({ balances, wasSubmitted }: BalancesProps) {
-  const { month, people, isFirst, account } = balances
+  const { month, people, card, isFirst, account } = balances
   const field = ({ isValid, ...input }: typeof balances.cash) => ({
     ...input,
     problem: wasSubmitted && !isValid ? 'Escribí cuánto hay, o 0 si no hay nada' : undefined,
@@ -69,6 +71,14 @@ export function Balances({ balances, wasSubmitted }: BalancesProps) {
             <Amount cents={people} />
           </dd>
         </div>
+        {card !== 0 && (
+          <div>
+            <dt>Tarjeta, parte de otros</dt>
+            <dd>
+              <Amount cents={-card} />
+            </dd>
+          </div>
+        )}
         {account && account.closing.ahead !== 0 && (
           <div>
             <dt>Ya confirmado de los meses siguientes</dt>

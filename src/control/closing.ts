@@ -45,6 +45,12 @@ export const MAX_BALANCE = 10_000_000_000_000
 
 export const realOf = ({ cash, bank, people, card }: Balances) => cash + bank + people - card
 
+/** La parte de otros en lo que falta pagar de la tarjeta. */
+export const cardOf = (movements: Movement[]) =>
+  movements
+    .filter(({ status, method }) => status === 'pending' && method === 'credit')
+    .reduce((sum, { others = 0 }) => sum + others, 0)
+
 /** Con cuánto cerró el mes. No cambia aunque después se corrija un movimiento: era plata real. */
 export const balanceOf = (closing: Closing) => realOf(closing) - closing.ahead
 
