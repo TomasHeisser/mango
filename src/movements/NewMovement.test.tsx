@@ -41,6 +41,7 @@ vi.mock('./store.ts', () => ({
     ]),
   ),
 }))
+vi.mock('../market/useMarket.ts', () => ({ useMarket: () => undefined }))
 vi.mock('../categories/store.ts', () => ({ watchCategories: vi.fn() }))
 
 const open = async () => {
@@ -304,4 +305,20 @@ describe('dividir y comprar con crédito', () => {
       { data: { date: '2099-02-01', installments: 3 } },
     ])
   })
+})
+
+it('al comprar dólares se puede anotar cuántos, sin que sea obligatorio', async () => {
+  await userEvent.keyboard('160000')
+  expect(screen.queryByLabelText('Cuántos dólares (opcional)')).toBeNull()
+  await userEvent.click(screen.getByLabelText('Dólares'))
+  await userEvent.type(screen.getByLabelText('Cuántos dólares (opcional)'), 'cien')
+  await save()
+  expect(addMovement).not.toHaveBeenCalled()
+  await userEvent.clear(screen.getByLabelText('Cuántos dólares (opcional)'))
+  await userEvent.type(screen.getByLabelText('Cuántos dólares (opcional)'), '100')
+  await save()
+  expect(addMovement).toHaveBeenCalledWith(
+    'ana',
+    expect.objectContaining({ categoryId: 'dolares', cents: 16_000_000, usd: 10_000 }),
+  )
 })

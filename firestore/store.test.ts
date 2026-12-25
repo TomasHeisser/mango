@@ -44,8 +44,11 @@ import {
   type SavedMovement,
   updateMovement,
   watchAll,
+  watchDollarMovements,
   watchMonth,
+  watchPayments,
   watchSince,
+  watchUnpaidCredit,
 } from '../src/movements/store.ts'
 import type { SavedDebt, SavedPerson } from '../src/people/debts.ts'
 import { watchDebts, watchPeople } from '../src/people/store.ts'
@@ -534,4 +537,27 @@ it('se corrige un movimiento completo sin cambiar cuándo se cargó', async () =
   const saved = movements[0] as SavedMovement
   await applyChanges('ana', [saving('movements', { ...saved, note: 'Dividido' })])
   await vi.waitFor(() => expect(notes()).toEqual(['Dividido']))
+})
+
+it('sigue los pagos, los dólares y la tarjeta, y borra la cantidad de dólares si se la quita', async () => {
+  const seen: Record<string, string[]> = {}
+  const keep = (name: string) => (all: SavedMovement[]) => {
+    seen[name] = all.map(({ note }) => note)
+  }
+  const stops = [
+    watchPayments('ana', keep('payments'), fail),
+    watchDollarMovements('ana', keep('dollars'), fail),
+    watchUnpaidCredit('ana', keep('unpaid'), fail),
+  ]
+  await addMovement('ana', movement)
+  await addMovement('ana', { ...movement, note: 'Cuota', method: 'credit', status: 'pending' })
+  await addMovement('ana', { ...movement, note: 'Pago', planId: 'bici', usd: 5_000 })
+  await vi.waitFor(() =>
+    expect(seen).toEqual({ payments: ['Pago'], dollars: ['Pago'], unpaid: ['Cuota'] }),
+  )
+  const paid = movements.find(({ note }) => note === 'Pago') as SavedMovement
+  await updateMovement('ana', paid.id, { cents: 7, usd: undefined })
+  await vi.waitFor(() => expect(seen.dollars).toEqual([]))
+  expect(movements.find(({ note }) => note === 'Pago')).toMatchObject({ cents: 7, planId: 'bici' })
+  for (const stop of stops) stop()
 })

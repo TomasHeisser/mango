@@ -11,6 +11,8 @@ export type FormValues = {
   /** Vacía mientras no se la cambie, así un borrador de ayer no se guarda con la fecha de ayer. */
   date?: Day | undefined
   method: Method
+  /** Al comprar o vender dólares, cuántos. */
+  usd?: string | undefined
   split?: SplitValues | undefined
   /** Solo con crédito. */
   installments?: number | undefined
