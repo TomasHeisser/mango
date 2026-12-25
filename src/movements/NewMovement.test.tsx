@@ -29,6 +29,15 @@ vi.mock('../people/store.ts', () => ({
     return () => {}
   },
 }))
+vi.mock('../tags/store.ts', () => ({
+  watchTags: (_: string, onChange: (tags: unknown) => void) => {
+    onChange([
+      { id: 'viaje', name: 'Viaje', archived: false },
+      { id: 'mudanza', name: 'Mudanza', archived: true },
+    ])
+    return () => {}
+  },
+}))
 vi.mock('../control/useClosings.ts', () => ({ useClosings: () => closings }))
 vi.mock('./store.ts', () => ({
   addMovement: vi.fn(() => Promise.resolve()),
@@ -321,4 +330,22 @@ it('al comprar dólares se puede anotar cuántos, sin que sea obligatorio', asyn
     'ana',
     expect.objectContaining({ categoryId: 'dolares', cents: 16_000_000, usd: 10_000 }),
   )
+})
+
+it('se etiqueta con una que ya existe o con una nueva, y las archivadas no se ofrecen', async () => {
+  await userEvent.keyboard('12.500')
+  await userEvent.click(screen.getByRole('radio', { name: 'Kiosco' }))
+  await userEvent.click(screen.getByText('Etiquetar'))
+  expect(screen.queryByRole('button', { name: 'Mudanza' })).toBeNull()
+  await userEvent.click(screen.getByRole('button', { name: 'Viaje' }))
+  const name = screen.getByLabelText('Nueva etiqueta')
+  await userEvent.type(name, 'viaje{Enter}')
+  expect(screen.getByText('Ya hay una etiqueta con ese nombre')).toBeDefined()
+  await userEvent.clear(name)
+  await userEvent.type(name, 'Cumpleaños{Enter}')
+
+  const [, [created] = []] = vi.mocked(applyChanges).mock.lastCall ?? []
+  expect(created).toMatchObject({ in: 'tags', data: { name: 'Cumpleaños', archived: false } })
+  await save()
+  expect(vi.mocked(addMovement).mock.lastCall?.[1].tagIds).toEqual(['viaje', created?.id])
 })

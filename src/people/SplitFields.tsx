@@ -1,7 +1,9 @@
 import { useState } from 'react'
+import { AddByName } from '../shared/AddByName.tsx'
 import { Amount } from '../shared/Amount.tsx'
+import chips from '../shared/chips.module.css'
 import { Disclosure } from '../shared/Disclosure.tsx'
-import { Field, MoneyField, Options, Problem } from '../shared/fields.tsx'
+import { MoneyField, Options, Problem } from '../shared/fields.tsx'
 import { MAX_PERSON_NAME, type SavedPerson } from './debts.ts'
 import { findNameProblem } from './PersonForm.tsx'
 import styles from './SplitFields.module.css'
@@ -53,12 +55,12 @@ export function SplitFields({
       summary={names ? `Dividido con ${names}` : 'Dividir con alguien'}
     >
       <div className={styles.split}>
-        <div className={styles.people}>
+        <div className={chips.chips}>
           {people.map(({ id, name }) => (
             <button
               key={id}
               type="button"
-              className={styles.chip}
+              className={chips.chip}
               aria-pressed={personIds.includes(id)}
               onClick={() => toggle(id)}
             >
@@ -66,8 +68,10 @@ export function SplitFields({
             </button>
           ))}
         </div>
-        <NewPerson
-          people={people}
+        <AddByName
+          label="Otra persona"
+          maxLength={MAX_PERSON_NAME}
+          findProblem={(name) => findNameProblem(people, name)}
           onAdd={(name) => set({ personIds: [...personIds, onAddPerson(name)] })}
         />
 
@@ -112,40 +116,5 @@ export function SplitFields({
         <Problem>{problem}</Problem>
       </div>
     </Disclosure>
-  )
-}
-
-function NewPerson({ people, onAdd }: { people: SavedPerson[]; onAdd: (name: string) => void }) {
-  const [name, setName] = useState('')
-  const [problem, setProblem] = useState<string>()
-
-  function add() {
-    const found = findNameProblem(people, name)
-    setProblem(found)
-    if (found) return
-    onAdd(name.trim())
-    setName('')
-  }
-
-  return (
-    <div className={styles.new}>
-      <Field
-        label="Otra persona"
-        autoComplete="off"
-        maxLength={MAX_PERSON_NAME}
-        value={name}
-        onChange={(event) => setName(event.target.value)}
-        // Enter agrega a la persona, en lugar de guardar el gasto.
-        onKeyDown={(event) => {
-          if (event.key !== 'Enter') return
-          event.preventDefault()
-          add()
-        }}
-        problem={problem}
-      />
-      <button type="button" className={styles.chip} onClick={add}>
-        Agregar
-      </button>
-    </div>
   )
 }

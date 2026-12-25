@@ -9,6 +9,7 @@ import type { SavedDebt } from '../people/debts.ts'
 import { useDebts } from '../people/usePeople.ts'
 import { type Day, formatMonth, formatShortDay, monthOf } from '../shared/dates.ts'
 import { showNotice, warnRejected } from '../shared/notices.ts'
+import { addTag, useOptionalTags } from '../tags/useTags.ts'
 import styles from './EditMovement.module.css'
 import { MovementForm } from './MovementForm.tsx'
 import type { Movement } from './movement.ts'
@@ -29,6 +30,7 @@ export function EditMovement({ userId }: { userId: string }) {
   const categories = useCategories(userId)
   const locks = useLocks(userId)
   const debts = useDebts(userId)
+  const tags = useOptionalTags(userId)
   const navigate = useNavigate()
   const { state } = useLocation()
 
@@ -45,8 +47,12 @@ export function EditMovement({ userId }: { userId: string }) {
             userId,
             editShared(saved, movement, categoryName, debts, locks?.closings ?? []),
           )
-        : // Sin la cantidad, se borra la que había.
-          updateMovement(userId, saved.id, { ...movement, usd: movement.usd })
+        : // Lo que se vació se borra.
+          updateMovement(userId, saved.id, {
+            ...movement,
+            usd: movement.usd,
+            tagIds: movement.tagIds,
+          })
     change.catch(warnRejected)
     showNotice({ text: 'Cambios guardados' })
     leave(movement.date)
@@ -121,6 +127,8 @@ export function EditMovement({ userId }: { userId: string }) {
           isLocked={locks.isLocked}
           initial={saved}
           isShared={isShared(saved, debts)}
+          tags={tags}
+          onAddTag={(name) => addTag(userId, name)}
           onSave={(movement, { categoryName }) => save(saved, movement, categoryName)}
         />
         {saved.purchasedOn && (

@@ -17,6 +17,7 @@ export type FormValues = {
   /** Solo con crédito. */
   installments?: number | undefined
   firstMonth?: Month | undefined
+  tagIds?: string[] | undefined
 }
 
 // Vive en memoria: alcanza para ir a mirar algo y volver, y no deja montos escritos en el equipo.

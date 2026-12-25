@@ -30,6 +30,15 @@ beforeEach(() => {
 
 vi.mock('../data/changes.ts', () => ({ applyChanges: vi.fn(() => Promise.resolve()) }))
 vi.mock('../people/usePeople.ts', () => ({ useDebts: () => debts }))
+vi.mock('../tags/store.ts', () => ({
+  watchTags: (_: string, onChange: (tags: unknown) => void) => {
+    onChange([
+      { id: 'viaje', name: 'Viaje', archived: false },
+      { id: 'mudanza', name: 'Mudanza', archived: true },
+    ])
+    return () => {}
+  },
+}))
 vi.mock('../control/useClosings.ts', () => ({ useClosings: () => closings }))
 vi.mock('./store.ts', () => ({
   watchMonth: vi.fn(),
@@ -218,4 +227,21 @@ it('de una compra en cuotas borra las que faltan pagar', async () => {
     { in: 'movements', id: 'pizza', data: null },
     { in: 'movements', id: 'tercera', data: null },
   ])
+})
+
+it('al quitar una etiqueta se borra, también en algo dividido', async () => {
+  open('/movimientos/pizza?mes=2026-12', [{ ...pizza, tagIds: ['mudanza'] }])
+  // Está archivada, pero como ya la tenía se puede ver y quitar.
+  expect(screen.getByText('Etiquetas: Mudanza')).toBeDefined()
+  await userEvent.click(screen.getByRole('button', { name: 'Mudanza' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
+  const change = vi.mocked(updateMovement).mock.lastCall?.[2] ?? {}
+  // Presente y sin valor: así se borra el dato guardado.
+  expect('tagIds' in change && change.tagIds === undefined).toBe(true)
+  cleanup()
+
+  open('/movimientos/pizza?mes=2026-12', [{ ...pizza, others: 100, tagIds: ['viaje'] }])
+  await userEvent.click(screen.getByRole('button', { name: 'Viaje' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
+  expect(vi.mocked(applyChanges).mock.lastCall?.[1][0]?.data).not.toHaveProperty('tagIds')
 })
