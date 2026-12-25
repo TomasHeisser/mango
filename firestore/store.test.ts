@@ -65,8 +65,12 @@ import {
   watchRecurring,
 } from '../src/recurring/store.ts'
 import { isSynced } from '../src/shared/sync.ts'
+import { isNewHere } from '../src/start/store.ts'
 
-const connection = vi.hoisted(() => ({ db: null as unknown as Firestore }))
+const connection = vi.hoisted(() => ({
+  db: null as unknown as Firestore,
+  STARTED_KEY: 'empezado',
+}))
 vi.mock('../src/firebase.ts', () => connection)
 
 let env: RulesTestEnvironment
@@ -578,4 +582,23 @@ it('sigue los movimientos de una etiqueta, y al quitarla el dato desaparece', as
   await vi.waitFor(() => expect(tagged).toEqual([]))
   expect(movements.find((one) => one.id === id)).not.toHaveProperty('tagIds')
   stop()
+})
+
+it('es alguien nuevo solo si el servidor confirma que no tiene nada', async () => {
+  const saved = new Map<string, string>()
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => saved.get(key) ?? null,
+    setItem: (key: string, value: string) => saved.set(key, value),
+  })
+  expect(await isNewHere('ana')).toBe(true)
+  await disableNetwork(connection.db)
+  expect(await isNewHere('ana')).toBe(false)
+  await enableNetwork(connection.db)
+  // Preguntar no alcanza para darlo por empezado.
+  expect(saved.size).toBe(0)
+
+  await applyChanges('ana', [{ in: 'people', id: 'beto', data: { name: 'Beto' } }])
+  expect(await isNewHere('ana')).toBe(false)
+  expect([...saved.values()]).toEqual(['ana'])
+  vi.unstubAllGlobals()
 })
