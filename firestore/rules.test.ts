@@ -122,6 +122,7 @@ describe('movimientos', () => {
     { note: '' },
     { note: 'ñ'.repeat(200) },
     { status: 'skipped', recurringId: 'internet' },
+    { origin: 'ENE27, fila 2' },
   ])('acepta %j', (change) => assertSucceeds(save(change)))
 
   it.each([
@@ -141,6 +142,8 @@ describe('movimientos', () => {
     { method: 'otro' },
     { recurringId: '' },
     { recurringId: 5 },
+    { origin: '' },
+    { origin: 'a'.repeat(201) },
     { createdAt: '2026-12-24' },
     { extra: true },
   ])('rechaza %j', (change) => assertFails(save(change)))

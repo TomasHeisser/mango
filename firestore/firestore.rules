@@ -36,7 +36,7 @@ service cloud.firestore {
       match /movements/{id} {
         function isMovement(data) {
           let fields = ['kind', 'status', 'cents', 'date', 'categoryId', 'note', 'method', 'createdAt'];
-          return data.keys().hasOnly(fields.concat(['recurringId'])) && data.keys().hasAll(fields)
+          return data.keys().hasOnly(fields.concat(['recurringId', 'origin'])) && data.keys().hasAll(fields)
             && data.kind in ['expense', 'income']
             && data.status in ['confirmed', 'pending', 'skipped']
             && data.cents is int && data.cents > 0 && data.cents <= 10000000000000
@@ -46,6 +46,7 @@ service cloud.firestore {
             && isText(data.note, 0, 200)
             && data.method in ['bank', 'cash']
             && isText(data.get('recurringId', 'ninguno'), 1, 64)
+            && isText(data.get('origin', 'Mango'), 1, 200)
             && data.createdAt is timestamp;
         }
 
