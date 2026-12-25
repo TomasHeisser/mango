@@ -1,13 +1,16 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { starterCategories } from '../categories/category.ts'
+import { toggleHiddenAmounts } from '../shared/hiddenAmounts.ts'
 import { AnalysisPage } from './AnalysisPage.tsx'
+import { roughly, scaleOf } from './LineChart.tsx'
 
 const data = vi.hoisted(() => ({
   movements: [] as unknown[],
+  closings: [] as unknown[],
   market: undefined as unknown,
 }))
 const giving = vi.hoisted(
@@ -17,6 +20,7 @@ const giving = vi.hoisted(
   },
 )
 vi.mock('../movements/store.ts', () => ({ watchAll: giving(() => data.movements) }))
+vi.mock('../control/store.ts', () => ({ watchClosings: giving(() => data.closings) }))
 vi.mock('../categories/store.ts', () => ({ watchCategories: giving(() => starterCategories) }))
 vi.mock('../market/useMarket.ts', () => ({ useMarket: () => data.market }))
 
@@ -31,6 +35,16 @@ const movement = (date: string, pesos: number, changes = {}) => ({
   method: 'bank',
   ...changes,
 })
+const closing = (id: string, pesos: number) => ({
+  id,
+  opening: 0,
+  cash: 0,
+  bank: pesos * 100,
+  people: 0,
+  card: 0,
+  ahead: 0,
+  imported: false,
+})
 const market = {
   savedAt: 0,
   rates: [{ day: '2026-01-01', sell: 200_000, buy: 199_000 }],
@@ -42,7 +56,7 @@ const market = {
 }
 
 function open(path: string, changes: Partial<typeof data> = {}) {
-  Object.assign(data, { movements: [], market }, changes)
+  Object.assign(data, { movements: [], closings: [], market }, changes)
   render(
     <MemoryRouter initialEntries={[path]}>
       <Routes>
@@ -88,4 +102,45 @@ it('muestra los montos en dólares, y los conserva al cambiar de mes', async () 
 it('avisa si todavía no están los datos para convertir', async () => {
   open('/analisis?en=real', { movements: spent, market: undefined })
   expect(page()).toContain('Todavía no pudimos traer estos datos')
+})
+
+it('recorre los cierres, del último para atrás', () => {
+  open('/analisis?vista=evolucion', {
+    closings: [closing('2026-10', 50_000), closing('2026-11', 80_000)],
+  })
+  expect(page()).toContain('Noviembre de 2026$ 80.000$ 30.000 más que en octubre')
+  fireEvent.change(screen.getByRole('slider', { name: 'Mes' }), { target: { value: '0' } })
+  expect(page()).toContain('Octubre de 2026$ 50.000Tu primer cierre')
+})
+
+it('con los montos ocultos, tampoco los dice en voz alta', () => {
+  toggleHiddenAmounts()
+  open('/analisis?vista=evolucion', {
+    closings: [closing('2026-10', 50_000), closing('2026-11', 80_000)],
+  })
+  expect(screen.getByRole('slider', { name: 'Mes' }).getAttribute('aria-valuetext')).toBe(
+    'Noviembre de 2026: monto oculto',
+  )
+  expect(page()).not.toContain('80.000')
+  toggleHiddenAmounts()
+})
+
+it('el eje incluye el cero y usa números redondos', () => {
+  expect(scaleOf([3_000_000, 8_000_000])).toEqual({
+    low: 0,
+    high: 10_000_000,
+    ticks: [0, 5_000_000, 10_000_000],
+  })
+  expect(scaleOf([-1_000_000, 2_000_000]).low).toBe(-1_000_000)
+  expect(scaleOf([]).high).toBeGreaterThan(0)
+})
+
+it('abrevia las marcas del eje', () => {
+  expect([0, 1_000, 500_000, 1_500_000, -20_000].map(roughly)).toEqual([
+    '0',
+    '1.000',
+    '500 mil',
+    '1,5 M',
+    '-20 mil',
+  ])
 })
