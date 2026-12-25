@@ -7,6 +7,7 @@ import {
   Timestamp,
   writeBatch,
 } from 'firebase/firestore'
+import type { Backup } from '../backup/backup.ts'
 import { db } from '../firebase.ts'
 import type { Movement } from '../movements/movement.ts'
 
@@ -17,8 +18,38 @@ const MAX_BATCH = 500
 
 /** Los ids de los movimientos, según el servidor. Sin conexión falla. */
 export async function readMovementIds(userId: string): Promise<string[]> {
-  const { docs } = await getDocsFromServer(collection(db, 'users', userId, 'movements'))
-  return docs.map(({ id }) => id)
+  return (await readAll(userId, 'movements')).map(({ id }) => id)
+}
+
+async function readAll(userId: string, name: keyof Backup): Promise<QueryDocumentSnapshot[]> {
+  return (await getDocsFromServer(collection(db, 'users', userId, name))).docs
+}
+
+/** Todo lo que hay en el servidor. Sin conexión falla: un respaldo incompleto engañaría. */
+export async function readBackupData(userId: string): Promise<Backup> {
+  const [movements, categories, recurring] = await Promise.all([
+    readAll(userId, 'movements'),
+    readAll(userId, 'categories'),
+    readAll(userId, 'recurring'),
+  ])
+  const withId = (saved: QueryDocumentSnapshot) => ({ ...saved.data(), id: saved.id })
+  return {
+    movements: movements.map((saved) => ({
+      ...withId(saved),
+      createdAt: (saved.get('createdAt') as Timestamp).toMillis(),
+    })),
+    categories: categories.map(withId),
+    recurring: recurring.map(withId),
+  } as Backup
+}
+
+/** Deja en Mango exactamente lo que hay en un respaldo, y borra lo demás. */
+export async function restoreBackup(userId: string, backup: Backup): Promise<void> {
+  const everything = () => true
+  // Las categorías van primero, así ningún movimiento queda sin la suya si se corta la conexión.
+  await replaceAll(userId, 'categories', backup.categories, everything)
+  await replaceAll(userId, 'recurring', backup.recurring, everything)
+  await replaceMovements(userId, backup.movements, everything)
 }
 
 /**
@@ -45,12 +76,12 @@ type Change = { ref: DocumentReference; data?: object }
 
 async function replaceAll(
   userId: string,
-  name: string,
+  name: keyof Backup,
   next: { id: string; createdAt?: Timestamp }[],
   isReplaced: (id: string) => boolean,
 ) {
   const all = collection(db, 'users', userId, name)
-  const { docs } = await getDocsFromServer(all)
+  const docs = await readAll(userId, name)
   const saved = new Map(docs.map((one) => [one.id, one]))
 
   const changes: Change[] = []

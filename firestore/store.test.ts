@@ -21,7 +21,12 @@ import {
   updateCategory,
   watchCategories,
 } from '../src/categories/store.ts'
-import { readMovementIds, replaceMovements } from '../src/data/store.ts'
+import {
+  readBackupData,
+  readMovementIds,
+  replaceMovements,
+  restoreBackup,
+} from '../src/data/store.ts'
 import type { Movement } from '../src/movements/movement.ts'
 import {
   addMovement,
@@ -342,3 +347,43 @@ it('reemplaza una importación anterior sin tocar lo cargado en Mango', async ()
   )
   expect(movements.find(({ id }) => id === 'planilla-1')?.createdAt).toBe(1_800_000_000_124)
 }, 20_000)
+
+it('restaurar deja exactamente lo que había al respaldar', async () => {
+  const rent: Recurring = {
+    name: 'Alquiler',
+    kind: 'expense',
+    categoryId: 'alquiler',
+    cents: 100,
+    method: 'bank',
+    every: 1,
+    start: '2026-12',
+    end: null,
+    day: null,
+    order: 0,
+    paused: false,
+  }
+  const [category] = starterCategories as [Category]
+  await addMovement('ana', { ...movement, note: 'queda' })
+  await addMovement('ana', { ...movement, note: 'se borra después', recurringId: 'x' })
+  await addRecurring('ana', rent)
+  await restoreCategory('ana', category)
+  const before = await readBackupData('ana')
+  expect(before.movements).toHaveLength(2)
+
+  // Después del respaldo se cambia, se borra y se agrega algo de cada tipo.
+  const [first, second] = before.movements
+  await updateMovement('ana', first?.id ?? '', { cents: 1, note: 'cambiado' })
+  await deleteMovement('ana', second?.id ?? '')
+  await addMovement('ana', { ...movement, note: 'nuevo' })
+  await updateRecurring('ana', before.recurring[0]?.id ?? '', { paused: true })
+  await updateCategory('ana', category.id, { name: 'Otra' })
+  const { id: _, ...another } = category
+  await addCategory('ana', { ...another, name: 'Nueva' })
+
+  await restoreBackup('ana', before)
+  const byId = (a: { id: string }, b: { id: string }) => a.id.localeCompare(b.id)
+  const after = await readBackupData('ana')
+  expect(after.movements.toSorted(byId)).toEqual(before.movements.toSorted(byId))
+  expect(after.recurring).toEqual(before.recurring)
+  expect(after.categories).toEqual(before.categories)
+})
