@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useCategories } from '../categories/useCategories.ts'
+import { useLocks } from '../control/locks.ts'
 import { fromHere } from '../navigation/BackLink.tsx'
 import { Page } from '../navigation/Page.tsx'
 import { addMonths, monthOf, today } from '../shared/dates.ts'
@@ -47,6 +48,7 @@ export function NewMovement({ userId }: { userId: string }) {
   const categories = useCategories(userId)
   const uses = useRecentUses(userId)
   const history = useHistory(userId)
+  const locks = useLocks(userId)
   const navigate = useNavigate()
   const [draft, setDraft] = useState(() => readDraft(userId))
 
@@ -65,7 +67,9 @@ export function NewMovement({ userId }: { userId: string }) {
       }),
     )
     showNotice({ text: movement.kind === 'expense' ? 'Gasto guardado' : 'Ingreso guardado' })
-    navigate('/')
+    // Si es de otro mes, muestra ese: si no, parecería que no se guardó.
+    const month = monthOf(movement.date)
+    navigate(month === monthOf(today()) ? '/' : `/?mes=${month}`)
   }
 
   return (
@@ -77,7 +81,8 @@ export function NewMovement({ userId }: { userId: string }) {
         <p>No pudimos leer tus categorías. Cerrá Mango y volvé a abrirlo.</p>
       ) : (
         categories &&
-        uses && (
+        uses &&
+        locks && (
           <>
             {draft && (
               <p className={styles.draft}>
@@ -92,7 +97,8 @@ export function NewMovement({ userId }: { userId: string }) {
               categories={categories}
               uses={uses}
               history={history}
-              defaultDate={today()}
+              defaultDate={locks.openDay}
+              isLocked={locks.isLocked}
               draft={draft}
               onChange={(values) => keepDraft(userId, values)}
               onSave={save}

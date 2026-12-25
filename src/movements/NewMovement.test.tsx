@@ -12,6 +12,13 @@ import { forgetDraft } from './draft.ts'
 import { NewMovement } from './NewMovement.tsx'
 import { addMovement, countUses, downloadHistory, readHistory } from './store.ts'
 
+/** Los meses cerrados. */
+let closings: { id: string }[] = []
+beforeEach(() => {
+  closings = []
+})
+
+vi.mock('../control/useClosings.ts', () => ({ useClosings: () => closings }))
 vi.mock('./store.ts', () => ({
   addMovement: vi.fn(() => Promise.resolve()),
   countUses: vi.fn(() => Promise.resolve(new Map([['kiosco', 3]]))),
@@ -203,4 +210,17 @@ it('en un dispositivo nuevo trae el último año y lo vuelve a leer', async () =
   await vi.waitFor(() => expect(readHistory).toHaveBeenCalledTimes(2))
   await describe('ypf')
   expect(checked()).toEqual(['Nafta'])
+})
+
+it('con el mes ya cerrado propone el primer día abierto, y no acepta uno cerrado', async () => {
+  cleanup()
+  closings = [{ id: '2098-12' }]
+  await open()
+  const date = screen.getByLabelText<HTMLInputElement>('Fecha')
+  expect(date.value).toBe('2099-01-01')
+  await userEvent.clear(date)
+  await userEvent.type(date, '2098-12-31')
+  await save()
+  expect(screen.getByText('Diciembre de 2098 está cerrado. En Mes lo podés corregir')).toBeDefined()
+  expect(addMovement).not.toHaveBeenCalled()
 })

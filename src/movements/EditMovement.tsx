@@ -1,8 +1,9 @@
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { useCategories } from '../categories/useCategories.ts'
+import { setLocked, useLocks } from '../control/locks.ts'
 import { useSelectedMonth } from '../month/MonthPicker.tsx'
 import { Page } from '../navigation/Page.tsx'
-import { type Day, monthOf } from '../shared/dates.ts'
+import { type Day, formatMonth, monthOf } from '../shared/dates.ts'
 import { showNotice, warnRejected } from '../shared/notices.ts'
 import styles from './EditMovement.module.css'
 import { MovementForm } from './MovementForm.tsx'
@@ -15,6 +16,7 @@ export function EditMovement({ userId }: { userId: string }) {
   const month = useSelectedMonth()
   const { movements } = useMonth(userId, month)
   const categories = useCategories(userId)
+  const locks = useLocks(userId)
   const navigate = useNavigate()
   const { state } = useLocation()
 
@@ -58,14 +60,27 @@ export function EditMovement({ userId }: { userId: string }) {
   let content = null
   if (movements === 'error' || categories === 'error') {
     content = <p>No pudimos leer este movimiento. Cerrá Mango y volvé a abrirlo.</p>
-  } else if (movements && categories) {
+  } else if (movements && categories && locks) {
     const saved =
       movements === 'offline' ? undefined : movements.find((movement) => movement.id === id)
-    content = saved ? (
+    content = !saved ? (
+      <p>
+        Este movimiento ya no está. <Link to="/movimientos">Ver los movimientos</Link>
+      </p>
+    ) : locks.isLocked(month) ? (
+      <div className={styles.locked}>
+        <p>{formatMonth(month)} está cerrado, para no cambiarlo sin querer.</p>
+        <p>El saldo con el que cerró no cambia: se corrige lo que quedó sin identificar.</p>
+        <button type="button" className={styles.unlock} onClick={() => setLocked(month, false)}>
+          Corregir igual
+        </button>
+      </div>
+    ) : (
       <>
         <MovementForm
           categories={categories}
           defaultDate={saved.date}
+          isLocked={locks.isLocked}
           initial={saved}
           onSave={save}
         />
@@ -78,10 +93,6 @@ export function EditMovement({ userId }: { userId: string }) {
           {saved.recurringId ? 'Omitir este mes' : 'Borrar'}
         </button>
       </>
-    ) : (
-      <p>
-        Este movimiento ya no está. <Link to="/movimientos">Ver los movimientos</Link>
-      </p>
     )
   }
 

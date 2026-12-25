@@ -9,6 +9,13 @@ import { SearchPage } from './SearchPage.tsx'
 import { filtersFor } from './search.ts'
 import { type SavedMovement, watchAll, watchMonth } from './store.ts'
 
+/** Los meses cerrados. */
+let closings: { id: string }[] = []
+beforeEach(() => {
+  closings = []
+})
+
+vi.mock('../control/useClosings.ts', () => ({ useClosings: () => closings }))
 vi.mock('./store.ts', () => ({
   watchAll: vi.fn(),
   watchMonth: vi.fn(),

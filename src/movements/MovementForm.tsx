@@ -2,7 +2,7 @@ import { type FormEvent, useId, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { CategoryPicker } from '../categories/CategoryPicker.tsx'
 import { type Category, selectable } from '../categories/category.ts'
-import { type Day, monthOf } from '../shared/dates.ts'
+import { type Day, type Month, monthOf } from '../shared/dates.ts'
 import styles from '../shared/fields.module.css'
 import { AmountField, Field, focusFirstProblem, Options } from '../shared/fields.tsx'
 import { moneyToText, parseMoney } from '../shared/money.ts'
@@ -18,6 +18,8 @@ type MovementFormProps = {
   /** Movimientos anteriores, para sugerir a partir de la descripción. */
   history?: Past[]
   defaultDate: Day
+  /** Un mes cerrado no acepta movimientos. */
+  isLocked?: (month: Month) => boolean
   /** El movimiento que se corrige. Sin esto, el formulario empieza vacío. */
   initial?: Movement
   /** Lo que había quedado a medio cargar. */
@@ -39,6 +41,7 @@ export function MovementForm({
   uses,
   history = [],
   defaultDate,
+  isLocked,
   initial,
   draft,
   onChange,
@@ -68,7 +71,9 @@ export function MovementForm({
   }
   const recurringMonth = initial?.recurringId ? monthOf(initial.date) : undefined
   // Los problemas se muestran recién al intentar guardar, no mientras se completa.
-  const problems = wasSubmitted ? findProblems({ ...movement, cents }, recurringMonth) : {}
+  const problems = wasSubmitted
+    ? findProblems({ ...movement, cents }, recurringMonth, isLocked)
+    : {}
 
   function set(changes: Partial<FormValues>) {
     const next = { ...values, ...changes }
@@ -81,7 +86,7 @@ export function MovementForm({
     const form = event.currentTarget
     // Los problemas tienen que estar en la pantalla para poder ir al primero.
     flushSync(() => setWasSubmitted(true))
-    const found = findProblems({ ...movement, cents }, recurringMonth)
+    const found = findProblems({ ...movement, cents }, recurringMonth, isLocked)
     if (cents !== null && Object.keys(found).length === 0) onSave({ ...movement, cents })
     else focusFirstProblem(form)
   }
