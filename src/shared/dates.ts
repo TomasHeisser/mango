@@ -73,5 +73,5 @@ export function formatDay(day: Day): string {
 
 /** `24 dic 2026`, para cuando se mezclan días de distintos años. */
 export function formatShortDay(day: Day): string {
-  return shortDay.format(new Date(`${day}T00:00:00Z`)).replaceAll(' de ', ' ')
+  return shortDay.format(new Date(`${day}T00:00:00Z`)).replace(/ de /g, ' ')
 }

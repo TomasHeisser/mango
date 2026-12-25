@@ -1,3 +1,7 @@
+/*
+ * También corre en Google Apps Script, para el respaldo en Drive: no usar nada propio del navegador ni
+ * funciones muy nuevas de JavaScript.
+ */
 import { groups } from '../categories/category.ts'
 import { summarize } from '../month/summary.ts'
 import type { Movement } from '../movements/movement.ts'
@@ -26,24 +30,19 @@ function writeHelp(now: Day): OutSheet {
   return {
     name: SHEETS.help,
     widths: [18, 100],
+    // Sin filas vacías ni sueltas: algunas vistas previas dejan de mostrar lo que sigue.
     rows: [
       ['Mango', `Respaldo del ${formatShortDay(now)}`],
-      [],
       [summary, 'Una fila por mes. Se calcula solo a partir de Movimientos.'],
       [byCategory, 'Cuánto se gastó en cada categoría, mes por mes. También se calcula solo.'],
       [movements, 'Todos los gastos e ingresos. Es la única hoja que hay que completar.'],
       [categories, 'Las categorías que se pueden usar.'],
       [recurring, 'Lo que se paga o se cobra todos los meses.'],
-      [],
-      [
-        'Para seguir a mano',
-        `Agregá una fila al final de ${movements} y completá desde Fecha hasta Estado.`,
-      ],
-      ['', 'El monto va siempre en positivo: si entra o sale lo dice el Tipo.'],
-      ['', 'Lo Pendiente figura aparte y lo Omitido no suma.'],
-      ['', 'Las demás columnas quedan vacías. Las completa Mango.'],
-      [],
-      ['Para volver a Mango', 'En la app, andá a Ajustes > Tus datos y elegí este archivo.'],
+      ['Seguir a mano', `Agregá una fila al final de ${movements}, desde Fecha hasta Estado.`],
+      ['Monto', 'Va siempre en positivo: si entra o sale lo dice el Tipo.'],
+      ['Estado', 'Lo Pendiente figura aparte y lo Omitido no suma.'],
+      ['Otras columnas', 'Quedan vacías. Las completa Mango.'],
+      ['Volver a Mango', 'En la app, andá a Ajustes > Tus datos y elegí este archivo.'],
     ],
   }
 }
@@ -53,7 +52,7 @@ function monthsOf(movements: Movement[], now: Day): Month[] {
   const current = monthOf(now)
   const used = [current, ...movements.map(({ date }) => monthOf(date))].sort()
   const first = used[0] ?? current
-  const last = addMonths(used.at(-1) ?? current, MONTHS_AHEAD)
+  const last = addMonths(used[used.length - 1] ?? current, MONTHS_AHEAD)
   const months: Month[] = []
   for (let month = first; month <= last; month = addMonths(month, 1)) months.push(month)
   return months
@@ -181,8 +180,8 @@ function writeCategories({ categories }: Backup): OutSheet {
     widths: [24, 10, 14, 8, 10, 24],
     rows: [
       [...COLUMNS.categories],
-      ...categories
-        .toSorted(byOrder)
+      ...[...categories]
+        .sort(byOrder)
         .map(({ id, name, kind, group, order, archived }): OutCell[] => [
           name,
           KIND[kind],
@@ -202,8 +201,8 @@ function writeRecurring({ recurring, categories }: Backup): OutSheet {
     widths: [24, 10, 22, 16, 10, 20, 12, 12, 8, 8, 10, 12, 12],
     rows: [
       [...COLUMNS.recurring],
-      ...recurring
-        .toSorted(byOrder)
+      ...[...recurring]
+        .sort(byOrder)
         .map((one): OutCell[] => [
           one.name,
           KIND[one.kind],
