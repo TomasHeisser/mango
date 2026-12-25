@@ -6,14 +6,17 @@ type Value =
   | { booleanValue: boolean }
   | { nullValue: null }
   | { timestampValue: string }
+  | { arrayValue: { values?: Value[] } }
 type Reply = {
   documents?: { name: string; fields: Record<string, Value> }[]
   nextPageToken?: string
 }
 
-function toPlain(value: Value) {
+function toPlain(value: Value): unknown {
   if ('integerValue' in value) return Number(value.integerValue)
   if ('timestampValue' in value) return Date.parse(value.timestampValue)
+  // Una lista vacía llega sin sus valores.
+  if ('arrayValue' in value) return (value.arrayValue.values ?? []).map(toPlain)
   return Object.values(value)[0]
 }
 
@@ -53,5 +56,6 @@ export function readBackupFrom(project: string, userId: string): Backup {
     debts: readAll(project, userId, 'debts'),
     plans: readAll(project, userId, 'plans'),
     dollars: readAll(project, userId, 'dollars'),
+    tags: readAll(project, userId, 'tags'),
   } as Backup
 }
