@@ -23,7 +23,8 @@ service cloud.firestore {
     }
 
     // Cada persona accede solo a lo suyo, y solo puede guardar datos con la forma esperada.
-    // Los límites son los mismos de movement.ts, category.ts, recurring.ts, debts.ts y plans.ts.
+    // Los límites son los mismos de movement.ts, category.ts, recurring.ts, debts.ts, plans.ts y
+    // tags.ts.
     match /users/{userId} {
       function isOwner() {
         return isInvited() && request.auth.uid == userId;
@@ -57,15 +58,25 @@ service cloud.firestore {
             && data.get('usd', 1) <= 10000000000000;
         }
 
+        // Las reglas no pueden recorrer una lista: si algo no es un texto, unirla y separarla da
+        // otra.
+        function isTagged(data) {
+          let tags = data.get('tagIds', ['ninguna']);
+          return tags is list && tags.size() >= 1 && tags.size() <= 10
+            && tags.toSet().size() == tags.size()
+            && isText(tags.join(','), 1, 660) && tags.hasOnly(tags.join(',').split(','));
+        }
+
         function isMovement(data) {
           let fields = ['kind', 'status', 'cents', 'date', 'categoryId', 'note', 'method', 'createdAt'];
           return data.keys().hasOnly(fields.concat(['recurringId', 'origin', 'others',
-              'purchasedOn', 'installment', 'installments', 'purchaseId', 'planId', 'usd'])) && data.keys().hasAll(fields)
+              'purchasedOn', 'installment', 'installments', 'purchaseId', 'planId', 'usd', 'tagIds'])) && data.keys().hasAll(fields)
             && data.kind in ['expense', 'income']
             && data.status in ['confirmed', 'pending', 'skipped']
             && data.cents is int && data.cents >= 0 && data.cents <= 10000000000000
             && isPurchase(data)
             && isPlanned(data)
+            && isTagged(data)
             && isDate(data.date)
             && isText(data.categoryId, 1, 64)
             && isText(data.note, 0, 200)
@@ -211,6 +222,17 @@ service cloud.firestore {
 
         allow read, delete: if isOwner();
         allow create, update: if isOwner() && isDollarEntry(request.resource.data);
+      }
+
+      match /tags/{id} {
+        function isTag(data) {
+          return data.keys().hasOnly(['name', 'archived'])
+            && isText(data.name, 1, 30) && !data.name.matches('.*,.*')
+            && data.archived is bool;
+        }
+
+        allow read, delete: if isOwner();
+        allow create, update: if isOwner() && isTag(request.resource.data);
       }
 
       // Las reglas no pueden buscar si una categoría se usa: lo comprueba la app antes de borrarla.

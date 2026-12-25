@@ -128,6 +128,8 @@ describe('movimientos', () => {
     { method: 'credit', purchasedOn: '2026-12-24' },
     { method: 'credit', installment: 6, installments: 6, purchaseId: 'x' },
     { usd: 10_000, planId: 'bici' },
+    { tagIds: ['viaje'] },
+    { tagIds: Array.from({ length: 10 }, (_, index) => `${index}${'a'.repeat(20)}`) },
   ])('acepta %j', (change) => assertSucceeds(save(change)))
 
   it.each([
@@ -162,6 +164,12 @@ describe('movimientos', () => {
     { usd: 0 },
     { usd: 1.5 },
     { planId: '' },
+    { tagIds: 'viaje' },
+    { tagIds: [] },
+    { tagIds: [''] },
+    { tagIds: [5] },
+    { tagIds: ['viaje', 'viaje'] },
+    { tagIds: Array.from({ length: 11 }, (_, index) => `${index}`) },
   ])('rechaza %j', (change) => assertFails(save(change)))
 
   it('rechaza un movimiento incompleto', async () => {
@@ -423,6 +431,30 @@ describe('planes y dólares', () => {
     await assertFails(getDoc(saved('plans', 'beto')))
     await assertFails(getDoc(saved('dollars', 'beto')))
     await assertFails(setDoc(saved('dollars', 'beto'), entry))
+  })
+})
+
+describe('etiquetas', () => {
+  const tag = { name: 'Viaje a la costa', archived: false }
+  const saved = (uid = 'ana') => doc(as(uid), 'users/ana/tags/viaje')
+
+  it('se crean, se renombran, se archivan y se borran', async () => {
+    await assertSucceeds(setDoc(saved(), tag))
+    await assertSucceeds(updateDoc(saved(), { name: 'Costa', archived: true }))
+    await assertSucceeds(deleteDoc(saved()))
+  })
+
+  it.each([
+    { name: '' },
+    { name: 'a'.repeat(31) },
+    { name: 'Sol, playa' },
+    { archived: 'no' },
+    { extra: true },
+  ])('rechaza una con %j', (change) => assertFails(setDoc(saved(), { ...tag, ...change })))
+
+  it('nadie más las ve ni las cambia', async () => {
+    await assertFails(getDoc(saved('beto')))
+    await assertFails(setDoc(saved('beto'), tag))
   })
 })
 
