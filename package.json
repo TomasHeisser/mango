@@ -15,6 +15,7 @@
     "test:rules": "node firestore/test.ts",
     "test:watch": "vitest",
     "build": "tsc -b && vite build",
+    "build:drive": "vite build --config drive/vite.config.ts",
     "preview": "vite preview"
   },
   "dependencies": {
