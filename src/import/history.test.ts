@@ -113,8 +113,10 @@ it('busca la categoría por nombre o equivalencia, y junta las que hay que elegi
         [day('2027-01-05'), 'Compra', 'regla', 3],
         [day('2027-01-05'), 'compra', 'goma', 4],
         [day('2027-01-05'), 'Venta', 'mesa', undefined, 5],
+        [day('2027-01-05'), 'Venta', 'envío', 6],
+        [day('2027-01-05'), 'Luz', '', 7],
       ],
-      10,
+      23,
       5,
     ),
     {
@@ -123,14 +125,18 @@ it('busca la categoría por nombre o equivalencia, y junta las que hay que elegi
         ['Antes', 'Si la descripción dice', 'Ahora'],
         ['Compra', 'zapatillas', 'Ropa'],
         ['Venta', undefined, 'Ventas'],
+        ['Venta', undefined, 'Compras varias'],
+        ['Luz', undefined, 'Preguntar'],
       ],
     },
   ])
   const found = history.entries.map((entry) =>
     findCategory(entry, starterCategories, history.equivalences),
   )
-  expect(found).toEqual(['verduleria', 'ropa', undefined, undefined, 'ventas'])
+  expect(found.slice(0, 5)).toEqual(['verduleria', 'ropa', undefined, undefined, 'ventas'])
+  expect(found.slice(5)).toEqual(['compras-varias', undefined])
   expect(findDoubts(history, starterCategories)).toMatchObject([
     { category: 'Compra', kind: 'expense', entries: [{}, {}] },
+    { category: 'Luz', kind: 'expense', entries: [{}] },
   ])
 })

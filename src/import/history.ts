@@ -207,11 +207,14 @@ export function findCategory(
   categories: Category[],
   equivalences: Equivalence[],
 ): string | undefined {
-  const named = (name: string) =>
-    selectable(categories, kind).find((option) => plain(option.name) === name)?.id
+  const named = (name: string, ofKind = kind) =>
+    selectable(categories, ofKind).find((option) => plain(option.name) === name)?.id
   for (const { from, contains, to } of equivalences) {
-    const id = named(to)
-    if (id && from === plain(category) && plain(note).includes(contains)) return id
+    if (from !== plain(category) || !plain(note).includes(contains)) continue
+    // Una misma categoría vieja puede tener gastos e ingresos: cada equivalencia sirve para uno.
+    if (named(to, kind === 'expense' ? 'income' : 'expense') && !named(to)) continue
+    // Si no existe, por ejemplo "Preguntar", hay que elegirla.
+    return named(to)
   }
   return named(plain(category))
 }
