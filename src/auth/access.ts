@@ -2,12 +2,13 @@ import { doc, onSnapshot } from 'firebase/firestore'
 import { useEffect, useState } from 'react'
 import { db } from '../firebase.ts'
 
-export type Access = 'checking' | 'invited' | 'not-invited' | 'offline' | 'error'
+/** `admin` puede lo mismo que `invited`, y además decide quién entra. */
+export type Access = 'checking' | 'invited' | 'admin' | 'not-invited' | 'offline' | 'error'
 
-type Invite = { exists: boolean; fromCache: boolean }
+type Invite = { exists: boolean; isAdmin: boolean; fromCache: boolean }
 
-export function readAccess({ exists, fromCache }: Invite): Access {
-  if (exists) return 'invited'
+export function readAccess({ exists, isAdmin, fromCache }: Invite): Access {
+  if (exists) return isAdmin ? 'admin' : 'invited'
   // Sin respuesta del servidor no se sabe si falta la invitación o la conexión.
   return fromCache ? 'offline' : 'not-invited'
 }
@@ -25,7 +26,13 @@ export function useAccess(email: string): Access {
       // Avisa también cuando solo cambia el origen, del dispositivo al servidor.
       { includeMetadataChanges: true },
       (invite) =>
-        setAccess(readAccess({ exists: invite.exists(), fromCache: invite.metadata.fromCache })),
+        setAccess(
+          readAccess({
+            exists: invite.exists(),
+            isAdmin: invite.get('role') === 'admin',
+            fromCache: invite.metadata.fromCache,
+          }),
+        ),
       () => setAccess('error'),
     )
   }, [email])

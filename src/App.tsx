@@ -9,6 +9,7 @@ import { CategoriesPage } from './categories/CategoriesPage.tsx'
 import { ClosePage } from './control/ClosePage.tsx'
 import { ControlPage } from './control/ControlPage.tsx'
 import { DataPage } from './data/DataPage.tsx'
+import { GuestsPage } from './guests/GuestsPage.tsx'
 import { MonthPage } from './month/MonthPage.tsx'
 import { EditMovement } from './movements/EditMovement.tsx'
 import { MovementsPage } from './movements/MovementsPage.tsx'
@@ -52,11 +53,13 @@ function Invited({ session }: { session: Session }) {
   const access = useAccess(session.email)
 
   if (access === 'checking') return null
-  if (access !== 'invited') return <NoAccess reason={access} email={session.email} />
-  return <Sections session={session} />
+  if (access !== 'invited' && access !== 'admin') {
+    return <NoAccess reason={access} email={session.email} />
+  }
+  return <Sections session={session} isAdmin={access === 'admin'} />
 }
 
-function Sections({ session }: { session: Session }) {
+function Sections({ session, isAdmin }: { session: Session; isAdmin: boolean }) {
   // Pueden haber quedado cambios de la última vez que se usó sin conexión.
   useEffect(trackSync, [])
 
@@ -76,7 +79,7 @@ function Sections({ session }: { session: Session }) {
         <Route path="/planes" element={<PlansPage userId={session.userId} />} />
         <Route path="/planes/dolares" element={<DollarsPage userId={session.userId} />} />
         <Route path="/planes/:id" element={<PlanPage userId={session.userId} />} />
-        <Route path="/ajustes" element={<SettingsPage session={session} />} />
+        <Route path="/ajustes" element={<SettingsPage session={session} isAdmin={isAdmin} />} />
         <Route path="/ajustes/categorias" element={<CategoriesPage userId={session.userId} />} />
         <Route path="/ajustes/datos" element={<DataPage userId={session.userId} />} />
         <Route path="/ajustes/etiquetas" element={<TagsPage userId={session.userId} />} />
@@ -84,6 +87,7 @@ function Sections({ session }: { session: Session }) {
         <Route path="/ajustes/fijos" element={<RecurringPage userId={session.userId} />} />
         <Route path="/ajustes/fijos/nuevo" element={<EditRecurring userId={session.userId} />} />
         <Route path="/ajustes/fijos/:id" element={<EditRecurring userId={session.userId} />} />
+        {isAdmin && <Route path="/ajustes/invitados" element={<GuestsPage />} />}
         <Route path="/nuevo/varios" element={<SeveralMovements userId={session.userId} />} />
         <Route path="/nuevo" element={<NewMovement userId={session.userId} />} />
         <Route
