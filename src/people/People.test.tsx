@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { starterCategories } from '../categories/category.ts'
-import type { SavedClosing } from '../control/closing.ts'
+import { type SavedClosing, startingPoint } from '../control/closing.ts'
 import * as control from '../control/store.ts'
 import { applyChanges } from '../data/changes.ts'
 import { Notice } from '../shared/Notice.tsx'
@@ -102,6 +102,18 @@ it('agrega a alguien con el saldo que ya tenían', async () => {
   expect(lastChanges()).toMatchObject([
     { in: 'people', data: { name: 'Dani' } },
     { in: 'debts', data: { cents: -250_000, date: '2026-12-24', note: 'Saldo anterior' } },
+  ])
+})
+
+it('si recién se empieza, lo que ya debían es parte del punto de partida', async () => {
+  open('/personas', [], [{ ...startingPoint(0, 500_000), id: '2026-11' }])
+  await click('Agregar persona')
+  await userEvent.type(screen.getByLabelText('Nombre'), 'Dani')
+  await userEvent.type(screen.getByLabelText('Cuánto (opcional)'), '1000')
+  await click('Guardar')
+  expect(lastChanges()?.slice(1)).toMatchObject([
+    { in: 'debts', data: { cents: 100_000, date: '2026-11-30' } },
+    { in: 'closings', id: '2026-11', data: { opening: 600_000, bank: 500_000, people: 100_000 } },
   ])
 })
 

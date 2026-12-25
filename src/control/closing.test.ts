@@ -11,7 +11,9 @@ import {
   differenceOf,
   openDay,
   openingOf,
+  previousDebt,
   type SavedClosing,
+  startingPoint,
 } from './closing.ts'
 
 const movement: Movement = {
@@ -166,4 +168,18 @@ it('el mes abierto es el que sigue al último cierre, o el primero con movimient
   expect(currentMonth([closing('2026-11')], [], '2027-01-03')).toBe('2026-12')
   expect(currentMonth([], [{ ...movement, date: '2026-12-30' }], '2027-01-03')).toBe('2026-12')
   expect(currentMonth([], [], '2027-01-03')).toBe('2027-01')
+})
+
+it('quien empieza parte de lo que tiene, y lo que ya le debían no aparece como diferencia', () => {
+  const start = { ...startingPoint(100, 900), id: '2027-02' }
+  expect(differenceOf(start, 0)).toBe(0)
+  const { date, closing } = previousDebt(-250, '2027-03-14', [start])
+  expect(date).toBe('2027-02-28')
+  expect(balanceOf(closing as SavedClosing)).toBe(750)
+  expect(differenceOf(closing as SavedClosing, 0)).toBe(0)
+
+  // Con otros cierres, o con los de la planilla, se anota hoy.
+  const later = previousDebt(-250, '2027-03-14', [start, { ...start, id: '2027-01' }])
+  expect(later).toEqual({ date: '2027-03-14', closing: undefined })
+  expect(previousDebt(-250, '2027-03-14', [{ ...start, imported: true }]).closing).toBeUndefined()
 })
