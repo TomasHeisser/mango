@@ -30,6 +30,8 @@ import { SettingsPage } from './settings/SettingsPage.tsx'
 import noticeStyles from './shared/Notice.module.css'
 import { Notice } from './shared/Notice.tsx'
 import { trackSync } from './shared/sync.ts'
+import { FirstUse } from './start/FirstUse.tsx'
+import { useFirstUse } from './start/useFirstUse.ts'
 import { TagPage } from './tags/TagPage.tsx'
 import { TagsPage } from './tags/TagsPage.tsx'
 
@@ -60,8 +62,12 @@ function Invited({ session }: { session: Session }) {
 }
 
 function Sections({ session, isAdmin }: { session: Session; isAdmin: boolean }) {
+  const [isNew, finishFirstUse] = useFirstUse(session.userId)
   // Pueden haber quedado cambios de la última vez que se usó sin conexión.
   useEffect(trackSync, [])
+
+  if (isNew === undefined) return null
+  if (isNew) return <FirstUse userId={session.userId} onFinish={finishFirstUse} />
 
   return (
     <>

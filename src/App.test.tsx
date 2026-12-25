@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { App } from './App.tsx'
 import { useAccess } from './auth/access.ts'
 import { enterWithGoogle, leave, useSession } from './auth/session.ts'
+import { useFirstUse } from './start/useFirstUse.ts'
 
 vi.mock('./auth/session.ts', () => ({
   useSession: vi.fn(() => ({ userId: 'ana', email: 'persona@example.com' })),
@@ -26,6 +27,7 @@ vi.mock('./control/store.ts', () => ({
 vi.mock('./people/store.ts', () => ({ watchDebts: () => () => {}, watchPeople: () => () => {} }))
 vi.mock('./analysis/store.ts', () => ({ watchSalary: () => () => {} }))
 vi.mock('./plans/store.ts', () => ({ watchDollars: () => () => {}, watchPlans: () => () => {} }))
+vi.mock('./start/useFirstUse.ts', () => ({ useFirstUse: vi.fn(() => [false, () => {}]) }))
 vi.mock('./guests/store.ts', () => ({ watchGuests: () => () => {} }))
 vi.mock('./tags/store.ts', () => ({ watchTags: () => () => {} }))
 vi.mock('./data/changes.ts', () => ({ applyChanges: vi.fn() }))
@@ -182,6 +184,17 @@ describe('navegación principal', () => {
     await userEvent.click(screen.getByRole('link', { name: 'Volver al mes' }))
     expect(heading()).toBe('Mes')
   })
+})
+
+it('quien entra por primera vez empieza por la bienvenida, en cualquier dirección', () => {
+  vi.mocked(useFirstUse).mockReturnValueOnce([true, () => {}])
+  render(
+    <MemoryRouter initialEntries={['/analisis']}>
+      <App />
+    </MemoryRouter>,
+  )
+  expect(heading()).toBe('Te damos la bienvenida a Mango')
+  expect(screen.queryByRole('navigation')).toBeNull()
 })
 
 it('los invitados los ve solo quien administra', () => {
