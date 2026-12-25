@@ -1,6 +1,6 @@
 import { type FormEvent, useId, useState } from 'react'
-import type { Movement } from '../movements/movement.ts'
-import { type SavedMovement, updateMovement } from '../movements/store.ts'
+import { type Movement, purchaseDetails } from '../movements/movement.ts'
+import { type SavedMovement, updateMovement, updateMovements } from '../movements/store.ts'
 import { confirmationDate, dueDate, type SavedRecurring } from '../recurring/recurring.ts'
 import { updateRecurring } from '../recurring/store.ts'
 import { Amount } from '../shared/Amount.tsx'
@@ -39,11 +39,19 @@ export function Pending({ userId, movements, recurring, isLocked }: PendingProps
   const pending = sorted
     .filter(({ status }) => status === 'pending')
     .sort((a, b) => lateDate(a).localeCompare(lateDate(b)))
+  const card = pending.filter(({ method }) => method === 'credit')
   const done = sorted.filter(({ status, recurringId }) => status !== 'pending' && recurringId)
 
   function change(movement: SavedMovement, next: Partial<Movement>, text: string) {
     updateMovement(userId, movement.id, next).catch(warnRejected)
-    showNotice({ text: `${movement.note} ${text}` })
+    const { status, cents, date } = movement
+    showNotice({
+      text: `${movement.note} ${text}`,
+      action: {
+        label: 'Deshacer',
+        run: () => updateMovement(userId, movement.id, { status, cents, date }).catch(warnRejected),
+      },
+    })
     setEditingId(undefined)
   }
 
@@ -58,6 +66,25 @@ export function Pending({ userId, movements, recurring, isLocked }: PendingProps
     }
   }
 
+  /** Las compras del resumen se pagan juntas, así que también se confirman juntas. */
+  function payCard() {
+    const paid = new Map(
+      card.map(({ id, date }) => [
+        id,
+        { status: 'confirmed' as const, date: confirmationDate(date, today()) },
+      ]),
+    )
+    updateMovements(userId, paid).catch(warnRejected)
+    const before = new Map(card.map(({ id, date }) => [id, { status: 'pending' as const, date }]))
+    showNotice({
+      text: 'Resumen pagado',
+      action: {
+        label: 'Deshacer',
+        run: () => updateMovements(userId, before).catch(warnRejected),
+      },
+    })
+  }
+
   function undo(movement: SavedMovement) {
     const source = sourceOf(movement)
     const date = source ? dueDate(source, monthOf(movement.date)) : movement.date
@@ -70,6 +97,7 @@ export function Pending({ userId, movements, recurring, isLocked }: PendingProps
       {pending.length > 0 && (
         <section>
           <h2>Pendientes</h2>
+          {card.length > 1 && !isLocked && <Card purchases={card} onPay={payCard} />}
           <ul className={styles.list}>
             {pending.map((movement) => (
               <li key={movement.id}>
@@ -118,6 +146,31 @@ export function Pending({ userId, movements, recurring, isLocked }: PendingProps
   )
 }
 
+const sum = (amounts: number[]) => amounts.reduce((total, cents) => total + cents, 0)
+
+/** Todas las compras con crédito que se pagan este mes. */
+function Card({ purchases, onPay }: { purchases: SavedMovement[]; onPay: () => void }) {
+  const others = sum(purchases.map(({ others = 0 }) => others))
+  return (
+    <div className={styles.card}>
+      <p className={styles.item}>
+        Resumen de la tarjeta
+        <span className={styles.details}>
+          <Amount cents={sum(purchases.map(({ cents }) => cents)) + others} />
+          {others > 0 && (
+            <>
+              , con <Amount cents={others} /> de otros
+            </>
+          )}
+        </span>
+      </p>
+      <button type="button" className={styles.action} onClick={onPay}>
+        Pagar todo
+      </button>
+    </div>
+  )
+}
+
 /** Cuándo hay que pagarlo o cobrarlo, contado desde hoy. */
 function dueText({ kind, date }: SavedMovement) {
   const now = today()
@@ -130,6 +183,7 @@ function dueText({ kind, date }: SavedMovement) {
 
 function Item({ movement, due }: { movement: SavedMovement; due?: Day | undefined }) {
   const { kind, status, cents, note } = movement
+  const extra = purchaseDetails(movement).join(' · ')
   return (
     <p className={styles.item}>
       {note}
@@ -139,6 +193,7 @@ function Item({ movement, due }: { movement: SavedMovement; due?: Day | undefine
         ) : (
           <Amount cents={cents} sign={kind === 'expense' ? '−' : '+'} />
         )}
+        {extra && ` · ${extra}`}
         {due && ' · '}
         {due && (
           <span className={kind === 'expense' && due < today() ? styles.late : undefined}>

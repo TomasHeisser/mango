@@ -78,6 +78,7 @@ export function SearchFilters({ categories, filters, onChange }: SearchFiltersPr
         {toggle('Ingresos', kinds, 'income', (next) => set({ kinds: next }))}
         {toggle('Banco', methods, 'bank', (next) => set({ methods: next }))}
         {toggle('Efectivo', methods, 'cash', (next) => set({ methods: next }))}
+        {toggle('Crédito', methods, 'credit', (next) => set({ methods: next }))}
         {hasFilters && (
           <button
             type="button"

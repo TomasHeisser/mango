@@ -11,6 +11,7 @@ import {
   addMovements,
   type SavedMovement,
   updateMovement,
+  updateMovements,
   watchMonth,
   watchSince,
 } from '../movements/store.ts'
@@ -21,6 +22,7 @@ import { MonthPage } from './MonthPage.tsx'
 vi.mock('../movements/store.ts', () => ({
   addMovements: vi.fn(() => Promise.resolve()),
   updateMovement: vi.fn(() => Promise.resolve()),
+  updateMovements: vi.fn(() => Promise.resolve()),
   watchMonth: vi.fn(),
   watchSince: vi.fn(),
 }))
@@ -314,6 +316,24 @@ describe('pendientes', () => {
     expect(updateMovement).toHaveBeenCalledExactlyOnceWith('ana', '2026-12-internet', {
       status: 'skipped',
     })
+  })
+
+  it('el resumen de la tarjeta se paga junto, con la parte de otros aparte', async () => {
+    const shoes = { ...lunch, id: 'zapatillas', date: '2026-12-01', method: 'credit' as const }
+    const credit = { ...shoes, status: 'pending' as const, installment: 2, installments: 6 }
+    withData([], [credit, { ...credit, id: 'cena', note: 'Cena', others: 250_000 }])
+    open()
+    expect(text()).toContain('Resumen de la tarjeta$ 27.500, con $ 2.500 de otros')
+    expect(text()).toContain('Cena−$ 12.500 · Crédito · Cuota 2 de 6 · Dividido')
+    await click('Pagar todo')
+    const paid = { status: 'confirmed', date: '2026-12-24' }
+    expect(updateMovements).toHaveBeenCalledExactlyOnceWith(
+      'ana',
+      new Map([
+        ['zapatillas', paid],
+        ['cena', paid],
+      ]),
+    )
   })
 
   it('muestra los que ya están listos y permite deshacer', async () => {

@@ -87,6 +87,14 @@ it('compara mientras se escribe, con las personas ya sumadas, y guarda el contro
   ])
 })
 
+it('descuenta lo de otros que todavía no se pagó con la tarjeta', async () => {
+  open([november], [lunch, { ...lunch, status: 'pending', method: 'credit', others: 2_000_000 }])
+  await userEvent.type(screen.getByLabelText('Efectivo'), '0')
+  await userEvent.type(screen.getByLabelText('Banco'), '90000')
+  expect(text()).toContain('Tarjeta, parte de otros-$ 20.000')
+  expect(text()).toContain('Coincide')
+})
+
 it('la primera vez no hay con qué comparar', async () => {
   open([])
   await userEvent.type(screen.getByLabelText('Efectivo'), '0')
