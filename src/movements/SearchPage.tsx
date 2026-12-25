@@ -5,6 +5,8 @@ import { useCategories } from '../categories/useCategories.ts'
 import { Page } from '../navigation/Page.tsx'
 import { Amount } from '../shared/Amount.tsx'
 import { today } from '../shared/dates.ts'
+import { type SavedTag, tagNames } from '../tags/tags.ts'
+import { useOptionalTags } from '../tags/useTags.ts'
 import { MovementRow } from './MovementRow.tsx'
 import listStyles from './MovementsPage.module.css'
 import { SearchFilters } from './SearchFilters.tsx'
@@ -22,6 +24,7 @@ type Result = { movements: SavedMovement[]; fromServer: boolean }
 
 export function SearchPage({ userId }: { userId: string }) {
   const categories = useCategories(userId)
+  const tags = useOptionalTags(userId)
   const [result, setResult] = useState<Result | 'error'>()
   const isBack = useNavigationType() === 'POP'
   // Al tocar una categoría en Mes se llega con la búsqueda ya armada.
@@ -56,12 +59,18 @@ export function SearchPage({ userId }: { userId: string }) {
       ) : (
         categories && (
           <div className={styles.page}>
-            <SearchFilters categories={categories} filters={filters} onChange={change} />
+            <SearchFilters
+              categories={categories}
+              tags={tags}
+              filters={filters}
+              onChange={change}
+            />
             {result && (
               <Results
                 {...result}
                 filters={filters}
                 categories={categories}
+                tags={tags}
                 visible={visible}
                 onMore={() => setVisible(visible + PAGE)}
               />
@@ -76,14 +85,23 @@ export function SearchPage({ userId }: { userId: string }) {
 type ResultsProps = Result & {
   filters: Filters
   categories: Category[]
+  tags: SavedTag[]
   /** Cuántos se muestran: dibujar miles de una vez haría lenta la escritura. */
   visible: number
   onMore: () => void
 }
 
-function Results({ movements, fromServer, filters, categories, visible, onMore }: ResultsProps) {
+function Results({
+  movements,
+  fromServer,
+  filters,
+  categories,
+  tags,
+  visible,
+  onMore,
+}: ResultsProps) {
   const names = new Map(categories.map(({ id, name }) => [id, name]))
-  const found = search(movements, filters, names, today())
+  const found = search(movements, filters, names, tags, today())
   const { expenses, income, toPay, toCollect } = totalsOf(found)
 
   return (
@@ -131,6 +149,7 @@ function Results({ movements, fromServer, filters, categories, visible, onMore }
                 <MovementRow
                   movement={movement}
                   category={names.get(movement.categoryId)}
+                  tags={tagNames(tags, movement.tagIds)}
                   isResult
                 />
               </li>

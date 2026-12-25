@@ -9,6 +9,8 @@ import type { SavedMovement } from './store.ts'
 type MovementRowProps = {
   movement: SavedMovement
   category?: string
+  /** Los nombres de sus etiquetas. */
+  tags?: string[]
   /** En los resultados se ve la fecha, y al terminar de corregirlo se vuelve a la búsqueda. */
   isResult?: boolean
 }
@@ -16,6 +18,7 @@ type MovementRowProps = {
 export function MovementRow({
   movement,
   category = 'Sin categoría',
+  tags = [],
   isResult = false,
 }: MovementRowProps) {
   const { id, kind, cents, date, note, method, status, unsynced } = movement
@@ -24,6 +27,7 @@ export function MovementRow({
     note && category,
     method === 'cash' && 'Efectivo',
     ...purchaseDetails(movement),
+    ...tags,
     status === 'pending' && 'Pendiente',
     unsynced && 'Sin sincronizar',
   ].filter(Boolean)

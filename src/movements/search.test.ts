@@ -37,7 +37,7 @@ const skipped: Movement = { ...pizza, status: 'skipped', note: 'Pizza omitida' }
 const all = [pizza, fruit, bike, skipped]
 
 const find = (filters: Partial<Filters>) =>
-  search(all, { ...noFilters, ...filters }, names, '2027-01-15')
+  search(all, { ...noFilters, ...filters }, names, [], '2027-01-15')
 
 it('sin filtros da todos, menos los fijos omitidos', () => {
   expect(find({})).toEqual([pizza, fruit, bike])
