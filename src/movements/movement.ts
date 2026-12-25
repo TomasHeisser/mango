@@ -52,6 +52,8 @@ export type Movement = {
   planId?: string
   /** Cuántos dólares se compraron, se vendieron o se entregaron, en centavos. Siempre positivo. */
   usd?: number
+  /** Sus etiquetas. Sin ninguna, el dato no está. */
+  tagIds?: string[]
   /** Dónde estaba en la planilla histórica y qué se le corrigió, si se importó de ahí. */
   origin?: string
 }
