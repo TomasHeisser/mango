@@ -11,9 +11,10 @@ import type { SavedMovement } from '../movements/store.ts'
 import { useMonth } from '../movements/useMonth.ts'
 import { fromHere } from '../navigation/BackLink.tsx'
 import { Page } from '../navigation/Page.tsx'
+import { PlansCard } from '../plans/PlansCard.tsx'
 import { useRecurring } from '../recurring/useRecurring.ts'
 import { Amount } from '../shared/Amount.tsx'
-import type { Month } from '../shared/dates.ts'
+import { type Month, monthOf, today } from '../shared/dates.ts'
 import styles from './MonthPage.module.css'
 import { MonthPicker, useSelectedMonth } from './MonthPicker.tsx'
 import { OpenMonth } from './OpenMonth.tsx'
@@ -55,6 +56,7 @@ export function MonthPage({ userId }: { userId: string }) {
                 net={summarize(list).net}
               />
             )}
+            {month === monthOf(today()) && <PlansCard userId={userId} />}
             {list.length === 0 && <MonthStatus movements={movements} />}
           </div>
           <Pending

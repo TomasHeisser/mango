@@ -170,6 +170,19 @@ it('al borrar un plan se puede deshacer', async () => {
   expect(lastChanges()).toEqual([{ in: 'plans', id: 'bici', data: saved }])
 })
 
+it('muestra lo que falta de la tarjeta, con sus cuotas', () => {
+  const credit = { ...payment, method: 'credit', status: 'pending', note: 'Auriculares' }
+  const installments = { installments: 3, purchaseId: 'a' }
+  open('/planes', {
+    unpaid: [
+      { ...credit, ...installments, id: 'c2', date: '2027-01-01', cents: 100_000 },
+      { ...credit, ...installments, id: 'c3', date: '2027-02-01', cents: 100_000 },
+    ],
+  })
+  expect(page()).toContain('Tarjeta: falta pagar $ 2.000')
+  expect(page()).toContain('Quedan 2 cuotas de 3, hasta febrero de 2027')
+})
+
 it('empieza con los dólares que ya había, y después los vende', async () => {
   open('/planes/dolares')
   await click('Corregir total')

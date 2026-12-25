@@ -25,7 +25,11 @@ vi.mock('../movements/store.ts', () => ({
   updateMovements: vi.fn(() => Promise.resolve()),
   watchMonth: vi.fn(),
   watchSince: vi.fn(),
+  watchPayments: vi.fn(() => () => {}),
+  watchDollarMovements: vi.fn(() => () => {}),
+  watchUnpaidCredit: vi.fn(() => () => {}),
 }))
+vi.mock('../plans/store.ts', () => ({ watchPlans: () => () => {}, watchDollars: () => () => {} }))
 vi.mock('../data/changes.ts', () => ({ applyChanges: vi.fn(() => Promise.resolve()) }))
 vi.mock('../people/store.ts', () => ({
   watchDebts: (_: string, onChange: (debts: unknown[]) => void) => {
