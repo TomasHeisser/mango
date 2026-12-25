@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
+
 import { expect, it } from 'vitest'
-import { readWorkbook, toSerial } from './read.ts'
+import { toSerial } from '../shared/serial.ts'
+import { readWorkbook } from './read.ts'
 import { columnName, writeWorkbook } from './write.ts'
 
 it('lo que se escribe se vuelve a leer igual', async () => {

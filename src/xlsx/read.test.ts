@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
+
 import { expect, it } from 'vitest'
-import { readWorkbook, toDay, toSerial } from './read.ts'
+import { toSerial } from '../shared/serial.ts'
+import { readWorkbook, toDay } from './read.ts'
 
 // Una planilla inventada y comprimida, con dos hojas, textos compartidos, una fórmula y un error.
 const example = Uint8Array.from(

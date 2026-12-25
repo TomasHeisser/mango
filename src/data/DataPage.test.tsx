@@ -1,11 +1,13 @@
 // @vitest-environment jsdom
+
 import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { toSheets } from '../backup/write.ts'
 import { starterCategories } from '../categories/category.ts'
-import { type Cell, readWorkbook, toSerial } from '../xlsx/read.ts'
+import { toSerial } from '../shared/serial.ts'
+import { type Cell, readWorkbook } from '../xlsx/read.ts'
 import type { OutSheet } from '../xlsx/write.ts'
 import { BadFile } from '../xlsx/zip.ts'
 import { DataPage } from './DataPage.tsx'

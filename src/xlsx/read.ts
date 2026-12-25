@@ -1,4 +1,5 @@
 import { type Day, isDay } from '../shared/dates.ts'
+import { fromSerial } from '../shared/serial.ts'
 import { BadFile, openZip } from './zip.ts'
 
 export type Cell = string | number | undefined
@@ -89,16 +90,9 @@ const textOf = (element: Element) =>
     .map(({ textContent }) => textContent)
     .join('')
 
-const EPOCH = Date.UTC(1899, 11, 30)
-const DAY_MS = 86_400_000
-
-/** Excel guarda los días como la cantidad que pasó desde el 30 de diciembre de 1899. */
+/** El día de una celda, o `undefined` si no tiene uno. */
 export function toDay(serial: Cell): Day | undefined {
   if (typeof serial !== 'number' || serial < 1 || serial > 100_000) return undefined
-  const day = new Date(EPOCH + Math.floor(serial) * DAY_MS).toISOString().slice(0, 10)
+  const day = fromSerial(serial)
   return isDay(day) ? day : undefined
-}
-
-export function toSerial(day: Day): number {
-  return (Date.parse(`${day}T00:00:00Z`) - EPOCH) / DAY_MS
 }

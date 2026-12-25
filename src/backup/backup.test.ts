@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
+
 import { describe, expect, it } from 'vitest'
 import { starterCategories } from '../categories/category.ts'
 import type { StoredMovement } from '../data/store.ts'
 import type { SavedRecurring } from '../recurring/recurring.ts'
-import { type Cell, readWorkbook, type Sheet, toSerial } from '../xlsx/read.ts'
+import { toSerial } from '../shared/serial.ts'
+import { type Cell, readWorkbook, type Sheet } from '../xlsx/read.ts'
 import { writeWorkbook } from '../xlsx/write.ts'
 import { type Backup, SHEETS } from './backup.ts'
 import { isBackup, readBackup } from './read.ts'
