@@ -260,7 +260,8 @@ Se importa un archivo `.xlsx` descargado de la planilla histórica. La app nunca
 - Los totales de cada mes tienen que coincidir con los de la planilla. Si no coinciden, no se importa.
 - Los meses viejos sin control se importan sin diferencia.
 - Las personas y sus saldos iniciales se cargan a mano.
-- Se puede repetir con una copia más nueva. Reemplaza los datos existentes, previa confirmación y después de descargar un respaldo.
+- La copia puede traer una hoja *Equivalencias* con la categoría nueva de cada una, también según la descripción. Lo que no figure se elige en la vista previa.
+- Se puede repetir con una copia más nueva. Reemplaza solo lo importado antes, previa confirmación y después de descargar un respaldo. Lo cargado en Mango no se toca.
 
 ### CU-26 Respaldo automático en Drive
 Una vez por día se actualiza una planilla de respaldo, sobrescribiendo la anterior. Además se guarda una copia por mes, para poder volver atrás si un error llega al respaldo. Usa el formato de CU-27.
@@ -273,17 +274,18 @@ Un botón descarga todos los datos. El archivo cumple dos funciones: **restaurar
 | Hoja | Contenido |
 |---|---|
 | **Leer primero** | Qué hay en cada hoja y cómo agregar un movimiento a mano |
-| **Resumen** | Una fila por mes: ingresos, gastos, neto, esperado, real, diferencia, falta pagar y falta cobrar |
+| **Resumen** | Una fila por mes: ingresos, gastos, neto, falta cobrar y falta pagar. Con el control se suman esperado, real y diferencia |
 | **Por categoría** | Gasto de cada categoría en cada mes |
 | **Movimientos** | Una única tabla con todos los movimientos, incluidos los pendientes |
 | **Cierres** | Efectivo, banco y deudas de cada control |
 | **Deudas** | Anotaciones por persona, con listas abiertas y cerradas |
 | **Planes** | Cuotas y deudas largas, con lo pagado y lo que falta |
-| **Configuración** | Categorías, etiquetas y fijos |
+| **Categorías** y **Fijos** | Una hoja para cada uno. Las etiquetas se suman en su etapa |
 
 - Hay una sola tabla de movimientos, y no una hoja por mes, para que agregar una fila actualice todo lo demás.
 - *Resumen* y *Por categoría* usan fórmulas, así que siguen funcionando sin la app.
-- El archivo se puede volver a importar para restaurar todo. Una prueba automática verifica que exportar e importar no pierda ni cambie nada.
+- *Cierres*, *Deudas* y *Planes* se agregan cuando existan en la app.
+- El archivo se puede volver a importar para restaurar todo, también si se le agregaron filas a mano. Antes de reemplazar hay que descargar lo actual. Una prueba automática verifica que exportar e importar no pierda ni cambie nada.
 
 ### CU-29 Entrar y salir
 - Se entra con la cuenta de Google, y solo pueden hacerlo los emails invitados.
