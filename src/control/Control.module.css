@@ -75,6 +75,16 @@
   composes: outlined from "../shared/buttons.module.css";
 }
 
+.pending {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.page h2 {
+  margin: 0;
+  font-size: var(--text-md);
+}
+
 a.outlined {
   display: grid;
   place-items: center;
