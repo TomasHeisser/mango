@@ -25,7 +25,7 @@ export function backUp(now = new Date()) {
   // Un error en Mango no debe llegar al respaldo: justo ahí es cuando hace falta el anterior.
   const count = backup.movements.length
   const previous = Number(settings.getProperty('MOVIMIENTOS') ?? 0)
-  if (count === 0 || count < previous / 2) {
+  if (count < previous / 2) {
     throw new Error(
       'Hay muchos menos movimientos que en el último respaldo, así que no se reemplazó. Si es correcto, ejecutá "instalar" otra vez.',
     )

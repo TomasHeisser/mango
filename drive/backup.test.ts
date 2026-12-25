@@ -195,3 +195,12 @@ it('se puede instalar varias veces sin duplicar el aviso diario', () => {
   install('respaldar')
   expect((ScriptApp as unknown as { triggers: string[] }).triggers).toEqual(['respaldar'])
 })
+
+it('se puede instalar antes de cargar el primer movimiento', () => {
+  count = 0
+  install('respaldar')
+  expect(file.sheets.get(SHEETS.movements)).toHaveLength(1)
+  count = 3
+  backUp()
+  expect(file.sheets.get(SHEETS.movements)).toHaveLength(4)
+})
