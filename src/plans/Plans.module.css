@@ -39,3 +39,12 @@
 .empty {
   margin-bottom: 0;
 }
+
+/* Con letra muy grande, el botón pasa al renglón de abajo. */
+.wrapping {
+  flex-wrap: wrap;
+}
+
+.wrapping > :first-child {
+  flex-basis: 5.5rem;
+}

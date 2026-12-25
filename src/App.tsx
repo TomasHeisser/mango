@@ -18,6 +18,7 @@ import { Navigation } from './navigation/Navigation.tsx'
 import { Page } from './navigation/Page.tsx'
 import { PeoplePage } from './people/PeoplePage.tsx'
 import { PersonPage } from './people/PersonPage.tsx'
+import { PlanPage } from './plans/PlanPage.tsx'
 import { PlansPage } from './plans/PlansPage.tsx'
 import { UpdateNotice } from './pwa/UpdateNotice.tsx'
 import { EditRecurring } from './recurring/EditRecurring.tsx'
@@ -88,6 +89,7 @@ function Sections({ session }: { session: Session }) {
         <Route path="/personas" element={<PeoplePage userId={session.userId} />} />
         <Route path="/personas/:id" element={<PersonPage userId={session.userId} />} />
         <Route path="/planes" element={<PlansPage userId={session.userId} />} />
+        <Route path="/planes/:id" element={<PlanPage userId={session.userId} />} />
         <Route path="/ajustes" element={<SettingsPage session={session} />} />
         <Route path="/ajustes/categorias" element={<CategoriesPage userId={session.userId} />} />
         <Route path="/ajustes/datos" element={<DataPage userId={session.userId} />} />

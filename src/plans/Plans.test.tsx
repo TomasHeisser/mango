@@ -8,8 +8,9 @@ import { applyChanges } from '../data/changes.ts'
 import type { SavedMovement } from '../movements/store.ts'
 import { Notice } from '../shared/Notice.tsx'
 import { closeNotice } from '../shared/notices.ts'
+import { PlanPage } from './PlanPage.tsx'
 import { PlansPage } from './PlansPage.tsx'
-import type { SavedPlan } from './plans.ts'
+import type { SavedDollarEntry, SavedPlan } from './plans.ts'
 
 const data = vi.hoisted(() => ({
   plans: [] as unknown[],
@@ -36,6 +37,13 @@ vi.mock('../movements/store.ts', () => ({
 }))
 vi.mock('../control/store.ts', () => ({ watchClosings: giving(() => []) }))
 vi.mock('../categories/store.ts', () => ({ watchCategories: giving(() => starterCategories) }))
+vi.mock('../market/useMarket.ts', () => ({
+  useMarket: () => ({
+    savedAt: 0,
+    rates: [{ day: '2026-12-23', sell: 160_000, buy: 158_000 }],
+    inflation: [],
+  }),
+}))
 
 const bike: SavedPlan = {
   id: 'bici',
@@ -56,6 +64,7 @@ const payment = {
   note: '',
   method: 'bank',
 } as SavedMovement
+const savings: SavedDollarEntry = { id: 'antes', date: '2026-12-01', usd: 30_000, note: '' }
 
 function open(path: string, changes: Partial<typeof data> = {}) {
   Object.assign(data, { plans: [bike], payments: [], trades: [], entries: [], unpaid: [] }, changes)
@@ -64,6 +73,7 @@ function open(path: string, changes: Partial<typeof data> = {}) {
       <Notice />
       <Routes>
         <Route path="/planes" element={<PlansPage userId="yo" />} />
+        <Route path="/planes/:id" element={<PlanPage userId="yo" />} />
       </Routes>
     </MemoryRouter>,
   )
@@ -108,4 +118,52 @@ it('agrega un plan', async () => {
       data: { name: 'Notebook', total: 90_000_000, currency: 'ARS', categoryId: 'deudas' },
     },
   ])
+})
+
+it('un pago es un gasto en pesos, con los dólares que sugiere el blue', async () => {
+  open('/planes/bici', { payments: [payment] })
+  await click('Registrar pago')
+  await type('Cuántos pesos te costó', '320000')
+  await click(/Usar US\$\s200, según el blue/)
+  expect(page()).toContain('Cada dólar a $ 1.600. El blue estaba a $ 1.600.')
+  await click('Anotar pago')
+  expect(lastChanges()).toMatchObject([
+    {
+      in: 'movements',
+      data: {
+        kind: 'expense',
+        cents: 32_000_000,
+        usd: 20_000,
+        planId: 'bici',
+        categoryId: 'deudas',
+        note: 'Devolución bicicleta',
+        date: '2026-12-24',
+      },
+    },
+  ])
+})
+
+it('con dólares ahorrados no se crea otro gasto, y no se paga de más', async () => {
+  open('/planes/bici', { entries: [savings] })
+  await click('Registrar pago')
+  await userEvent.click(screen.getByLabelText('De mis ahorros'))
+  await type('Cuántos dólares entregaste', '600')
+  await click('Anotar pago')
+  expect(screen.getByText('Es más de lo que falta pagar')).toBeDefined()
+  await userEvent.clear(screen.getByLabelText('Cuántos dólares entregaste'))
+  await type('Cuántos dólares entregaste', '400')
+  expect(screen.getByText('Es más de lo que tenés ahorrado')).toBeDefined()
+  await userEvent.clear(screen.getByLabelText('Cuántos dólares entregaste'))
+  await type('Cuántos dólares entregaste', '150')
+  await click('Anotar pago')
+  expect(lastChanges()).toMatchObject([{ in: 'dollars', data: { usd: -15_000, planId: 'bici' } }])
+})
+
+it('al borrar un plan se puede deshacer', async () => {
+  open('/planes/bici')
+  await click('Borrar plan')
+  expect(lastChanges()).toEqual([{ in: 'plans', id: 'bici', data: null }])
+  await click('Deshacer')
+  const { id: _, ...saved } = bike
+  expect(lastChanges()).toEqual([{ in: 'plans', id: 'bici', data: saved }])
 })
