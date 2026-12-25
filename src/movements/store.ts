@@ -174,6 +174,22 @@ export function watchSince(userId: string, day: Day, onChange: OnMovements, onEr
   return watch(since(userId, day), onChange, onError)
 }
 
+/** Sigue en vivo los pagos de los planes. */
+export const watchPayments = (userId: string, onChange: OnMovements, onError: () => void) =>
+  watch(query(movementsOf(userId), where('planId', '>', '')), onChange, onError)
+
+/** Sigue en vivo los movimientos que compraron, vendieron o entregaron dólares. */
+export const watchDollarMovements = (userId: string, onChange: OnMovements, onError: () => void) =>
+  watch(query(movementsOf(userId), where('usd', '>', 0)), onChange, onError)
+
+/** Sigue en vivo lo que falta pagar de la tarjeta. */
+export const watchUnpaidCredit = (userId: string, onChange: OnMovements, onError: () => void) =>
+  watch(
+    query(movementsOf(userId), where('method', '==', 'credit'), where('status', '==', 'pending')),
+    onChange,
+    onError,
+  )
+
 /**
  * Sigue en vivo todo el historial. Muestra enseguida lo que hay en el dispositivo, pero al abrirlo
  * vuelve a leer todo del servidor: usar solo donde haga falta.
