@@ -24,6 +24,7 @@ import {
 import type { Closing, SavedClosing } from '../src/control/closing.ts'
 import { deleteClosing, saveClosing, watchClosings } from '../src/control/store.ts'
 import {
+  importClosings,
   readBackupData,
   readMovementIds,
   replaceMovements,
@@ -317,6 +318,19 @@ it('sigue los cierres del más viejo al más nuevo, y hay uno solo por mes', asy
   await deleteClosing('ana', '2027-01')
   await vi.waitFor(() => expect(closings).toEqual([{ ...closing, cash: 9, id: '2026-12' }]))
   stopClosings()
+})
+
+it('importar los cierres reemplaza los de la planilla y respeta los propios', async () => {
+  const closing = { opening: 0, cash: 1, bank: 2, people: 3, card: 0, ahead: 0, imported: true }
+  await saveClosing('ana', '2026-10', closing)
+  await saveClosing('ana', '2026-11', { ...closing, cash: 50, imported: false })
+  const next = ['2026-09', '2026-11'].map((id) => ({ ...closing, id, cash: 7 }))
+  await importClosings('ana', next)
+  const { closings } = await readBackupData('ana')
+  expect(closings.map(({ id, cash, imported }) => [id, cash, imported])).toEqual([
+    ['2026-09', 7, true],
+    ['2026-11', 50, false],
+  ])
 })
 
 it('agrega, cambia, borra y recupera una categoría', async () => {

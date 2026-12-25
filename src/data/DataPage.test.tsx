@@ -12,7 +12,7 @@ import type { OutSheet } from '../xlsx/write.ts'
 import { BadFile } from '../xlsx/zip.ts'
 import { DataPage } from './DataPage.tsx'
 import { downloadBackup } from './download.ts'
-import { readMovementIds, replaceMovements, restoreBackup } from './store.ts'
+import { importClosings, readMovementIds, replaceMovements, restoreBackup } from './store.ts'
 
 vi.mock('../categories/useCategories.ts', () => ({ useCategories: () => starterCategories }))
 vi.mock('../xlsx/read.ts', async (original) => ({
@@ -20,6 +20,7 @@ vi.mock('../xlsx/read.ts', async (original) => ({
   readWorkbook: vi.fn(),
 }))
 vi.mock('./store.ts', () => ({
+  importClosings: vi.fn(),
   readMovementIds: vi.fn(),
   replaceMovements: vi.fn(),
   restoreBackup: vi.fn(),
@@ -81,6 +82,7 @@ it('muestra qué se importa, pide las categorías que faltan y recién ahí guar
     ['estudio', 2000],
     ['compras-varias', 3000],
   ])
+  expect(importClosings).toHaveBeenCalledWith('ana', [])
 })
 
 it('avisa qué se reemplaza y qué no se toca', async () => {

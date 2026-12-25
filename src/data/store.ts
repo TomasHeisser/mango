@@ -8,6 +8,7 @@ import {
   writeBatch,
 } from 'firebase/firestore'
 import type { Backup } from '../backup/backup.ts'
+import type { SavedClosing } from '../control/closing.ts'
 import { db } from '../firebase.ts'
 import type { Movement } from '../movements/movement.ts'
 
@@ -72,6 +73,18 @@ export async function replaceMovements(
       createdAt: Timestamp.fromMillis(createdAt),
     })),
     isReplaced,
+  )
+}
+
+/** Trae los cierres de la planilla. El de un mes que ya se cerró en Mango queda como está. */
+export async function importClosings(userId: string, closings: SavedClosing[]): Promise<void> {
+  const saved = await readAll(userId, 'closings')
+  const own = new Set(saved.filter((one) => !one.get('imported')).map(({ id }) => id))
+  await replaceAll(
+    userId,
+    'closings',
+    closings.filter(({ id }) => !own.has(id)),
+    (id) => !own.has(id),
   )
 }
 
