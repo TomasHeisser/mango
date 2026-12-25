@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { starterCategories } from '../categories/category.ts'
 import type { Check, SavedClosing } from '../control/closing.ts'
 import { watchCheck, watchClosings } from '../control/store.ts'
+import { applyChanges } from '../data/changes.ts'
 import {
   addMovements,
   type SavedMovement,
@@ -23,6 +24,7 @@ vi.mock('../movements/store.ts', () => ({
   watchMonth: vi.fn(),
   watchSince: vi.fn(),
 }))
+vi.mock('../data/changes.ts', () => ({ applyChanges: vi.fn(() => Promise.resolve()) }))
 vi.mock('../people/store.ts', () => ({
   watchDebts: (_: string, onChange: (debts: unknown[]) => void) => {
     onChange([])
@@ -375,6 +377,37 @@ describe('la cuenta central', () => {
     expect(text()).toContain('Empezaste con$ 87.500')
     expect(text()).toContain('El saldo es provisorio hasta cerrar diciembre')
     expect(screen.queryByRole('link', { name: 'Controlar' })).toBeNull()
+  })
+
+  it('ofrece cerrar el mes recién sobre el final', () => {
+    withControl([november], [])
+    open()
+    // Aunque no tenga movimientos, se puede controlar.
+    expect(screen.getByRole('link', { name: 'Controlar' })).toBeDefined()
+    expect(screen.queryByRole('link', { name: 'Cerrar diciembre' })).toBeNull()
+    cleanup()
+    vi.setSystemTime(new Date(2026, 11, 25))
+    open()
+    expect(screen.getByRole('link', { name: 'Cerrar diciembre' })).toBeDefined()
+  })
+
+  it('un mes cerrado se bloquea, y se puede corregir o volver a abrir', async () => {
+    const paid = { ...pending(internet), status: 'confirmed' as const, date: '2026-11-10' }
+    withData([internet], [paid])
+    withControl([november], [])
+    open('/?mes=2026-11')
+    expect(text()).toContain('Cerró con$ 100.000Empezaste con$ 0Neto-$ 19.900')
+    expect(text()).toContain('Sin identificar: Sobran $ 119.900')
+    expect(screen.queryByRole('button', { name: 'Deshacer Internet' })).toBeNull()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Corregir' }))
+    expect(screen.getByRole('button', { name: 'Deshacer Internet' })).toBeDefined()
+    await userEvent.click(screen.getByRole('button', { name: 'Bloquear' }))
+
+    await userEvent.click(screen.getByRole('button', { name: 'Volver a abrir' }))
+    expect(applyChanges).toHaveBeenCalledExactlyOnceWith('ana', [
+      { in: 'closings', id: '2026-11', data: null },
+    ])
   })
 
   it('si no se puede leer la cuenta, igual muestra el mes', () => {
