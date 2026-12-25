@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -7,6 +7,8 @@ import { starterCategories } from '../categories/category.ts'
 import { toggleHiddenAmounts } from '../shared/hiddenAmounts.ts'
 import { AnalysisPage } from './AnalysisPage.tsx'
 import { roughly, scaleOf } from './LineChart.tsx'
+import { defaultSettings } from './salary.ts'
+import { saveSalary } from './store.ts'
 
 const data = vi.hoisted(() => ({
   movements: [] as unknown[],
@@ -23,6 +25,10 @@ vi.mock('../movements/store.ts', () => ({ watchAll: giving(() => data.movements)
 vi.mock('../control/store.ts', () => ({ watchClosings: giving(() => data.closings) }))
 vi.mock('../categories/store.ts', () => ({ watchCategories: giving(() => starterCategories) }))
 vi.mock('../market/useMarket.ts', () => ({ useMarket: () => data.market }))
+vi.mock('./store.ts', () => ({
+  watchSalary: giving(() => defaultSettings),
+  saveSalary: vi.fn(() => Promise.resolve()),
+}))
 
 const movement = (date: string, pesos: number, changes = {}) => ({
   id: `${date}-${pesos}`,
@@ -123,6 +129,27 @@ it('con los montos ocultos, tampoco los dice en voz alta', () => {
   )
   expect(page()).not.toContain('80.000')
   toggleHiddenAmounts()
+})
+
+it('dice cuánto le ganó el sueldo a los precios, y deja afuera lo extraordinario', async () => {
+  const salary = { kind: 'income', categoryId: 'sueldo' }
+  open('/analisis?vista=evolucion', {
+    movements: [movement('2026-09-05', 100_000, salary), movement('2026-11-05', 150_000, salary)],
+  })
+  expect(page()).toContain('Ganó 7,1')
+  expect(page()).toContain('septiembre de 2026 hacían falta $ 140.000')
+  const settings = within(screen.getByRole('group', { name: /extraordinarios/, hidden: true }))
+  fireEvent.click(settings.getAllByRole('checkbox', { hidden: true })[0] as HTMLElement)
+  expect(saveSalary).toHaveBeenCalledWith('yo', {
+    ...defaultSettings,
+    excluded: ['2026-11-05-150000'],
+  })
+})
+
+it('explica qué hace falta cuando todavía no hay datos', () => {
+  open('/analisis?vista=evolucion')
+  expect(page()).toContain('por lo menos dos meses cerrados')
+  expect(page()).toContain('al menos dos meses con sueldo')
 })
 
 it('el eje incluye el cero y usa números redondos', () => {

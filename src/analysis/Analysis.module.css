@@ -177,6 +177,61 @@
   margin: var(--space-3) 0 0 4.25em;
 }
 
+.legend {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-3);
+}
+
+/* Una muestra de cada línea, con su mismo trazo. */
+.legend span::before {
+  display: inline-block;
+  width: 1.25rem;
+  margin-right: var(--space-2);
+  border-top: 2px solid var(--color-accent);
+  vertical-align: middle;
+  content: "";
+}
+
+.legend .needed::before {
+  border-top: 2px dashed var(--color-field-border);
+}
+
+.checks {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.checks legend {
+  padding: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.checks label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--size-touch);
+  cursor: pointer;
+}
+
+.checks input {
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+.checks label > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 /* Una columna en el teléfono y dos en la computadora, como en Mes. */
 .sections {
   display: grid;

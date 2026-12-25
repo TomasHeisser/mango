@@ -24,6 +24,7 @@ vi.mock('./control/store.ts', () => ({
   watchClosings: () => () => {},
 }))
 vi.mock('./people/store.ts', () => ({ watchDebts: () => () => {}, watchPeople: () => () => {} }))
+vi.mock('./analysis/store.ts', () => ({ watchSalary: () => () => {} }))
 vi.mock('./plans/store.ts', () => ({ watchDollars: () => () => {}, watchPlans: () => () => {} }))
 vi.mock('./data/changes.ts', () => ({ applyChanges: vi.fn() }))
 vi.mock('./data/store.ts', () => ({}))
