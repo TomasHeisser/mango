@@ -4,6 +4,7 @@ import {
   doc,
   getDocs,
   getDocsFromCache,
+  getDocsFromServer,
   onSnapshot,
   type Query,
   type QueryDocumentSnapshot,
@@ -15,7 +16,7 @@ import {
   where,
   writeBatch,
 } from 'firebase/firestore'
-import { db } from '../firebase.ts'
+import { db, HISTORY_KEY } from '../firebase.ts'
 import type { Day, Month } from '../shared/dates.ts'
 import { trackSync } from '../shared/sync.ts'
 import type { Movement } from './movement.ts'
@@ -79,14 +80,33 @@ export function restoreMovement(userId: string, saved: SavedMovement) {
  * Cuántas veces se usó cada categoría desde un día. Mira solo lo que hay en el dispositivo: alcanza
  * para ordenar los botones, es inmediato y no gasta el cupo de lecturas.
  */
-export async function countUses(userId: string, since: Day): Promise<Map<string, number>> {
+export async function countUses(userId: string, day: Day): Promise<Map<string, number>> {
   const uses = new Map<string, number>()
-  const { docs } = await getDocsFromCache(query(movementsOf(userId), where('date', '>=', since)))
+  const { docs } = await getDocsFromCache(since(userId, day))
   for (const saved of docs) {
     const id: string = saved.get('categoryId')
     uses.set(id, (uses.get(id) ?? 0) + 1)
   }
   return uses
+}
+
+const since = (userId: string, day: Day) => query(movementsOf(userId), where('date', '>=', day))
+
+/** Lo que hay en el dispositivo desde un día, del más nuevo al más viejo. */
+export async function readHistory(userId: string, day: Day): Promise<SavedMovement[]> {
+  const { docs } = await getDocsFromCache(since(userId, day))
+  return docs.map(toSaved).sort(newestFirst)
+}
+
+/**
+ * Trae al dispositivo los movimientos desde un día. Lo hace una sola vez en cada uno: después
+ * alcanza con lo que se va cargando y mirando. Responde si trajo algo.
+ */
+export async function downloadHistory(userId: string, day: Day): Promise<boolean> {
+  if (localStorage.getItem(HISTORY_KEY) === userId) return false
+  await getDocsFromServer(since(userId, day))
+  localStorage.setItem(HISTORY_KEY, userId)
+  return true
 }
 
 /** Los pendientes de un fijo, en cualquier mes. */

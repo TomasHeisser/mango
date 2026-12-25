@@ -24,6 +24,8 @@ vi.mock('./recurring/store.ts', () => ({ watchRecurring: () => () => {} }))
 vi.mock('./movements/store.ts', () => ({
   addMovement: vi.fn(),
   countUses: () => Promise.resolve(new Map()),
+  readHistory: () => Promise.resolve([]),
+  downloadHistory: () => Promise.resolve(false),
   watchAll: () => () => {},
   watchMonth: () => () => {},
 }))

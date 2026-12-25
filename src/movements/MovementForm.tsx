@@ -1,7 +1,7 @@
 import { type FormEvent, useId, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { CategoryPicker } from '../categories/CategoryPicker.tsx'
-import type { Category } from '../categories/category.ts'
+import { type Category, selectable } from '../categories/category.ts'
 import { type Day, monthOf } from '../shared/dates.ts'
 import styles from '../shared/fields.module.css'
 import { AmountField, Field, focusFirstProblem, Options } from '../shared/fields.tsx'
@@ -9,11 +9,14 @@ import { moneyToText, parseMoney } from '../shared/money.ts'
 import { SaveBar } from '../shared/SaveBar.tsx'
 import type { FormValues } from './draft.ts'
 import { findProblems, kindOptions, MAX_NOTE, type Movement, methodOptions } from './movement.ts'
+import { type Past, suggestCategory, suggestNotes } from './suggest.ts'
 
 type MovementFormProps = {
   categories: Category[]
   /** Cuántas veces se usó cada categoría, para mostrar primero las habituales. */
   uses?: Map<string, number>
+  /** Movimientos anteriores, para sugerir a partir de la descripción. */
+  history?: Past[]
   defaultDate: Day
   /** El movimiento que se corrige. Sin esto, el formulario empieza vacío. */
   initial?: Movement
@@ -34,6 +37,7 @@ const emptyValues: FormValues = {
 export function MovementForm({
   categories,
   uses,
+  history = [],
   defaultDate,
   initial,
   draft,
@@ -46,7 +50,12 @@ export function MovementForm({
   const [wasSubmitted, setWasSubmitted] = useState(false)
   const id = useId()
 
-  const { kind, amount, categoryId, note, method } = values
+  const { kind, amount, note, method } = values
+  // Solo mientras no se elija una: la sugerencia nunca cambia lo que ya se decidió.
+  const suggested = values.categoryId
+    ? undefined
+    : suggestCategory(note, history, selectable(categories, kind))
+  const categoryId = values.categoryId || suggested || ''
   const date = values.date ?? defaultDate
   const cents = parseMoney(amount)
   const movement = {
@@ -95,6 +104,15 @@ export function MovementForm({
         autoFocus={!initial}
       />
 
+      <Field
+        label="Descripción (opcional)"
+        autoComplete="off"
+        maxLength={MAX_NOTE}
+        value={note}
+        onChange={(event) => set({ note: event.target.value })}
+        completions={suggestNotes(note, history, kind)}
+      />
+
       <CategoryPicker
         key={kind}
         categories={categories}
@@ -102,15 +120,8 @@ export function MovementForm({
         value={categoryId}
         onChange={(categoryId) => set({ categoryId })}
         uses={uses}
+        suggested={suggested}
         problem={problems.categoryId}
-      />
-
-      <Field
-        label="Descripción (opcional)"
-        autoComplete="off"
-        maxLength={MAX_NOTE}
-        value={note}
-        onChange={(event) => set({ note: event.target.value })}
       />
 
       <div className={styles.row}>

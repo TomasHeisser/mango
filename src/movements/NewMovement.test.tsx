@@ -10,11 +10,18 @@ import { Notice } from '../shared/Notice.tsx'
 import { closeNotice } from '../shared/notices.ts'
 import { forgetDraft } from './draft.ts'
 import { NewMovement } from './NewMovement.tsx'
-import { addMovement, countUses } from './store.ts'
+import { addMovement, countUses, downloadHistory, readHistory } from './store.ts'
 
 vi.mock('./store.ts', () => ({
   addMovement: vi.fn(() => Promise.resolve()),
   countUses: vi.fn(() => Promise.resolve(new Map([['kiosco', 3]]))),
+  downloadHistory: vi.fn(() => Promise.resolve(false)),
+  readHistory: vi.fn(() =>
+    Promise.resolve([
+      { kind: 'expense', categoryId: 'nafta', note: 'ypf ruta' },
+      { kind: 'expense', categoryId: 'delivery', note: 'pizza con amigos' },
+    ]),
+  ),
 }))
 vi.mock('../categories/store.ts', () => ({ watchCategories: vi.fn() }))
 
@@ -146,4 +153,54 @@ it('después de guardar empieza vacío', async () => {
   cleanup()
   await open()
   expect(screen.getByLabelText<HTMLInputElement>('Monto').value).toBe('')
+})
+
+const checked = () =>
+  screen
+    .getAllByRole<HTMLInputElement>('radio')
+    // Sin Tipo ni Medio.
+    .slice(2, -2)
+    .filter((radio) => radio.checked)
+    .map((radio) => radio.parentElement?.textContent)
+const describe = (text: string) =>
+  userEvent.type(screen.getByLabelText('Descripción (opcional)'), text)
+
+it('sugiere la categoría según la descripción, y alcanza con guardar', async () => {
+  await userEvent.keyboard('9000')
+  await describe('pizza')
+  expect(checked()).toEqual(['Delivery'])
+  expect(screen.getByRole('group', { name: 'Categoría · sugerida' })).toBeDefined()
+  const options = [...document.querySelectorAll('datalist option')]
+  expect(options.map((option) => option.getAttribute('value'))).toEqual(['pizza con amigos'])
+  await save()
+  expect(addMovement).toHaveBeenCalledWith(
+    'ana',
+    expect.objectContaining({ categoryId: 'delivery', note: 'pizza' }),
+  )
+})
+
+it('nunca cambia una categoría ya elegida, tampoco si se tocó la sugerida', async () => {
+  await userEvent.click(screen.getByRole('radio', { name: 'Kiosco' }))
+  await describe('pizza')
+  expect(checked()).toEqual(['Kiosco'])
+
+  cleanup()
+  forgetDraft()
+  await open()
+  await describe('pizza')
+  await userEvent.click(screen.getByRole('radio', { name: 'Delivery' }))
+  await userEvent.clear(screen.getByLabelText('Descripción (opcional)'))
+  await describe('ypf')
+  expect(checked()).toEqual(['Delivery'])
+  expect(screen.queryByText(/sugerida/)).toBeNull()
+})
+
+it('en un dispositivo nuevo trae el último año y lo vuelve a leer', async () => {
+  cleanup()
+  vi.mocked(readHistory).mockClear().mockResolvedValueOnce([])
+  vi.mocked(downloadHistory).mockResolvedValueOnce(true)
+  await open()
+  await vi.waitFor(() => expect(readHistory).toHaveBeenCalledTimes(2))
+  await describe('ypf')
+  expect(checked()).toEqual(['Nafta'])
 })

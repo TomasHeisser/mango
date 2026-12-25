@@ -9,7 +9,8 @@ import { forgetDraft, keepDraft, readDraft } from './draft.ts'
 import { MovementForm } from './MovementForm.tsx'
 import type { Movement } from './movement.ts'
 import styles from './SeveralMovements.module.css'
-import { addMovement, countUses } from './store.ts'
+import { addMovement, countUses, downloadHistory, readHistory } from './store.ts'
+import type { Past } from './suggest.ts'
 
 /** Las categorías que se usaron en los últimos tres meses, contando el actual. */
 function useRecentUses(userId: string) {
@@ -25,9 +26,27 @@ function useRecentUses(userId: string) {
   return uses
 }
 
+/** El último año, para sugerir. El formulario no lo espera: sin esto se puede cargar igual. */
+function useHistory(userId: string) {
+  const [history, setHistory] = useState<Past[]>([])
+
+  useEffect(() => {
+    const from = `${addMonths(monthOf(today()), -11)}-01`
+    const read = async () => setHistory(await readHistory(userId, from))
+    // En un dispositivo nuevo hay que traerlo primero. Sin conexión, prueba la próxima vez.
+    read()
+      .then(() => downloadHistory(userId, from))
+      .then((isNew) => (isNew ? read() : undefined))
+      .catch(() => {})
+  }, [userId])
+
+  return history
+}
+
 export function NewMovement({ userId }: { userId: string }) {
   const categories = useCategories(userId)
   const uses = useRecentUses(userId)
+  const history = useHistory(userId)
   const navigate = useNavigate()
   const [draft, setDraft] = useState(() => readDraft(userId))
 
@@ -72,6 +91,7 @@ export function NewMovement({ userId }: { userId: string }) {
               key={draft ? 'draft' : 'empty'}
               categories={categories}
               uses={uses}
+              history={history}
               defaultDate={today()}
               draft={draft}
               onChange={(values) => keepDraft(userId, values)}

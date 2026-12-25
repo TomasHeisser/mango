@@ -3,7 +3,12 @@ import { type InputHTMLAttributes, type ReactNode, useId } from 'react'
 import styles from './fields.module.css'
 import { MoneyInput } from './MoneyInput.tsx'
 
-type FieldProps = InputHTMLAttributes<HTMLInputElement> & { label: string; problem?: string }
+type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
+  label: string
+  problem?: string
+  /** Textos para completar lo que se escribe. */
+  completions?: string[]
+}
 
 type MoneyFieldProps = {
   label: string
@@ -34,7 +39,7 @@ export function MoneyField({ label, value, onChange, problem }: MoneyFieldProps)
 }
 
 /** Un dato para escribir, con su nombre arriba y lo que falta corregir abajo. */
-export function Field({ label, problem, id: givenId, ...input }: FieldProps) {
+export function Field({ label, problem, completions, id: givenId, ...input }: FieldProps) {
   const ownId = useId()
   const id = givenId ?? ownId
   return (
@@ -47,8 +52,16 @@ export function Field({ label, problem, id: givenId, ...input }: FieldProps) {
         className={styles.input}
         aria-invalid={Boolean(problem)}
         aria-describedby={`${id}-problem`}
+        list={completions && `${id}-completions`}
         {...input}
       />
+      {completions && (
+        <datalist id={`${id}-completions`}>
+          {completions.map((text) => (
+            <option key={text} value={text} />
+          ))}
+        </datalist>
+      )}
       <Problem id={`${id}-problem`}>{problem}</Problem>
     </div>
   )
@@ -141,6 +154,8 @@ type OptionsProps<Value extends string> = {
   /** Para que varios grupos de botones funcionen como una sola elección. */
   name?: string
   problem?: string
+  /** Una aclaración junto al título. */
+  hint?: string | undefined
 }
 
 /** Botones donde se elige uno solo. Son radios, así funcionan con las flechas del teclado. */
@@ -151,12 +166,16 @@ export function Options<Value extends string>({
   onChange,
   name: sharedName,
   problem,
+  hint,
 }: OptionsProps<Value>) {
   const ownName = useId()
   const name = sharedName ?? ownName
   return (
     <fieldset className={styles.options} aria-describedby={`${ownName}-problem`}>
-      <legend className={styles.label}>{legend}</legend>
+      <legend className={styles.label}>
+        {legend}
+        {hint && ` · ${hint}`}
+      </legend>
       {/* Antes de los botones: después de una lista larga quedaría fuera de la vista. */}
       <Problem id={`${ownName}-problem`}>{problem}</Problem>
       {options.map(([option, label]) => (
@@ -167,6 +186,8 @@ export function Options<Value extends string>({
             name={name}
             checked={option === value}
             onChange={() => onChange(option)}
+            // Tocar la que ya está marcada la confirma: el navegador no lo avisa como un cambio.
+            onClick={() => option === value && onChange(option)}
           />
           {label}
         </label>

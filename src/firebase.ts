@@ -40,8 +40,12 @@ export const db = initializeFirestore(app, {
   localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
 })
 
+/** Marca que el último año ya está en este dispositivo. */
+export const HISTORY_KEY = 'mango-historial'
+
 /** Borra la copia del dispositivo. Después hay que recargar: la base queda cerrada. */
 export async function clearLocalData() {
+  localStorage.removeItem(HISTORY_KEY)
   await terminate(db)
   await clearIndexedDbPersistence(db)
 }
