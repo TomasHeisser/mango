@@ -1,20 +1,28 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { starterCategories } from '../categories/category.ts'
 import type { SavedClosing } from '../control/closing.ts'
 import * as control from '../control/store.ts'
 import { applyChanges } from '../data/changes.ts'
 import { Notice } from '../shared/Notice.tsx'
 import { closeNotice } from '../shared/notices.ts'
 import type { SavedDebt } from './debts.ts'
+import { PeoplePage } from './PeoplePage.tsx'
 import { PersonPage } from './PersonPage.tsx'
 import * as store from './store.ts'
 
 vi.mock('../data/changes.ts', () => ({ applyChanges: vi.fn(() => Promise.resolve()) }))
 vi.mock('./store.ts', () => ({ watchPeople: vi.fn(), watchDebts: vi.fn() }))
 vi.mock('../control/store.ts', () => ({ watchClosings: vi.fn() }))
+vi.mock('../categories/store.ts', () => ({
+  watchCategories: (_: string, onChange: (categories: unknown) => void) => {
+    onChange(starterCategories)
+    return () => {}
+  },
+}))
 
 const pizza: SavedDebt = {
   id: 'pizza',
@@ -41,7 +49,7 @@ function open(path: string, debts: SavedDebt[] = [], closings: SavedClosing[] = 
     <MemoryRouter initialEntries={[path]}>
       <Notice />
       <Routes>
-        <Route path="/personas" />
+        <Route path="/personas" element={<PeoplePage userId="yo" />} />
         <Route path="/personas/:id" element={<PersonPage userId="yo" />} />
       </Routes>
     </MemoryRouter>,
@@ -61,6 +69,41 @@ afterEach(() => {
 
 const click = (name: string | RegExp) => userEvent.click(screen.getByRole('button', { name }))
 const lastChanges = () => vi.mocked(applyChanges).mock.lastCall?.[1]
+const text = (element: HTMLElement) => element.textContent?.replaceAll('\u00a0', ' ')
+
+it('muestra el total y separa a quienes están al día', () => {
+  open('/personas', [
+    pizza,
+    { ...pizza, id: 'entrada', personId: 'beto', cents: -100_000 },
+    { ...pizza, id: 'vieja', personId: 'carla', closedOn: '2026-12-01' },
+  ])
+  expect(text(screen.getByRole('main'))).toContain('En total te deben$ 4.000')
+  const [pending, settled] = screen.getAllByRole('list')
+  const names = (list?: HTMLElement) =>
+    within(list as HTMLElement)
+      .getAllByRole('link')
+      .map(text)
+  expect(names(pending)).toEqual(['AnaTe debe$ 5.000', 'BetoLe debés$ 1.000'])
+  expect(names(settled)).toEqual(['Carla'])
+})
+
+it('agrega a alguien con el saldo que ya tenían', async () => {
+  open('/personas')
+  await click('Agregar persona')
+  await userEvent.type(screen.getByLabelText('Nombre'), 'ána')
+  await click('Guardar')
+  expect(screen.getByText('Ya hay una persona con ese nombre')).toBeTruthy()
+
+  await userEvent.clear(screen.getByLabelText('Nombre'))
+  await userEvent.type(screen.getByLabelText('Nombre'), 'Dani')
+  await userEvent.click(screen.getByLabelText('Le debo'))
+  await userEvent.type(screen.getByLabelText('Cuánto (opcional)'), '2500')
+  await click('Guardar')
+  expect(lastChanges()).toMatchObject([
+    { in: 'people', data: { name: 'Dani' } },
+    { in: 'debts', data: { cents: -250_000, date: '2026-12-24', note: 'Saldo anterior' } },
+  ])
+})
 
 it('propone el pago total, que cierra la lista y se puede deshacer', async () => {
   open('/personas/ana', [pizza])
@@ -75,6 +118,17 @@ it('propone el pago total, que cierra la lista y se puede deshacer', async () =>
   const { id: _, ...before } = pizza
   expect(lastChanges()).toMatchObject([{ data: null }, { id: 'pizza', data: before }])
   expect(lastChanges()?.[1]?.data).not.toHaveProperty('closedOn')
+})
+
+it('quedar a mano crea el movimiento y cierra la lista', async () => {
+  open('/personas/ana', [pizza])
+  await click('Quedar a mano')
+  expect(lastChanges()?.map((change) => change.in)).toEqual([
+    'categories',
+    'movements',
+    'debts',
+    'debts',
+  ])
 })
 
 it('una deuda con fecha de un mes cerrado también corrige el cierre', async () => {
@@ -109,6 +163,14 @@ it('corrige y borra una anotación, pero no la que salió de un gasto', async ()
   await click(/Pizza/)
   await click('Borrar')
   expect(lastChanges()).toEqual([{ in: 'debts', id: 'pizza', data: null }])
+})
+
+it('comparte la lista, o la copia si el dispositivo no puede', async () => {
+  open('/personas/ana', [pizza])
+  const share = vi.fn(() => Promise.resolve())
+  vi.stubGlobal('navigator', { ...navigator, share })
+  await click('Compartir')
+  expect(share).toHaveBeenCalledWith({ text: expect.stringContaining('Me debés') })
 })
 
 it('solo se puede borrar a quien nunca tuvo anotaciones', async () => {
