@@ -123,7 +123,7 @@ button.row {
 }
 
 .action {
-  composes: plain from "../shared/buttons.module.css";
+  composes: plain from "./buttons.module.css";
 }
 
 .danger {
@@ -135,15 +135,15 @@ button.row {
 }
 
 .save {
-  composes: primary from "../shared/buttons.module.css";
+  composes: primary from "./buttons.module.css";
 }
 
 .outlined {
-  composes: outlined from "../shared/buttons.module.css";
+  composes: outlined from "./buttons.module.css";
 }
 
 .add {
-  composes: outlined from "../shared/buttons.module.css";
+  composes: outlined from "./buttons.module.css";
   min-height: 3rem;
   color: var(--color-accent);
   font-weight: var(--weight-medium);

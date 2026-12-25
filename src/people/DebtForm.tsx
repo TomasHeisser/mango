@@ -3,9 +3,9 @@ import { flushSync } from 'react-dom'
 import { MAX_CENTS, MAX_NOTE } from '../movements/movement.ts'
 import { type Day, isDay } from '../shared/dates.ts'
 import { Field, focusFirstProblem, MoneyField, Options } from '../shared/fields.tsx'
+import styles from '../shared/ledger.module.css'
 import { moneyToText, parseMoney } from '../shared/money.ts'
 import type { SavedDebt } from './debts.ts'
-import styles from './People.module.css'
 import { type Direction, directions } from './PersonForm.tsx'
 
 export type DebtValues = { cents: number; date: Day; note: string }

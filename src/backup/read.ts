@@ -10,12 +10,7 @@ import {
   MAX_ORIGIN,
 } from '../movements/movement.ts'
 import { MAX_PERSON_NAME, type SavedDebt, type SavedPerson } from '../people/debts.ts'
-import {
-  type Currency,
-  MAX_PLAN_NAME,
-  type SavedDollarEntry,
-  type SavedPlan,
-} from '../plans/plans.ts'
+import { MAX_PLAN_NAME, type SavedDollarEntry, type SavedPlan } from '../plans/plans.ts'
 import {
   type Frequency,
   findRecurringProblems,
@@ -23,6 +18,7 @@ import {
   type SavedRecurring,
 } from '../recurring/recurring.ts'
 import { isDay, monthOf } from '../shared/dates.ts'
+import type { Currency } from '../shared/money.ts'
 import { plain } from '../shared/text.ts'
 import { type Cell, type Sheet, toDay } from '../xlsx/read.ts'
 import { type Backup, COLUMNS, NAMES, SHEETS, YES } from './backup.ts'

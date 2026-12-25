@@ -1,10 +1,10 @@
 import { type FormEvent, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Field, focusFirstProblem, MoneyField, Options } from '../shared/fields.tsx'
+import styles from '../shared/ledger.module.css'
 import { parseMoney } from '../shared/money.ts'
 import { plain } from '../shared/text.ts'
 import { MAX_PERSON_NAME, type SavedPerson } from './debts.ts'
-import styles from './People.module.css'
 
 export type Direction = 'owed' | 'owing'
 export const directions: [Direction, string][] = [
