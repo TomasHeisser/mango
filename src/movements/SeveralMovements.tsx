@@ -8,6 +8,7 @@ import fieldStyles from '../shared/fields.module.css'
 import { Problem } from '../shared/fields.tsx'
 import { MoneyInput } from '../shared/MoneyInput.tsx'
 import { showNotice } from '../shared/notices.ts'
+import { count } from '../shared/text.ts'
 import { isBlank, newRow, type Row, readRows } from './batch.ts'
 import { MAX_NOTE, type Method, methodOptions, type Problems } from './movement.ts'
 import styles from './SeveralMovements.module.css'
@@ -30,8 +31,6 @@ export function SeveralMovements({ userId }: { userId: string }) {
   )
 }
 
-const count = (amount: number, one: string, many: string) =>
-  `${amount} ${amount === 1 ? one : many}`
 const amountId = (row: Row) => `${row.id}-amount`
 
 function Table({ userId, categories }: { userId: string; categories: Category[] }) {

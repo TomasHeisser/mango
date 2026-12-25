@@ -3,18 +3,26 @@ import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { toSheets } from '../backup/write.ts'
 import { starterCategories } from '../categories/category.ts'
 import { type Cell, readWorkbook, toSerial } from '../xlsx/read.ts'
+import type { OutSheet } from '../xlsx/write.ts'
 import { BadFile } from '../xlsx/zip.ts'
 import { DataPage } from './DataPage.tsx'
-import { readMovementIds, replaceMovements } from './store.ts'
+import { downloadBackup } from './download.ts'
+import { readMovementIds, replaceMovements, restoreBackup } from './store.ts'
 
 vi.mock('../categories/useCategories.ts', () => ({ useCategories: () => starterCategories }))
 vi.mock('../xlsx/read.ts', async (original) => ({
   ...(await original<object>()),
   readWorkbook: vi.fn(),
 }))
-vi.mock('./store.ts', () => ({ readMovementIds: vi.fn(), replaceMovements: vi.fn() }))
+vi.mock('./store.ts', () => ({
+  readMovementIds: vi.fn(),
+  replaceMovements: vi.fn(),
+  restoreBackup: vi.fn(),
+}))
+vi.mock('./download.ts', () => ({ downloadBackup: vi.fn() }))
 
 const day = toSerial('2027-01-05')
 const rows = (total: number): Cell[][] => [
@@ -24,8 +32,17 @@ const rows = (total: number): Cell[][] => [
   [day, 'Compra', 'goma', 30],
 ]
 
-async function open(total = 60) {
-  vi.mocked(readWorkbook).mockResolvedValue([{ name: 'ENE27', rows: rows(total) }])
+const history = (total = 60) => [{ name: 'ENE27', rows: rows(total) }]
+const backup = () =>
+  readableSheets(
+    toSheets({ movements: [], categories: starterCategories, recurring: [] }, '2027-01-20'),
+  )
+/** Lo que se leería del archivo. */
+const readableSheets = (sheets: OutSheet[]) =>
+  sheets.map(({ name, rows }) => ({ name, rows: rows as Cell[][] }))
+
+async function open(sheets = history()) {
+  vi.mocked(readWorkbook).mockResolvedValue(sheets)
   render(
     <MemoryRouter>
       <DataPage userId="ana" />
@@ -37,6 +54,8 @@ async function open(total = 60) {
 beforeEach(() => {
   vi.mocked(readMovementIds).mockResolvedValue([])
   vi.mocked(replaceMovements).mockReset().mockResolvedValue()
+  vi.mocked(restoreBackup).mockReset().mockResolvedValue()
+  vi.mocked(downloadBackup).mockReset().mockResolvedValue(true)
 })
 afterEach(cleanup)
 
@@ -64,11 +83,19 @@ it('avisa qué se reemplaza y qué no se toca', async () => {
   await open()
   expect(await screen.findByText(/Se reemplazan 2 movimientos/)).toBeDefined()
   expect(screen.getByText(/1 movimiento cargado en Mango: no se toca/)).toBeDefined()
-  expect(screen.getByRole('button', { name: 'Reemplazar e importar' })).toBeDefined()
+
+  // No se puede reemplazar sin haber guardado antes lo actual.
+  const replace = screen.getByRole<HTMLButtonElement>('button', { name: 'Reemplazar e importar' })
+  expect(replace.disabled).toBe(true)
+  vi.mocked(downloadBackup).mockResolvedValueOnce(false)
+  await userEvent.click(screen.getByRole('button', { name: 'Descargar lo actual' }))
+  expect(replace.disabled).toBe(true)
+  await userEvent.click(screen.getByRole('button', { name: 'Descargar lo actual' }))
+  expect(replace.disabled).toBe(false)
 })
 
 it('si los totales no coinciden, no deja importar', async () => {
-  await open(61)
+  await open(history(61))
   const problems = await screen.findByRole('list')
   expect(within(problems).getByText(/no coincide con GASTOS TOTALES/)).toBeDefined()
   expect(screen.queryByRole('button', { name: 'Importar' })).toBeNull()
@@ -87,8 +114,34 @@ it('explica si el archivo no sirve o si falta conexión', async () => {
   await userEvent.upload(input, new File(['x'], 'copia.xlsx'))
   expect(await screen.findByText('El archivo está dañado. Elegí un archivo .xlsx.')).toBeDefined()
 
-  vi.mocked(readWorkbook).mockResolvedValue([])
+  vi.mocked(readWorkbook).mockResolvedValue(history())
   vi.mocked(readMovementIds).mockRejectedValue(new Error('sin conexión'))
   await userEvent.upload(input, new File(['y'], 'otra.xlsx'))
   expect(await screen.findByText(/hace falta conexión/)).toBeDefined()
+})
+
+it('restaura un respaldo solo después de descargar lo actual', async () => {
+  vi.mocked(readMovementIds).mockResolvedValue(['propio'])
+  await open(backup())
+  expect(await screen.findByText(/Tiene 0 movimientos, 46 categorías y 0 fijos/)).toBeDefined()
+  await userEvent.click(screen.getByRole('button', { name: 'Reemplazar todo' }))
+  expect(restoreBackup).not.toHaveBeenCalled()
+
+  await userEvent.click(screen.getByRole('button', { name: 'Descargar lo actual' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Reemplazar todo' }))
+  expect(vi.mocked(restoreBackup).mock.calls[0]?.[1].categories).toHaveLength(46)
+})
+
+it('si no hay nada cargado, restaura directo', async () => {
+  await open(backup())
+  await userEvent.click(await screen.findByRole('button', { name: 'Restaurar' }))
+  expect(restoreBackup).toHaveBeenCalledOnce()
+})
+
+it('no restaura un respaldo con errores', async () => {
+  const sheets = backup()
+  sheets.find(({ name }) => name === 'Movimientos')?.rows.push(['ayer'])
+  await open(sheets)
+  expect(await screen.findByText(/Movimientos, fila 2/)).toBeDefined()
+  expect(screen.queryByRole('button', { name: 'Restaurar' })).toBeNull()
 })
