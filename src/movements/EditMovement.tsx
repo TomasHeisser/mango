@@ -38,10 +38,13 @@ export function EditMovement({ userId }: { userId: string }) {
     else navigate(`/movimientos?mes=${monthOf(date)}`)
   }
 
-  function save(saved: SavedMovement, movement: Movement) {
+  function save(saved: SavedMovement, movement: Movement, categoryName: string) {
     const change =
       Array.isArray(debts) && isShared(saved, debts)
-        ? applyChanges(userId, editShared(saved, movement, debts, locks?.closings ?? []))
+        ? applyChanges(
+            userId,
+            editShared(saved, movement, categoryName, debts, locks?.closings ?? []),
+          )
         : updateMovement(userId, saved.id, movement)
     change.catch(warnRejected)
     showNotice({ text: 'Cambios guardados' })
@@ -117,7 +120,7 @@ export function EditMovement({ userId }: { userId: string }) {
           isLocked={locks.isLocked}
           initial={saved}
           isShared={isShared(saved, debts)}
-          onSave={(movement) => save(saved, movement)}
+          onSave={(movement, { categoryName }) => save(saved, movement, categoryName)}
         />
         {saved.purchasedOn && (
           <p className={styles.origin}>

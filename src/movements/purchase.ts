@@ -17,6 +17,8 @@ export type Purchase = {
   /** Lo que se anotó, con el total como monto y el día en que se hizo. */
   movement: Movement
   shares?: Shares | undefined
+  /** Su categoría. Es lo que lee la otra persona en su lista si no hay una descripción. */
+  categoryName: string
   /** Solo con crédito: en cuántas cuotas y cuándo se paga la primera. */
   credit?: { installments: number; firstMonth: Month } | undefined
 }
@@ -32,7 +34,7 @@ const partOf = (total: number, count: number, index: number) =>
  * listas el día de la compra. Con crédito hay un pendiente por cuota, en el mes en que se paga.
  */
 export function purchaseChanges(
-  { movement, shares, credit }: Purchase,
+  { movement, shares, credit, categoryName }: Purchase,
   closings: SavedClosing[],
 ): Change[] {
   const id = newId()
@@ -64,7 +66,14 @@ export function purchaseChanges(
     ? // A los demás les debe quien pagó: conmigo no tienen nada.
       [{ personId: shares.payerId as string, cents: -mine }]
     : (shares?.others ?? [])
-  const debts = owed.map((one): Debt => ({ ...one, date, note, movementId: id }))
+  const debts = owed.map(
+    (one): Debt => ({
+      ...one,
+      date,
+      note: note || categoryName,
+      movementId: id,
+    }),
+  )
   // Con crédito la plata sigue en el banco: esas deudas no cambian con cuánto cerró un mes.
   const adjusted = credit ? [] : adjustClosings(closings, debts)
   return [
@@ -86,6 +95,7 @@ export const isShared = (saved: SavedMovement, debts: SavedDebt[]) =>
 export function editShared(
   saved: SavedMovement,
   next: Partial<Movement>,
+  categoryName: string,
   debts: SavedDebt[],
   closings: SavedClosing[],
 ): Change[] {
@@ -94,7 +104,7 @@ export function editShared(
   const before = debtsOf(saved, debts)
   const after = before.map((debt) => ({
     ...debt,
-    note: movement.note,
+    note: movement.note || categoryName,
     // Con crédito, la fecha del movimiento es la del pago y la deuda es del día de la compra.
     date: isCredit ? debt.date : movement.date,
   }))
