@@ -8,6 +8,7 @@ import { useWatched } from '../shared/useWatched.ts'
 import styles from './Analysis.module.css'
 import { Evolution } from './Evolution.tsx'
 import { Months } from './Months.tsx'
+import { Salary } from './Salary.tsx'
 
 /** Qué se ve está en la dirección, así Volver regresa a lo mismo. */
 export function AnalysisPage({ userId }: { userId: string }) {
@@ -25,6 +26,7 @@ export function AnalysisPage({ userId }: { userId: string }) {
     content = isEvolution ? (
       <div className={styles.sections}>
         <Evolution closings={closings} market={market} />
+        <Salary userId={userId} movements={movements} categories={categories} market={market} />
       </div>
     ) : (
       <Months movements={movements} categories={categories} market={market} />
