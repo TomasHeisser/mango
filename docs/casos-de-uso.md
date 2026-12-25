@@ -152,6 +152,8 @@ La excepción es una deuda olvidada, por ejemplo un gasto compartido que no anot
 ### CU-11 Dividir un gasto
 Elijo con quiénes lo comparto y quién pagó. Se divide en partes iguales o con montos a mano. Solo mi parte cuenta como gasto y el resto va al saldo de cada persona.
 
+Para cambiar el monto o la división se borra y se carga de nuevo: así las partes siempre coinciden con lo que se anotó en cada persona. La descripción, la categoría y la fecha se pueden corregir.
+
 ### CU-12 Anotar una deuda sin gasto
 Para préstamos u otros casos: persona, monto, quién le debe a quién y una descripción. No crea ningún movimiento.
 
@@ -175,7 +177,11 @@ La diferencia se registra sola en la categoría **Ajustes**: como gasto si me de
 ## Planes de pago
 
 ### CU-16 Compra en cuotas
-Cargo descripción, categoría, monto de la cuota, cantidad y primer mes. Cada mes aparece la que corresponde (3/6) como pendiente y cuenta como gasto cuando la pago.
+Cargo la compra con su monto total, el medio **crédito** (CU-18), la cantidad de cuotas y el primer mes. Cada mes aparece la que corresponde (3 de 6) como pendiente y cuenta como gasto cuando la pago.
+
+- El total se reparte solo, y los centavos que sobran van en la primera cuota. Si hay interés, se carga el total con interés.
+- De una compra empezada antes de usar la app se carga lo que falta pagar, con las cuotas que quedan.
+- Al borrar una cuota se borran también las que faltan pagar. Las pagadas quedan.
 
 ### CU-17 Deuda que se devuelve de a poco
 Cargo nombre, total, moneda y la categoría de sus pagos. Cada pago es un gasto en pesos que además descuenta del total. Si el plan es en dólares, anoto también cuántos entregué.
