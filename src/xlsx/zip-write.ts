@@ -1,5 +1,3 @@
-const encoder = new TextEncoder()
-
 const CRC_TABLE = Uint32Array.from({ length: 256 }, (_, index) => {
   let value = index
   for (let bit = 0; bit < 8; bit += 1) value = value & 1 ? (value >>> 1) ^ 0xedb88320 : value >>> 1
@@ -41,6 +39,7 @@ const DATE = 0x21
 export async function writeZip(
   files: [name: string, content: string][],
 ): Promise<Uint8Array<ArrayBuffer>> {
+  const encoder = new TextEncoder()
   const parts: Uint8Array[] = []
   const index: Uint8Array[] = []
   let start = 0
