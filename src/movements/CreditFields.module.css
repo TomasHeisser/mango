@@ -1,0 +1,19 @@
+/* El mes necesita más lugar que la cantidad. Con letra grande van uno debajo del otro. */
+.pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-2);
+}
+
+.pair > :first-child {
+  flex: 1 5rem;
+}
+
+.pair > :last-child {
+  flex: 3 12rem;
+}
+
+.hint {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
