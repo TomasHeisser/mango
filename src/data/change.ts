@@ -21,3 +21,30 @@ export type Change = {
 export function newId(now = Date.now()): string {
   return `${now.toString(36)}-${crypto.randomUUID().slice(0, 8)}`
 }
+
+/** Cómo guardar algo que se leyó, sin lo que no forma parte de sus datos. */
+export function saving<Name extends keyof Collections>(
+  name: Name,
+  saved: Collections[Name] & { id: string; unsynced?: boolean },
+): Change {
+  const { id, unsynced: _, ...data } = saved
+  return { in: name, id, data } as unknown as Change
+}
+
+/** Lo que había antes de unos cambios. Alcanza con las listas que se tocan. */
+export type Before = {
+  [Name in keyof Collections]?: (Collections[Name] & { id: string; unsynced?: boolean })[]
+}
+
+/**
+ * Lo contrario de unos cambios: lo que ya estaba queda como antes y lo nuevo se borra. Las
+ * categorías que se crearon se conservan, porque otro movimiento puede haberlas usado.
+ */
+export function undoing(changes: Change[], before: Before): Change[] {
+  return changes
+    .filter((change) => change.in !== 'categories')
+    .map(({ in: name, id }) => {
+      const old = before[name]?.find((one) => one.id === id)
+      return old ? saving(name, old) : ({ in: name, id, data: null } as Change)
+    })
+}
