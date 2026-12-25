@@ -19,7 +19,10 @@ vi.mock('./shared/sync.ts', () => ({
 }))
 vi.mock('./auth/access.ts', () => ({ useAccess: vi.fn(() => 'invited') }))
 vi.mock('./categories/store.ts', () => ({ watchCategories: () => () => {} }))
-vi.mock('./control/store.ts', () => ({ watchClosings: () => () => {} }))
+vi.mock('./control/store.ts', () => ({
+  watchCheck: () => () => {},
+  watchClosings: () => () => {},
+}))
 vi.mock('./people/store.ts', () => ({ watchDebts: () => () => {}, watchPeople: () => () => {} }))
 vi.mock('./data/changes.ts', () => ({ applyChanges: vi.fn() }))
 vi.mock('./data/store.ts', () => ({}))
@@ -31,6 +34,7 @@ vi.mock('./movements/store.ts', () => ({
   downloadHistory: () => Promise.resolve(false),
   watchAll: () => () => {},
   watchMonth: () => () => {},
+  watchSince: () => () => {},
 }))
 
 afterEach(cleanup)

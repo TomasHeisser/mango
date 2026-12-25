@@ -4,7 +4,15 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { starterCategories } from '../categories/category.ts'
-import { addMovements, type SavedMovement, updateMovement, watchMonth } from '../movements/store.ts'
+import type { Check, SavedClosing } from '../control/closing.ts'
+import { watchCheck, watchClosings } from '../control/store.ts'
+import {
+  addMovements,
+  type SavedMovement,
+  updateMovement,
+  watchMonth,
+  watchSince,
+} from '../movements/store.ts'
 import type { SavedRecurring } from '../recurring/recurring.ts'
 import { updateRecurring, watchRecurring } from '../recurring/store.ts'
 import { MonthPage } from './MonthPage.tsx'
@@ -13,7 +21,15 @@ vi.mock('../movements/store.ts', () => ({
   addMovements: vi.fn(() => Promise.resolve()),
   updateMovement: vi.fn(() => Promise.resolve()),
   watchMonth: vi.fn(),
+  watchSince: vi.fn(),
 }))
+vi.mock('../people/store.ts', () => ({
+  watchDebts: (_: string, onChange: (debts: unknown[]) => void) => {
+    onChange([])
+    return () => {}
+  },
+}))
+vi.mock('../control/store.ts', () => ({ watchCheck: vi.fn(), watchClosings: vi.fn() }))
 vi.mock('../recurring/store.ts', () => ({
   updateRecurring: vi.fn(() => Promise.resolve()),
   watchRecurring: vi.fn(),
@@ -84,10 +100,25 @@ beforeEach(() => {
     return () => {}
   })
 })
+beforeEach(() => withControl([], []))
 afterEach(() => {
   cleanup()
   vi.useRealTimers()
 })
+
+const giving = (value: unknown) => (_: string, onChange: (value: never) => void) => {
+  onChange(value as never)
+  return () => {}
+}
+/** Los cierres, y los movimientos posteriores al último. */
+function withControl(closings: SavedClosing[], since: SavedMovement[], check: Check | null = null) {
+  vi.mocked(watchClosings).mockImplementation(giving(closings))
+  vi.mocked(watchCheck).mockImplementation(giving(check))
+  vi.mocked(watchSince).mockImplementation((_, __, onChange) => {
+    onChange(since, true)
+    return () => {}
+  })
+}
 
 const open = (path = '/') =>
   render(
@@ -299,5 +330,60 @@ describe('pendientes', () => {
       status: 'pending',
       date: '2026-12-15',
     })
+  })
+})
+
+describe('la cuenta central', () => {
+  const november: SavedClosing = {
+    id: '2026-11',
+    opening: 0,
+    cash: 1_000_000,
+    bank: 9_000_000,
+    people: 0,
+    card: 0,
+    ahead: 0,
+    imported: false,
+  }
+  const december = { ...lunch, date: '2026-12-02' }
+  const january = { ...lunch, id: 'enero', date: '2027-01-02' }
+
+  it('suma con cuánto empezó el mes, también en el estimado', () => {
+    withData([internet], [december, pending(internet)])
+    withControl([november], [december])
+    open()
+    expect(text()).toContain('Estimado a fin de mes$ 67.600')
+    expect(text()).toContain('Deberías tener$ 87.500Empezaste con$ 100.000Neto-$ 12.500')
+  })
+
+  it('muestra el último control y lleva a hacer otro', () => {
+    withData([], [december])
+    withControl([november], [december], {
+      date: '2026-12-20',
+      cash: 0,
+      bank: 0,
+      difference: -50_000,
+    })
+    open()
+    expect(text()).toContain('20 dic 2026: Faltan $ 500')
+    expect(screen.getByRole('link', { name: 'Controlar' }).getAttribute('href')).toBe('/control')
+  })
+
+  it('si falta cerrar el mes anterior, avisa que el saldo es provisorio', () => {
+    withData([], [january])
+    withControl([november], [december, january])
+    open('/?mes=2027-01')
+    expect(text()).toContain('Empezaste con$ 87.500')
+    expect(text()).toContain('El saldo es provisorio hasta cerrar diciembre')
+    expect(screen.queryByRole('link', { name: 'Controlar' })).toBeNull()
+  })
+
+  it('si no se puede leer la cuenta, igual muestra el mes', () => {
+    withData([], [december])
+    vi.mocked(watchClosings).mockImplementation((_, __, onError) => {
+      onError()
+      return () => {}
+    })
+    open()
+    expect(text()).toContain('Neto del mes-$ 12.500')
   })
 })

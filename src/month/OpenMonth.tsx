@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { addMovements, type SavedMovement } from '../movements/store.ts'
 import { missingIn, pendingId, type SavedRecurring, toPending } from '../recurring/recurring.ts'
-import { formatMonth, type Month } from '../shared/dates.ts'
+import { type Month, monthNameOf } from '../shared/dates.ts'
 import { showNotice } from '../shared/notices.ts'
 import styles from './OpenMonth.module.css'
 
@@ -26,7 +26,6 @@ export function OpenMonth({ userId, month, movements, recurring }: OpenMonthProp
   if (missing.length === 0) return null
 
   const isOpen = movements.some(({ recurringId }) => recurringId)
-  const name = formatMonth(month).split(' ')[0]?.toLowerCase()
 
   function open() {
     addMovements(
@@ -45,7 +44,7 @@ export function OpenMonth({ userId, month, movements, recurring }: OpenMonthProp
       <h3>{isOpen ? 'Hay fijos que no están en este mes' : 'Todavía no abriste este mes'}</h3>
       <p>{missing.map((item) => item.name).join(', ')}.</p>
       <button type="button" className={styles.open} onClick={open}>
-        {isOpen ? 'Agregar como pendientes' : `Abrir ${name}`}
+        {isOpen ? 'Agregar como pendientes' : `Abrir ${monthNameOf(month)}`}
       </button>
     </section>
   )
