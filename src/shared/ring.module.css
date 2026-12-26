@@ -1,0 +1,17 @@
+/*
+ * El foco de una fila que ocupa todo el ancho de su tarjeta. Va por dentro y con esquinas redondeadas:
+ * pegado al borde, la tarjeta lo cortaría en las puntas.
+ */
+.ring:focus-visible {
+  position: relative;
+  outline: 0;
+}
+
+.ring:focus-visible::after {
+  position: absolute;
+  inset: 3px;
+  border: 2px solid var(--color-accent);
+  border-radius: calc(var(--radius-card) - 4px);
+  content: "";
+  pointer-events: none;
+}

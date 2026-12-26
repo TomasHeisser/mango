@@ -26,6 +26,10 @@
   border-left: 1px solid var(--color-border);
 }
 
+.person {
+  composes: ring from "../shared/ring.module.css";
+}
+
 a.place {
   cursor: pointer;
 }
@@ -88,6 +92,7 @@ a.place {
 }
 
 .result {
+  composes: ring from "../shared/ring.module.css";
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -98,11 +103,6 @@ a.place {
   color: var(--color-text);
   font-weight: var(--weight-strong);
   text-decoration: none;
-}
-
-a.place:focus-visible,
-a.result:focus-visible {
-  outline-offset: -2px;
 }
 
 .result svg {

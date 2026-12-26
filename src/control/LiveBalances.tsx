@@ -97,7 +97,11 @@ export function LiveBalances({ userId, control }: { userId: string; control: Con
           <span>Banco</span>
           <MoneyInput id={`${id}-bank`} {...input(balances.bank)} />
         </label>
-        <Link to="/personas" state={fromHere} className={`${styles.place} pressable-row`}>
+        <Link
+          to="/personas"
+          state={fromHere}
+          className={`${styles.place} ${styles.person} pressable-row`}
+        >
           <span>Personas</span>
           <strong>{net}</strong>
           {people !== 0 && (

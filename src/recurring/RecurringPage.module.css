@@ -32,6 +32,10 @@
   content: "";
 }
 
+.item {
+  composes: ring from "../shared/ring.module.css";
+}
+
 .item,
 .sortable {
   display: flex;
@@ -53,10 +57,6 @@
 .item svg {
   flex-shrink: 0;
   color: var(--color-text-muted);
-}
-
-.item:focus-visible {
-  outline-offset: -2px;
 }
 
 .details {
