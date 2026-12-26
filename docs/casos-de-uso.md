@@ -68,7 +68,7 @@ En pantallas grandes, una tabla permite cargar varias filas seguidas con el tecl
 
 ### CU-03 Editar o borrar
 - Al borrar se puede deshacer durante unos segundos.
-- Si el gasto estaba dividido, también se corrige el saldo de cada persona.
+- Si el gasto estaba dividido, también se corrige el saldo de cada persona. Al editarlo se puede dividir o cambiar la división (CU-11).
 
 ### CU-04 Usar la app sin conexión
 - Todo lo ya sincronizado se puede consultar, y se puede cargar, editar y borrar.
@@ -116,6 +116,7 @@ Cada fijo tiene nombre, tipo, categoría, monto inicial, medio, frecuencia y mes
 - Se ordenan a mano, y ese orden es el que se ve en el mes.
 - Un cambio se aplica a los próximos meses que se abran. Si el mes abierto todavía tiene ese pendiente, pregunta si también lo cambia.
 - Se pueden pausar o dar de baja sin perder los movimientos anteriores.
+- Con quiénes se divide no se configura en el fijo: lo recuerda de la última vez que se pagó (CU-07).
 
 ### CU-06 Abrir un mes
 - Lo abro con un botón, que antes muestra qué se va a agregar.
@@ -142,7 +143,7 @@ Desde que se abre el mes, aunque esté todo pendiente, se ve:
 | **Falta cobrar** | Suma de los ingresos pendientes |
 | **Estimado a fin de mes** | Esperado + falta cobrar − falta pagar |
 
-Se actualiza con cada confirmación. Hasta que exista el cierre (CU-09), el estimado parte del neto del mes. Es una estimación: no incluye los gastos del día a día que todavía no ocurrieron.
+Se actualiza con cada confirmación. Mientras no haya ningún cierre (CU-09), el estimado parte del neto del mes. Es una estimación: no incluye los gastos del día a día que todavía no ocurrieron.
 
 ### CU-08 Hacer el control
 En la tarjeta del **Mes** escribo cuánto hay en efectivo y en banco. La app suma el neto de las personas y muestra la diferencia al instante, sin cerrar el mes.
@@ -157,7 +158,7 @@ En la tarjeta del **Mes** escribo cuánto hay en efectivo y en banco. La app sum
 - **Lo que solés anotar:** categorías habituales con montos que entran en lo que falta, primero las que este mes no están. *Anotar* abre la carga con la categoría elegida, y al guardar se ve cuánto falta todavía.
 - **Para repasar:** pendientes vencidos y personas a quienes les debo, por si ya pagué y no lo anoté. Si sobra plata, al revés: lo que falta cobrar y quienes me deben.
 
-**Si no hay forma de saber qué es**, *Dejar en cero* anota lo que falta en *Otros gastos*, o lo que sobra en *Otros ingresos*, con la fecha de hoy y la descripción *Diferencia sin identificar*. Es un movimiento común: suma en el mes, se puede deshacer, y si después me acuerdo lo corrijo. No es obligatorio: al cerrar el mes la diferencia también puede quedar sin identificar (CU-09).
+**Si no hay forma de saber qué es**, *Dejar en cero* anota lo que falta en *Otros gastos*, o lo que sobra en *Otros ingresos*, con la fecha de hoy (o la del último día, si el mes ya terminó) y la descripción *Diferencia sin identificar*. Es un movimiento común: suma en el mes, se puede deshacer, y si después me acuerdo lo corrijo. No es obligatorio: al cerrar el mes se vuelve a ofrecer, y también puede quedar sin identificar (CU-09).
 
 | Desde que coincidía | Efectivo | Banco | Qué dice |
 |---|---:|---:|---|
@@ -265,7 +266,7 @@ Es un ingreso en pesos y descuenta del ahorro en dólares.
 ## Análisis
 
 ### CU-21 Resumen del mes
-Total de gastos, ingresos, neto y gasto por categoría. Al tocar Ingresos o Gastos se ven los movimientos que los suman.
+Total de gastos e ingresos, y gastos por categoría en siete grupos que se abren al tocarlos. Los de Moto y Auto se suman a Transporte solo en este resumen. Al tocar Ingresos o Gastos se ven los movimientos que los suman.
 
 ### CU-22 Comparar meses
 Variación de cada categoría contra el mes anterior y contra el promedio de los seis anteriores.
@@ -382,7 +383,7 @@ Borra de la nube todos los datos del usuario, su acceso y su cuenta, y también 
 - Para volver a usar Mango hay que ser invitado otra vez.
 
 ### CU-31 Ocultar saldos
-Un toque reemplaza por puntos el saldo, los ingresos y los gastos totales, para usar la app con gente al lado. Los movimientos, los pendientes y las deudas se siguen viendo. La preferencia se recuerda en ese dispositivo.
+Un toque reemplaza por puntos el saldo, los ingresos y los gastos totales, para usar la app con gente al lado. Los campos de efectivo y banco y la diferencia no se muestran, porque dirían lo mismo. Los movimientos, los pendientes y las deudas se siguen viendo. La preferencia se recuerda en ese dispositivo.
 
 ## Etapas
 
@@ -395,14 +396,14 @@ Un toque reemplaza por puntos el saldo, los ingresos y los gastos totales, para 
 | **4. Planes y análisis** | Deudas largas, dólares, comparaciones e inflación | CU-17, 19, 20, 22 a 24, 37 |
 | **5. Organización** | Etiquetas y resumen anual | CU-38, 39 |
 | **6. Invitados** | Otras personas pueden usarla con sus propios datos | CU-34, 35 |
-| **7. Uso diario** | Ajustes que surgieron de usarla: saldos desde Mes, buscar una diferencia, deudas más rápidas, WhatsApp, dibujos y tema | CU-01, 07, 08, 12, 13, 15, 31, 33 |
+| **7. Uso diario** | Ajustes que surgieron de usarla: saldos desde Mes, buscar o anotar una diferencia, dividir al editar y al pagar, deudas más rápidas, WhatsApp, lista y detalle en la compu, dibujos y tema | CU-01, 02, 03, 07 a 09, 11 a 13, 15, 21, 22, 31, 33 |
 
 El orden responde a tres criterios:
 - **El respaldo llega antes que el uso real.** Recién al terminar la etapa 2 se cargan copias de datos reales.
 - **Los invitados llegan al final**, cuando la app ya se usó un tiempo y es estable.
 - **Lo que afecta la forma de guardar los datos se prevé desde la etapa 1**, aunque se vea después: etiquetas, fecha de compra, planes y frecuencia de los fijos.
 
-Todo el desarrollo se prueba con una copia de la planilla. Hasta terminar la etapa 3, la original se sigue usando en paralelo y se vuelve a importar una copia nueva cuando haga falta (CU-25).
+El desarrollo se prueba con datos inventados. La planilla original no se modifica nunca: lo que se importa es una copia (CU-25).
 
 ## Ideas para después
 Compromisos de los próximos meses, metas de ahorro, recordatorios, deudas compartidas entre dos usuarios (cada uno acepta lo que recibe, así nadie cambia el saldo de otro), importación de resúmenes bancarios, presupuestos por categoría y widgets.

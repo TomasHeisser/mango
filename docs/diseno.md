@@ -1,6 +1,6 @@
 # Diseño y experiencia de uso
 
-Cercano a iOS: fondo azul noche, números protagonistas, un color suave por grupo de categorías y el mango solo para lo que se toca o está elegido. Las referencias son las [Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/) de Apple, las [heurísticas de Nielsen](https://www.nngroup.com/articles/ten-usability-heuristics/) y [WCAG 2.2](https://www.w3.org/TR/WCAG22/) nivel AA.
+Cercano a iOS: fondo azul noche, números protagonistas, un color suave por grupo de categorías y el mango solo para lo que se toca o está elegido. Por qué se resuelve cada cosa así, y cómo comprobarlo en otra app, está en [Patrones de interfaz](patrones.md). Las referencias son las [Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/) de Apple, las [heurísticas de Nielsen](https://www.nngroup.com/articles/ten-usability-heuristics/) y [WCAG 2.2](https://www.w3.org/TR/WCAG22/) nivel AA.
 
 ## Principios
 1. **Cargar tiene que ser más rápido que dejarlo para después.** Meta: menos de 10 segundos desde que se abre la app.
@@ -27,8 +27,8 @@ Cercano a iOS: fondo azul noche, números protagonistas, un color suave por grup
 - **Volver** aparece arriba a la izquierda siempre que se llega desde otra pantalla, también con el botón **+**, y regresa a donde se estaba, a la misma altura de la lista. Desde la barra no aparece, porque es un cambio de sección. Es una flecha con cola, para no confundirla con las que cambian de mes.
 - **Encabezado:** en Mes, Movimientos y Análisis, el mes ocupa el lugar del título. Al tocarlo se abre un calendario con el año y sus doce meses. Al cargar, ese lugar es para elegir gasto, ingreso o deuda, y no está la barra: se guarda o se cierra.
 - **Listas de Ajustes:** cada fila se abre con todas sus acciones. Ordenar los fijos es un modo aparte.
-- **Mes** empieza por el balance, sin tarjeta y con el número más grande. Los saldos de efectivo y banco se escriben justo debajo, y si no coinciden un toque lleva a *Qué puede ser*. Después van lo que falta pagar y lo que falta cobrar, por separado, y los gastos en siete grupos que se abren al tocarlos.
-- **Movimientos** muestra el día al costado, que acompaña mientras pasan los suyos. Al final, *Cierre y planes* reúne el cierre y lo que dura más de un mes: cuotas, deudas largas y dólares ahorrados (CU-16, 17, 19 y 20).
+- **Mes** empieza por el balance, sin tarjeta y con el número más grande. Los saldos de efectivo y banco se escriben justo debajo, y si no coinciden un toque lleva a *Qué puede ser*. Después van lo que falta pagar y lo que falta cobrar, por separado, y los gastos en siete grupos que se abren al tocarlos. Al final, *Cierre y planes* reúne el cierre y lo que dura más de un mes: cuotas, deudas largas y dólares ahorrados (CU-16, 17, 19 y 20).
+- **Movimientos** muestra el día al costado, que acompaña mientras pasan los suyos.
 - **Ajustes** reúne fijos, categorías, etiquetas, datos, tema y cuenta. Invitados aparece solo para quien administra.
 - **Análisis** se divide en tres vistas: Meses, Evolución y Año. La moneda y el crédito se eligen en un botón del encabezado, que cambia de color si no están como siempre.
 - **Etiquetas:** cada una muestra cuánto suma y en qué. También se ponen a varios movimientos juntos, desde Buscar.
@@ -44,6 +44,16 @@ Se abre con el teclado numérico listo. Al pasar entre Gasto, Ingreso y Deuda, o
 El monto muestra los puntos de miles mientras se escribe, para que un cero de más salte a la vista. Lo escrito se conserva si se pasa a otra pantalla. Si falta algo, el error aparece junto a ese dato y la pantalla va hasta ahí.
 
 Fecha y medio comparten un renglón, con sus valores por defecto. La fecha es un botón que dice *Hoy* y abre el calendario. Dividir y etiquetar están plegados, para no frenar la carga habitual.
+
+## Dividir
+Es el mismo panel al cargar, al corregir y al pagar un pendiente. Plegado dice con quiénes y cuánto me toca, así se puede confirmar sin abrirlo.
+
+- **Todas las partes están a la vista** y se escriben ahí mismo. No hay que elegir antes entre partes iguales o montos: empieza en iguales, y al tocar un monto cambia solo.
+- **Mi parte absorbe la diferencia.** Se ve en la última fila, y es la única que no se escribe.
+- **Volver a partes iguales** aparece solo si algo cambió.
+- **Quién pagó** y **Otra persona** van al final, porque se usan menos.
+- **Como la última vez** aparece si no hay nadie elegido, y desaparece al elegir.
+- Al pagar un pendiente, la fila dice *Con Ana* o *Con 3 personas*: varios nombres la estirarían.
 
 ## Buscar
 Un campo de búsqueda y filtros en botones debajo. Empieza con el mes que se estaba mirando, así ya hay una lista para filtrar. El mes va a la vista y se quita con un toque; si queda algo afuera, lo dice. Sin nada que acote la búsqueda no hay resultados: se ofrecen las últimas búsquedas, que quedan solo en el dispositivo, y las categorías más usadas. Los activos se ven y se quitan con un toque. El total de los resultados queda fijo mientras se recorre la lista, separada por mes.
