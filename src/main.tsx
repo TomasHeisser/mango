@@ -19,6 +19,12 @@ applyTheme()
 // Safari en iPhone solo aplica `:active` si la página escucha los toques.
 document.addEventListener('touchstart', () => {}, { passive: true })
 
+// Un enlace arrastrado dejaría su dirección en el campo donde se lo suelte. No alcanza con los estilos
+// en todos los navegadores.
+document.addEventListener('dragstart', (event) => {
+  if (event.target instanceof Element && event.target.closest('a')) event.preventDefault()
+})
+
 // Lo resuelve `useScroll`, que espera a que lleguen los datos.
 history.scrollRestoration = 'manual'
 
