@@ -1,0 +1,38 @@
+.balances {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-4);
+}
+
+.fields {
+  display: grid;
+  /* Dos columnas, o una si la letra es muy grande. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(7.5rem, 40%)), 1fr));
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+.fields input {
+  font-size: var(--text-figure);
+  font-weight: var(--weight-medium);
+}
+
+.result {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-figure);
+  font-weight: var(--weight-medium);
+}
+
+.result svg {
+  flex-shrink: 0;
+  color: var(--color-accent);
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
