@@ -1,6 +1,6 @@
 import { type FormEvent, useId, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { type Kind, kindOptions, MAX_CENTS, MAX_NOTE } from '../movements/movement.ts'
+import { MAX_CENTS, MAX_NOTE } from '../movements/movement.ts'
 import { AddByName } from '../shared/AddByName.tsx'
 import { type Day, isDay } from '../shared/dates.ts'
 import styles from '../shared/fields.module.css'
@@ -18,14 +18,12 @@ type NewDebtProps = {
   /** Lo que ya se había escrito antes de elegir Deuda. */
   start: { amount: string; note: string }
   defaultDate: Day
-  /** Vuelve al formulario de un gasto o un ingreso. */
-  onKind: (kind: Kind) => void
   onSave: (personId: string, values: DebtValues) => void
 }
 
 /** Anotar una deuda desde el botón +, sin pasar antes por la persona. */
 export function NewDebt(props: NewDebtProps) {
-  const { people, onAddPerson, start, defaultDate, onKind, onSave } = props
+  const { people, onAddPerson, start, defaultDate, onSave } = props
   const [amount, setAmount] = useState(start.amount)
   const [note, setNote] = useState(start.note)
   const [personId, setPersonId] = useState('')
@@ -53,12 +51,6 @@ export function NewDebt(props: NewDebtProps) {
 
   return (
     <form className={styles.form} onSubmit={submit} noValidate>
-      <Options<Kind | 'debt'>
-        legend="Tipo"
-        options={[...kindOptions, ['debt', 'Deuda']]}
-        value="debt"
-        onChange={(kind) => kind !== 'debt' && onKind(kind)}
-      />
       <AmountField
         id={`${id}-amount`}
         value={amount}
