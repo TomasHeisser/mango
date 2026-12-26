@@ -8,6 +8,7 @@ import {
 } from '@tabler/icons-react'
 import { useState } from 'react'
 import { NavLink, useLocation } from 'react-router'
+import { fromHere } from './BackLink.tsx'
 import styles from './Navigation.module.css'
 import { resuming, scrollToTop } from './useScroll.ts'
 
@@ -20,7 +21,7 @@ const sections = [
 
 /** Barra inferior en pantallas angostas y menú lateral en las anchas. */
 export function Navigation() {
-  const { pathname, search } = useLocation()
+  const { pathname, search, state } = useLocation()
   // Análisis vuelve a la vista, el mes y la moneda que se estaban mirando. Mes y Movimientos no: se
   // entra para ver lo de ahora.
   const [analysis, setAnalysis] = useState('')
@@ -29,7 +30,12 @@ export function Navigation() {
   return (
     <nav className={styles.nav} aria-label="Principal">
       <span className={styles.brand}>Mango</span>
-      <NavLink to="/nuevo" className={`${styles.add} pressable`}>
+      <NavLink
+        to="/nuevo"
+        // Se carga algo y se sigue con lo que se estaba mirando.
+        state={pathname === '/nuevo' ? state : fromHere}
+        className={`${styles.add} pressable`}
+      >
         <IconPlus aria-hidden="true" />
         <span className={styles.addLabel}>Nuevo movimiento</span>
       </NavLink>

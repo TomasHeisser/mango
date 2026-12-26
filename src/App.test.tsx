@@ -150,6 +150,44 @@ describe('pantallas internas', () => {
   })
 })
 
+describe('Volver a donde se estaba', () => {
+  const back = () => screen.queryByRole('link', { name: 'Volver' })
+
+  it('desde el botón + regresa a la sección anterior', async () => {
+    const nav = renderAt('/personas')
+    expect(back()).toBeNull()
+    await userEvent.click(nav.getByRole('link', { name: 'Nuevo movimiento' }))
+    // Tocarlo de nuevo no cambia a dónde se vuelve.
+    await userEvent.click(nav.getByRole('link', { name: 'Nuevo movimiento' }))
+    await userEvent.click(screen.getByRole('link', { name: 'Volver' }))
+    expect(heading()).toBe('Personas')
+  })
+
+  it('una sección lo muestra si se llegó desde otra pantalla, y no desde la barra', async () => {
+    const nav = renderAt('/')
+    // En la computadora está oculto: ahí Ajustes va en el menú.
+    await userEvent.click(screen.getByLabelText('Abrir ajustes'))
+    expect(back()).not.toBeNull()
+    await userEvent.click(nav.getByRole('link', { name: 'Personas' }))
+    expect(back()).toBeNull()
+  })
+
+  it('cambiar de mes no lo aleja', async () => {
+    render(
+      <MemoryRouter
+        initialEntries={['/analisis', { pathname: '/', state: { cameFromApp: true } }]}
+        initialIndex={1}
+      >
+        <App />
+      </MemoryRouter>,
+    )
+    const [previous] = screen.getAllByRole('link', { name: /^Ir a / })
+    await userEvent.click(previous as HTMLElement)
+    await userEvent.click(screen.getByRole('link', { name: 'Volver' }))
+    expect(heading()).toBe('Análisis')
+  })
+})
+
 describe('navegación principal', () => {
   it('al cambiar de sección lleva el foco al título', async () => {
     const nav = renderAt('/')

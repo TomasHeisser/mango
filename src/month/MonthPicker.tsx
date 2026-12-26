@@ -1,6 +1,6 @@
 import { IconChevronDown, IconChevronLeft, IconChevronRight } from '@tabler/icons-react'
 import { useId, useRef, useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useLocation, useSearchParams } from 'react-router'
 import {
   addMonths,
   formatMonth,
@@ -76,11 +76,19 @@ export function MonthPicker({ selected, shown }: MonthPickerProps) {
   )
 }
 
+/** Si se vino de otra pantalla, cambiar de mes no la aleja: Volver sigue llevando ahí. */
+function useKeepingOrigin() {
+  const { state } = useLocation()
+  return state?.cameFromApp ? { state, replace: true } : {}
+}
+
 function Arrow({ to, Icon }: { to: Month; Icon: typeof IconChevronLeft }) {
   const linkTo = useMonthLink()
+  const origin = useKeepingOrigin()
   return (
     <Link
       to={linkTo(to)}
+      {...origin}
       className={`${styles.arrow} pressable`}
       aria-label={`Ir a ${formatMonth(to)}`}
     >
@@ -93,6 +101,7 @@ function Arrow({ to, Icon }: { to: Month; Icon: typeof IconChevronLeft }) {
 function Calendar({ selected, onChoose }: { selected: Month; onChoose: () => void }) {
   const [year, setYear] = useState(Number(selected.slice(0, 4)))
   const linkTo = useMonthLink()
+  const origin = useKeepingOrigin()
   const months = Array.from({ length: 12 }, (_, index) => addMonths(`${year}-01`, index))
 
   return (
@@ -121,6 +130,7 @@ function Calendar({ selected, onChoose }: { selected: Month; onChoose: () => voi
           <li key={month}>
             <Link
               to={linkTo(month)}
+              {...origin}
               className={`${styles.month} pressable`}
               aria-label={formatMonth(month)}
               aria-current={month === selected ? 'date' : undefined}
