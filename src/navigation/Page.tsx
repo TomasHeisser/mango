@@ -47,6 +47,7 @@ export function Page({ title, back, lead, actions, children }: PageProps) {
   useScroll()
   const { pathname, state } = useLocation()
   const cameFromApp = Boolean(state?.cameFromApp)
+  const hasSettings = pathname === '/' && !cameFromApp
   const isUnsynced = useUnsynced()
 
   useEffect(() => {
@@ -61,21 +62,19 @@ export function Page({ title, back, lead, actions, children }: PageProps) {
           {title}
         </h1>
         {lead}
-        <div className={styles.actions}>
-          {actions}
-          {/* En la computadora está en el menú. En el teléfono, solo en el inicio. */}
-          {pathname === '/' && !cameFromApp && (
-            <Link
-              to="/ajustes"
-              state={fromHere}
-              className={`${styles.action} ${styles.settings} pressable`}
-              aria-label="Abrir ajustes"
-            >
-              <IconSettings aria-hidden="true" />
-            </Link>
-          )}
-        </div>
+        <div className={styles.actions}>{actions}</div>
       </header>
+      {/* En la computadora está en el menú. En el teléfono, solo en el inicio, y se va al bajar. */}
+      {hasSettings && (
+        <Link
+          to="/ajustes"
+          state={fromHere}
+          className={`${styles.settings} pressable`}
+          aria-label="Abrir ajustes"
+        >
+          <IconSettings aria-hidden="true" />
+        </Link>
+      )}
       {isUnsynced && (
         <p className={styles.unsynced}>
           <IconCloudOff aria-hidden="true" size={20} />

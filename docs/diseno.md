@@ -19,6 +19,7 @@ Estilo minimalista, cercano a iOS: mucho aire, números protagonistas y un solo 
 | **Análisis** | ¿Cómo cambió con el tiempo? | CU-22 a 24, 37, 38 |
 
 - **iPhone:** barra inferior con las cuatro secciones y el botón **+** al centro, al alcance del pulgar.
+- **Al bajar**, la barra se achica y quedan los dibujos; vuelve al subir o al cambiar de pantalla. Nunca se esconde: las secciones y el **+** siguen a mano. En Mes, Ajustes se va con el contenido porque se usa poco, y el mes elegido queda fijo porque dice de cuándo son los números.
 - **iPhone horizontal:** también barra inferior, porque el menú lateral necesita alto.
 - **Mac y Windows:** menú lateral, tabla editable y atajos de teclado. En Mes, a la izquierda van el balance y los pendientes, y a la derecha el detalle.
 - **Volver** aparece arriba a la izquierda siempre que se llega desde otra pantalla, también con el botón **+**, y regresa a donde se estaba, a la misma altura de la lista. Desde la barra no aparece, porque es un cambio de sección. Es una flecha con cola, para no confundirla con las que cambian de mes.
@@ -62,7 +63,7 @@ Tres pasos como máximo, con la opción de saltear los que no son imprescindible
 | **Dibujos** | Uno por categoría y la inicial de cada persona, siempre junto a su nombre. Un botón lleva solo el dibujo si no hay duda (buscar, editar, ajustes); si la hay, lleva la palabra debajo. El mango aparece únicamente al entrar y donde no hay nada para mostrar |
 | **Respuesta** | Lo que se toca responde al apoyar el dedo: los botones se hunden apenas y las filas cambian de fondo |
 | **Avisos** | Aparecen arriba, para no tapar Guardar, y no se van mientras se los lee ni si se cambia de aplicación. Se cierran con su botón o deslizándolos hacia arriba |
-| **Movimiento** | Transiciones breves, solo para responder o para que algo no aparezca de golpe. Las pantallas no se animan. Lo que se va de una lista se cierra en su lugar, sin demorar el guardado. El balance del Mes gira sus números cuando cambia, para ver el efecto de lo que se anotó. Si el usuario prefiere menos movimiento, solo cambian el color y la opacidad |
+| **Movimiento** | Transiciones breves, solo para responder o para que algo no aparezca de golpe. Las pantallas no se animan. Lo que se va de una lista se cierra en su lugar, sin demorar el guardado. El balance del Mes gira sus números cuando cambia, para ver el efecto de lo que se anotó. Si el usuario prefiere menos movimiento, solo cambian el color y la opacidad, y la barra no se achica |
 
 ## Accesibilidad
 - Contraste mínimo de 4,5:1 en textos, también en los de la barra con cualquier color detrás. Si el dispositivo pide más contraste, aumenta y los campos llevan un borde de al menos 3:1.

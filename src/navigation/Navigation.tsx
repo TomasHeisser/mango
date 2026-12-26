@@ -11,6 +11,7 @@ import { NavLink, useLocation } from 'react-router'
 import { fromHere } from './BackLink.tsx'
 import styles from './Navigation.module.css'
 import { resuming, scrollToTop } from './useScroll.ts'
+import { useShrink } from './useShrink.ts'
 
 const sections = [
   { to: '/', label: 'Mes', Icon: IconCalendar },
@@ -25,10 +26,11 @@ export function Navigation() {
   // Análisis vuelve a la vista, el mes y la moneda que se estaban mirando. Mes y Movimientos no: se
   // entra para ver lo de ahora.
   const [analysis, setAnalysis] = useState('')
+  const isSmall = useShrink()
   if (pathname === '/analisis' && search !== analysis) setAnalysis(search)
 
   return (
-    <nav className={styles.nav} aria-label="Principal">
+    <nav className={styles.nav} aria-label="Principal" data-small={isSmall || undefined}>
       <span className={styles.brand}>Mango</span>
       <NavLink
         to="/nuevo"
@@ -50,7 +52,7 @@ export function Navigation() {
           onClick={() => pathname === to && scrollToTop()}
         >
           <Icon aria-hidden="true" />
-          {label}
+          <span className={styles.label}>{label}</span>
         </NavLink>
       ))}
       <NavLink to="/ajustes" className={`${styles.link} ${styles.settings} pressable`}>

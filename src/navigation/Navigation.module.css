@@ -77,6 +77,51 @@
     display: none;
   }
 
+  /*
+   * Al bajar se achica y quedan los dibujos. Vuelve al subir, y también al recorrerla con un teclado.
+   * Quien prefiere menos movimiento la ve siempre completa.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    .nav {
+      transform-origin: 50% 100%;
+      transition: transform var(--duration-move) var(--ease-move);
+    }
+
+    .link svg {
+      transition: transform var(--duration-move) var(--ease-move);
+    }
+
+    .label {
+      transition: opacity var(--duration-short) ease;
+    }
+
+    .nav[data-small]:not(:has(:focus-visible)) {
+      transform: scale(0.8);
+
+      & .label {
+        opacity: 0;
+      }
+
+      /* Baja la mitad de lo que ocupa el nombre, así queda al centro. */
+      & .link svg {
+        transform: translateY(0.75em) scale(1.12);
+      }
+
+      /* Lo que se toca llega hasta el borde de la barra: achicado sigue midiendo 44 px. */
+      & .link,
+      & .add {
+        position: relative;
+      }
+
+      & .link::before,
+      & .add::before {
+        position: absolute;
+        inset: calc(-1 * var(--space-1));
+        content: "";
+      }
+    }
+  }
+
   /* El teclado la correría hasta el medio de la pantalla. */
   :global(:root[data-keyboard]) .nav {
     display: none;
