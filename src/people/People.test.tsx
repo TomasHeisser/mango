@@ -112,12 +112,12 @@ it('agrega a alguien con su número y su primera deuda', async () => {
   await userEvent.type(screen.getByLabelText('Nombre'), 'Dani')
   await userEvent.click(screen.getByLabelText('Le debo'))
   await userEvent.type(screen.getByLabelText('Monto'), '2500')
-  await userEvent.type(screen.getByLabelText('Descripción'), 'Entradas')
-  await userEvent.type(screen.getByLabelText('WhatsApp (opcional)'), '5555')
+  await userEvent.type(screen.getByLabelText('Descripción (opcional)'), 'Entradas')
+  await userEvent.type(screen.getByLabelText(/^WhatsApp/), '5555')
   await click('Guardar')
   expect(screen.getByText(/con el código de área/)).toBeTruthy()
-  await userEvent.clear(screen.getByLabelText('WhatsApp (opcional)'))
-  await userEvent.type(screen.getByLabelText('WhatsApp (opcional)'), '11 5555-1234')
+  await userEvent.clear(screen.getByLabelText(/^WhatsApp/))
+  await userEvent.type(screen.getByLabelText(/^WhatsApp/), '11 5555-1234')
   await click('Guardar')
   expect(lastChanges()).toMatchObject([
     { in: 'people', data: { name: 'Dani', phone: '5491155551234' } },

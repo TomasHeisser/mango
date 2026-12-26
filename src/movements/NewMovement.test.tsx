@@ -382,12 +382,15 @@ describe('deuda', () => {
   it('se anota sin pasar por la persona, con lo que ya se había escrito', async () => {
     await userEvent.keyboard('4500')
     await click('Deuda')
-    expect(screen.getByLabelText<HTMLInputElement>('Monto').value).toBe('4.500')
+    const amount = screen.getByLabelText<HTMLInputElement>('Monto')
+    expect(amount.value).toBe('4.500')
+    // En el teléfono abriría el teclado.
+    expect(document.activeElement).not.toBe(amount)
     await save()
     expect(screen.getByText('Elegí una persona')).toBeDefined()
     expect(applyChanges).not.toHaveBeenCalled()
 
-    await userEvent.type(screen.getByLabelText('Descripción'), 'Entradas')
+    await userEvent.type(screen.getByLabelText('Descripción (opcional)'), 'Entradas')
     await click('Beto')
     await click('Le debo')
     await save()

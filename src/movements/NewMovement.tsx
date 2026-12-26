@@ -190,6 +190,8 @@ export function NewMovement({ userId }: { userId: string }) {
                 isLocked={locks.isLocked}
                 draft={draft}
                 onChange={keep}
+                // Al cambiar de tipo no: el teclado taparía lo que se acaba de elegir.
+                autoFocus={version === 0}
                 // Si no se pudieron leer, se puede cargar igual sin dividir.
                 people={Array.isArray(people) ? people : []}
                 onAddPerson={addPerson}

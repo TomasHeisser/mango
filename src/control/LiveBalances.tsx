@@ -77,8 +77,8 @@ export function LiveBalances({ userId, control }: { userId: string; control: Con
   return (
     <div className={styles.balances}>
       <div className={styles.fields}>
-        <MoneyField label="Efectivo" placeholder="$ 0" {...input(balances.cash)} />
-        <MoneyField label="Banco y billeteras" placeholder="$ 0" {...input(balances.bank)} />
+        <MoneyField label="Efectivo" {...input(balances.cash)} />
+        <MoneyField label="Banco y billeteras" {...input(balances.bank)} />
       </div>
       <div aria-live="polite">
         {account &&

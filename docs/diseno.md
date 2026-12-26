@@ -32,7 +32,7 @@ Estilo minimalista, cercano a iOS: mucho aire, números protagonistas y un solo 
 - **Gráficos:** un solo color para lo elegido y gris para el resto. El valor se lee arriba y no junto al dedo, siempre hay una lista con los mismos números, y ocultar los montos también los oculta ahí.
 
 ## Carga rápida
-Se abre con el teclado numérico listo. Al editar algo que ya existe no se abre solo, porque casi siempre se cambia un único dato. Mientras está abierto, la barra de abajo se oculta. Después del monto hay dos caminos, y los dos terminan en Guardar:
+Se abre con el teclado numérico listo. Al pasar entre Gasto, Ingreso y Deuda, o al editar algo que ya existe, no se abre solo: taparía lo que se acaba de elegir. Mientras está abierto, la barra de abajo se oculta. Después del monto hay dos caminos, y los dos terminan en Guardar:
 
 - **Tocar una categoría** entre las más usadas. Las demás se pliegan.
 - **Escribir la descripción**, y la categoría sugerida queda marcada. Está debajo de la descripción, para verla antes de guardar, y se cambia con un toque.
@@ -54,7 +54,7 @@ Tres pasos como máximo, con la opción de saltear los que no son imprescindible
 | **Color** | Neutros y acento mango. En claro, `#A94D08` para textos y enlaces; `#FFB020` para rellenos con texto oscuro. En oscuro, `#FFB020`. Todos los valores están en `src/styles/tokens.css` |
 | **Tarjetas** | Cada sección va en una tarjeta amplia y sin borde, con una sombra muy suave. El borde aparece si el dispositivo pide más contraste |
 | **Profundidad** | La barra de abajo y los botones del encabezado flotan: son translúcidos y el contenido pasa por detrás. Es lo único translúcido, para que se note qué está encima. Con más contraste o menos transparencia en el dispositivo son sólidos y con borde |
-| **Campos** | Un fondo distinto al de alrededor, sin borde. El borde vuelve si el dispositivo pide más contraste |
+| **Campos** | El nombre va siempre arriba, y adentro no hay ejemplos: un texto que se borra al escribir se olvida, y parece un dato ya completado. Solo el monto principal muestra un 0. Tienen un fondo distinto al de alrededor, sin borde. El borde vuelve si el dispositivo pide más contraste |
 | **Tipografía** | La del sistema, con cifras del mismo ancho para que las columnas alineen. Cuatro tamaños de monto: el principal de la pantalla, los totales, los de una lista y los de apoyo. Todas las secciones llevan el mismo título |
 | **Montos** | Formato argentino: `$ 12.500`. Los centavos se muestran solo si existen |
 | **Modo claro y oscuro** | Sigue al dispositivo, o el que se elija en Ajustes |

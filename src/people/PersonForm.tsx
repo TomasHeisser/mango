@@ -82,11 +82,10 @@ export function PersonForm(props: PersonFormProps) {
         problem={shown.name}
       />
       <Field
-        label="WhatsApp (opcional)"
+        label="WhatsApp, con código de área (opcional)"
         type="tel"
         autoComplete="off"
         maxLength={30}
-        placeholder="11 5555-1234"
         value={phoneText}
         onChange={(event) => setPhoneText(event.target.value)}
         problem={shown.phone}
@@ -101,10 +100,9 @@ export function PersonForm(props: PersonFormProps) {
           />
           <MoneyField label="Monto" value={amount} onChange={setAmount} problem={shown.amount} />
           <Field
-            label="Descripción"
+            label="Descripción (opcional)"
             autoComplete="off"
             maxLength={MAX_NOTE}
-            placeholder="Regalos, entradas…"
             value={note}
             onChange={(event) => setNote(event.target.value)}
           />
