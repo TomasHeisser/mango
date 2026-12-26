@@ -4,6 +4,7 @@ import {
   dayIn,
   formatDay,
   formatMonth,
+  formatNearDay,
   isDay,
   monthOf,
   monthsBetween,
@@ -50,5 +51,11 @@ describe('meses', () => {
     expect(monthOf('2026-12-24')).toBe('2026-12')
     expect(formatMonth('2026-12')).toBe('Diciembre de 2026')
     expect(formatDay('2026-12-24')).toBe('Jueves, 24 de diciembre')
+  })
+
+  it('un día cercano se escribe corto, y con el año solo si es otro', () => {
+    expect(formatNearDay('2026-12-26', '2026-12-26')).toBe('Hoy')
+    expect(formatNearDay('2026-12-05', '2026-12-26')).toBe('5/12')
+    expect(formatNearDay('2025-12-26', '2026-12-26')).toBe('26/12/25')
   })
 })

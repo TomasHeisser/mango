@@ -8,6 +8,7 @@ import { noSplit, readSplit } from '../people/split.ts'
 import { DollarField } from '../plans/DollarField.tsx'
 import { isDollarCategory } from '../plans/trade.ts'
 import { Amount } from '../shared/Amount.tsx'
+import { DateField } from '../shared/DateField.tsx'
 import { addMonths, type Day, isDay, type Month, monthOf } from '../shared/dates.ts'
 import styles from '../shared/fields.module.css'
 import { AmountField, Field, focusFirstProblem, Options } from '../shared/fields.tsx'
@@ -235,11 +236,10 @@ export function MovementForm({
       )}
 
       <div className={styles.when}>
-        <Field
+        <DateField
           label={initial?.purchasedOn && initial.status === 'pending' ? 'Se paga el' : 'Fecha'}
-          type="date"
           value={date}
-          onChange={(event) => set({ date: event.target.value })}
+          onChange={(date) => set({ date })}
           problem={problems.date}
         />
         {/* El crédito no se cambia después: tiene cuotas y fecha de pago. */}

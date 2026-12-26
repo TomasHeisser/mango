@@ -1,8 +1,9 @@
 import { type FormEvent, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { findProblems, type Method, methodOptions } from '../movements/movement.ts'
+import { DateField } from '../shared/DateField.tsx'
 import { type Day, isDay, type Month } from '../shared/dates.ts'
-import { Field, focusFirstProblem, MoneyField, Options } from '../shared/fields.tsx'
+import { focusFirstProblem, MoneyField, Options } from '../shared/fields.tsx'
 import styles from '../shared/ledger.module.css'
 import { parseMoney } from '../shared/money.ts'
 import { DollarField } from './DollarField.tsx'
@@ -99,13 +100,7 @@ export function PlanPaymentForm(props: PlanPaymentFormProps) {
           problem={problems.usd}
         />
       )}
-      <Field
-        label="Fecha"
-        type="date"
-        value={date}
-        onChange={(event) => setDate(event.target.value)}
-        problem={problems.date ?? ''}
-      />
+      <DateField label="Fecha" value={date} onChange={setDate} problem={problems.date ?? ''} />
       {!isFromSavings && (
         <Options
           isJoined

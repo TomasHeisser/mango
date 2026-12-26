@@ -1,6 +1,7 @@
 import { type FormEvent, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { MAX_CENTS, MAX_NOTE } from '../movements/movement.ts'
+import { DateField } from '../shared/DateField.tsx'
 import { type Day, isDay } from '../shared/dates.ts'
 import { Field, focusFirstProblem, MoneyField, Options } from '../shared/fields.tsx'
 import styles from '../shared/ledger.module.css'
@@ -106,13 +107,7 @@ export function PersonForm(props: PersonFormProps) {
             value={note}
             onChange={(event) => setNote(event.target.value)}
           />
-          <Field
-            label="Fecha"
-            type="date"
-            value={date}
-            onChange={(event) => setDate(event.target.value)}
-            problem={shown.date}
-          />
+          <DateField label="Fecha" value={date} onChange={setDate} problem={shown.date} />
         </>
       )}
       <div className={styles.buttons}>
