@@ -1,23 +1,14 @@
 import { Link } from 'react-router'
 import { applyWithUndo } from '../data/withUndo.ts'
-import { LinkRow } from '../navigation/LinkRow.tsx'
-import {
-  type Day,
-  dayIn,
-  formatMonth,
-  formatShortDay,
-  type Month,
-  monthNameOf,
-  today,
-} from '../shared/dates.ts'
+import { type Day, dayIn, formatMonth, type Month, monthNameOf } from '../shared/dates.ts'
 import styles from './Control.module.css'
-import { type Check, differenceOf, lastClosing } from './closing.ts'
+import { differenceOf, lastClosing } from './closing.ts'
 import { Difference } from './Difference.tsx'
 import { type Locks, setLocked } from './locks.ts'
 import type { Control } from './useControl.ts'
 
 /** El cierre se ofrece recién sobre el final: antes, sería fácil cerrar el mes sin querer. */
-const canClose = (month: Month, now: Day) => now >= dayIn(month, 25)
+export const canClose = (month: Month, now: Day) => now >= dayIn(month, 25)
 
 type MonthControlProps = {
   userId: string
@@ -26,24 +17,6 @@ type MonthControlProps = {
   month: Month
   /** El neto actual del mes. */
   net: number
-}
-
-/** Hacer el control del mes abierto y, sobre el final, cerrarlo. */
-export function OpenControl({ month, check }: { month: Month; check: Check | null }) {
-  return (
-    <>
-      <LinkRow to="/control" name="Controlar">
-        {check ? formatShortDay(check.date) : '¿Coincide con lo que tenés?'}
-        {check && check.difference !== null && (
-          <>
-            {': '}
-            <Difference cents={check.difference} />
-          </>
-        )}
-      </LinkRow>
-      {canClose(month, today()) && <LinkRow to="/cerrar" name={`Cerrar ${monthNameOf(month)}`} />}
-    </>
-  )
 }
 
 /** Cómo cerró un mes anterior al abierto, o qué falta para que el saldo de uno posterior sea firme. */

@@ -36,7 +36,8 @@ it('lo pendiente pasa al mes siguiente, y un fijo no ocupa el lugar del próximo
     new Set(),
   )
   expect(close).toEqual({ in: 'closings', id: '2026-12', data: closing })
-  expect(check).toEqual({ in: 'control', id: 'last', data: null })
+  const { cash, bank } = closing
+  expect(check?.data).toMatchObject({ cash, bank, difference: 0 })
   expect(skipped).toMatchObject({ id: '2026-12-internet', data: { status: 'skipped' } })
   expect(copy?.data).toEqual({
     kind: 'expense',

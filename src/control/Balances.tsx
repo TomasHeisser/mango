@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Link } from 'react-router'
 import { fromHere } from '../navigation/BackLink.tsx'
 import { netOf } from '../people/debts.ts'
@@ -21,19 +21,27 @@ export function forgetBalances() {
   written = undefined
 }
 
-/** Lo que se escribe que hay, y la cuenta que resulta. */
-export function useBalances({ closings, debts, movements, month, check }: Control) {
-  // Lo de otro día ya no sirve: con un saldo viejo la diferencia engañaría.
-  const [{ cash, bank }, setTexts] = useState(() => {
-    if (written?.day === today()) return written
-    if (check?.date !== today()) return { cash: '', bank: '' }
-    return { cash: moneyToText(check.cash), bank: moneyToText(check.bank) }
-  })
+/**
+ * Lo que se escribe que hay, y la cuenta que resulta. Lo de otro día sirve solo si se lo pide: para
+ * cerrar un mes hace falta el saldo de hoy.
+ */
+export function useBalances(control: Control, { acceptsOld = false } = {}) {
+  const { closings, debts, movements, month, check } = control
+  const [typed, setTyped] = useState(() => (written?.day === today() ? written : undefined))
+  const saved = check && (acceptsOld || check.date === today()) ? check : undefined
+  const cash = typed?.cash ?? (saved ? moneyToText(saved.cash) : '')
+  const bank = typed?.bank ?? (saved ? moneyToText(saved.bank) : '')
 
   function change(next: { cash?: string; bank?: string }) {
     written = { day: today(), cash, bank, ...next }
-    setTexts(written)
+    setTyped(written)
   }
+
+  /** Deja lo escrito y vuelve a lo guardado. */
+  const settle = useCallback(() => {
+    forgetBalances()
+    setTyped(undefined)
+  }, [])
 
   const cashCents = parseMoney(cash)
   const bankCents = parseMoney(bank)
@@ -41,6 +49,10 @@ export function useBalances({ closings, debts, movements, month, check }: Contro
   const card = cardOf(movements)
   return {
     month,
+    isTyped: typed !== undefined,
+    /** De qué día son los saldos. */
+    date: typed?.day ?? saved?.date,
+    settle,
     people,
     card,
     /** Sin ningún cierre anterior no hay con qué comparar. */

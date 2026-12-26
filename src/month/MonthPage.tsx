@@ -1,7 +1,9 @@
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import type { Category } from '../categories/category.ts'
 import { useCategories } from '../categories/useCategories.ts'
 import { balanceOf, type Closing, openingOf } from '../control/closing.ts'
+import { LiveBalances } from '../control/LiveBalances.tsx'
 import { useLocks } from '../control/locks.ts'
 import { type Control, useControl } from '../control/useControl.ts'
 import { MonthStatus } from '../movements/MonthStatus.tsx'
@@ -12,7 +14,7 @@ import { fromHere } from '../navigation/BackLink.tsx'
 import { Page } from '../navigation/Page.tsx'
 import { useRecurring } from '../recurring/useRecurring.ts'
 import { Amount } from '../shared/Amount.tsx'
-import type { Month } from '../shared/dates.ts'
+import { type Month, monthOf, today } from '../shared/dates.ts'
 import { HideButton } from '../shared/HideButton.tsx'
 import { Accounts } from './Accounts.tsx'
 import styles from './MonthPage.module.css'
@@ -46,7 +48,12 @@ export function MonthPage({ userId }: { userId: string }) {
       hasSomething(list, month, control) ? (
         <div className={styles.columns}>
           <div className={styles.column}>
-            <Figures summary={summary} {...balanceIn(month, control)} />
+            <Figures summary={summary} {...balanceIn(month, control)}>
+              {/* Es la misma plata: si falta cerrar el mes anterior, se escribe en cualquiera de los dos. */}
+              {control !== 'error' && isCounted(month, control) && (
+                <LiveBalances userId={userId} control={control} />
+              )}
+            </Figures>
             {list.length === 0 && <MonthStatus movements={movements} />}
             <Pending
               key={month}
@@ -82,6 +89,10 @@ export function MonthPage({ userId }: { userId: string }) {
 const hasSomething = (list: SavedMovement[], month: Month, control: Control | 'error') =>
   list.length > 0 || (control !== 'error' && month === control.month && control.closings.length > 0)
 
+/** Los saldos son los de hoy: van en el mes actual y en el que falte cerrar. */
+const isCounted = (month: Month, control: Control) =>
+  month === control.month || (month > control.month && month === monthOf(today()))
+
 function balanceIn(month: Month, control: Control | 'error') {
   if (control === 'error') return { opening: undefined }
   const { closings, movements } = control
@@ -96,9 +107,11 @@ type FiguresProps = {
   opening: number | undefined
   /** Con qué cerró, si ya está cerrado. */
   closing?: Closing
+  /** Los saldos reales, si corresponde escribirlos en este mes. */
+  children: ReactNode
 }
 
-function Figures({ summary, opening, closing }: FiguresProps) {
+function Figures({ summary, opening, closing, children }: FiguresProps) {
   const { income, expenses, net, toPay, toCollect, estimate } = summary
   const start = opening ?? 0
   return (
@@ -131,13 +144,16 @@ function Figures({ summary, opening, closing }: FiguresProps) {
             </dd>
           </div>
         )}
-        <div className={styles.total}>
+      </dl>
+      {children}
+      <dl className={`${styles.figures} ${styles.totals}`}>
+        <div>
           <dt>Ingresos</dt>
           <dd>
             <Amount cents={income} isPrivate />
           </dd>
         </div>
-        <div className={styles.total}>
+        <div>
           <dt>Gastos</dt>
           <dd>
             <Amount cents={expenses} isPrivate />

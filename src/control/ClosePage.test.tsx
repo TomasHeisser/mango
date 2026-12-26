@@ -77,7 +77,10 @@ it('usa el control de hoy, muestra con cuánto empieza el siguiente y cierra', a
   await close()
   expect(vi.mocked(applyChanges).mock.lastCall?.[1]).toMatchObject([
     { in: 'closings', id: '2026-12', data: { opening: 10_000_000, cash: 1_000_000, ahead: 0 } },
-    { in: 'control', data: null },
+    {
+      in: 'control',
+      data: { date: '2027-01-02', cash: 1_000_000, bank: 8_000_000, difference: 0 },
+    },
     { id: '2026-12-internet', data: { status: 'skipped' } },
   ])
 })
