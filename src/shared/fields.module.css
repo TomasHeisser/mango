@@ -16,44 +16,86 @@
   min-width: 0;
 }
 
+/* El monto es lo principal: va al centro y mucho más grande que lo demás. */
+.main {
+  container-type: inline-size;
+  text-align: center;
+}
+
 .amount {
+  position: relative;
   display: flex;
   align-items: baseline;
-  gap: var(--space-2);
-  /* Con la letra muy grande, deja lugar para ver el monto completo. */
-  font-size: min(var(--text-amount), 12vw);
-  font-weight: var(--weight-medium);
+  justify-content: center;
+  gap: 0.08em;
+  /* Deja lugar al botón de sumar de los dos lados, así no se corre del centro. */
+  padding: 0 calc(var(--size-touch) + var(--space-1));
+  /* Se achica antes que cortarse, también con la letra muy grande. */
+  font-size: clamp(1.125rem, 130cqi / var(--length), 3.5rem);
+  font-weight: var(--weight-strong);
+  /* Siempre igual, así lo de abajo no se mueve al achicarse. */
+  line-height: 4.375rem;
+  letter-spacing: -0.03em;
+  cursor: text;
 }
 
-.amount input {
-  width: 100%;
-  min-width: 0;
-  padding: 0;
-  background: none;
-  border: 0;
-  border-bottom: 1px solid var(--color-border);
-  border-radius: 0;
-}
-
-.amount input:focus-visible {
-  outline: 0;
-  border-bottom: 2px solid var(--color-accent);
-}
-
-.amount input::placeholder {
+.amount[data-empty] > span:first-child {
   color: var(--color-text-muted);
 }
 
-/* Una suma es más larga: se achica para verla entera. */
-.amount[data-sum] {
-  font-size: var(--text-title);
-  line-height: 3.75rem;
+.number {
+  display: inline-grid;
+  min-width: 0;
+}
+
+.number::after,
+.number input {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+/* El mismo texto, invisible: le da el ancho al campo. */
+.number::after {
+  visibility: hidden;
+  overflow: hidden;
+  /* Lugar para el cursor. */
+  padding-right: 0.06em;
+  content: attr(data-text);
+  white-space: pre;
+}
+
+.number input {
+  /* No suma su propio ancho: lo toma del texto. */
+  width: 0;
+  min-width: 100%;
+  height: 4.375rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  caret-color: var(--color-accent);
+  letter-spacing: inherit;
+}
+
+/* El foco se ve en el cursor: un recuadro cambiaría de ancho con cada número. */
+.number input:focus-visible {
+  outline: 0;
+}
+
+.number input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.number input[aria-invalid="true"],
+.amount:has([aria-invalid="true"]) > span:first-child {
+  color: var(--color-danger);
 }
 
 .plus {
   composes: icon from "./buttons.module.css";
-  flex-shrink: 0;
-  align-self: center;
+  position: absolute;
+  top: calc(50% - var(--size-touch) / 2);
+  right: 0;
   color: var(--color-icon);
 }
 
@@ -114,8 +156,7 @@
   pointer-events: none;
 }
 
-.input[aria-invalid="true"],
-.amount input[aria-invalid="true"] {
+.input[aria-invalid="true"] {
   border-color: var(--color-danger);
 }
 
@@ -336,5 +377,18 @@
   .saveBar::before,
   .saveBar::after {
     content: none;
+  }
+}
+
+/* En una pantalla propia, Guardar queda abajo aunque el formulario sea corto. */
+@media (width < 48rem) and (height >= 30rem) {
+  :global(:root:not([data-keyboard]) main[data-task]) .form {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  :global(:root:not([data-keyboard]) main[data-task]) .saveBar {
+    margin-top: auto;
   }
 }

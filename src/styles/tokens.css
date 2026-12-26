@@ -104,6 +104,12 @@
   --ease-move: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
+/* Al cargar algo no está la barra: Guardar queda abajo de todo. */
+:root:has(main[data-task]) {
+  --size-bar: 0px;
+  --gap-bar: env(safe-area-inset-bottom);
+}
+
 /*
  * El color de cada grupo de categorías. Cambia solo el tono: con el mismo brillo e intensidad, ninguno
  * resalta más que otro.

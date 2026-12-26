@@ -136,8 +136,9 @@
     }
   }
 
-  /* El teclado la correría hasta el medio de la pantalla. */
-  :global(:root[data-keyboard]) .nav {
+  /* El teclado la correría hasta el medio de la pantalla. Y al cargar algo, se termina o se cierra. */
+  :global(:root[data-keyboard]) .nav,
+  :global(:root:has(main[data-task])) .nav {
     display: none;
   }
 }

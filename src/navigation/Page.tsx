@@ -15,6 +15,11 @@ type PageProps = {
   back?: string
   /** Lo que va en lugar del título, como el mes que se mira. El título queda para los lectores. */
   lead?: ReactNode
+  /**
+   * Algo que se hace y se termina, como cargar un gasto. En el teléfono ocupa toda la pantalla, sin
+   * la barra, y se sale con una cruz.
+   */
+  isTask?: boolean
   /** Los botones de esa pantalla, a la derecha. */
   actions?: ReactNode
   children: ReactNode
@@ -42,7 +47,7 @@ function useFocusOnTitle() {
 }
 
 /** Estructura común de cada pantalla: título, botones, sincronización y contenido. */
-export function Page({ title, back, lead, actions, children }: PageProps) {
+export function Page({ title, back, lead, isTask = false, actions, children }: PageProps) {
   const heading = useFocusOnTitle()
   useScroll()
   const { pathname, state } = useLocation()
@@ -55,9 +60,9 @@ export function Page({ title, back, lead, actions, children }: PageProps) {
   }, [title])
 
   return (
-    <main className={styles.main}>
+    <main className={styles.main} data-task={isTask || undefined}>
       <header className={styles.header}>
-        {(back || cameFromApp) && <BackLink to={back ?? '/'} />}
+        {(back || cameFromApp) && <BackLink to={back ?? '/'} isClose={isTask} />}
         <h1 ref={heading} tabIndex={-1} className={lead ? 'visually-hidden' : undefined}>
           {title}
         </h1>

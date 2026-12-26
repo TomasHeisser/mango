@@ -138,6 +138,7 @@ export function NewMovement({ userId }: { userId: string }) {
     <Page
       title="Nuevo movimiento"
       back="/"
+      isTask
       lead={
         <Options<Kind | 'debt'>
           isJoined

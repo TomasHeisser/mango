@@ -133,6 +133,20 @@
   }
 }
 
+/* Lo que se hace y se termina ocupa toda la pantalla. */
+@media (width < 48rem) {
+  .main[data-task] {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    padding-bottom: calc(var(--gap-bar) + var(--space-2));
+  }
+
+  .main[data-task]::after {
+    content: none;
+  }
+}
+
 /* En un teléfono horizontal ocuparía demasiado. */
 @media (height < 30rem) {
   .header {
