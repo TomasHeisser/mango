@@ -3,7 +3,15 @@ import { accountOf, type SavedClosing } from '../control/closing.ts'
 import type { Change } from '../data/change.ts'
 import { type Debt, netOf } from '../people/debts.ts'
 import type { Movement } from './movement.ts'
-import { editShared, type Purchase, purchaseChanges, removePurchase } from './purchase.ts'
+import {
+  divideAgain,
+  divisionOf,
+  editShared,
+  type Purchase,
+  purchaseChanges,
+  removePurchase,
+  splitOf,
+} from './purchase.ts'
 
 const dinner: Movement = {
   kind: 'expense',
@@ -134,6 +142,83 @@ describe('con crédito', () => {
       credit: { installments: 1, firstMonth: '2027-01' },
     })
     expect(closings).toEqual([])
+  })
+})
+
+describe('dividir de nuevo', () => {
+  const mine = { ...dinner, id: 'cena', createdAt: 5, unsynced: false }
+  const saved = { ...mine, cents: 10_000, others: 20_000 }
+  const base = { personId: 'ana', cents: 10_000, date: dinner.date, note: 'Cena' }
+  const debts = [
+    { ...base, id: 'a', movementId: 'cena' },
+    { ...base, id: 'b', personId: 'beto', movementId: 'cena' },
+    { ...base, id: 'c', note: 'Otra cosa' },
+  ]
+  const again = (movement: Movement, next?: Purchase['shares'], closings = [december]) =>
+    divideAgain(saved, { movement, shares: next, categoryName: 'Salidas' }, debts, closings)
+
+  it('lee las partes como se cargaron', () => {
+    expect(splitOf(saved, debts)).toEqual({
+      total: 30_000,
+      split: {
+        personIds: ['ana', 'beto'],
+        isByHand: false,
+        amounts: { ana: '100', beto: '100' },
+        payerId: '',
+      },
+    })
+  })
+
+  it('corrige a quien sigue y borra a quien ya no está', () => {
+    const changes = again(dinner, { mine: 5_000, others: [{ personId: 'beto', cents: 25_000 }] })
+    expect(changes).toMatchObject([
+      { id: 'cena', data: { cents: 5_000, others: 25_000, createdAt: 5 } },
+      { id: 'b', data: { cents: 25_000 } },
+      { id: 'a', data: null },
+    ])
+    expect(changes).toHaveLength(3)
+  })
+
+  it('sin nadie vuelve a ser todo mío', () => {
+    const [movement, ...others] = again(dinner)
+    expect(movement?.data).toEqual({ ...dinner, createdAt: 5 })
+    expect(others.map(({ id, data }) => [id, data])).toEqual([
+      ['a', null],
+      ['b', null],
+    ])
+  })
+
+  it('en un mes cerrado, los cierres cambian lo mismo que las deudas', () => {
+    const date = '2026-12-20'
+    const old = debts.map((debt) => ({ ...debt, date }))
+    const change = (cents: number) =>
+      dataIn(
+        divideAgain(
+          { ...saved, date },
+          {
+            movement: { ...dinner, date },
+            shares: { mine: 0, others: [{ personId: 'ana', cents }, shares.others[1] as never] },
+            categoryName: '',
+          },
+          old,
+          [{ ...december, people: 20_000 }],
+        ),
+        'closings',
+      )
+    expect(change(20_000)).toMatchObject([{ people: 30_000 }])
+    // Si nadie debe otra cosa, el cierre no se toca.
+    expect(change(10_000)).toEqual([])
+  })
+
+  it('no se cambia si alguien saldó, si es con crédito o si las partes no coinciden', () => {
+    expect(divisionOf(mine, [])).toBe('free')
+    expect(divisionOf(saved, debts)).toBe('free')
+    expect(divisionOf(saved, [])).toBe('fixed')
+    expect(divisionOf(saved, [{ ...debts[0], closedOn: '2027-01-11' } as never])).toBe('fixed')
+    expect(divisionOf({ ...saved, method: 'credit' }, debts)).toBe('fixed')
+    expect(divisionOf({ ...mine, status: 'pending' }, [])).toBeUndefined()
+    const owe = { ...base, id: 'd', cents: -30_000, movementId: 'cena' }
+    expect(divisionOf({ ...mine, method: 'other' }, [owe])).toBe('mine')
   })
 })
 
