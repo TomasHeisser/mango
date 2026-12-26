@@ -1,3 +1,4 @@
+import { IconPencil, IconX } from '@tabler/icons-react'
 import { type FormEvent, useId, useState } from 'react'
 import { type Movement, purchaseDetails } from '../movements/movement.ts'
 import { type SavedMovement, updateMovement, updateMovements } from '../movements/store.ts'
@@ -9,7 +10,7 @@ import { type Day, monthOf, today } from '../shared/dates.ts'
 import fields from '../shared/fields.module.css'
 import { Problem } from '../shared/fields.tsx'
 import { MoneyInput } from '../shared/MoneyInput.tsx'
-import { moneyToText, parseMoney } from '../shared/money.ts'
+import { formatMoney, moneyToText, parseMoney } from '../shared/money.ts'
 import { showNotice, warnRejected } from '../shared/notices.ts'
 import styles from './Pending.module.css'
 import { summarize } from './summary.ts'
@@ -101,30 +102,34 @@ export function Pending({ userId, movements, recurring, isLocked }: PendingProps
           <Missing movements={pending} />
           {card.length > 1 && !isLocked && <Card purchases={card} onPay={payCard} />}
           <ul className={styles.list}>
-            {pending.map((movement) => (
-              <li key={movement.id}>
-                {movement.id === editingId ? (
-                  <Confirmation
-                    movement={movement}
-                    onConfirm={(cents) => confirm(movement, cents)}
-                    onSkip={() => change(movement, { status: 'skipped' }, 'omitido en este mes')}
-                    onCancel={() => setEditingId(undefined)}
-                  />
-                ) : (
-                  <>
-                    <Item
+            {pending.map((movement) => {
+              const due = sourceOf(movement)?.day ? movement.date : undefined
+              return (
+                <li key={movement.id}>
+                  {movement.id === editingId ? (
+                    <Confirmation
                       movement={movement}
-                      due={sourceOf(movement)?.day ? movement.date : undefined}
+                      due={due}
+                      onConfirm={(cents) => confirm(movement, cents)}
+                      onSkip={() => change(movement, { status: 'skipped' }, 'omitido en este mes')}
+                      onCancel={() => setEditingId(undefined)}
                     />
-                    {!isLocked && (
-                      <Action movement={movement} onClick={() => setEditingId(movement.id)}>
-                        {movement.kind === 'expense' ? 'Pagar' : 'Cobrar'}
-                      </Action>
-                    )}
-                  </>
-                )}
-              </li>
-            ))}
+                  ) : (
+                    <>
+                      <Item movement={movement} due={due} />
+                      <div className={styles.end}>
+                        <Money movement={movement} />
+                        {!isLocked && (
+                          <Action movement={movement} onClick={() => setEditingId(movement.id)}>
+                            {movement.kind === 'expense' ? 'Pagar' : 'Cobrar'}
+                          </Action>
+                        )}
+                      </div>
+                    </>
+                  )}
+                </li>
+              )
+            })}
           </ul>
         </section>
       )}
@@ -134,11 +139,14 @@ export function Pending({ userId, movements, recurring, isLocked }: PendingProps
             {done.map((movement) => (
               <li key={movement.id}>
                 <Item movement={movement} />
-                {!isLocked && (
-                  <Action movement={movement} onClick={() => undo(movement)}>
-                    Deshacer
-                  </Action>
-                )}
+                <div className={styles.end}>
+                  {movement.status !== 'skipped' && <Money movement={movement} />}
+                  {!isLocked && (
+                    <Action movement={movement} onClick={() => undo(movement)}>
+                      Deshacer
+                    </Action>
+                  )}
+                </div>
               </li>
             ))}
           </ul>
@@ -204,21 +212,15 @@ function dueText({ kind, date }: SavedMovement) {
 }
 
 function Item({ movement, due }: { movement: SavedMovement; due?: Day | undefined }) {
-  const { kind, status, cents, note } = movement
-  const extra = purchaseDetails(movement).join(' · ')
+  const { kind, status, note } = movement
+  const details = [status === 'skipped' && 'Omitido en este mes', ...purchaseDetails(movement)]
+  const extra = details.filter(Boolean).join(' · ')
   return (
     <p className={styles.item}>
       {note}
       <span className={styles.details}>
-        {status === 'skipped' ? (
-          'Omitido en este mes'
-        ) : (
-          <strong className={styles.amount}>
-            <Amount cents={cents} sign={kind === 'expense' ? '−' : '+'} />
-          </strong>
-        )}
-        {extra && ` · ${extra}`}
-        {due && ' · '}
+        {extra}
+        {extra && due && ' · '}
         {due && (
           <span className={kind === 'expense' && due < today() ? styles.late : undefined}>
             {dueText(movement)}
@@ -226,6 +228,14 @@ function Item({ movement, due }: { movement: SavedMovement; due?: Day | undefine
         )}
       </span>
     </p>
+  )
+}
+
+function Money({ movement: { kind, cents } }: { movement: SavedMovement }) {
+  return (
+    <span className={styles.amount}>
+      <Amount cents={cents} sign={kind === 'expense' ? '−' : '+'} />
+    </span>
   )
 }
 
@@ -246,14 +256,16 @@ function Action({ movement, onClick, children }: ActionProps) {
 
 type ConfirmationProps = {
   movement: SavedMovement
+  due: Day | undefined
   onConfirm: (cents: number) => void
   onSkip: () => void
   onCancel: () => void
 }
 
-/** Permite ajustar el monto antes de confirmar. */
-function Confirmation({ movement, onConfirm, onSkip, onCancel }: ConfirmationProps) {
+/** Casi siempre alcanza con confirmar. El teclado se abre solo si se toca el monto para cambiarlo. */
+function Confirmation({ movement, due, onConfirm, onSkip, onCancel }: ConfirmationProps) {
   const [amount, setAmount] = useState(moneyToText(movement.cents))
+  const [isEditing, setIsEditing] = useState(false)
   const [problem, setProblem] = useState('')
   const id = useId()
 
@@ -266,20 +278,36 @@ function Confirmation({ movement, onConfirm, onSkip, onCancel }: ConfirmationPro
 
   return (
     <form className={styles.confirmation} onSubmit={submit} noValidate>
-      <label htmlFor={id}>{movement.note}: monto real</label>
-      <MoneyInput
-        id={id}
-        className={fields.input}
-        autoFocus
-        onFocus={(event) => event.target.select()}
-        value={amount}
-        onChange={setAmount}
-        aria-invalid={Boolean(problem)}
-        aria-describedby={`${id}-problem`}
-      />
+      <div className={styles.line}>
+        <Item movement={movement} due={due} />
+        {isEditing ? (
+          <MoneyInput
+            id={id}
+            className={`${fields.input} ${styles.input}`}
+            autoFocus
+            onFocus={(event) => event.target.select()}
+            value={amount}
+            onChange={setAmount}
+            aria-label={`${movement.note}: monto real`}
+            aria-invalid={Boolean(problem)}
+            aria-describedby={`${id}-problem`}
+          />
+        ) : (
+          <button
+            type="button"
+            className={styles.change}
+            aria-label={`Cambiar el monto, ${formatMoney(movement.cents)}`}
+            onClick={() => setIsEditing(true)}
+          >
+            <Amount cents={movement.cents} />
+            <IconPencil aria-hidden="true" size={18} />
+          </button>
+        )}
+      </div>
       <Problem id={`${id}-problem`}>{problem}</Problem>
       <div className={styles.buttons}>
-        <button type="submit" className={styles.confirm}>
+        {/* biome-ignore lint/a11y/noAutofocus: el botón que se tocó ya no está, y el foco sigue en lo más probable. */}
+        <button type="submit" className={styles.confirm} autoFocus>
           Confirmar
         </button>
         <button
@@ -290,8 +318,8 @@ function Confirmation({ movement, onConfirm, onSkip, onCancel }: ConfirmationPro
         >
           Omitir
         </button>
-        <button type="button" className={styles.action} onClick={onCancel}>
-          Cancelar
+        <button type="button" className={styles.close} aria-label="Cancelar" onClick={onCancel}>
+          <IconX aria-hidden="true" />
         </button>
       </div>
     </form>

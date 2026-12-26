@@ -1,4 +1,3 @@
-import { Link } from 'react-router'
 import { addMovements, type SavedMovement } from '../movements/store.ts'
 import { missingIn, pendingId, type SavedRecurring, toPending } from '../recurring/recurring.ts'
 import { type Month, monthNameOf } from '../shared/dates.ts'
@@ -16,13 +15,6 @@ type OpenMonthProps = {
 export function OpenMonth({ userId, month, movements, recurring }: OpenMonthProps) {
   const missing = missingIn(month, recurring, movements)
 
-  if (recurring.length === 0) {
-    return (
-      <p className={styles.hint}>
-        ¿Pagás o cobrás algo todos los meses? <Link to="/ajustes/fijos">Agregá tus fijos</Link>
-      </p>
-    )
-  }
   if (missing.length === 0) return null
 
   const isOpen = movements.some(({ recurringId }) => recurringId)
