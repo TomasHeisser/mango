@@ -78,7 +78,7 @@ export function NewMovement({ userId }: { userId: string }) {
   const isBeside = usePane().place === 'detail'
   const [isRestored, setIsRestored] = useState(kept !== undefined)
   // Desde Personas, lo que se anota casi siempre es una deuda.
-  const [isDebt, setIsDebt] = useState(state?.debt !== undefined)
+  const [isDebt, setIsDebt] = useState((state?.debt ?? kept?.debt) !== undefined)
 
   function startOver() {
     forgetDraft()
@@ -95,11 +95,18 @@ export function NewMovement({ userId }: { userId: string }) {
 
   function changeKind(next: Kind | 'debt') {
     setIsDebt(next === 'debt')
-    if (next === 'debt') return
+    if (next === 'debt') return keep({ ...written.current, debt: {} })
     const values = withKind(written.current, next)
     keep(values)
     setDraft(values)
     setVersion(version + 1)
+  }
+
+  function startOfDebt() {
+    const { amount, note, debt } = written.current
+    // La persona que se está mirando va antes que la de un borrador: es a quien se le quiere anotar.
+    const personId = state?.debt?.personId || debt?.personId
+    return { amount, note, ...debt, ...(personId && { personId }) }
   }
 
   function saveDebt(personId: string, values: DebtValues) {
@@ -194,7 +201,10 @@ export function NewMovement({ userId }: { userId: string }) {
                 key={version}
                 people={Array.isArray(people) ? people : []}
                 onAddPerson={(name) => addPerson(userId, name)}
-                start={{ ...written.current, personId: state?.debt?.personId }}
+                start={startOfDebt()}
+                onChange={({ amount, note, ...debt }) =>
+                  keep({ ...written.current, amount, note, debt })
+                }
                 defaultDate={locks.openDay}
                 autoFocus={state?.debt !== undefined && version === 0}
                 onSave={saveDebt}

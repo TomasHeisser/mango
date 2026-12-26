@@ -539,6 +539,30 @@ describe('deuda', () => {
     expect(screen.queryByText(/Recuperamos/)).toBeNull()
   })
 
+  it('conserva lo escrito al salir y volver, pero la persona que se mira va primero', async () => {
+    await click('Deuda')
+    await userEvent.type(screen.getByLabelText('Monto'), '700')
+    await userEvent.type(screen.getByLabelText('Descripción (opcional)'), 'Entradas')
+    await click('Beto')
+    await click('Le debo')
+    cleanup()
+    await open()
+    const isChosen = (name: string) => screen.getByRole<HTMLInputElement>('radio', { name }).checked
+    expect(['Deuda', 'Beto', 'Le debo'].map(isChosen)).toEqual([true, true, true])
+    expect(screen.getByLabelText<HTMLInputElement>('Monto').value).toBe('700')
+    expect(screen.getByDisplayValue('Entradas')).toBeDefined()
+    expect(screen.getByText(/Recuperamos/)).toBeDefined()
+
+    await openFrom({ cameFromApp: true, debt: { personId: 'ana' } })
+    expect(isChosen('Ana')).toBe(true)
+    // Como gasto ya no es una deuda.
+    await click('Gasto')
+    cleanup()
+    await open()
+    expect(isChosen('Gasto')).toBe(true)
+    expect(screen.getByLabelText<HTMLInputElement>('Monto').value).toBe('700')
+  })
+
   it('al volver a Ingreso conserva el monto', async () => {
     await userEvent.keyboard('4500')
     await click('Deuda')
