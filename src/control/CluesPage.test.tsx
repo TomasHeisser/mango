@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { starterCategories } from '../categories/category.ts'
+import { applyChanges } from '../data/changes.ts'
 import type { SavedMovement } from '../movements/store.ts'
 import { forgetBalances } from './Balances.tsx'
 import { CluesPage } from './CluesPage.tsx'
@@ -13,6 +14,7 @@ const mocks = vi.hoisted(() => ({
   control: undefined as unknown,
   history: [] as unknown[],
 }))
+vi.mock('../data/changes.ts', () => ({ applyChanges: vi.fn(() => Promise.resolve()) }))
 vi.mock('./useControl.ts', () => ({ useControl: () => mocks.control }))
 vi.mock('../movements/useHistory.ts', () => ({ useHistory: () => mocks.history }))
 vi.mock('../categories/useCategories.ts', () => ({ useCategories: () => starterCategories }))
@@ -125,4 +127,27 @@ it('si falta plata pregunta por lo que debo, y no por lo que me deben', () => {
   cleanup()
   open({ debts: [{ ...debt, cents: 300_000 }] })
   expect(text()).not.toContain('Beto')
+})
+
+it('si no se sabe qué es, la deja en cero como un gasto, o como un ingreso si sobra', async () => {
+  open()
+  expect(text()).toContain('Otros gastosPor $ 8.000')
+  await userEvent.click(screen.getByRole('button', { name: 'Dejar en cero' }))
+  const [change] = vi.mocked(applyChanges).mock.lastCall?.[1] ?? []
+  expect(change).toMatchObject({
+    in: 'movements',
+    data: { kind: 'expense', cents: 800_000, date: '2026-12-24', method: 'cash' },
+  })
+  cleanup()
+
+  // Con ese movimiento, la cuenta coincide.
+  open({ movements: [{ ...padel, ...(change?.data as object) }] })
+  expect(text()).toContain('No queda nada por buscar')
+  cleanup()
+
+  open({ check: { date: '2026-12-24', cash: 6_000_000, bank: 41_000_000, difference: 0 } })
+  await userEvent.click(screen.getByRole('button', { name: 'Dejar en cero' }))
+  expect(vi.mocked(applyChanges).mock.lastCall?.[1]).toMatchObject([
+    { data: { kind: 'income', cents: 1_000_000, categoryId: 'otros-ingresos', method: 'bank' } },
+  ])
 })

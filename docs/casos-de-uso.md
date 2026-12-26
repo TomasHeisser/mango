@@ -154,6 +154,8 @@ En la tarjeta del **Mes** escribo cuánto hay en efectivo y en banco. La app sum
 - **Lo que solés anotar:** categorías habituales con montos que entran en lo que falta, primero las que este mes no están. *Anotar* abre la carga con la categoría elegida, y al guardar se ve cuánto falta todavía.
 - **Para repasar:** pendientes vencidos y personas a quienes les debo, por si ya pagué y no lo anoté. Si sobra plata, al revés: lo que falta cobrar y quienes me deben.
 
+**Si no hay forma de saber qué es**, *Dejar en cero* anota lo que falta en *Otros gastos*, o lo que sobra en *Otros ingresos*, con la fecha de hoy y la descripción *Diferencia sin identificar*. Es un movimiento común: suma en el mes, se puede deshacer, y si después me acuerdo lo corrijo. No es obligatorio: al cerrar el mes la diferencia también puede quedar sin identificar (CU-09).
+
 | Desde que coincidía | Efectivo | Banco | Qué dice |
 |---|---:|---:|---|
 | Saco 150.000 del cajero | +150.000 | −150.000 | Un pasaje, no falta nada |
