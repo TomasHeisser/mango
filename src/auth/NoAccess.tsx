@@ -1,4 +1,5 @@
 import type { Access } from './access.ts'
+import { isDeletingAccount } from './account.ts'
 import { LeaveButton } from './LeaveButton.tsx'
 import styles from './SignIn.module.css'
 
@@ -20,6 +21,13 @@ const messages: Record<Reason, { title: string; text: string }> = {
 }
 
 export function NoAccess({ reason, email }: { reason: Reason; email: string }) {
+  if (isDeletingAccount()) {
+    return (
+      <main className={styles.main}>
+        <p role="status">Eliminando tu cuenta…</p>
+      </main>
+    )
+  }
   const { title, text } = messages[reason]
   return (
     <main className={styles.main}>

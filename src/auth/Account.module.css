@@ -13,3 +13,10 @@
 .button {
   composes: outlined from "../shared/buttons.module.css";
 }
+
+.delete {
+  display: flex;
+  align-items: center;
+  min-height: var(--size-touch);
+  color: var(--color-text-muted);
+}

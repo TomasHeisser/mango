@@ -1,0 +1,42 @@
+.page {
+  display: grid;
+  gap: var(--space-8);
+  max-width: 32rem;
+}
+
+.text {
+  max-width: 32rem;
+  margin: 0;
+}
+
+.section {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.section h2,
+.section p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.details {
+  color: var(--color-text-muted);
+}
+
+/* Con borde y no relleno: es la acción de la pantalla, pero no la que se espera que toquen. */
+.delete {
+  composes: outlined from "../shared/buttons.module.css";
+  min-height: 3rem;
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+  font-weight: var(--weight-medium);
+}
+
+.error {
+  color: var(--color-danger);
+}
+
+.error:empty {
+  display: none;
+}

@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { App } from './App.tsx'
 import { useAccess } from './auth/access.ts'
+import { isDeletingAccount, readFarewell } from './auth/account.ts'
 import { enterWithGoogle, leave, useSession } from './auth/session.ts'
 import { useFirstUse } from './start/useFirstUse.ts'
 
@@ -14,6 +15,11 @@ vi.mock('./auth/session.ts', () => ({
   leave: vi.fn(),
 }))
 
+vi.mock('./auth/account.ts', () => ({
+  isDeletingAccount: vi.fn(() => false),
+  readFarewell: vi.fn(() => null),
+  forgetFarewell: () => {},
+}))
 vi.mock('./shared/sync.ts', () => ({
   isSynced: () => Promise.resolve(true),
   trackSync: () => {},
@@ -212,4 +218,25 @@ it('los invitados los ve solo quien administra', () => {
   renderAt('/ajustes/invitados')
   expect(heading()).toBe('Invitados')
   vi.mocked(useAccess).mockReturnValue('invited')
+})
+
+it('al eliminar la cuenta no dice que falta el acceso, y al terminar lo confirma', () => {
+  const show = () =>
+    render(
+      <MemoryRouter>
+        <App />
+      </MemoryRouter>,
+    )
+  vi.mocked(isDeletingAccount).mockReturnValueOnce(true)
+  vi.mocked(useAccess).mockReturnValueOnce('not-invited')
+  show()
+  expect(screen.getByText('Eliminando tu cuenta…')).toBeDefined()
+  expect(screen.queryByText('Todavía no tenés acceso')).toBeNull()
+  cleanup()
+
+  vi.mocked(useSession).mockReturnValueOnce(null)
+  vi.mocked(readFarewell).mockReturnValueOnce('complete')
+  show()
+  expect(screen.getByText('Se borraron tus datos y tu acceso.')).toBeDefined()
+  expect(screen.getByRole('button', { name: 'Entrar con Google' })).toBeDefined()
 })

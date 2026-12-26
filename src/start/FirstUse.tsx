@@ -92,7 +92,7 @@ function Welcome({ onStart, onImport }: { onStart: () => void; onImport: () => v
         </div>
         <div>
           <dt>Si te querés ir</dt>
-          <dd>Podés descargar todo cuando quieras. Para borrarlo, pedíselo a quien te invitó.</dd>
+          <dd>Podés descargar todo y eliminar tu cuenta cuando quieras, desde Ajustes.</dd>
         </div>
       </dl>
       <div className={styles.buttons}>
