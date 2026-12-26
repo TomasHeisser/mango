@@ -119,15 +119,15 @@ function middleOf(movements: SavedMovement[]): number {
 const MAX_REVIEWS = 3
 
 /**
- * Pendientes que quizás ya se pagaron, o se cobraron si sobra plata: los vencidos y los que son
- * justo por la diferencia.
+ * Pendientes que quizás ya se pagaron, o se cobraron si sobra plata: los que son justo por la
+ * diferencia y los vencidos, salvo que sean por más de lo que falta.
  */
 export function pendingFor(difference: number, now: SavedMovement[], day: Day): SavedMovement[] {
   const kind: Kind = difference < 0 ? 'expense' : 'income'
   const isExact = ({ cents }: SavedMovement) => cents === Math.abs(difference)
   return now
     .filter((one) => one.status === 'pending' && one.kind === kind)
-    .filter((one) => one.date <= day || isExact(one))
+    .filter((one) => isExact(one) || (one.date <= day && one.cents < Math.abs(difference)))
     .sort((a, b) => Number(isExact(b)) - Number(isExact(a)) || a.date.localeCompare(b.date))
     .slice(0, MAX_REVIEWS)
 }

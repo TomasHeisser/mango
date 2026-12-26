@@ -32,6 +32,11 @@
   content: "";
 }
 
+/* Si la fila tiene un dibujo, después de él. */
+.page li + li:has(> * > span[aria-hidden="true"]:first-child, > span[aria-hidden="true"])::before {
+  left: calc(var(--pad-card) + 36px + var(--space-3));
+}
+
 .page strong {
   font-weight: var(--weight-medium);
 }

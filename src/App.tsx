@@ -8,6 +8,7 @@ import { SignIn } from './auth/SignIn.tsx'
 import { type Session, useSession } from './auth/session.ts'
 import { CategoriesPage } from './categories/CategoriesPage.tsx'
 import { ClosePage } from './control/ClosePage.tsx'
+import { CluesPage } from './control/CluesPage.tsx'
 import { DataPage } from './data/DataPage.tsx'
 import { GuestsPage } from './guests/GuestsPage.tsx'
 import { MonthPage } from './month/MonthPage.tsx'
@@ -79,6 +80,7 @@ function Sections({ session, isAdmin }: { session: Session; isAdmin: boolean }) 
       <Routes>
         <Route path="/" element={<MonthPage userId={session.userId} />} />
         <Route path="/cerrar" element={<ClosePage userId={session.userId} />} />
+        <Route path="/diferencia" element={<CluesPage userId={session.userId} />} />
         <Route path="/movimientos" element={<MovementsPage userId={session.userId} />} />
         <Route path="/movimientos/buscar" element={<SearchPage userId={session.userId} />} />
         <Route path="/movimientos/:id" element={<EditMovement userId={session.userId} />} />

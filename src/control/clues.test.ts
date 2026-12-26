@@ -127,6 +127,7 @@ it('los pendientes son los vencidos o los que son justo por eso', () => {
     some({ id: 'vencido', status: 'pending', date: '2026-12-10', cents: 100 }),
     some({ id: 'futuro', status: 'pending', date: '2026-12-30', cents: 200 }),
     some({ id: 'justo', status: 'pending', date: '2026-12-30', cents: 500 }),
+    some({ id: 'grande', status: 'pending', date: '2026-12-10', cents: 900 }),
     some({ id: 'cobro', status: 'pending', kind: 'income', cents: 500 }),
   ]
   const ids = (difference: number) => pendingFor(difference, now, '2026-12-20').map(({ id }) => id)
