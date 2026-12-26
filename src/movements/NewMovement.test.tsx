@@ -60,6 +60,7 @@ const open = async () => {
       <Routes>
         <Route path="/nuevo" element={<NewMovement userId="ana" />} />
         <Route path="/" element={<p>Pantalla del mes</p>} />
+        <Route path="/personas/:id" element={<p>Pantalla de la persona</p>} />
       </Routes>
     </MemoryRouter>,
   )
@@ -102,8 +103,8 @@ it('con monto y categoría alcanza: el resto ya viene elegido', async () => {
 
 it('muestra primero la categoría más usada de los últimos tres meses y agrupa las demás', () => {
   const names = screen.getAllByRole('radio').map((radio) => radio.parentElement?.textContent)
-  // Los dos primeros son Gasto e Ingreso.
-  expect(names.slice(2, 4)).toEqual(['Kiosco', 'Supermercado'])
+  // Los tres primeros son Gasto, Ingreso y Deuda.
+  expect(names.slice(3, 5)).toEqual(['Kiosco', 'Supermercado'])
   expect(screen.getByRole('group', { name: 'Comida' }).textContent).not.toContain('Kiosco')
   expect(countUses).toHaveBeenCalledWith('ana', expect.stringMatching(/^20\d\d-\d\d-01$/))
 })
@@ -201,7 +202,7 @@ const checked = () =>
   screen
     .getAllByRole<HTMLInputElement>('radio')
     // Sin Tipo ni Medio.
-    .slice(2, -3)
+    .slice(3, -3)
     .filter((radio) => radio.checked)
     .map((radio) => radio.parentElement?.textContent)
 const writeNote = (text: string) =>
@@ -361,4 +362,38 @@ it('se etiqueta con una que ya existe o con una nueva, y las archivadas no se of
   expect(created).toMatchObject({ in: 'tags', data: { name: 'Cumpleaños', archived: false } })
   await save()
   expect(vi.mocked(addMovement).mock.lastCall?.[1].tagIds).toEqual(['viaje', created?.id])
+})
+
+describe('deuda', () => {
+  const click = (name: string) => userEvent.click(screen.getByRole('radio', { name }))
+
+  it('se anota sin pasar por la persona, con lo que ya se había escrito', async () => {
+    await userEvent.keyboard('4500')
+    await click('Deuda')
+    expect(screen.getByLabelText<HTMLInputElement>('Monto').value).toBe('4.500')
+    await save()
+    expect(screen.getByText('Elegí una persona')).toBeDefined()
+    expect(applyChanges).not.toHaveBeenCalled()
+
+    await userEvent.type(screen.getByLabelText('Descripción'), 'Entradas')
+    await click('Beto')
+    await click('Le debo')
+    await save()
+    expect(applyChanges).toHaveBeenCalledExactlyOnceWith('ana', [
+      expect.objectContaining({
+        in: 'debts',
+        data: { personId: 'beto', cents: -450_000, note: 'Entradas', date: today() },
+      }),
+    ])
+    expect(screen.getByText('Pantalla de la persona')).toBeDefined()
+  })
+
+  it('al volver a Ingreso conserva el monto', async () => {
+    await userEvent.keyboard('4500')
+    await click('Deuda')
+    await click('Ingreso')
+    expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Ingreso' }).checked).toBe(true)
+    expect(screen.getByLabelText<HTMLInputElement>('Monto').value).toBe('4.500')
+    expect(screen.queryByText(/Recuperamos/)).toBeNull()
+  })
 })

@@ -17,9 +17,10 @@ import { TagFields } from '../tags/TagFields.tsx'
 import type { SavedTag } from '../tags/tags.ts'
 import creditStyles from './CreditFields.module.css'
 import { CreditFields } from './CreditFields.tsx'
-import type { FormValues } from './draft.ts'
+import { emptyValues, type FormValues } from './draft.ts'
 import {
   findProblems,
+  type Kind,
   kindOptions,
   MAX_NOTE,
   type Movement,
@@ -37,6 +38,8 @@ type MovementFormProps = {
   /** Movimientos anteriores, para sugerir a partir de la descripción. */
   history?: Past[]
   defaultDate: Day
+  /** Ofrece anotar una deuda, que tiene su propio formulario. */
+  onDebt?: () => void
   /** Un mes cerrado no acepta movimientos. */
   isLocked?: (month: Month) => boolean
   /** En algo dividido no se cambian el monto, el tipo ni el medio: no coincidirían con las partes. */
@@ -64,19 +67,12 @@ const valuesOf = ({ usd, ...movement }: Movement): FormValues => ({
   usd: usd === undefined ? undefined : moneyToText(usd),
 })
 
-const emptyValues: FormValues = {
-  kind: 'expense',
-  amount: '',
-  categoryId: '',
-  note: '',
-  method: 'bank',
-}
-
 export function MovementForm({
   categories,
   uses,
   history = [],
   defaultDate,
+  onDebt,
   isLocked,
   isShared = false,
   initial,
@@ -181,14 +177,21 @@ export function MovementForm({
       ) : (
         <>
           {initial?.method !== 'credit' && (
-            <Options
+            <Options<Kind | 'debt'>
               legend="Tipo"
-              options={kindOptions}
+              options={onDebt ? [...kindOptions, ['debt', 'Deuda']] : kindOptions}
               value={kind}
-              // Las categorías de gastos y de ingresos son distintas.
-              onChange={(kind) =>
-                set({ kind, categoryId: '', method: method === 'credit' ? 'bank' : method })
-              }
+              onChange={(next) => {
+                if (next === 'debt') onDebt?.()
+                // Las categorías de gastos y de ingresos son distintas.
+                else if (next !== kind) {
+                  set({
+                    kind: next,
+                    categoryId: '',
+                    method: method === 'credit' ? 'bank' : method,
+                  })
+                }
+              }}
             />
           )}
 
