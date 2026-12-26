@@ -161,7 +161,7 @@ describe('Volver a donde se estaba', () => {
     await userEvent.click(nav.getByRole('link', { name: 'Nueva deuda' }))
     // Tocarlo de nuevo no cambia a dónde se vuelve.
     await userEvent.click(nav.getByRole('link', { name: 'Nuevo movimiento' }))
-    await userEvent.click(screen.getByRole('link', { name: 'Volver' }))
+    await userEvent.click(screen.getByRole('link', { name: 'Cerrar' }))
     expect(heading()).toBe('Personas')
   })
 

@@ -1,5 +1,11 @@
 import { IconChevronDown, IconPlus } from '@tabler/icons-react'
-import { type ComponentProps, type InputHTMLAttributes, type ReactNode, useId } from 'react'
+import {
+  type ComponentProps,
+  type CSSProperties,
+  type InputHTMLAttributes,
+  type ReactNode,
+  useId,
+} from 'react'
 import styles from './fields.module.css'
 import { MoneyInput } from './MoneyInput.tsx'
 import { formatMoney, isSum, parseMoney } from './money.ts'
@@ -134,21 +140,29 @@ export function AmountField({ id, value, onChange, problem, autoFocus }: AmountF
   }
 
   return (
-    <div className={styles.field}>
-      <label className={styles.label} htmlFor={id}>
+    <div className={styles.main}>
+      {/* Un número tan grande con su signo se entiende sin el nombre a la vista. */}
+      <label className="visually-hidden" htmlFor={id}>
         Monto
       </label>
-      <div className={styles.amount} data-sum={isSum(value) || undefined}>
+      <div
+        className={styles.amount}
+        style={{ '--length': value.length + 1 } as CSSProperties}
+        data-empty={!value || undefined}
+      >
         <span aria-hidden="true">$</span>
-        <MoneyInput
-          id={id}
-          placeholder="0"
-          autoFocus={autoFocus}
-          value={value}
-          onChange={onChange}
-          aria-invalid={Boolean(problem)}
-          aria-describedby={`${id}-problem ${id}-total`}
-        />
+        {/* El campo mide lo que su texto, así el conjunto queda al centro. */}
+        <span className={styles.number} data-text={value || '0'}>
+          <MoneyInput
+            id={id}
+            placeholder="0"
+            autoFocus={autoFocus}
+            value={value}
+            onChange={onChange}
+            aria-invalid={Boolean(problem)}
+            aria-describedby={`${id}-problem ${id}-total`}
+          />
+        </span>
         {/* El teclado numérico del teléfono no trae el +. */}
         <button
           type="button"
