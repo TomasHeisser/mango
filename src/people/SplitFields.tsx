@@ -13,7 +13,7 @@ import { listed } from '../shared/text.ts'
 import { MAX_PERSON_NAME, type SavedPerson } from './debts.ts'
 import { findNameProblem } from './PersonForm.tsx'
 import styles from './SplitFields.module.css'
-import { MAX_PARTS, readSplit, type SplitValues } from './split.ts'
+import { MAX_PARTS, readSplit, type SplitValues, splitEvenly } from './split.ts'
 
 type SplitFieldsProps = {
   people: SavedPerson[]
@@ -64,7 +64,7 @@ export function SplitFields({
   function add(id: string) {
     const next = [...personIds, id]
     // Con montos a mano, quien se suma empieza con lo que me tocaría a mí si lo dividiéramos.
-    const half = moneyToText(Math.floor(Math.max(shares.mine, 0) / 2))
+    const half = moneyToText(splitEvenly(Math.max(shares.mine, 0), [1]).others[0] ?? 0)
     set({ personIds: next, ...(isByHand && { amounts: { ...amounts, [id]: half } }) })
   }
 

@@ -191,6 +191,7 @@ Elijo con quiénes lo comparto y quién pagó. Solo mi parte cuenta como gasto y
 Empieza en partes iguales, con el monto de cada uno a la vista:
 
 - Se puede cambiar el de cualquiera. La diferencia queda en mi parte, así lo que deben los demás no cambia solo.
+- Lo que debe cada uno se redondea para arriba a $ 100, así las listas se leen de un vistazo. Quien pagó pone el resto: $ 10.000 entre tres son $ 3.400, $ 3.400 y $ 3.200 míos. El total no cambia, porque es la plata que salió.
 - Si alguien paga por más de uno, por ejemplo una pareja, se le marcan 2 o 3 partes. Al cambiar el total, la cuenta se ajusta sola.
 - *Como la última vez* repite el último grupo con un toque, sin elegir a cada persona. No repite los montos escritos a mano, porque eran de otro total.
 

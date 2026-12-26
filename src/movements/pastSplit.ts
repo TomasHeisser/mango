@@ -1,5 +1,5 @@
 import type { SavedDebt } from '../people/debts.ts'
-import { noSplit, type SplitValues, splitFrom } from '../people/split.ts'
+import { noSplit, repeating, type SplitValues, splitFrom } from '../people/split.ts'
 import { pendingId, type SavedRecurring } from '../recurring/recurring.ts'
 import { addMonths, type Month } from '../shared/dates.ts'
 import { splitOf } from './purchase.ts'
@@ -24,7 +24,7 @@ export function guessSplit(
   debts: SavedDebt[],
 ): SplitValues | undefined {
   const { lastId, owed } = lastOwed(source, month, debts)
-  return lastId ? splitFrom(source.cents, owed) : undefined
+  return lastId ? repeating(splitFrom(source.cents, owed)) : undefined
 }
 
 /**
@@ -46,7 +46,7 @@ export async function usualSplit(
     if (previous?.status === 'confirmed' && previous.method !== 'other') return undefined
   }
   const saved = await find(lastId)
-  return saved ? splitOf(saved, debts).split : guessSplit(source, month, debts)
+  return saved ? repeating(splitOf(saved, debts).split) : guessSplit(source, month, debts)
 }
 
 /** El último gasto que se dividió con más de una persona. */

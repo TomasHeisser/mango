@@ -1,5 +1,12 @@
 import { expect, it } from 'vitest'
-import { findSplitProblem, readSplit, splitByHand, splitEvenly, splitFrom } from './split.ts'
+import {
+  findSplitProblem,
+  readSplit,
+  repeating,
+  splitByHand,
+  splitEvenly,
+  splitFrom,
+} from './split.ts'
 
 it.each([
   [3_000_000, 2, 1_000_000, 1_000_000],
@@ -9,6 +16,37 @@ it.each([
   const split = splitEvenly(total, Array(others).fill(1))
   expect(split).toEqual({ mine, others: Array.from({ length: others }, () => each) })
   expect(split.mine + split.others.reduce((sum, cents) => sum + cents, 0)).toBe(total)
+})
+
+it.each([
+  [
+    'redondea a $ 100 para arriba, y mi parte es lo que queda',
+    10_000,
+    [1, 1],
+    [3_400, 3_400, 3_200],
+  ],
+  ['si ya es redondo no cambia', 9_000, [1, 1], [3_000, 3_000, 3_000]],
+  ['quien paga por dos pone el doble', 13_300, [2, 1], [6_800, 3_400, 3_100]],
+  ['los centavos del total quedan en mi parte', 10_000.5, [1], [5_100, 4_900.5]],
+  ['muy chico para redondear', 200, [1, 1, 1], [50, 50, 50, 50]],
+])('%s', (_, total, parts, expected) => {
+  const { mine, others } = splitEvenly(total * 100, parts)
+  expect([...others, mine].map((cents) => cents / 100)).toEqual(expected)
+})
+
+it('si pagó otra persona se redondea lo que le debo, y el resto es de ella', () => {
+  const values = { personIds: ['ana', 'beto'], isByHand: false, amounts: {}, payerId: 'beto' }
+  const { shares } = readSplit(1_000_000, values)
+  expect(shares.mine).toBe(340_000)
+  expect(shares.others.map(({ cents }) => cents)).toEqual([340_000, 320_000])
+})
+
+it('una división de antes de redondear conserva sus montos, y al repetirla se redondea', () => {
+  const owed = ['ana', 'beto'].map((personId) => ({ personId, cents: 333_333 }))
+  const saved = splitFrom(1_000_000, owed)
+  expect(readSplit(1_000_000, saved).shares.others).toEqual(owed)
+  const [first] = readSplit(1_000_000, repeating(saved)).shares.others
+  expect(first?.cents).toBe(340_000)
 })
 
 it('con montos a mano, mi parte es lo que falta', () => {
@@ -25,6 +63,9 @@ it.each([
   ['una sola persona paga por tres', 4_000, [3_000], [3]],
   ['montos a mano', 4_000, [500, 1_000], undefined],
   ['nada mío', 1_000, [1_000], undefined],
+  ['redondeado', 1_000_000, [340_000, 340_000], [1, 1]],
+  ['redondeado, una persona paga por tres', 1_000_000, [750_000], [3]],
+  ['redondeado, dos parejas', 1_700_000, [680_000, 680_000], [2, 2]],
 ])('reconoce cómo se dividió: %s', (_, total, others, parts) => {
   const owed = others.map((cents, index) => ({ personId: `p${index}`, cents }))
   const split = splitFrom(total, owed)
