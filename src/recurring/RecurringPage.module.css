@@ -16,11 +16,20 @@
   background: var(--color-surface);
   border: 1px solid var(--color-card-border);
   border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  --color-field: var(--color-bg);
   list-style: none;
 }
 
-.list li + li {
+.list li {
+  position: relative;
+}
+
+.list li + li::before {
+  position: absolute;
+  inset: 0 0 auto var(--pad-card);
   border-top: 1px solid var(--color-border);
+  content: "";
 }
 
 .item,

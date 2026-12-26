@@ -237,7 +237,7 @@ function Card({ purchases, onPay }: { purchases: SavedMovement[]; onPay: () => v
           )}
         </span>
       </p>
-      <button type="button" className={styles.action} onClick={onPay}>
+      <button type="button" className={styles.pay} onClick={onPay}>
         Pagar todo
       </button>
     </div>
@@ -288,7 +288,7 @@ function Action({ movement, onClick, children }: ActionProps) {
   return (
     <button
       type="button"
-      className={styles.action}
+      className={styles.pay}
       aria-label={`${children} ${movement.note}`}
       onClick={onClick}
     >

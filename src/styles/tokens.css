@@ -12,8 +12,11 @@
   --color-border: light-dark(#e7e3dd, #332e29);
   /* Las tarjetas se distinguen por el fondo. El borde aparece si se pide más contraste. */
   --color-card-border: transparent;
-  /* Borde de lo que se completa: es lo único que muestra dónde está el campo. */
+  /* Líneas de un campo, o de un gráfico, que tienen que distinguirse bien. */
   --color-field-border: light-dark(#8a8178, #7a7168);
+  /* El fondo de un campo suelto. Dentro de una tarjeta es el de la pantalla, para que se distinga. */
+  --color-field: var(--color-surface);
+  --color-field-edge: transparent;
 
   /* Acento para textos, enlaces e íconos que se pueden tocar. */
   --color-accent: light-dark(#a94d08, #ffb020);
@@ -57,6 +60,12 @@
   /* Tamaño mínimo de lo que se toca con el dedo: 44 px. Con letra grande crece hasta donde entra. */
   --size-touch: min(2.75rem, 14vw);
   --size-sidebar: 15rem;
+  /* Apenas separa una tarjeta del fondo. En oscuro una sombra no se ve, y la reemplaza un filo de luz. */
+  --shadow-card:
+    0 1px 2px light-dark(rgb(28 25 23 / 5%), transparent),
+    0 0.5rem 1.5rem light-dark(rgb(28 25 23 / 6%), transparent),
+    inset 0 1px 0 light-dark(transparent, rgb(255 255 255 / 5%));
+
   /* Lo que ocupa la barra de abajo. */
   --size-bar: calc(min(3rem, 14vw) + var(--space-2));
   /* Cuánto se separa del borde. En iPhone baja hasta la mitad de la zona del gesto de inicio. */
@@ -92,6 +101,7 @@
     --color-border: light-dark(#8a8178, #7a7168);
     --color-card-border: light-dark(#8a8178, #7a7168);
     --color-field-border: light-dark(#44403c, #d6cfc7);
+    --color-field-edge: var(--color-field-border);
     --color-accent: light-dark(#8a3c04, #ffc04d);
   }
 }

@@ -10,10 +10,13 @@
   background: var(--color-surface);
   border: 1px solid var(--color-card-border);
   border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  --color-field: var(--color-bg);
   list-style: none;
 }
 
 .list li {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -22,8 +25,12 @@
   padding: var(--space-2) var(--pad-card);
 }
 
-.list li + li {
+/* La línea entre filas empieza después del dibujo. */
+.list li + li::before {
+  position: absolute;
+  inset: 0 0 auto calc(var(--pad-card) + 36px + var(--space-2));
   border-top: 1px solid var(--color-border);
+  content: "";
 }
 
 /* Mientras se va, su contenido se recorta en lugar de salirse. */
@@ -47,10 +54,13 @@
   background: var(--color-surface);
   border: 1px solid var(--color-card-border);
   border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  --color-field: var(--color-bg);
 }
 
 .item {
-  flex: 1 1 5rem;
+  /* Lo justo para que un sueldo y su botón entren al lado del nombre. */
+  flex: 1 1 4rem;
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -77,14 +87,14 @@
 .end {
   display: flex;
   flex-wrap: wrap;
+  gap: 0 var(--space-2);
   align-items: center;
   justify-content: flex-end;
   margin-left: auto;
 }
 
-.end .action {
-  /* El texto queda en la misma línea que el borde de la tarjeta. */
-  margin-right: calc(-1 * var(--space-3));
+.pay {
+  composes: tinted from "../shared/buttons.module.css";
 }
 
 .late {
@@ -114,7 +124,6 @@
   gap: var(--space-2);
   margin-left: auto;
   padding: 0 var(--space-3);
-  border-color: var(--color-field-border);
   font-size: var(--text-figure);
   font-weight: var(--weight-medium);
 }

@@ -15,11 +15,21 @@
   background: var(--color-surface);
   border: 1px solid var(--color-card-border);
   border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  --color-field: var(--color-bg);
   list-style: none;
 }
 
-.page li + li {
+.page li {
+  position: relative;
+}
+
+/* La línea entre filas empieza donde empieza el contenido. */
+.page li + li::before {
+  position: absolute;
+  inset: 0 0 auto var(--pad-card);
   border-top: 1px solid var(--color-border);
+  content: "";
 }
 
 .page strong {
@@ -33,6 +43,8 @@
   background: var(--color-surface);
   border: 1px solid var(--color-card-border);
   border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  --color-field: var(--color-bg);
   color: var(--color-text-muted);
   font-size: var(--text-sm);
 }
@@ -118,6 +130,8 @@ button.row {
   background: var(--color-surface);
   border: 1px solid var(--color-card-border);
   border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  --color-field: var(--color-bg);
 }
 
 .buttons {
