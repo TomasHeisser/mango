@@ -1,0 +1,27 @@
+/* Una columna del 0 al 9 que se corre hasta el número que toca. */
+.digit {
+  display: inline-block;
+  height: 1.2em;
+  overflow: hidden;
+  line-height: 1.2;
+  vertical-align: top;
+}
+
+.digit::before {
+  display: block;
+  content: "0\a 1\a 2\a 3\a 4\a 5\a 6\a 7\a 8\a 9";
+  white-space: pre;
+  transform: translateY(calc(var(--digit) * -10%));
+  /* Arranca enseguida y frena de a poco, sin rebote. */
+  transition: transform 450ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.letter::before {
+  content: attr(data-letter);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .digit::before {
+    transition: none;
+  }
+}

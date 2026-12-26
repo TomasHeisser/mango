@@ -17,6 +17,7 @@ import { useRecurring } from '../recurring/useRecurring.ts'
 import { Amount } from '../shared/Amount.tsx'
 import { type Month, monthOf, today } from '../shared/dates.ts'
 import { HideButton } from '../shared/HideButton.tsx'
+import { RollingAmount } from '../shared/RollingAmount.tsx'
 import { Accounts } from './Accounts.tsx'
 import styles from './MonthPage.module.css'
 import { MonthPicker, useSelectedMonth } from './MonthPicker.tsx'
@@ -49,7 +50,8 @@ export function MonthPage({ userId }: { userId: string }) {
       hasSomething(list, month, control) ? (
         <div className={styles.columns}>
           <div className={styles.column}>
-            <Figures summary={summary} {...balanceIn(month, control)}>
+            {/* Con otra clave, al cambiar de mes no gira: es otro saldo, no uno que cambió. */}
+            <Figures key={month} month={month} summary={summary} {...balanceIn(month, control)}>
               {/* Es la misma plata: si falta cerrar el mes anterior, se escribe en cualquiera de los dos. */}
               {control !== 'error' && isCounted(month, control) && (
                 <LiveBalances userId={userId} control={control} />
@@ -104,6 +106,7 @@ function balanceIn(month: Month, control: Control | 'error') {
 }
 
 type FiguresProps = {
+  month: Month
   summary: Summary
   /** Con cuánto empezó el mes. Sin ningún cierre anterior no se sabe. */
   opening: number | undefined
@@ -113,7 +116,7 @@ type FiguresProps = {
   children: ReactNode
 }
 
-function Figures({ summary, opening, closing, children }: FiguresProps) {
+function Figures({ month, summary, opening, closing, children }: FiguresProps) {
   const { income, expenses, net, toPay, toCollect, estimate } = summary
   const start = opening ?? 0
   return (
@@ -127,7 +130,7 @@ function Figures({ summary, opening, closing, children }: FiguresProps) {
             {closing ? 'Cerró con' : opening === undefined ? 'Neto del mes' : 'Deberías tener'}
           </dt>
           <dd>
-            <Amount cents={closing ? balanceOf(closing) : start + net} isPrivate />
+            <RollingAmount cents={closing ? balanceOf(closing) : start + net} of={month} />
           </dd>
         </div>
         {opening !== undefined && (
