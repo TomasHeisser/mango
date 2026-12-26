@@ -16,7 +16,7 @@ Es una guía propia de trabajo, no una certificación.
 | Datos inválidos o manipulados | Validación de tipos, rangos y tamaños en la app y también en las reglas del servidor |
 | Dependencias vulnerables | Versiones fijadas, Dependabot, CodeQL y la menor cantidad posible de librerías |
 | Se filtra una credencial | Escaneo de secretos con bloqueo al subir. El despliegue usa credenciales temporales, sin claves guardadas |
-| Alguien usa un dispositivo desbloqueado | Ocultar montos, y borrado de los datos locales al salir |
+| Alguien usa un dispositivo desbloqueado | Ocultar montos, borrado de los datos locales al salir, y confirmación de Google para eliminar la cuenta |
 | Un Excel ejecuta una fórmula escondida en una descripción | Los textos se exportan siempre como texto, nunca como fórmula |
 | Un Excel importado está dañado o es hostil | Límite de tamaño, lectura sin ejecutar nada y vista previa antes de guardar |
 | Se pierde o se borra la base | Protección contra borrado, respaldo diario, copias mensuales y prueba de restauración |
@@ -25,14 +25,14 @@ Es una guía propia de trabajo, no una certificación.
 - Se guarda solo lo necesario para que la app funcione. Sin publicidad, analítica de terceros ni seguimiento.
 - El dólar y la inflación se leen de una fuente pública, sin mandarle ningún dato ([decisión 0008](decisiones/0008-dolar-e-inflacion.md)).
 - Los registros de errores no incluyen montos, descripciones ni nombres.
-- Cada usuario puede exportar sus datos (CU-27) y eliminarlos (CU-30).
+- Cada usuario puede exportar sus datos (CU-27) y eliminarlos junto con su cuenta (CU-30). Una prueba compara lo que se borra con las listas de las reglas, para que un dato nuevo no quede afuera.
 - Antes de cargar datos, cada persona ve qué se guarda, dónde, y que quien administra puede acceder técnicamente a sus datos. Seguimos los principios de la Ley 25.326 de Protección de Datos Personales de Argentina.
 - Si la app se abriera al público en general, habría que revisar el encuadre legal antes.
 
 ## Quién administra
 La lista de invitados está en la colección `invites` de Firestore, con el email en minúsculas como identificador. Administra quien tiene `role: "admin"` en su documento, y ese dato se escribe solo desde la consola de Firebase, en cada proyecto por separado. Así, ni un error en la app ni una sesión robada de un invitado pueden dar ese rol.
 
-Quitar el acceso no borra los datos de la persona. Si pide que se borren, se eliminan desde la consola.
+Quitar el acceso no borra los datos de la persona. Para borrarlos, puede eliminar su cuenta antes, o volver a ser invitada y hacerlo. También se pueden eliminar desde la consola.
 
 ## Entornos
 Hay dos proyectos de Firebase. El de **pruebas** usa datos ficticios. El **real** solo recibe versiones aprobadas y es el único donde se importan copias de datos reales.
