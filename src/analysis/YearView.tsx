@@ -10,6 +10,7 @@ import { Amount } from '../shared/Amount.tsx'
 import { Disclosure } from '../shared/Disclosure.tsx'
 import { formatMonth, type Month, monthNameOf, monthOf, today } from '../shared/dates.ts'
 import { Options } from '../shared/fields.tsx'
+import { HideButton } from '../shared/HideButton.tsx'
 import ledger from '../shared/ledger.module.css'
 import type { Currency } from '../shared/money.ts'
 import styles from './Analysis.module.css'
@@ -141,9 +142,12 @@ function Total({ year, summary, currency, now }: TotalProps) {
   return (
     <>
       <div className={ledger.figure}>
+        <div className={ledger.corner}>
+          <HideButton />
+        </div>
         {net >= 0 ? 'Te quedó' : 'Gastaste de más'}
         <strong>
-          <Amount cents={Math.abs(net)} currency={currency} />
+          <Amount cents={Math.abs(net)} currency={currency} isPrivate />
         </strong>
         {months.length < 12 && `Con datos de ${rangeOf(months)}. `}
         {year === now.slice(0, 4) && 'El año todavía no terminó.'}
@@ -156,12 +160,13 @@ function Total({ year, summary, currency, now }: TotalProps) {
                 {name}
                 {months.length > 1 && (
                   <span className={ledger.details}>
-                    <Amount cents={perMonth(cents)} currency={currency} /> por mes, en promedio
+                    <Amount cents={perMonth(cents)} currency={currency} isPrivate /> por mes, en
+                    promedio
                   </span>
                 )}
               </span>
               <strong>
-                <Amount cents={cents} currency={currency} />
+                <Amount cents={cents} currency={currency} isPrivate />
               </strong>
             </li>
           ))}
@@ -169,8 +174,8 @@ function Total({ year, summary, currency, now }: TotalProps) {
       </section>
       {carried > 0 && (
         <p className={styles.note}>
-          No cuenta <Amount cents={carried} currency={currency} /> que la planilla sumaba como
-          ingreso y eran del mes anterior.
+          No cuenta <Amount cents={carried} currency={currency} isPrivate /> que la planilla sumaba
+          como ingreso y eran del mes anterior.
         </p>
       )}
     </>
@@ -223,7 +228,7 @@ function Extremes({ summary, currency }: Pick<TotalProps, 'summary' | 'currency'
           {title}
           {details && <span className={ledger.details}>{details}</span>}
         </span>
-        <NetAmount cents={byMonth.get(month) ?? 0} currency={currency} />
+        <NetAmount cents={byMonth.get(month) ?? 0} currency={currency} isPrivate />
       </Link>
     </li>
   )
@@ -244,10 +249,13 @@ function Extremes({ summary, currency }: Pick<TotalProps, 'summary' | 'currency'
   )
 }
 
-const NetAmount = ({ cents, currency }: { cents: number; currency: Currency }) => (
+type NetAmountProps = { cents: number; currency: Currency; isPrivate?: boolean }
+
+const NetAmount = ({ cents, currency, isPrivate = false }: NetAmountProps) => (
   <Amount
     cents={Math.abs(cents)}
     currency={currency}
+    isPrivate={isPrivate}
     {...(cents !== 0 && { sign: cents < 0 ? '−' : '+' })}
   />
 )

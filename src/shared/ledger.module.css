@@ -27,6 +27,7 @@
 }
 
 .figure {
+  position: relative;
   container-type: inline-size;
   padding: var(--space-5) var(--pad-card);
   background: var(--color-surface);
@@ -34,6 +35,13 @@
   border-radius: var(--radius-card);
   color: var(--color-text-muted);
   font-size: var(--text-sm);
+}
+
+/* El ojo, en la esquina de la tarjeta. */
+.corner {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
 }
 
 .figure strong {

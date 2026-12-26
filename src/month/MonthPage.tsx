@@ -13,6 +13,7 @@ import { Page } from '../navigation/Page.tsx'
 import { useRecurring } from '../recurring/useRecurring.ts'
 import { Amount } from '../shared/Amount.tsx'
 import type { Month } from '../shared/dates.ts'
+import { HideButton } from '../shared/HideButton.tsx'
 import { Accounts } from './Accounts.tsx'
 import styles from './MonthPage.module.css'
 import { MonthPicker, useSelectedMonth } from './MonthPicker.tsx'
@@ -101,42 +102,49 @@ function Figures({ summary, opening, closing }: FiguresProps) {
   const { income, expenses, net, toPay, toCollect, estimate } = summary
   const start = opening ?? 0
   return (
-    <dl className={styles.figures}>
-      <div className={styles.balance}>
-        <dt>{closing ? 'Cerró con' : opening === undefined ? 'Neto del mes' : 'Deberías tener'}</dt>
-        <dd>
-          <Amount cents={closing ? balanceOf(closing) : start + net} />
-        </dd>
+    <div className={styles.card}>
+      <div className={styles.corner}>
+        <HideButton />
       </div>
-      {opening !== undefined && (
-        <div className={styles.line}>
-          <dt>Del mes anterior</dt>
+      <dl className={styles.figures}>
+        <div className={styles.balance}>
+          <dt>
+            {closing ? 'Cerró con' : opening === undefined ? 'Neto del mes' : 'Deberías tener'}
+          </dt>
           <dd>
-            <Amount cents={opening} />
+            <Amount cents={closing ? balanceOf(closing) : start + net} isPrivate />
           </dd>
         </div>
-      )}
-      {(toPay > 0 || toCollect > 0) && (
-        <div className={styles.line}>
-          <dt>Estimado a fin de mes</dt>
+        {opening !== undefined && (
+          <div className={styles.line}>
+            <dt>Del mes anterior</dt>
+            <dd>
+              <Amount cents={opening} isPrivate />
+            </dd>
+          </div>
+        )}
+        {(toPay > 0 || toCollect > 0) && (
+          <div className={styles.line}>
+            <dt>Estimado a fin de mes</dt>
+            <dd>
+              <Amount cents={start + estimate} isPrivate />
+            </dd>
+          </div>
+        )}
+        <div className={styles.total}>
+          <dt>Ingresos</dt>
           <dd>
-            <Amount cents={start + estimate} />
+            <Amount cents={income} isPrivate />
           </dd>
         </div>
-      )}
-      <div className={styles.total}>
-        <dt>Ingresos</dt>
-        <dd>
-          <Amount cents={income} />
-        </dd>
-      </div>
-      <div className={styles.total}>
-        <dt>Gastos</dt>
-        <dd>
-          <Amount cents={expenses} />
-        </dd>
-      </div>
-    </dl>
+        <div className={styles.total}>
+          <dt>Gastos</dt>
+          <dd>
+            <Amount cents={expenses} isPrivate />
+          </dd>
+        </div>
+      </dl>
+    </div>
   )
 }
 

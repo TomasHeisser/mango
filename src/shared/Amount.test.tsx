@@ -1,39 +1,44 @@
 // @vitest-environment jsdom
 import { cleanup, render, renderHook, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router'
 import { afterEach, expect, it, vi } from 'vitest'
-import { Page } from '../navigation/Page.tsx'
 import { Amount } from './Amount.tsx'
+import { HideButton } from './HideButton.tsx'
 
 afterEach(cleanup)
 
-const open = () =>
+const open = (isPrivate = true) =>
   render(
-    <MemoryRouter>
-      <Page title="Mes">
-        <p>
-          <Amount cents={1_250_000} sign="−" />
-        </p>
-      </Page>
-    </MemoryRouter>,
+    <>
+      <HideButton />
+      <p>
+        <Amount cents={1_250_000} sign="−" isPrivate={isPrivate} />
+      </p>
+    </>,
   )
 const amount = () => screen.getByRole('paragraph').textContent?.replace(/\u00a0/g, ' ')
 
-it('un toque oculta los montos sin dejar pistas, y otro los muestra', async () => {
+it('un toque oculta el saldo sin dejar pistas, y otro los muestra', async () => {
   open()
   expect(amount()).toBe('−$ 12.500')
 
-  await userEvent.click(screen.getByRole('button', { name: 'Ocultar montos' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Ocultar saldos' }))
   expect(amount()).toBe('$ ••••Monto oculto')
 
-  await userEvent.click(screen.getByRole('button', { name: 'Mostrar montos' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Mostrar saldos' }))
   expect(amount()).toBe('−$ 12.500')
+})
+
+it('no oculta el detalle: movimientos, categorías ni pendientes', async () => {
+  open(false)
+  await userEvent.click(screen.getByRole('button', { name: 'Ocultar saldos' }))
+  expect(amount()).toBe('−$ 12.500')
+  await userEvent.click(screen.getByRole('button', { name: 'Mostrar saldos' }))
 })
 
 it('recuerda la preferencia al volver a abrir la app', async () => {
   open()
-  await userEvent.click(screen.getByRole('button', { name: 'Ocultar montos' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Ocultar saldos' }))
   cleanup()
 
   vi.resetModules()

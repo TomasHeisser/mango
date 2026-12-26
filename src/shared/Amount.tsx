@@ -6,12 +6,15 @@ type AmountProps = {
   /** Lo que va antes del monto para distinguir un gasto de un ingreso. */
   sign?: '+' | '−'
   currency?: Currency
+  /** El saldo, los ingresos y los gastos se pueden ocultar. El detalle queda siempre a la vista. */
+  isPrivate?: boolean
 }
 
-/** Todo monto se muestra con este componente, así ninguno queda a la vista al ocultarlos. */
-export function Amount({ cents, sign, currency = 'ARS' }: AmountProps) {
+/** Todo monto se muestra con este componente. */
+export function Amount({ cents, sign, currency = 'ARS', isPrivate = false }: AmountProps) {
+  const isHidden = useHiddenAmounts() && isPrivate
   // Siempre la misma cantidad de puntos: el largo o el signo también darían información.
-  if (useHiddenAmounts()) {
+  if (isHidden) {
     return (
       <>
         <span aria-hidden="true">{currency === 'USD' && 'US'}$ ••••</span>

@@ -6,6 +6,7 @@ import { Amount } from '../shared/Amount.tsx'
 import { Disclosure } from '../shared/Disclosure.tsx'
 import { dayIn, formatMonth, monthNameOf } from '../shared/dates.ts'
 import { Options } from '../shared/fields.tsx'
+import { HideButton } from '../shared/HideButton.tsx'
 import ledger from '../shared/ledger.module.css'
 import styles from './Analysis.module.css'
 import { LineChart } from './LineChart.tsx'
@@ -44,14 +45,17 @@ export function Evolution({ closings, market }: EvolutionProps) {
         <section className={styles.section}>
           <h2>Ahorro por mes</h2>
           <div className={ledger.figure}>
+            <div className={ledger.corner}>
+              <HideButton />
+            </div>
             <div aria-live="polite">
               {formatMonth(at.month)}
               <strong>
-                <Amount cents={at.cents} currency={currency} />
+                <Amount cents={at.cents} currency={currency} isPrivate />
               </strong>
               {before ? (
                 <>
-                  <Amount cents={Math.abs(at.cents - before.cents)} currency={currency} />{' '}
+                  <Amount cents={Math.abs(at.cents - before.cents)} currency={currency} isPrivate />{' '}
                   {at.cents >= before.cents ? 'más' : 'menos'} que en {monthNameOf(before.month)}
                 </>
               ) : (
@@ -74,7 +78,7 @@ export function Evolution({ closings, market }: EvolutionProps) {
               {points.toReversed().map(({ month, cents }) => (
                 <li key={month} className={ledger.row}>
                   <span className={ledger.name}>{formatMonth(month)}</span>
-                  <Amount cents={cents} currency={currency} />
+                  <Amount cents={cents} currency={currency} isPrivate />
                 </li>
               ))}
             </ul>
