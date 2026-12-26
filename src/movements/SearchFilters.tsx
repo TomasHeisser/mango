@@ -1,3 +1,5 @@
+import { IconFilterOff } from '@tabler/icons-react'
+import { useState } from 'react'
 import { CategoryOptions } from '../categories/CategoryOptions.tsx'
 import type { Category } from '../categories/category.ts'
 import { Disclosure } from '../shared/Disclosure.tsx'
@@ -9,7 +11,7 @@ import type { SavedTag } from '../tags/tags.ts'
 import { methodNames } from './movement.ts'
 import { rememberSearch } from './recentSearches.ts'
 import styles from './SearchPage.module.css'
-import { type Filters, noFilters, type Period, periods } from './search.ts'
+import { type Filters, inAllMonths, noFilters, type Period, periods } from './search.ts'
 
 type SearchFiltersProps = {
   categories: Category[]
@@ -36,16 +38,17 @@ function nameOfPeriod({ period, from, to }: Filters): string | undefined {
 
 export function SearchFilters({ categories, tags, filters, onChange }: SearchFiltersProps) {
   const set = (change: Partial<Filters>) => onChange({ ...filters, ...change })
-  const { kinds, methods, period, categoryId, tagId, status, min, max } = filters
+  const { kinds, methods, period, from, to, categoryId, tagId, status, min, max } = filters
   const advanced = [
     categories.find(({ id }) => id === categoryId)?.name,
     tags.find(({ id }) => id === tagId)?.name,
-    period !== 'all' && nameOfPeriod(filters),
     statuses.find(([id]) => id && id === status)?.[1],
     ...methods.map((method) => methodNames[method]),
     (min.trim() || max.trim()) && 'Monto',
   ].filter(Boolean)
   const hasFilters = advanced.length + kinds.length > 0
+  const hasPeriod = period !== 'all'
+  const [isBlank] = useState(!filters.text && !hasFilters)
 
   /** Un botón que se prende y se apaga. Con los dos de un par prendidos, se ven ambos. */
   function toggle<Value>(
@@ -75,21 +78,34 @@ export function SearchFilters({ categories, tags, filters, onChange }: SearchFil
         autoComplete="off"
         enterKeyHint="search"
         // En el teléfono, el teclado taparía los atajos o los resultados.
-        autoFocus={filters === noFilters && navigator.maxTouchPoints === 0}
+        autoFocus={isBlank && navigator.maxTouchPoints === 0}
         onBlur={(event) => rememberSearch(event.target.value)}
         value={filters.text}
         onChange={(event) => set({ text: event.target.value })}
       />
       <div className={styles.chips}>
+        {/* A la vista y no plegado: si no, al buscar algo viejo parecería que no está. */}
+        <button
+          type="button"
+          className={styles.chip}
+          aria-pressed={hasPeriod}
+          onClick={() =>
+            onChange(hasPeriod ? inAllMonths(filters) : { ...filters, period: 'month' })
+          }
+        >
+          {hasPeriod ? nameOfPeriod(filters) : 'Este mes'}
+        </button>
         {toggle('Gastos', kinds, 'expense', (next) => set({ kinds: next }))}
         {toggle('Ingresos', kinds, 'income', (next) => set({ kinds: next }))}
         {hasFilters && (
           <button
             type="button"
-            className={styles.clear}
-            onClick={() => onChange({ ...noFilters, text: filters.text })}
+            className={styles.reset}
+            aria-label="Quitar filtros"
+            title="Quitar filtros"
+            onClick={() => onChange({ ...noFilters, text: filters.text, period, from, to })}
           >
-            Quitar filtros
+            <IconFilterOff aria-hidden="true" size={20} />
           </button>
         )}
       </div>

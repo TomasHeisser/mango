@@ -49,6 +49,10 @@
   composes: plain from "../shared/buttons.module.css";
 }
 
+.reset {
+  composes: icon from "../shared/buttons.module.css";
+}
+
 .together {
   display: flex;
   flex-wrap: wrap;

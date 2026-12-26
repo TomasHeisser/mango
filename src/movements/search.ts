@@ -1,4 +1,4 @@
-import { addMonths, type Day, dayIn, type Month, monthOf } from '../shared/dates.ts'
+import { addMonths, type Day, dayIn, type Month, monthOf, today } from '../shared/dates.ts'
 import { parseMoney } from '../shared/money.ts'
 import { plain } from '../shared/text.ts'
 import { type SavedTag, tagNames } from '../tags/tags.ts'
@@ -45,11 +45,33 @@ export const noFilters: Filters = {
   max: '',
 }
 
-/** Los gastos de una categoría que suman lo que muestra el resumen de ese mes. */
-export function filtersFor(month: Month, categoryId: string): Filters {
-  const [from, to] = [dayIn(month, 1), dayIn(month, 31)]
-  return { ...noFilters, categoryId, status: 'confirmed', period: 'custom', from, to }
+/** Todo lo de un mes: con esto empieza una búsqueda. */
+export function inMonth(month: Month): Filters {
+  if (month === monthOf(today())) return { ...noFilters, period: 'month' }
+  return { ...noFilters, period: 'custom', from: dayIn(month, 1), to: dayIn(month, 31) }
 }
+
+/** Los gastos de una categoría que suman lo que muestra el resumen de ese mes. */
+export const filtersFor = (month: Month, categoryId: string): Filters => ({
+  ...inMonth(month),
+  categoryId,
+  status: 'confirmed',
+})
+
+/** Lo mismo con todos los gastos o todos los ingresos. */
+export const filtersForKind = (month: Month, kind: Kind): Filters => ({
+  ...inMonth(month),
+  kinds: [kind],
+  status: 'confirmed',
+})
+
+/** La misma búsqueda en todos los meses. */
+export const inAllMonths = (filters: Filters): Filters => ({
+  ...filters,
+  period: 'all',
+  from: '',
+  to: '',
+})
 
 /**
  * Si hay algo que acote la búsqueda. El tipo, el medio y los confirmados dejan casi todo: solos no

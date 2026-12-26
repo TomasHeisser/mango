@@ -4,7 +4,7 @@ import type { Category } from '../categories/category.ts'
 import { useCategories } from '../categories/useCategories.ts'
 import { Page } from '../navigation/Page.tsx'
 import { Amount } from '../shared/Amount.tsx'
-import { today } from '../shared/dates.ts'
+import { monthOf, today } from '../shared/dates.ts'
 import type { SavedTag } from '../tags/tags.ts'
 import { useOptionalTags } from '../tags/useTags.ts'
 import { type Change, ChangeResults } from './ChangeResults.tsx'
@@ -13,7 +13,7 @@ import { rememberSearch } from './recentSearches.ts'
 import { SearchFilters } from './SearchFilters.tsx'
 import styles from './SearchPage.module.css'
 import { SearchStart } from './SearchStart.tsx'
-import { type Filters, isNarrowed, noFilters, search, totalsOf } from './search.ts'
+import { type Filters, inAllMonths, inMonth, isNarrowed, search, totalsOf } from './search.ts'
 import { type SavedMovement, watchAll } from './store.ts'
 
 const PAGE = 50
@@ -31,7 +31,7 @@ export function SearchPage({ userId }: { userId: string }) {
   // Al tocar una categoría en Mes se llega con la búsqueda ya armada.
   const { key: visit, state } = useLocation()
   const [filters, setFilters] = useState<Filters>(
-    last?.visit === visit ? last.filters : (state?.filters ?? noFilters),
+    last?.visit === visit ? last.filters : (state?.filters ?? inMonth(monthOf(today()))),
   )
   const [visible, setVisible] = useState(PAGE)
 
@@ -88,6 +88,7 @@ export function SearchPage({ userId }: { userId: string }) {
                 tags={tags}
                 visible={visible}
                 onMore={() => setVisible(visible + PAGE)}
+                onAllMonths={() => change(inAllMonths(filters))}
               />
             )}
           </div>
@@ -105,6 +106,7 @@ type ResultsProps = Result & {
   /** Cuántos se muestran: dibujar miles de una vez haría lenta la escritura. */
   visible: number
   onMore: () => void
+  onAllMonths: () => void
 }
 
 function Results({
@@ -116,11 +118,17 @@ function Results({
   tags,
   visible,
   onMore,
+  onAllMonths,
 }: ResultsProps) {
   const [changing, setChanging] = useState<Change>()
   const names = new Map(categories.map(({ id, name }) => [id, name]))
   const found = search(movements, filters, names, tags, today())
   const { expenses, income, toPay, toCollect } = totalsOf(found)
+  const everywhere = inAllMonths(filters)
+  // Si se busca algo en particular, cuánto queda afuera por el período.
+  const others = isNarrowed(everywhere)
+    ? search(movements, everywhere, names, tags, today()).length - found.length
+    : 0
 
   return (
     <>
@@ -159,6 +167,11 @@ function Results({
           </p>
         )}
       </div>
+      {others > 0 && !changing && (
+        <button type="button" className={styles.change} onClick={onAllMonths}>
+          Ver {others === 1 ? 'otro' : `otros ${others}`} fuera de ese período
+        </button>
+      )}
       {found.length > 0 && !changing && (
         <div className={styles.together}>
           <button type="button" className={styles.change} onClick={() => setChanging('tag')}>

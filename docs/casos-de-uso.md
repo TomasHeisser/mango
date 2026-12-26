@@ -89,6 +89,7 @@ En pantallas grandes, una tabla permite cargar varias filas seguidas con el tecl
 - Se puede filtrar por período, tipo, categoría, etiqueta, medio de pago, estado y rango de montos. Los filtros se combinan.
 - A todos los resultados juntos se les puede poner una etiqueta o cambiar la categoría, y se puede deshacer.
 - Muestra la cantidad de resultados y sus totales de gastos e ingresos. Los pendientes se ven, pero se suman aparte.
+- Empieza con el mes que se estaba mirando, y ya muestra sus movimientos. El mes se quita con un toque para buscar en todos. Si se busca algo en particular, dice cuántos más hay fuera de ese período.
 - Los resultados aparecen cuando algo acota la búsqueda: dos letras, una categoría, una etiqueta, un período, un monto o los pendientes. Elegir solo Gastos, Ingresos, un medio o los confirmados dejaría casi todo el historial.
 - Funciona sin conexión y sobre todo el historial.
 
