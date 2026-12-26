@@ -1,6 +1,7 @@
-import { useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import type { Kind } from '../movements/movement.ts'
 import { Disclosure } from '../shared/Disclosure.tsx'
+import fields from '../shared/fields.module.css'
 import { Options } from '../shared/fields.tsx'
 import styles from './CategoryPicker.module.css'
 import { type Category, groups, mostUsed, selectable } from './category.ts'
@@ -38,10 +39,65 @@ export function CategoryPicker(props: CategoryPickerProps) {
   const current = all.find(({ id }) => id === pinned)
   if (current && !frequent.includes(current)) frequent.unshift(current)
   const rest = all.filter((category) => !frequent.includes(category))
-  const shared = { value, onChange, name }
+  const shared = { value, onChange: choose, name }
+
+  // Una vez elegida, las demás solo ocupan lugar. La sugerida queda entre las otras, para compararla.
+  const [isOpen, setIsOpen] = useState(!value || Boolean(suggested))
+  const isPointer = useRef(false)
+  const picker = useRef<HTMLDivElement>(null)
+  const change = useRef<HTMLButtonElement>(null)
+  const chosen = categories.find(({ id }) => id === value)
+  const isCollapsed = !isOpen && chosen !== undefined
+  const wasOpen = useRef(!isCollapsed)
+
+  function choose(id: string) {
+    onChange(id)
+    // Con las flechas del teclado se pasa por varias antes de llegar a la que se busca.
+    if (isPointer.current) setIsOpen(false)
+  }
+
+  useEffect(() => {
+    // Lo que se tocó ya no está: el foco sigue en lo que ocupa su lugar.
+    if (wasOpen.current && isCollapsed) change.current?.focus({ preventScroll: true })
+    if (!wasOpen.current && !isCollapsed) {
+      picker.current?.querySelector<HTMLInputElement>(':checked')?.focus({ preventScroll: true })
+    }
+    wasOpen.current = !isCollapsed
+  }, [isCollapsed])
+
+  if (isCollapsed) {
+    return (
+      <div className={styles.picker}>
+        <span className={fields.label}>Categoría</span>
+        <div className={styles.chosen}>
+          <span>{chosen.name}</span>
+          <button
+            ref={change}
+            type="button"
+            className={styles.change}
+            aria-label={`Cambiar la categoría, ${chosen.name}`}
+            onClick={() => setIsOpen(true)}
+          >
+            Cambiar
+          </button>
+        </div>
+      </div>
+    )
+  }
 
   return (
-    <div className={styles.picker} data-invalid={Boolean(problem)}>
+    // biome-ignore lint/a11y/noStaticElementInteractions: solo distingue si se elige tocando o con el teclado.
+    <div
+      ref={picker}
+      className={styles.picker}
+      data-invalid={Boolean(problem)}
+      onPointerDown={() => {
+        isPointer.current = true
+      }}
+      onKeyDown={() => {
+        isPointer.current = false
+      }}
+    >
       <Options
         legend="Categoría"
         hint={suggested && 'sugerida'}

@@ -6,6 +6,7 @@ import fieldStyles from '../shared/fields.module.css'
 import { Field, MoneyField, SelectField } from '../shared/fields.tsx'
 import { parseMoney } from '../shared/money.ts'
 import type { SavedTag } from '../tags/tags.ts'
+import { methodNames } from './movement.ts'
 import styles from './SearchPage.module.css'
 import { type Filters, noFilters, type Period, periods } from './search.ts'
 
@@ -40,9 +41,10 @@ export function SearchFilters({ categories, tags, filters, onChange }: SearchFil
     tags.find(({ id }) => id === tagId)?.name,
     period !== 'all' && nameOfPeriod(filters),
     statuses.find(([id]) => id && id === status)?.[1],
+    ...methods.map((method) => methodNames[method]),
     (min.trim() || max.trim()) && 'Monto',
   ].filter(Boolean)
-  const hasFilters = advanced.length + kinds.length + methods.length > 0
+  const hasFilters = advanced.length + kinds.length > 0
 
   /** Un botón que se prende y se apaga. Con los dos de un par prendidos, se ven ambos. */
   function toggle<Value>(
@@ -79,9 +81,6 @@ export function SearchFilters({ categories, tags, filters, onChange }: SearchFil
       <div className={styles.chips}>
         {toggle('Gastos', kinds, 'expense', (next) => set({ kinds: next }))}
         {toggle('Ingresos', kinds, 'income', (next) => set({ kinds: next }))}
-        {toggle('Banco', methods, 'bank', (next) => set({ methods: next }))}
-        {toggle('Efectivo', methods, 'cash', (next) => set({ methods: next }))}
-        {toggle('Crédito', methods, 'credit', (next) => set({ methods: next }))}
         {hasFilters && (
           <button
             type="button"
@@ -125,6 +124,12 @@ export function SearchFilters({ categories, tags, filters, onChange }: SearchFil
               />
             </div>
           )}
+          <fieldset className={fieldStyles.options}>
+            <legend className={fieldStyles.label}>Medio</legend>
+            {toggle('Banco', methods, 'bank', (next) => set({ methods: next }))}
+            {toggle('Efectivo', methods, 'cash', (next) => set({ methods: next }))}
+            {toggle('Crédito', methods, 'credit', (next) => set({ methods: next }))}
+          </fieldset>
           <SelectField
             label="Categoría"
             options={[['', 'Todas']]}
