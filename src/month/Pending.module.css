@@ -1,5 +1,6 @@
 .pending {
   display: grid;
+  grid-area: pending;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-6);
   align-content: start;

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties } from 'react'
 import { Link } from 'react-router'
 import { CategoryBadge } from '../categories/CategoryBadge.tsx'
 import type { Category } from '../categories/category.ts'
@@ -17,6 +17,8 @@ import { useRecurring } from '../recurring/useRecurring.ts'
 import { Amount } from '../shared/Amount.tsx'
 import { type Month, monthOf, today } from '../shared/dates.ts'
 import { HideButton } from '../shared/HideButton.tsx'
+import hero from '../shared/hero.module.css'
+import { formatMoney } from '../shared/money.ts'
 import { RollingAmount } from '../shared/RollingAmount.tsx'
 import { Accounts } from './Accounts.tsx'
 import styles from './MonthPage.module.css'
@@ -48,22 +50,23 @@ export function MonthPage({ userId }: { userId: string }) {
       control &&
       locks &&
       hasSomething(list, month, control) ? (
-        <div className={styles.columns}>
-          <div className={styles.column}>
-            {/* Con otra clave, al cambiar de mes no gira: es otro saldo, no uno que cambió. Es distinta
+        <div className={styles.page}>
+          <div className={styles.areas}>
+            <div className={styles.now}>
+              {/* Con otra clave, al cambiar de mes no gira: es otro saldo, no uno que cambió. Es distinta
                 de la de los pendientes: si se repitiera, quedaría la tarjeta del mes anterior. */}
-            <Figures
-              key={`balance-${month}`}
-              month={month}
-              summary={summary}
-              {...balanceIn(month, control)}
-            >
+              <Figures
+                key={`balance-${month}`}
+                month={month}
+                summary={summary}
+                {...balanceIn(month, control)}
+              />
               {/* Es la misma plata: si falta cerrar el mes anterior, se escribe en cualquiera de los dos. */}
               {control !== 'error' && isCounted(month, control) && (
                 <LiveBalances userId={userId} control={control} />
               )}
-            </Figures>
-            {list.length === 0 && <MonthStatus movements={movements} />}
+              {list.length === 0 && <MonthStatus movements={movements} />}
+            </div>
             <Pending
               key={`pending-${month}`}
               userId={userId}
@@ -76,16 +79,16 @@ export function MonthPage({ userId }: { userId: string }) {
               recurring={Array.isArray(recurring) ? recurring : []}
               isLocked={locks.isLocked(month)}
             />
-          </div>
-          <div className={styles.column}>
             <ByCategory month={month} summary={summary} categories={categories} />
-            <Accounts
-              userId={userId}
-              control={control}
-              locks={locks}
-              month={month}
-              net={summary.net}
-            />
+            <div className={styles.later}>
+              <Accounts
+                userId={userId}
+                control={control}
+                locks={locks}
+                month={month}
+                net={summary.net}
+              />
+            </div>
           </div>
         </div>
       ) : (
@@ -118,58 +121,58 @@ type FiguresProps = {
   opening: number | undefined
   /** Con qué cerró, si ya está cerrado. */
   closing?: Closing
-  /** Los saldos reales, si corresponde escribirlos en este mes. */
-  children: ReactNode
 }
 
-function Figures({ month, summary, opening, closing, children }: FiguresProps) {
+/** El balance, y de dónde sale. */
+function Figures({ month, summary, opening, closing }: FiguresProps) {
   const { income, expenses, net, toPay, toCollect, estimate } = summary
   const start = opening ?? 0
+  const balance = closing ? balanceOf(closing) : start + net
   return (
-    <div className={styles.card}>
-      <div className={styles.corner}>
+    <div className={hero.hero}>
+      <div className={hero.corner}>
         <HideButton />
       </div>
       <dl className={styles.figures}>
         <div className={styles.balance}>
-          <dt>
+          <dt className={hero.title}>
             {closing ? 'Cerró con' : opening === undefined ? 'Neto del mes' : 'Deberías tener'}
           </dt>
-          <dd>
-            <RollingAmount cents={closing ? balanceOf(closing) : start + net} of={month} />
+          <dd
+            className={hero.number}
+            style={{ '--length': formatMoney(balance).length } as CSSProperties}
+          >
+            <RollingAmount cents={balance} of={month} />
           </dd>
         </div>
         {opening !== undefined && (
-          <div className={styles.line}>
+          <div>
             <dt>Del mes anterior</dt>
             <dd>
               <Amount cents={opening} isPrivate />
             </dd>
           </div>
         )}
+        <div>
+          <dt>Ingresos</dt>
+          <dd className={styles.income}>
+            <Amount cents={income} {...(income > 0 && { sign: '+' })} isPrivate />
+          </dd>
+        </div>
+        <div>
+          <dt>Gastos</dt>
+          <dd>
+            <Amount cents={expenses} {...(expenses > 0 && { sign: '−' })} isPrivate />
+          </dd>
+        </div>
         {(toPay > 0 || toCollect > 0) && (
-          <div className={styles.line}>
+          <div>
             <dt>Estimado a fin de mes</dt>
             <dd>
               <Amount cents={start + estimate} isPrivate />
             </dd>
           </div>
         )}
-      </dl>
-      {children}
-      <dl className={`${styles.figures} ${styles.totals}`}>
-        <div>
-          <dt>Ingresos</dt>
-          <dd>
-            <Amount cents={income} isPrivate />
-          </dd>
-        </div>
-        <div>
-          <dt>Gastos</dt>
-          <dd>
-            <Amount cents={expenses} isPrivate />
-          </dd>
-        </div>
       </dl>
     </div>
   )
@@ -184,7 +187,7 @@ function ByCategory({ month, summary, categories }: ByCategoryProps) {
   const { byCategory } = summary
   if (byCategory.length === 0) return null
   return (
-    <section>
+    <section className={styles.spending}>
       <h2>Gastos por categoría</h2>
       <ul className={styles.list}>
         {byCategory.map(({ categoryId, cents }) => (

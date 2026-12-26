@@ -74,10 +74,10 @@ it('compara mientras se escribe, con las personas ya sumadas, y se guarda solo',
   expect(text()).not.toMatch(/Falta|Sobra|Coincide/)
   expect(applyChanges).not.toHaveBeenCalled()
 
-  write('Banco y billeteras', '64000')
+  write('Banco', '64000')
   // Hay 5.000 + 64.000 + 20.000 que le deben, y empezó con 100.000 y gastó 10.000.
   expect(text()).toContain('Faltan $ 1.000')
-  expect(text()).toContain('Personas: $ 20.000 a tu favor')
+  expect(text()).toContain('Personas20.000a tu favor')
   act(() => vi.advanceTimersByTime(1000))
   expect(applyChanges).toHaveBeenCalledExactlyOnceWith('yo', [
     { in: 'control', id: 'last', data: today },
@@ -88,7 +88,7 @@ it('la diferencia se recalcula al anotar lo que faltaba', () => {
   const { rerender } = render(view({ check: today }))
   expect(text()).toContain('Faltan $ 1.000')
   rerender(view({ check: today, movements: [lunch, { ...lunch, id: 'b', cents: 100_000 }] }))
-  expect(text()).toContain('Coincide')
+  expect(text()).toContain('Está todo anotado')
   act(() => vi.advanceTimersByTime(1000))
   expect(applyChanges).not.toHaveBeenCalled()
 })
@@ -117,7 +117,7 @@ it('recuerda la última vez que coincidió, una sola vez y no mientras se escrib
   // Con 1.000 menos en el banco y sin ese gasto también daría justo, pero falta terminar de escribir.
   rerender(view({ check: today, matched, movements: [lunch] }))
   write('Efectivo', '6000')
-  expect(text()).toContain('Coincide')
+  expect(text()).toContain('Está todo anotado')
   expect(applyChanges).toHaveBeenCalledOnce()
 })
 

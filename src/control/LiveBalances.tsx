@@ -1,12 +1,13 @@
 import { IconAlertCircle, IconChevronRight, IconCircleCheck } from '@tabler/icons-react'
-import { type FocusEvent, useEffect, useRef, useState } from 'react'
+import { type FocusEvent, useEffect, useId, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { applyChanges } from '../data/changes.ts'
 import { fromHere } from '../navigation/BackLink.tsx'
 import { Amount } from '../shared/Amount.tsx'
 import { formatShortDay, today } from '../shared/dates.ts'
-import { MoneyField } from '../shared/fields.tsx'
 import { useHiddenAmounts } from '../shared/hiddenAmounts.ts'
+import { MoneyInput } from '../shared/MoneyInput.tsx'
+import { moneyToText } from '../shared/money.ts'
 import { warnRejected } from '../shared/notices.ts'
 import { useBalances } from './Balances.tsx'
 import { Difference } from './Difference.tsx'
@@ -16,6 +17,8 @@ import { useMatched } from './useMatched.ts'
 
 /** Cuánto se espera sin escribir para guardar. */
 const PAUSE_MS = 800
+/** Con montos más largos que este no entran los tres en una fila. */
+const FITS = 10
 
 /**
  * Cuánto hay en efectivo y en el banco, y si coincide con lo anotado. Se guarda solo, y la
@@ -23,6 +26,7 @@ const PAUSE_MS = 800
  */
 export function LiveBalances({ userId, control }: { userId: string; control: Control }) {
   const isHidden = useHiddenAmounts()
+  const id = useId()
   const balances = useBalances(control, { acceptsOld: true })
   const { people, card, isFirst, account, isTyped, date, settle } = balances
   const { check } = control
@@ -72,13 +76,34 @@ export function LiveBalances({ userId, control }: { userId: string; control: Con
       save()
     },
   }
-  const input = ({ value, onChange }: typeof balances.cash) => ({ value, onChange, ...field })
+  const input = ({ value, onChange }: typeof balances.cash) => ({
+    value,
+    onChange,
+    placeholder: 'Anotar',
+    ...field,
+  })
+
+  const net = moneyToText(people)
+  const isLong = [balances.cash.value, balances.bank.value, net].some((text) => text.length > FITS)
 
   return (
     <div className={styles.balances}>
-      <div className={styles.fields}>
-        <MoneyField label="Efectivo" {...input(balances.cash)} />
-        <MoneyField label="Banco y billeteras" {...input(balances.bank)} />
+      <div className={styles.places} data-long={isLong || undefined}>
+        <label className={styles.place} htmlFor={`${id}-cash`}>
+          <span>Efectivo</span>
+          <MoneyInput id={`${id}-cash`} {...input(balances.cash)} />
+        </label>
+        <label className={styles.place} htmlFor={`${id}-bank`}>
+          <span>Banco</span>
+          <MoneyInput id={`${id}-bank`} {...input(balances.bank)} />
+        </label>
+        <Link to="/personas" state={fromHere} className={`${styles.place} pressable-row`}>
+          <span>Personas</span>
+          <strong>{net}</strong>
+          {people !== 0 && (
+            <span className="visually-hidden">{people > 0 ? 'a tu favor' : 'en contra'}</span>
+          )}
+        </Link>
       </div>
       <div aria-live="polite">
         {account &&
@@ -86,35 +111,30 @@ export function LiveBalances({ userId, control }: { userId: string; control: Con
             <p className={styles.hint}>
               Al cerrar el mes, lo que tengas va a ser el punto de partida.
             </p>
-          ) : (
-            <p className={styles.result}>
-              {account.difference === 0 ? (
-                <>
-                  <IconCircleCheck aria-hidden="true" size={20} />
-                  <Difference cents={0} />
-                </>
-              ) : (
-                <Link to="/diferencia" state={fromHere} className={`${styles.search} pressable`}>
-                  <IconAlertCircle aria-hidden="true" size={20} />
-                  <Difference cents={account.difference} />
-                  <span className={styles.ask}>Qué puede ser</span>
-                  <IconChevronRight aria-hidden="true" size={20} />
-                </Link>
-              )}
+          ) : account.difference === 0 ? (
+            <p className={styles.result} data-good>
+              <IconCircleCheck aria-hidden="true" size={20} />
+              Está todo anotado
             </p>
+          ) : (
+            <Link
+              to="/diferencia"
+              state={fromHere}
+              className={`${styles.result} pressable-row`}
+              data-missing={account.difference < 0 || undefined}
+            >
+              <IconAlertCircle aria-hidden="true" size={20} />
+              <span>
+                <Difference cents={account.difference} />
+                <span className="visually-hidden">. Ver qué puede ser</span>
+              </span>
+              <IconChevronRight aria-hidden="true" size={20} />
+            </Link>
           ))}
       </div>
       {/* Con un saldo de otro día la diferencia puede engañar: conviene saber de cuándo es. */}
       {account && date && date < today() && (
         <p className={styles.hint}>Con lo que tenías el {formatShortDay(date)}.</p>
-      )}
-      {people !== 0 && (
-        <p className={styles.hint}>
-          <Link to="/personas" state={fromHere}>
-            Personas
-          </Link>
-          : <Amount cents={Math.abs(people)} /> {people > 0 ? 'a tu favor' : 'en contra'}
-        </p>
       )}
       {card !== 0 && (
         <p className={styles.hint}>
