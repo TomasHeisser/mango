@@ -44,6 +44,10 @@
   composes: outlined from "../shared/buttons.module.css";
 }
 
+.start {
+  color: var(--color-text-muted);
+}
+
 .totals p {
   margin: 0;
   font-weight: var(--weight-medium);

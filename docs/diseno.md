@@ -42,7 +42,7 @@ El monto muestra los puntos de miles mientras se escribe, para que un cero de m�
 Fecha y medio quedan a la vista con sus valores por defecto. Dividir, etiquetas y cuotas están detrás de *Más opciones*, para no frenar la carga habitual.
 
 ## Buscar
-Un campo de búsqueda siempre visible en Movimientos y filtros en botones debajo. Los activos se ven y se quitan con un toque. El total de los resultados queda fijo mientras se recorre la lista.
+Un campo de búsqueda y filtros en botones debajo. Hasta que algo acote la búsqueda no hay resultados: dice qué se puede elegir. Los activos se ven y se quitan con un toque. El total de los resultados queda fijo mientras se recorre la lista.
 
 ## Primer uso
 Tres pasos como máximo, con la opción de saltear los que no son imprescindibles. Se llega a cargar el primer gasto en menos de dos minutos.
