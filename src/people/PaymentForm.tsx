@@ -27,14 +27,14 @@ export function PaymentForm({ net, onSave, onCancel }: PaymentFormProps) {
     <form className={styles.form} onSubmit={submit} noValidate>
       <MoneyField
         label={net > 0 ? 'Cuánto te pagó' : 'Cuánto le pagaste'}
-        autoFocus
         onFocus={(event) => event.target.select()}
         value={amount}
         onChange={setAmount}
         problem={problem}
       />
       <div className={styles.buttons}>
-        <button type="submit" className={styles.save}>
+        {/* biome-ignore lint/a11y/noAutofocus: casi siempre pagan todo, así que alcanza con confirmar. */}
+        <button type="submit" className={styles.save} autoFocus>
           Anotar pago
         </button>
         <button type="button" className={styles.action} onClick={onCancel}>

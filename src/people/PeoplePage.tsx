@@ -9,11 +9,12 @@ import { fromHere } from '../navigation/BackLink.tsx'
 import { Page } from '../navigation/Page.tsx'
 import { Amount } from '../shared/Amount.tsx'
 import { Badge } from '../shared/Badge.tsx'
+import buttons from '../shared/buttons.module.css'
 import { today } from '../shared/dates.ts'
 import { Empty } from '../shared/Empty.tsx'
 import styles from '../shared/ledger.module.css'
 import { showNotice, warnRejected } from '../shared/notices.ts'
-import { netByPerson, type Person, type SavedPerson } from './debts.ts'
+import { byNet, netByPerson, type Person, type SavedPerson } from './debts.ts'
 import { NetFigure } from './NetFigure.tsx'
 import { type DebtValues, PersonForm } from './PersonForm.tsx'
 import { firstDebt } from './settle.ts'
@@ -37,7 +38,10 @@ export function PeoplePage({ userId }: { userId: string }) {
 
   const nets = netByPerson(debts)
   const total = [...nets.values()].reduce((sum, cents) => sum + cents, 0)
-  const sorted = people.toSorted((a, b) => a.name.localeCompare(b.name, 'es'))
+  const netOfPerson = ({ id }: SavedPerson) => nets.get(id) ?? 0
+  const sorted = people.toSorted(
+    (a, b) => byNet(netOfPerson(a), netOfPerson(b)) || a.name.localeCompare(b.name, 'es'),
+  )
   // Quien recién empieza anota lo que ya le debían: propone una fecha anterior a su punto de partida.
   const { date: defaultDate } = previousDebt(0, today(), closings)
   function add(person: Person, debt: DebtValues | undefined, closings: SavedClosing[]) {
@@ -51,8 +55,29 @@ export function PeoplePage({ userId }: { userId: string }) {
   }
 
   return (
-    <Page title="Personas">
+    <Page
+      title="Personas"
+      actions={
+        <button
+          type="button"
+          className={`${buttons.icon} pressable`}
+          aria-label="Agregar persona"
+          aria-expanded={isAdding}
+          onClick={() => setIsAdding(!isAdding)}
+        >
+          <IconUserPlus aria-hidden="true" />
+        </button>
+      }
+    >
       <div className={styles.page}>
+        {isAdding && (
+          <PersonForm
+            people={people}
+            defaultDate={defaultDate}
+            onSave={(person, debt) => add(person, debt, closings)}
+            onCancel={() => setIsAdding(false)}
+          />
+        )}
         {nets.size > 0 && (
           <NetFigure
             cents={total}
@@ -61,26 +86,13 @@ export function PeoplePage({ userId }: { userId: string }) {
         )}
         {people.length === 0 && !isAdding && (
           <Empty>
-            Acá llevás lo que te deben y lo que debés. Empezá agregando a cada persona con la cuenta
-            que tengan hoy: el total entra solo en la cuenta del mes.
+            Acá llevás lo que te deben y lo que debés. Empezá agregando a cada persona, con el botón
+            de arriba y la cuenta que tengan hoy: el total entra solo en la cuenta del mes.
           </Empty>
         )}
         {people.length > 0 && nets.size === 0 && <Empty>Estás a mano con todos.</Empty>}
         <People title="Con deudas" people={sorted.filter(({ id }) => nets.has(id))} nets={nets} />
         <People title="A mano" people={sorted.filter(({ id }) => !nets.has(id))} nets={nets} />
-        {isAdding ? (
-          <PersonForm
-            people={people}
-            defaultDate={defaultDate}
-            onSave={(person, debt) => add(person, debt, closings)}
-            onCancel={() => setIsAdding(false)}
-          />
-        ) : (
-          <button type="button" className={styles.add} onClick={() => setIsAdding(true)}>
-            <IconUserPlus aria-hidden="true" size={20} />
-            Agregar persona
-          </button>
-        )}
       </div>
     </Page>
   )

@@ -35,3 +35,7 @@ export function netByPerson(debts: Debt[]): Map<string, number> {
   }
   return nets
 }
+
+/** Primero quien más debe, y después a quienes les debo, también de mayor a menor. */
+export const byNet = (a: number, b: number) =>
+  Math.sign(b) - Math.sign(a) || Math.abs(b) - Math.abs(a)

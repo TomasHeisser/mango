@@ -92,7 +92,7 @@ export function Balances({ balances, wasSubmitted }: BalancesProps) {
   return (
     <>
       <p className={styles.hint}>Escribí cuánta plata tenés ahora.</p>
-      <MoneyField label="Efectivo" autoFocus {...field(balances.cash)} />
+      <MoneyField label="Efectivo" autoFocus={!balances.cash.value} {...field(balances.cash)} />
       <MoneyField label="Banco y billeteras" {...field(balances.bank)} />
 
       <dl className={styles.rows}>

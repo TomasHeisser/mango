@@ -76,7 +76,7 @@ export function PersonForm(props: PersonFormProps) {
         label="Nombre"
         autoComplete="off"
         maxLength={MAX_PERSON_NAME}
-        autoFocus
+        autoFocus={!initial}
         value={name}
         onChange={(event) => setName(event.target.value)}
         problem={shown.name}

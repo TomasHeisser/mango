@@ -88,6 +88,19 @@ it('muestra el total y separa a quienes están al día', () => {
   expect(names(settled)).toEqual(['CCarla'])
 })
 
+it('al editar no pone el cursor en ningún campo, así no se abre el teclado', async () => {
+  open('/personas/ana', [pizza])
+  await click('Editar nombre y WhatsApp')
+  expect(document.activeElement?.tagName).not.toBe('INPUT')
+  await click('Cancelar')
+  await click(/^Pizza/)
+  expect(document.activeElement?.tagName).not.toBe('INPUT')
+  await click('Cancelar')
+  // En una nueva sí: hay que escribir el monto.
+  await click('Deuda')
+  expect(document.activeElement).toBe(screen.getByLabelText('Monto'))
+})
+
 it('agrega a alguien con su número y su primera deuda', async () => {
   open('/personas')
   await click('Agregar persona')

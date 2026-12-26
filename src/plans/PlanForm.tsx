@@ -48,7 +48,7 @@ export function PlanForm({ categories, initial, onSave, onCancel }: PlanFormProp
         label="Nombre"
         autoComplete="off"
         maxLength={MAX_PLAN_NAME}
-        autoFocus
+        autoFocus={!initial}
         placeholder="Devolución bicicleta"
         value={name}
         onChange={(event) => setName(event.target.value)}

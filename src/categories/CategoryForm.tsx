@@ -43,7 +43,7 @@ export function CategoryForm({ categories, initial, action, onSave, onCancel }: 
         label="Nombre"
         autoComplete="off"
         maxLength={MAX_CATEGORY_NAME}
-        autoFocus
+        autoFocus={!initial}
         value={name}
         onChange={(event) => setName(event.target.value)}
         problem={wasSubmitted ? problem : undefined}
