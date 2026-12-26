@@ -128,7 +128,7 @@ it('suma los gastos de cada día, sin contar ingresos ni pendientes', () => {
     { ...pizza, id: 'c', cents: 9_000_000, kind: 'income' as const },
   ]
   open('/movimientos?mes=2026-12', [pizza, salary, ...others])
-  expect(total()?.replace(/\u00a0/g, ' ')).toBe('Gastos del día: −$ 19.750,50')
+  expect(total()?.replace(/\u00a0/g, ' ')).toBe('Gastos del día −$ 19.750,50')
 })
 
 it('al tocar uno se corrige, y lo que no se cambió queda igual', async () => {

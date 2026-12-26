@@ -9,6 +9,7 @@ import {
   monthOf,
   monthsBetween,
   today,
+  weekdayOf,
 } from './dates.ts'
 
 describe('today', () => {
@@ -51,6 +52,14 @@ describe('meses', () => {
     expect(monthOf('2026-12-24')).toBe('2026-12')
     expect(formatMonth('2026-12')).toBe('Diciembre de 2026')
     expect(formatDay('2026-12-24')).toBe('Jueves, 24 de diciembre')
+  })
+
+  it('dice hoy, ayer o el día de la semana', () => {
+    expect(weekdayOf('2027-01-01', '2027-01-01')).toBe('hoy')
+    expect(weekdayOf('2026-12-31', '2027-01-01')).toBe('ayer')
+    expect(weekdayOf('2026-12-30', '2027-01-01')).toBe('mié')
+    // Uno que todavía no llegó, como un pendiente.
+    expect(weekdayOf('2027-01-02', '2027-01-01')).toBe('sáb')
   })
 
   it('un día cercano se escribe corto, y con el año solo si es otro', () => {

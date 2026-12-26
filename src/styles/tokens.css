@@ -81,6 +81,8 @@
     0 0.5rem 1.5rem light-dark(rgb(21 27 38 / 6%), transparent),
     inset 0 1px 0 light-dark(transparent, rgb(255 255 255 / 5%));
 
+  /* Lo que ocupa el encabezado, que queda fijo arriba. */
+  --size-header: calc(var(--size-touch) + var(--space-2) + env(safe-area-inset-top));
   /* Lo que ocupa la barra de abajo. */
   --size-bar: calc(min(3.125rem, 14vw) + var(--space-2));
   /* Cuánto se separa del borde. En iPhone baja hasta la mitad de la zona del gesto de inicio. */

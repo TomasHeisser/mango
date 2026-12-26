@@ -13,16 +13,19 @@ type MovementRowProps = {
   category: Category | undefined
   /** Los nombres de sus etiquetas. */
   tags?: string[]
-  /** En los resultados se ve la fecha, y al terminar de corregirlo se vuelve a la búsqueda. */
+  /** Al terminar de corregirlo se vuelve a la búsqueda. */
   isResult?: boolean
+  hasDate?: boolean
 }
 
-export function MovementRow({ movement, category, tags = [], isResult = false }: MovementRowProps) {
+export function MovementRow(props: MovementRowProps) {
+  const { movement, category, tags = [], isResult = false, hasDate = isResult } = props
   const { id, kind, cents, date, note, method, status, unsynced } = movement
   const name = category?.name ?? 'Sin categoría'
   const details = [
-    isResult && formatShortDay(date),
-    note && name,
+    hasDate && formatShortDay(date),
+    // Un fijo suele llamarse igual que su categoría.
+    note && note !== name && name,
     method === 'cash' && 'Efectivo',
     ...purchaseDetails(movement),
     ...tags,
