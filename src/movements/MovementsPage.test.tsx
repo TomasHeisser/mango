@@ -115,6 +115,22 @@ it('agrupa por día y muestra signo, categoría, medio y si falta sincronizar', 
   ])
 })
 
+it('suma los gastos de cada día, sin contar ingresos ni pendientes', () => {
+  const total = () => screen.queryByText(/^Gastos del día/)?.parentElement?.textContent
+  open('/movimientos?mes=2026-12')
+  // Un solo gasto no se repite.
+  expect(total()).toBeUndefined()
+  cleanup()
+
+  const others = [
+    { ...pizza, id: 'a', cents: 100_000 },
+    { ...pizza, id: 'b', cents: 5_000_000, status: 'pending' as const },
+    { ...pizza, id: 'c', cents: 9_000_000, kind: 'income' as const },
+  ]
+  open('/movimientos?mes=2026-12', [pizza, salary, ...others])
+  expect(total()?.replace(/\u00a0/g, ' ')).toBe('Gastos del día: −$ 19.750,50')
+})
+
 it('al tocar uno se corrige, y lo que no se cambió queda igual', async () => {
   open('/movimientos?mes=2026-12')
   await userEvent.click(screen.getByRole('link', { name: /Pizza/ }))
