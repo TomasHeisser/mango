@@ -1,63 +1,143 @@
+/* Dónde está la plata, en una fila, y debajo si coincide con lo anotado. */
 .balances {
-  display: grid;
-  gap: var(--space-1);
-  margin-top: var(--space-4);
+  container-type: inline-size;
+  overflow: hidden;
+  background: var(--color-surface);
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
 }
 
-.fields {
+.places {
   display: grid;
-  /* Dos columnas, o una si la letra es muy grande. */
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(7.5rem, 40%)), 1fr));
-  gap: var(--space-3);
-  margin-bottom: var(--space-2);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.fields input {
-  font-size: var(--text-figure);
-  font-weight: var(--weight-medium);
+.place {
+  display: block;
+  min-width: 0;
+  padding: var(--space-3) var(--space-1) var(--space-2) var(--space-4);
+  color: var(--color-text);
+  text-decoration: none;
+  cursor: text;
+}
+
+.place + .place {
+  border-left: 1px solid var(--color-border);
+}
+
+a.place {
+  cursor: pointer;
+}
+
+.place > span:first-child {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* Los que se escriben y el que se calcula miden lo mismo, para que queden alineados. */
+.place input,
+.place strong {
+  display: block;
+  width: 100%;
+  height: 1.75rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  font-weight: var(--weight-strong);
+  line-height: 1.75rem;
+}
+
+/* Toda la celda es el campo, así que se marca entera. */
+.place:has(input:focus-visible) {
+  background: var(--color-pressed);
+}
+
+.place input:focus-visible {
+  outline: 0;
+}
+
+.place input::placeholder {
+  color: var(--color-text-muted);
+  font-weight: var(--weight-regular);
+}
+
+/* Si un monto no entra en un tercio, Personas pasa al renglón de abajo. */
+.places[data-long] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.places[data-long] .place:last-child {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--color-border);
+  border-left: 0;
+}
+
+/* Con la letra muy grande, uno debajo del otro. */
+@container (width < 19rem) {
+  .places,
+  .places[data-long] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .place + .place {
+    border-top: 1px solid var(--color-border);
+    border-left: 0;
+  }
 }
 
 .result {
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  min-height: 3rem;
   margin: 0;
-  font-size: var(--text-figure);
-  font-weight: var(--weight-medium);
+  padding: var(--space-1) var(--space-4);
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text);
+  font-weight: var(--weight-strong);
+  text-decoration: none;
+}
+
+a.place:focus-visible,
+a.result:focus-visible {
+  outline-offset: -2px;
 }
 
 .result svg {
   flex-shrink: 0;
+}
+
+.result svg:last-child:not(:first-child) {
+  color: var(--color-text-muted);
+}
+
+.result span:not(:global(.visually-hidden)) {
+  flex: 1;
+}
+
+.result[data-missing] svg:first-child {
+  color: var(--color-danger);
+}
+
+.result[data-good] {
   color: var(--color-good);
 }
 
-/* Es un botón: lleva a buscar qué puede ser. */
-.search {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 var(--space-2);
-  width: 100%;
-  min-height: var(--size-touch);
-  padding: var(--space-1) var(--space-3);
-  background: var(--color-neutral);
-  --pressed: var(--color-neutral-pressed);
-  border-radius: var(--radius-control);
-  color: var(--color-text);
-  text-decoration: none;
-}
-
-.search svg {
-  color: var(--color-icon);
-}
-
-.ask {
-  margin-left: auto;
-  font-size: var(--text-sm);
-}
-
+/* Lo que ayuda a entender la cuenta va dentro de la tarjeta, separado por una línea. */
 .hint {
   margin: 0;
   color: var(--color-text-muted);
   font-size: var(--text-sm);
+}
+
+.balances .hint {
+  padding: var(--space-2) var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.balances > .hint + .hint {
+  padding-top: 0;
+  border-top: 0;
 }

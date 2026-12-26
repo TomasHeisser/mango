@@ -1,0 +1,30 @@
+/* El número que responde la pregunta de la pantalla. Es lo único sin tarjeta: se encuentra enseguida. */
+.hero {
+  position: relative;
+  container-type: inline-size;
+  padding: 0 0.15em;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  min-height: var(--size-touch);
+  color: var(--color-text-muted);
+}
+
+/* El ojo, alineado con los botones del encabezado. */
+.corner {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+}
+
+.number {
+  /* Se achica antes que cortarse: más, cuantos más números tenga. */
+  font-size: min(3.25rem, 172cqi / var(--length, 10));
+  font-weight: var(--weight-strong);
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}

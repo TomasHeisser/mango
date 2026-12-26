@@ -181,7 +181,7 @@ it('al cambiar de mes queda una sola tarjeta, la del mes elegido', async () => {
     await userEvent.click(screen.getByRole('link', { name: `Ir a ${month} de 2026` }))
   }
   expect(screen.getAllByText('Ingresos')).toHaveLength(1)
-  expect(text()).toContain('Gastos$ 10.000')
+  expect(text()).toContain('Gastos−$ 10.000')
 })
 
 it('si el mes nuevo tarda, no deja los datos del anterior', async () => {
@@ -354,7 +354,9 @@ describe('pendientes', () => {
   it('el estimado incluye lo que falta, y desaparece cuando no queda nada', () => {
     withData([internet], [{ ...lunch, kind: 'income', cents: 5_000_000 }, pending(internet)])
     open()
-    expect(text()).toContain('Neto del mes$ 50.000Estimado a fin de mes$ 30.100')
+    expect(text()).toContain(
+      'Neto del mes$ 50.000Ingresos+$ 50.000Gastos$ 0Estimado a fin de mes$ 30.100',
+    )
     expect(text()).not.toContain('Falta cobrar')
     cleanup()
     withData([internet], [lunch])
