@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { starterCategories } from '../categories/category.ts'
 import type { Check, SavedClosing } from '../control/closing.ts'
@@ -166,6 +166,28 @@ it('cada grupo muestra cuánto pesa, y al abrirlo lleva a los gastos de cada cat
   expect(screen.getByRole('link', { name: /Uber/ }).textContent).toContain('37.500')
   await userEvent.click(screen.getByRole('button', { name: /^Transporte/ }))
   expect(screen.queryByRole('link', { name: /Uber/ })).toBeNull()
+})
+
+const Where = () => <p>{JSON.stringify(useLocation().state.filters)}</p>
+
+it('Ingresos y Gastos llevan a los movimientos que los suman', async () => {
+  render(
+    <MemoryRouter initialEntries={['/?mes=2026-11']}>
+      <Routes>
+        <Route path="/" element={<MonthPage userId="ana" />} />
+        <Route path="/movimientos/buscar" element={<Where />} />
+      </Routes>
+    </MemoryRouter>,
+  )
+  // Sin ingresos no hay nada para ver.
+  expect(screen.queryByRole('link', { name: /^Ingresos/ })).toBeNull()
+  await userEvent.click(screen.getByRole('link', { name: /^Gastos −\$/ }))
+  expect(JSON.parse(document.body.textContent ?? '')).toMatchObject({
+    kinds: ['expense'],
+    status: 'confirmed',
+    from: '2026-11-01',
+    to: '2026-11-30',
+  })
 })
 
 it('al cambiar de mes sigue mostrando el anterior, con su nombre, hasta tener el nuevo', async () => {

@@ -82,6 +82,43 @@
   grid-column: 1 / -1;
 }
 
+/* Se toca entero, con su nombre. */
+.total {
+  position: relative;
+}
+
+.total a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.total a::after {
+  position: absolute;
+  inset: calc(-1 * var(--space-1)) calc(-1 * var(--space-2));
+  border-radius: var(--radius-control);
+  content: "";
+}
+
+.total a:focus-visible {
+  outline: 0;
+}
+
+.total a:focus-visible::after {
+  outline: 2px solid var(--color-accent);
+}
+
+.total:has(a:active) {
+  opacity: 0.6;
+}
+
+.total svg {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+}
+
 .income {
   color: var(--color-good);
 }

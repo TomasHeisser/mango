@@ -1,4 +1,6 @@
-import type { CSSProperties } from 'react'
+import { IconChevronRight } from '@tabler/icons-react'
+import { type CSSProperties, useId } from 'react'
+import { Link } from 'react-router'
 import type { Category } from '../categories/category.ts'
 import { useCategories } from '../categories/useCategories.ts'
 import { balanceOf, type Closing, openingOf } from '../control/closing.ts'
@@ -6,8 +8,11 @@ import { LiveBalances } from '../control/LiveBalances.tsx'
 import { useLocks } from '../control/locks.ts'
 import { type Control, useControl } from '../control/useControl.ts'
 import { MonthStatus } from '../movements/MonthStatus.tsx'
+import type { Kind } from '../movements/movement.ts'
+import { filtersForKind } from '../movements/search.ts'
 import type { SavedMovement } from '../movements/store.ts'
 import { useMonth } from '../movements/useMonth.ts'
+import { fromHere } from '../navigation/BackLink.tsx'
 import { Page } from '../navigation/Page.tsx'
 import { useRecurring } from '../recurring/useRecurring.ts'
 import { Amount } from '../shared/Amount.tsx'
@@ -150,18 +155,8 @@ function Figures({ month, summary, opening, closing }: FiguresProps) {
             </dd>
           </div>
         )}
-        <div>
-          <dt>Ingresos</dt>
-          <dd className={styles.income}>
-            <Amount cents={income} {...(income > 0 && { sign: '+' })} isPrivate />
-          </dd>
-        </div>
-        <div>
-          <dt>Gastos</dt>
-          <dd>
-            <Amount cents={expenses} {...(expenses > 0 && { sign: '−' })} isPrivate />
-          </dd>
-        </div>
+        <Total month={month} kind="income" cents={income} />
+        <Total month={month} kind="expense" cents={expenses} />
         {(toPay > 0 || toCollect > 0) && (
           <div>
             <dt>Estimado a fin de mes</dt>
@@ -171,6 +166,34 @@ function Figures({ month, summary, opening, closing }: FiguresProps) {
           </div>
         )}
       </dl>
+    </div>
+  )
+}
+
+type TotalProps = { month: Month; kind: Kind; cents: number }
+
+/** Lo que entró o salió. Al tocarlo se ven los movimientos que lo suman. */
+function Total({ month, kind, cents }: TotalProps) {
+  const id = useId()
+  const isIncome = kind === 'income'
+  return (
+    <div className={cents > 0 ? styles.total : undefined}>
+      <dt id={`${id}-name`}>{isIncome ? 'Ingresos' : 'Gastos'}</dt>
+      <dd className={isIncome ? styles.income : undefined}>
+        {cents === 0 ? (
+          <Amount cents={0} isPrivate />
+        ) : (
+          <Link
+            id={`${id}-link`}
+            aria-labelledby={`${id}-name ${id}-link`}
+            to="/movimientos/buscar"
+            state={{ ...fromHere, filters: filtersForKind(month, kind) }}
+          >
+            <Amount cents={cents} sign={isIncome ? '+' : '−'} isPrivate />
+            <IconChevronRight aria-hidden="true" size={16} />
+          </Link>
+        )}
+      </dd>
     </div>
   )
 }
