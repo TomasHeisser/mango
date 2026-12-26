@@ -1,8 +1,10 @@
 import type { Category } from '../categories/category.ts'
+import { adjustClosings, previousDebt, type SavedClosing } from '../control/closing.ts'
 import { type Change, newId, saving } from '../data/change.ts'
 import type { Kind, Movement } from '../movements/movement.ts'
 import type { Day } from '../shared/dates.ts'
 import { type Debt, netOf, type SavedDebt } from './debts.ts'
+import type { DebtValues } from './PersonForm.tsx'
 
 /*
  * Lo que cierra la lista de una persona. Cada función recibe sus anotaciones abiertas y devuelve
@@ -11,6 +13,30 @@ import { type Debt, netOf, type SavedDebt } from './debts.ts'
 
 const closing = (open: SavedDebt[], day: Day) =>
   open.map((debt) => saving('debts', { ...debt, closedOn: day }))
+
+/** Anota una deuda. Si tiene fecha de un mes cerrado, también corrige los cierres. */
+export function addDebt(personId: string, values: DebtValues, closings: SavedClosing[]): Change[] {
+  const debt: Debt = { ...values, personId }
+  return [
+    { in: 'debts', id: newId(), data: debt },
+    ...adjustClosings(closings, [debt]).map((one) => saving('closings', one)),
+  ]
+}
+
+/**
+ * La primera deuda de alguien. Si recién se empieza a usar Mango y es de antes, es parte del punto de
+ * partida: si no, aparecería como plata que sobra o que falta.
+ */
+export function firstDebt(
+  personId: string,
+  values: DebtValues,
+  now: Day,
+  closings: SavedClosing[],
+): Change[] {
+  const { date, closing } = previousDebt(values.cents, now, closings)
+  if (!closing || values.date > date) return addDebt(personId, values, closings)
+  return [{ in: 'debts', id: newId(), data: { ...values, personId } }, saving('closings', closing)]
+}
 
 /** Anota un pago. Va con el signo contrario al saldo, y si lo cancela la lista se cierra. */
 export function pay(personId: string, open: SavedDebt[], cents: number, day: Day): Change[] {

@@ -1,0 +1,51 @@
+.actions {
+  display: flex;
+  /* Con la letra muy grande pasan a dos renglones. */
+  flex-wrap: wrap;
+  justify-content: space-around;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.round {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  min-width: 4rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-control);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.round span {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  background: var(--color-accent-soft);
+  border-radius: 50%;
+  color: var(--color-accent);
+}
+
+/* Lo que más se usa. */
+.round[data-main="true"] span {
+  background: var(--color-accent-fill);
+  color: var(--color-on-accent);
+}
+
+.even {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+}
+
+.even p {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
