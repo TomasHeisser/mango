@@ -5,7 +5,7 @@ import fields from '../shared/fields.module.css'
 import { Options } from '../shared/fields.tsx'
 import { CategoryBadge } from './CategoryBadge.tsx'
 import styles from './CategoryPicker.module.css'
-import { type Category, groups, mostUsed, selectable } from './category.ts'
+import { type Category, familyOf, groups, mostUsed, selectable } from './category.ts'
 import { iconOf } from './icons.ts'
 
 type CategoryPickerProps = {
@@ -30,7 +30,7 @@ const toOptions = (categories: Category[]) =>
     const Icon = iconOf(category)
     return [
       category.id,
-      <span key={category.id} className={styles.option}>
+      <span key={category.id} className={styles.option} data-tone={familyOf(category.group)}>
         <Icon aria-hidden="true" size={18} />
         {category.name}
       </span>,

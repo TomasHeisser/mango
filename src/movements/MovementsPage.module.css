@@ -91,6 +91,10 @@
   font-weight: var(--weight-medium);
 }
 
+.amount[data-kind="income"] {
+  color: var(--color-good);
+}
+
 .details {
   width: 100%;
   color: var(--color-text-muted);

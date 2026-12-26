@@ -28,7 +28,7 @@
 
 .result svg {
   flex-shrink: 0;
-  color: var(--color-accent);
+  color: var(--color-good);
 }
 
 /* Es un botón: lleva a buscar qué puede ser. */
@@ -40,15 +40,19 @@
   width: 100%;
   min-height: var(--size-touch);
   padding: var(--space-1) var(--space-3);
-  background: var(--color-accent-soft);
+  background: var(--color-neutral);
+  --pressed: var(--color-neutral-pressed);
   border-radius: var(--radius-control);
   color: var(--color-text);
   text-decoration: none;
 }
 
+.search svg {
+  color: var(--color-icon);
+}
+
 .ask {
   margin-left: auto;
-  color: var(--color-accent);
   font-size: var(--text-sm);
 }
 

@@ -16,7 +16,7 @@
 
 .option svg {
   flex: none;
-  color: var(--color-accent);
+  color: var(--tone-ink, var(--color-icon));
 }
 
 .chosen {

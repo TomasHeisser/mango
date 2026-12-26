@@ -10,7 +10,7 @@
 .round {
   /* Al tocarlo se marca el círculo, y no el recuadro que lo contiene con su palabra. */
   --pressed: transparent;
-  --circle-pressed: color-mix(in srgb, var(--color-accent) 18%, var(--color-accent-soft));
+  --circle-pressed: var(--color-neutral-pressed);
   display: grid;
   justify-items: center;
   gap: var(--space-1);
@@ -30,9 +30,9 @@
   /* Mide lo mismo con la letra más grande, así entran de a dos. */
   width: 48px;
   height: 48px;
-  background: var(--color-accent-soft);
+  background: var(--color-neutral);
   border-radius: 50%;
-  color: var(--color-accent);
+  color: var(--color-icon);
   transition: background-color var(--duration-short) ease;
 }
 

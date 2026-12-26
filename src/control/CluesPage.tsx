@@ -204,7 +204,7 @@ function Clues({ userId, control, categories, account }: SearchProps & { account
                 state={fromHere}
                 className={`${styles.row} pressable-row`}
               >
-                <Badge>{names.get(id)?.charAt(0).toUpperCase()}</Badge>
+                <Badge tone="persona">{names.get(id)?.charAt(0).toUpperCase()}</Badge>
                 <span className={styles.name}>
                   {net > 0 ? `${names.get(id)} te debe ` : `Le debés a ${names.get(id)} `}
                   <Amount cents={Math.abs(net)} />

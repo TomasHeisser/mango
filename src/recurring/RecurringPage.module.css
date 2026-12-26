@@ -70,7 +70,7 @@
 
 .move {
   composes: icon from "../shared/buttons.module.css";
-  color: var(--color-accent);
+  color: var(--color-text);
 }
 
 .move:disabled {
@@ -96,7 +96,7 @@
   display: grid;
   place-items: center;
   min-height: 3rem;
-  color: var(--color-accent);
+  color: var(--color-text);
   font-weight: var(--weight-medium);
   text-decoration: none;
 }
