@@ -7,6 +7,7 @@ import styles from '../shared/fields.module.css'
 import { AmountField, Field, focusFirstProblem, Options } from '../shared/fields.tsx'
 import { parseMoney } from '../shared/money.ts'
 import { SaveBar } from '../shared/SaveBar.tsx'
+import { Tiles } from '../shared/Tiles.tsx'
 import { MAX_PERSON_NAME, type SavedPerson } from './debts.ts'
 import peopleStyles from './NewDebt.module.css'
 import { type DebtValues, type Direction, directions, findNameProblem } from './PersonForm.tsx'
@@ -60,19 +61,18 @@ export function NewDebt(props: NewDebtProps) {
         problem={shown.amount}
         autoFocus={autoFocus}
       />
-      <Field
-        label="Descripción (opcional)"
-        autoComplete="off"
-        maxLength={MAX_NOTE}
-        value={note}
-        onChange={(event) => setNote(event.target.value)}
-      />
       <div className={peopleStyles.who} data-invalid={Boolean(shown.person)}>
-        <Options
+        <Tiles
           legend="Con quién"
-          options={people
+          name={`${id}-person`}
+          tiles={people
             .toSorted((a, b) => a.name.localeCompare(b.name, 'es'))
-            .map(({ id, name }): [string, string] => [id, name])}
+            .map(({ id, name }) => ({
+              value: id,
+              name,
+              icon: name.charAt(0).toUpperCase(),
+              tone: 'persona',
+            }))}
           value={personId}
           onChange={setPersonId}
           problem={shown.person}
@@ -90,6 +90,13 @@ export function NewDebt(props: NewDebtProps) {
         options={directions}
         value={direction}
         onChange={setDirection}
+      />
+      <Field
+        label="Descripción (opcional)"
+        autoComplete="off"
+        maxLength={MAX_NOTE}
+        value={note}
+        onChange={(event) => setNote(event.target.value)}
       />
       <Field
         label="Fecha"

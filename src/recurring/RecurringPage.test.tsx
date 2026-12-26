@@ -128,6 +128,7 @@ it('agrega uno al final con los valores habituales', async () => {
   open('/ajustes/fijos/nuevo', [internet, light])
   await userEvent.type(screen.getByLabelText('Nombre'), ' Gimnasio ')
   await userEvent.type(screen.getByLabelText('Monto'), '27.000')
+  await userEvent.click(screen.getByRole('button', { name: 'Todas' }))
   await userEvent.click(screen.getByRole('radio', { name: 'Gimnasio' }))
   await click('Guardar')
 

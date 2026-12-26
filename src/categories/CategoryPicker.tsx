@@ -1,9 +1,7 @@
-import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
+import { IconLayoutGrid, IconX } from '@tabler/icons-react'
+import { useEffect, useId, useRef, useState } from 'react'
 import type { Kind } from '../movements/movement.ts'
-import { Disclosure } from '../shared/Disclosure.tsx'
-import fields from '../shared/fields.module.css'
-import { Options } from '../shared/fields.tsx'
-import { CategoryBadge } from './CategoryBadge.tsx'
+import { type Tile, TileButton, Tiles } from '../shared/Tiles.tsx'
 import styles from './CategoryPicker.module.css'
 import { type Category, familyOf, groups, mostUsed, selectable } from './category.ts'
 import { iconOf } from './icons.ts'
@@ -15,51 +13,42 @@ type CategoryPickerProps = {
   onChange: (id: string) => void
   /** Cuántas veces se usó cada una, para mostrar primero las habituales. */
   uses?: Map<string, number>
-  /** La que se propone según la descripción. Llega ya marcada en `value`. */
-  suggested?: string | undefined
   problem?: string
 }
 
-// Con menos que estas a la vista, conviene mostrar todas.
-const ENOUGH_FREQUENT = 4
-// Las que entran en la pantalla sin agruparlas.
-const FEW = 8
+/** Dos filas de cuatro. Si no entran todas, el último lugar es para verlas. */
+const PLACES = 8
 
-const toOptions = (categories: Category[]) =>
-  categories.map((category): [string, ReactNode] => {
-    const Icon = iconOf(category)
-    return [
-      category.id,
-      <span key={category.id} className={styles.option} data-tone={familyOf(category.group)}>
-        <Icon aria-hidden="true" size={18} />
-        {category.name}
-      </span>,
-    ]
-  })
+const toTile = (category: Category): Tile => {
+  const Icon = iconOf(category)
+  return {
+    value: category.id,
+    name: category.name,
+    icon: <Icon size={25} />,
+    tone: familyOf(category.group),
+  }
+}
 
-/** Primero las más usadas; las demás, agrupadas y plegadas para que el formulario quede corto. */
+/** Las que están a la vista: las más usadas, y la elegida aunque no sea una de ellas. */
+function atHand(all: Category[], uses: Map<string, number>, value: string) {
+  if (all.length <= PLACES) return all
+  const first = [...new Set([...mostUsed(all, uses), ...all])].slice(0, PLACES - 1)
+  const chosen = all.find(({ id }) => id === value)
+  return !chosen || first.includes(chosen) ? first : [chosen, ...first.slice(0, -1)]
+}
+
 export function CategoryPicker(props: CategoryPickerProps) {
-  const { categories, kind, value, onChange, uses = new Map(), suggested, problem } = props
+  const { categories, kind, value, onChange, uses = new Map(), problem } = props
   const name = useId()
-  // La que ya tenía el movimiento, o la última sugerida, queda a la vista aunque se elija otra.
-  const [pinned, setPinned] = useState(value)
-  if (suggested && suggested !== pinned) setPinned(suggested)
+  // La que ya tenía el movimiento sigue disponible aunque se elija otra.
+  const [pinned] = useState(value)
   const all = selectable(categories, kind, pinned)
-  const used = mostUsed(all, uses)
-  const frequent = all.length <= FEW ? [...new Set([...used, ...all])] : used
-  const current = all.find(({ id }) => id === pinned)
-  if (current && !frequent.includes(current)) frequent.unshift(current)
-  const rest = all.filter((category) => !frequent.includes(category))
-  const shared = { value, onChange: choose, name }
-
-  // Una vez elegida, las demás solo ocupan lugar. La sugerida queda entre las otras, para compararla.
-  const [isOpen, setIsOpen] = useState(!value || Boolean(suggested))
+  const shown = atHand(all, uses, value)
+  const rest = all.filter((category) => !shown.includes(category))
+  const [isOpen, setIsOpen] = useState(false)
   const isPointer = useRef(false)
   const picker = useRef<HTMLDivElement>(null)
-  const change = useRef<HTMLButtonElement>(null)
-  const chosen = categories.find(({ id }) => id === value)
-  const isCollapsed = !isOpen && chosen !== undefined
-  const wasOpen = useRef(!isCollapsed)
+  const shared = { value, onChange: choose, name }
 
   function choose(id: string) {
     onChange(id)
@@ -67,35 +56,14 @@ export function CategoryPicker(props: CategoryPickerProps) {
     if (isPointer.current) setIsOpen(false)
   }
 
+  // La elegida en Todas pasó adelante: el foco va con ella.
+  const wasOpen = useRef(isOpen)
   useEffect(() => {
-    // Lo que se tocó ya no está: el foco sigue en lo que ocupa su lugar.
-    if (wasOpen.current && isCollapsed) change.current?.focus({ preventScroll: true })
-    if (!wasOpen.current && !isCollapsed) {
+    if (wasOpen.current && !isOpen && document.activeElement === document.body) {
       picker.current?.querySelector<HTMLInputElement>(':checked')?.focus({ preventScroll: true })
     }
-    wasOpen.current = !isCollapsed
-  }, [isCollapsed])
-
-  if (isCollapsed) {
-    return (
-      <div className={styles.picker}>
-        <span className={fields.label}>Categoría</span>
-        <div className={styles.chosen}>
-          <CategoryBadge category={chosen} />
-          <span className={styles.name}>{chosen.name}</span>
-          <button
-            ref={change}
-            type="button"
-            className={styles.change}
-            aria-label={`Cambiar la categoría, ${chosen.name}`}
-            onClick={() => setIsOpen(true)}
-          >
-            Cambiar
-          </button>
-        </div>
-      </div>
-    )
-  }
+    wasOpen.current = isOpen
+  }, [isOpen])
 
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: solo distingue si se elige tocando o con el teclado.
@@ -110,30 +78,30 @@ export function CategoryPicker(props: CategoryPickerProps) {
         isPointer.current = false
       }}
     >
-      <Options
-        legend="Categoría"
-        hint={suggested && 'sugerida'}
-        options={toOptions(frequent)}
+      <Tiles
+        legend={<span className="visually-hidden">Categoría</span>}
+        tiles={shown.map(toTile)}
         problem={problem}
         {...shared}
-      />
-      {rest.length > 0 && (
-        <Disclosure
-          summary={frequent.length > 0 ? 'Más categorías' : 'Todas las categorías'}
-          startsOpen={!current && frequent.length < ENOUGH_FREQUENT}
-        >
-          <div className={styles.groups}>
-            {groups.map(([group, title]) => {
-              const ofGroup = rest.filter((category) => category.group === group)
-              return (
-                ofGroup.length > 0 && (
-                  <Options key={group} legend={title} options={toOptions(ofGroup)} {...shared} />
-                )
-              )
-            })}
-          </div>
-        </Disclosure>
-      )}
+      >
+        {rest.length > 0 && (
+          <TileButton
+            name={isOpen ? 'Menos' : 'Todas'}
+            icon={isOpen ? <IconX size={25} /> : <IconLayoutGrid size={25} />}
+            isOpen={isOpen}
+            onClick={() => setIsOpen(!isOpen)}
+          />
+        )}
+      </Tiles>
+      {isOpen &&
+        groups.map(([group, title]) => {
+          const ofGroup = rest.filter((category) => category.group === group)
+          return (
+            ofGroup.length > 0 && (
+              <Tiles key={group} legend={title} tiles={ofGroup.map(toTile)} {...shared} />
+            )
+          )
+        })}
     </div>
   )
 }

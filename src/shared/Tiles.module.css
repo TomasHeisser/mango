@@ -1,0 +1,76 @@
+.tiles {
+  container-type: inline-size;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3) var(--space-1);
+  margin-top: var(--space-2);
+}
+
+/* Con la letra muy grande, menos por fila: los nombres largos se leen enteros. */
+@container (width < 16rem) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-1) 0;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-control);
+  /* Al tocarlo se marca el círculo, y no el recuadro que lo contiene. */
+  --pressed: transparent;
+  font-size: 0.75rem;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  /* Mide lo mismo con la letra más grande, así siguen entrando. */
+  width: 52px;
+  height: 52px;
+  background: var(--tone-soft, var(--color-neutral));
+  border-radius: 50%;
+  color: var(--tone-ink, var(--color-icon));
+  font-size: 1.25rem;
+  font-weight: var(--weight-medium);
+  transition: box-shadow var(--duration-short) ease;
+}
+
+.name {
+  max-width: 100%;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+/* La elegida lleva un anillo separado del círculo: se nota también sin distinguir los colores. */
+.tile:has(:checked) .icon {
+  box-shadow:
+    0 0 0 2px var(--color-bg),
+    0 0 0 4px var(--color-accent);
+}
+
+.tile:has(:checked) .name {
+  color: var(--color-accent);
+  font-weight: var(--weight-strong);
+}
+
+.tile:has(:focus-visible) {
+  outline: 2px solid var(--color-accent);
+}

@@ -1,43 +1,5 @@
 .picker {
   display: grid;
-  gap: var(--space-2);
-}
-
-.groups {
-  display: grid;
-  gap: var(--space-3);
-}
-
-.option {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.option svg {
-  flex: none;
-  color: var(--tone-ink, var(--color-icon));
-}
-
-.chosen {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 var(--space-2);
-  min-height: 3rem;
-  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
-  background: var(--color-field);
-  border: 1px solid var(--color-field-edge);
-  border-radius: var(--radius-control);
-  font-weight: var(--weight-medium);
-}
-
-.name {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.change {
-  composes: plain from "../shared/buttons.module.css";
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
 }
