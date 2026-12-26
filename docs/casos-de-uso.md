@@ -50,6 +50,8 @@ Pasar plata de efectivo a banco no cambia el total real, así que no se registra
 2. Elijo la categoría. Las más usadas aparecen primero.
 3. Guardo. La descripción es opcional.
 
+- Al elegir la categoría, las demás se pliegan y queda **Cambiar**.
+- En lugar de Gasto o Ingreso se puede elegir **Deuda** (CU-12), con el monto y la descripción que ya se habían escrito.
 - La fecha viene con el día de hoy, el tipo es gasto y el medio es banco. Los tres se pueden cambiar antes de guardar y también después.
 - Banco y efectivo son etiquetas para recordar cómo pagué y no intervienen en ningún cálculo. Crédito sí cambia cuándo cuenta el gasto (CU-18).
 - La fecha determina el mes. No se puede guardar un movimiento sin fecha, sin categoría o con monto cero.
@@ -82,6 +84,7 @@ En pantallas grandes, una tabla permite cargar varias filas seguidas con el tecl
 ### CU-33 Buscar y filtrar
 - La búsqueda por texto mira la descripción, la categoría y las etiquetas, sin distinguir mayúsculas ni acentos.
 - Se puede filtrar por período, tipo, categoría, etiqueta, medio de pago, estado y rango de montos. Los filtros se combinan.
+- A todos los resultados juntos se les puede poner una etiqueta o cambiar la categoría, y se puede deshacer.
 - Muestra la cantidad de resultados y sus totales de gastos e ingresos. Los pendientes se ven, pero se suman aparte.
 - Funciona sin conexión y sobre todo el historial.
 
@@ -118,7 +121,7 @@ Cada fijo tiene nombre, tipo, categoría, monto inicial, medio, frecuencia y mes
 - Mientras el mes anterior siga abierto, el nuevo muestra su saldo inicial como **provisorio**. Sus movimientos no alteran los totales ni la diferencia del mes anterior.
 
 ### CU-07 Confirmar un pendiente
-Ajusto el monto si cambió y confirmo. Recién ahí suma. También puedo omitirlo solo por ese mes, y las dos cosas se pueden deshacer.
+Confirmo, y si el monto cambió lo toco para corregirlo: el teclado no se abre solo. Recién ahí suma. También puedo omitirlo solo por ese mes, y las dos cosas se pueden deshacer.
 
 - Se guarda con la fecha de hoy. Si hoy es de otro mes, conserva la suya: lo de enero que pago el 31 de diciembre queda en enero.
 
@@ -134,10 +137,13 @@ Desde que se abre el mes, aunque esté todo pendiente, se ve:
 Se actualiza con cada confirmación. Hasta que exista el cierre (CU-09), el estimado parte del neto del mes. Es una estimación: no incluye los gastos del día a día que todavía no ocurrieron.
 
 ### CU-08 Hacer el control
-Cargo cuánto hay en efectivo y en banco. La app suma el neto de las personas y muestra la diferencia. Se puede hacer en cualquier momento, sin cerrar el mes.
+En la tarjeta del **Mes** escribo cuánto hay en efectivo y en banco. La app suma el neto de las personas y muestra la diferencia al instante, sin cerrar el mes.
+
+- Los saldos se guardan solos y siguen ahí al volver, también después de cerrar el mes. Así, cada gasto que cargo muestra enseguida cómo queda la diferencia.
+- Si son de otro día, dice de cuándo, para no compararlos por error con los gastos de hoy.
 
 ### CU-09 Cerrar el mes
-1. Hago el control.
+1. Hago el control (CU-08).
 2. Para cada pendiente decido si pasa al mes siguiente o se descarta.
 3. Confirmo. La diferencia queda guardada como **sin identificar** y no suma a los gastos.
 4. El mes queda **bloqueado**: sus movimientos y los saldos de efectivo, banco y deuda usados en el control ya no cambian.
@@ -161,6 +167,8 @@ Para cambiar el monto o la división se borra y se carga de nuevo: así las part
 ### CU-12 Anotar una deuda sin gasto
 Para préstamos u otros casos: persona, monto, quién le debe a quién y una descripción. No crea ningún movimiento.
 
+Se anota desde el botón **+**, desde la persona, o al agregar a alguien: ahí la primera deuda es opcional.
+
 ### CU-13 Registrar un pago
 - **Parcial:** se anota en la lista y se descuenta del total. La lista sigue abierta.
 - **Total:** el saldo llega a cero y la lista se cierra (CU-15).
@@ -174,7 +182,8 @@ La diferencia se registra sola en la categoría **Ajustes**: como gasto si me de
 
 ### CU-15 Ver, compartir y cerrar la lista de una persona
 - Cada persona tiene una lista abierta con fecha, descripción y monto de cada anotación, y el saldo neto.
-- **Compartir** arma un texto con el detalle y el total para mandarlo por WhatsApp u otra app. Incluye solo la lista de esa persona.
+- **WhatsApp** abre el chat con la lista ya escrita, y la persona que usa Mango toca enviar. Hace falta haber guardado el número; sin él, se elige a quién mandarla. **Copiar** la deja lista para pegar en cualquier lado.
+- El mensaje tiene una línea por anotación, `25/12 8.000 bebidas`, los pagos restando y el total. Incluye solo la lista de esa persona.
 - Cuando el saldo se cancela, la lista desaparece de la vista principal y queda guardada en el historial de la persona, con la fecha de cierre.
 - La próxima anotación con esa persona empieza una lista nueva.
 
@@ -253,6 +262,8 @@ Ejemplo: el sueldo pasó de 100.000 a 150.000 y la inflación acumulada fue del 
 ### CU-24 Ver valores comparables
 Permite ver los montos en pesos originales, en pesos ajustados por inflación o en dólares blue de cada fecha. Si la fuente externa no responde, usa los últimos datos guardados e indica de cuándo son.
 
+La vista, el mes, la moneda y lo que se desplegó en Análisis siguen igual al pasar a otra sección y volver. Al cerrar Mango se olvidan.
+
 ## Datos
 
 ### CU-34 Primer uso
@@ -297,7 +308,7 @@ Un botón descarga todos los datos. El archivo cumple dos funciones: **restaurar
 | **Por categoría** | Gasto de cada categoría en cada mes |
 | **Movimientos** | Una única tabla con todos los movimientos, incluidos los pendientes |
 | **Cierres** | Saldo inicial, efectivo, banco y deudas de cada mes cerrado, con lo esperado, lo real y la diferencia |
-| **Personas** y **Deudas** | El neto de cada persona, y sus anotaciones con listas abiertas y cerradas |
+| **Personas** y **Deudas** | El neto y el WhatsApp de cada persona, y sus anotaciones con listas abiertas y cerradas |
 | **Planes** | Deudas largas, con lo pagado y lo que falta. Las cuotas están en *Movimientos* |
 | **Dólares** | Los que se sumaron o usaron sin comprar ni vender. Las compras y las ventas están en *Movimientos* |
 | **Categorías**, **Fijos** y **Etiquetas** | Una hoja para cada uno. Las etiquetas de cada movimiento están en *Movimientos* |
@@ -328,8 +339,8 @@ Borra de la nube todos los datos del usuario, su acceso y su cuenta, y también 
 - Quien administra no puede eliminarse desde la app, porque nadie más podría invitar ni quitar el acceso.
 - Para volver a usar Mango hay que ser invitado otra vez.
 
-### CU-31 Ocultar montos
-Un toque reemplaza todos los montos por puntos, para usar la app con gente al lado. La preferencia se recuerda en ese dispositivo.
+### CU-31 Ocultar saldos
+Un toque reemplaza por puntos el saldo, los ingresos y los gastos totales, para usar la app con gente al lado. Los movimientos, los pendientes y las deudas se siguen viendo. La preferencia se recuerda en ese dispositivo.
 
 ## Etapas
 
@@ -342,6 +353,7 @@ Un toque reemplaza todos los montos por puntos, para usar la app con gente al la
 | **4. Planes y análisis** | Deudas largas, dólares, comparaciones e inflación | CU-17, 19, 20, 22 a 24, 37 |
 | **5. Organización** | Etiquetas y resumen anual | CU-38, 39 |
 | **6. Invitados** | Otras personas pueden usarla con sus propios datos | CU-34, 35 |
+| **7. Uso diario** | Ajustes que surgieron de usarla: saldos desde Mes, deudas más rápidas, WhatsApp y dibujos | CU-01, 07, 08, 12, 15, 31, 33 |
 
 El orden responde a tres criterios:
 - **El respaldo llega antes que el uso real.** Recién al terminar la etapa 2 se cargan copias de datos reales.
