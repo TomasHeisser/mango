@@ -1,7 +1,7 @@
 .nav {
   position: fixed;
-  /* Por encima del contenido que se desplaza. */
-  z-index: 1;
+  /* Por encima del contenido que se desplaza y del fondo de Guardar. */
+  z-index: 2;
   /* Flota: el contenido pasa por detrás. En iPhone deja libre la barra de inicio. */
   inset: auto max(var(--space-3), env(safe-area-inset-right)) var(--gap-bar)
     max(var(--space-3), env(safe-area-inset-left));
