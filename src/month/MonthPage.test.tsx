@@ -154,6 +154,20 @@ it('permite ir a otro mes y ver sus totales', async () => {
   expect(text()).toContain('Salidas$ 12.500')
 })
 
+it('cada grupo muestra cuánto pesa, y al abrirlo lleva a los gastos de cada categoría', async () => {
+  const taxi = { ...lunch, id: '2', categoryId: 'uber', cents: 3_750_000 }
+  withData([], [lunch, taxi, { ...taxi, id: '3', categoryId: 'moto-patente', cents: 1_000 }])
+  open()
+  expect(text()).toContain('TransporteUber, Patente moto$ 37.51075 %')
+  expect(text()).toContain('OcioSalidas$ 12.50025 %')
+  expect(screen.queryByRole('link', { name: /Uber/ })).toBeNull()
+
+  await userEvent.click(screen.getByRole('button', { name: /^Transporte/ }))
+  expect(screen.getByRole('link', { name: /Uber/ }).textContent).toContain('37.500')
+  await userEvent.click(screen.getByRole('button', { name: /^Transporte/ }))
+  expect(screen.queryByRole('link', { name: /Uber/ })).toBeNull()
+})
+
 it('al cambiar de mes sigue mostrando el anterior, con su nombre, hasta tener el nuevo', async () => {
   open('/?mes=2026-11')
   let answer = () => {}

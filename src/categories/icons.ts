@@ -20,6 +20,7 @@ import {
   IconFlame,
   IconGasStation,
   IconGift,
+  IconGlass,
   IconGlassFull,
   IconHeartbeat,
   IconHome,
@@ -40,13 +41,14 @@ import {
   IconSpray,
   IconTag,
   IconTools,
+  IconToolsKitchen2,
   IconTrophy,
   IconUser,
   IconWallet,
   IconWifi,
   type TablerIcon,
 } from '@tabler/icons-react'
-import type { Category, Group } from './category.ts'
+import type { Category, Family, Group } from './category.ts'
 
 /** El dibujo de cada categoría inicial. Va por id, así no cambia si se la renombra. */
 const byId: Record<string, TablerIcon> = {
@@ -110,6 +112,18 @@ const byGroup: Record<Group, TablerIcon> = {
   personal: IconUser,
   compras: IconShoppingBag,
   ocio: IconGlassFull,
+  otros: IconDots,
+  ingresos: IconCoins,
+}
+
+/** Para el resumen, donde cada grupo reúne varias categorías. */
+export const familyIcons: Record<Family, TablerIcon> = {
+  comida: IconToolsKitchen2,
+  casa: IconHome,
+  transporte: IconCar,
+  personal: IconHeartbeat,
+  compras: IconShoppingBag,
+  ocio: IconGlass,
   otros: IconDots,
   ingresos: IconCoins,
 }

@@ -1,6 +1,4 @@
 import type { CSSProperties } from 'react'
-import { Link } from 'react-router'
-import { CategoryBadge } from '../categories/CategoryBadge.tsx'
 import type { Category } from '../categories/category.ts'
 import { useCategories } from '../categories/useCategories.ts'
 import { balanceOf, type Closing, openingOf } from '../control/closing.ts'
@@ -8,10 +6,8 @@ import { LiveBalances } from '../control/LiveBalances.tsx'
 import { useLocks } from '../control/locks.ts'
 import { type Control, useControl } from '../control/useControl.ts'
 import { MonthStatus } from '../movements/MonthStatus.tsx'
-import { filtersFor } from '../movements/search.ts'
 import type { SavedMovement } from '../movements/store.ts'
 import { useMonth } from '../movements/useMonth.ts'
-import { fromHere } from '../navigation/BackLink.tsx'
 import { Page } from '../navigation/Page.tsx'
 import { useRecurring } from '../recurring/useRecurring.ts'
 import { Amount } from '../shared/Amount.tsx'
@@ -21,6 +17,7 @@ import hero from '../shared/hero.module.css'
 import { formatMoney } from '../shared/money.ts'
 import { RollingAmount } from '../shared/RollingAmount.tsx'
 import { Accounts } from './Accounts.tsx'
+import { ByGroup } from './ByGroup.tsx'
 import styles from './MonthPage.module.css'
 import { MonthPicker, useSelectedMonth } from './MonthPicker.tsx'
 import { OpenMonth } from './OpenMonth.tsx'
@@ -79,7 +76,7 @@ export function MonthPage({ userId }: { userId: string }) {
               recurring={Array.isArray(recurring) ? recurring : []}
               isLocked={locks.isLocked(month)}
             />
-            <ByCategory month={month} summary={summary} categories={categories} />
+            <ByGroup month={month} summary={summary} categories={categories} />
             <div className={styles.later}>
               <Accounts
                 userId={userId}
@@ -180,38 +177,3 @@ function Figures({ month, summary, opening, closing }: FiguresProps) {
 
 const nameOf = (categories: Category[], id: string) =>
   categories.find((category) => category.id === id)?.name ?? 'Sin categoría'
-
-type ByCategoryProps = { month: Month; summary: Summary; categories: Category[] }
-
-function ByCategory({ month, summary, categories }: ByCategoryProps) {
-  const { byCategory } = summary
-  if (byCategory.length === 0) return null
-  return (
-    <section className={styles.spending}>
-      <h2>Gastos por categoría</h2>
-      <ul className={styles.list}>
-        {byCategory.map(({ categoryId, cents }) => (
-          <li key={categoryId}>
-            <Link
-              to="/movimientos/buscar"
-              state={{ ...fromHere, filters: filtersFor(month, categoryId) }}
-              className={`${styles.category} pressable-row`}
-            >
-              <CategoryBadge category={categories.find(({ id }) => id === categoryId)} />
-              <span>{nameOf(categories, categoryId)}</span>
-              <span className={styles.amount}>
-                <Amount cents={cents} />
-              </span>
-              <progress
-                className={styles.bar}
-                value={cents}
-                max={byCategory[0]?.cents}
-                aria-hidden="true"
-              />
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
-  )
-}

@@ -1,3 +1,4 @@
+import { type Category, type Family, familyOf } from '../categories/category.ts'
 import type { Movement } from '../movements/movement.ts'
 
 export type Summary = {
@@ -40,4 +41,22 @@ export function summarize(movements: Movement[]): Summary {
     .sort((a, b) => b.cents - a.cents)
   const net = income - expenses
   return { income, expenses, net, toPay, toCollect, estimate: net + toCollect - toPay, byCategory }
+}
+
+type Spent = Summary['byCategory']
+
+/** Los gastos por categoría, reunidos en sus grupos. Los dos van de mayor a menor. */
+export function groupSpending(byCategory: Spent, categories: Map<string, Category>) {
+  const families = new Map<Family, { family: Family; cents: number; categories: Spent }>()
+  for (const spent of byCategory) {
+    // Una categoría que ya no existe se cuenta igual: si no, el reparto no sumaría el total.
+    const family = familyOf(categories.get(spent.categoryId)?.group ?? 'otros')
+    const found = families.get(family) ?? { family, cents: 0, categories: [] }
+    families.set(family, {
+      family,
+      cents: found.cents + spent.cents,
+      categories: [...found.categories, spent],
+    })
+  }
+  return [...families.values()].sort((a, b) => b.cents - a.cents)
 }
