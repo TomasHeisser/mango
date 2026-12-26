@@ -317,7 +317,11 @@ Solo lo ve y lo usa quien administra la app.
 - Nadie puede darse a sí mismo el rol de administrador: se asigna fuera de la app. Tampoco se le puede quitar el acceso a quien administra.
 
 ### CU-30 Eliminar mi cuenta
-Borra de la nube todos los datos del usuario y su acceso. Antes ofrece exportarlos y pide una confirmación explícita, porque no se puede deshacer.
+Borra de la nube todos los datos del usuario, su acceso y su cuenta, y también la copia del dispositivo. Antes ofrece exportarlos y pide una confirmación explícita, porque no se puede deshacer: escribir una palabra y volver a confirmar la cuenta de Google.
+
+- Hace falta conexión. Si se corta por la mitad, se repite y sigue desde donde quedó.
+- Quien administra no puede eliminarse desde la app, porque nadie más podría invitar ni quitar el acceso.
+- Para volver a usar Mango hay que ser invitado otra vez.
 
 ### CU-31 Ocultar montos
 Un toque reemplaza todos los montos por puntos, para usar la app con gente al lado. La preferencia se recuerda en ese dispositivo.
