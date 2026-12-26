@@ -1,4 +1,4 @@
-import { type Category, selectable } from '../categories/category.ts'
+import { type Category, selectable, starterCategories } from '../categories/category.ts'
 import type { SavedClosing } from '../control/closing.ts'
 import { type Kind, MAX_CENTS, MAX_NOTE, MAX_ORIGIN, type Movement } from '../movements/movement.ts'
 import { type Day, dayIn, formatShortDay, type Month } from '../shared/dates.ts'
@@ -243,6 +243,39 @@ export function findCategory(
     return named(to)
   }
   return named(plain(category))
+}
+
+/**
+ * Las iniciales que nombra la planilla y la persona no tiene: son nuevas en Mango, o las borró.
+ * Hay que crearlas para poder usarlas.
+ */
+export function findMissing(categories: Category[], equivalences: Equivalence[]): Category[] {
+  const named = new Set(equivalences.map(({ to }) => to))
+  return starterCategories.filter(
+    ({ id, name, kind }) =>
+      named.has(plain(name)) &&
+      !categories.some(
+        (saved) => saved.id === id || (saved.kind === kind && plain(saved.name) === plain(name)),
+      ),
+  )
+}
+
+/** Un movimiento ya importado al que la planilla le da ahora otra categoría. */
+export type Correction = { entry: Entry; from: Category; to: Category }
+
+/** Qué categorías cambiarían. Lo que se borró en Mango, o se cargó ahí, queda afuera. */
+export function findCorrections(
+  { entries, equivalences }: History,
+  categories: Category[],
+  saved: Map<string, string>,
+): Correction[] {
+  const byId = new Map(categories.map((category) => [category.id, category]))
+  return entries.flatMap((entry) => {
+    const from = byId.get(saved.get(entry.id) ?? '')
+    const to = byId.get(findCategory(entry, categories, equivalences) ?? '')
+    // Si en Mango pasó de gasto a ingreso, la categoría de la planilla ya no le sirve.
+    return from && to && from.id !== to.id && from.kind === to.kind ? [{ entry, from, to }] : []
+  })
 }
 
 /** Las que hay que elegir a mano, juntas por categoría vieja y tipo. */

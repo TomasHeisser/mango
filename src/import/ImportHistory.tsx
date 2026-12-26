@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router'
 import { CategoryOptions } from '../categories/CategoryOptions.tsx'
 import { type Category, selectable } from '../categories/category.ts'
 import { DownloadButton } from '../data/DownloadButton.tsx'
-import { importClosings, replaceMovements } from '../data/store.ts'
+import { createCategories, importClosings, replaceMovements } from '../data/store.ts'
 import { Amount } from '../shared/Amount.tsx'
 import { Disclosure } from '../shared/Disclosure.tsx'
 import { formatMonth, formatShortDay } from '../shared/dates.ts'
@@ -18,6 +18,8 @@ import styles from './ImportHistory.module.css'
 type ImportHistoryProps = {
   userId: string
   categories: Category[]
+  /** De esas, las que todavía hay que crear. */
+  missing: Category[]
   history: History
   /** Los movimientos que ya hay en Mango. */
   savedIds: string[]
@@ -28,6 +30,7 @@ type ImportHistoryProps = {
 export function ImportHistory({
   userId,
   categories,
+  missing,
   history,
   savedIds,
   onCancel,
@@ -66,6 +69,7 @@ export function ImportHistory({
     }
     setIsSaving(true)
     try {
+      await createCategories(userId, missing)
       await replaceMovements(
         userId,
         entries.map((entry) => ({

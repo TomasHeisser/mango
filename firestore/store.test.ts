@@ -29,10 +29,11 @@ import { deleteClosing, saveClosing, watchCheck, watchClosings } from '../src/co
 import { newId, saving } from '../src/data/change.ts'
 import { applyChanges } from '../src/data/changes.ts'
 import {
+  correctCategories,
   deleteEverything,
   importClosings,
   readBackupData,
-  readMovementIds,
+  readMovementCategories,
   replaceMovements,
   restoreBackup,
 } from '../src/data/store.ts'
@@ -459,7 +460,22 @@ it('reemplaza una importación anterior sin tocar lo cargado en Mango', async ()
 
   // Más de los que entran en un solo envío.
   await replaceMovements('ana', imported(501, 'primera'), isImported)
-  expect(await readMovementIds('ana')).toHaveLength(502)
+  expect((await readMovementCategories('ana')).size).toBe(502)
+
+  // Corregir la categoría no toca lo demás, ni lo que ya se pagó.
+  await updateMovement('ana', 'planilla-0', { status: 'confirmed', cents: 999 })
+  await correctCategories('ana', new Map(imported(501, '').map(({ id }) => [id, 'kiosco'])))
+  await vi.waitFor(() =>
+    expect(movements.find(({ id }) => id === 'planilla-0')).toMatchObject({
+      categoryId: 'kiosco',
+      status: 'confirmed',
+      cents: 999,
+      note: 'primera',
+    }),
+  )
+  expect(new Set((await readMovementCategories('ana')).values())).toEqual(
+    new Set(['super', 'kiosco']),
+  )
 
   await replaceMovements('ana', imported(3, 'segunda'), isImported)
   await vi.waitFor(() =>
