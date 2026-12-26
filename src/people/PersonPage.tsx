@@ -19,6 +19,7 @@ import { Page } from '../navigation/Page.tsx'
 import { Amount } from '../shared/Amount.tsx'
 import buttons from '../shared/buttons.module.css'
 import { today } from '../shared/dates.ts'
+import { Empty } from '../shared/Empty.tsx'
 import styles from '../shared/ledger.module.css'
 import { showNotice, warnRejected } from '../shared/notices.ts'
 import { copyText } from '../shared/share.ts'
@@ -205,6 +206,7 @@ function Account(props: AccountProps) {
         />
       )}
 
+      {open.length === 0 && !editing && <Empty>No hay nada pendiente entre ustedes.</Empty>}
       {open.length > 0 && (
         <section>
           <h2>Detalle</h2>

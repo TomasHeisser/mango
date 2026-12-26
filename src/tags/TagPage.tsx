@@ -117,7 +117,7 @@ function Detail({ userId, tag, tags, categories, movements, fromServer }: Detail
               <li key={movement.id}>
                 <MovementRow
                   movement={movement}
-                  category={names.get(movement.categoryId)}
+                  category={categories.find(({ id }) => id === movement.categoryId)}
                   isResult
                 />
               </li>

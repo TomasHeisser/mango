@@ -113,12 +113,17 @@
 
 .category {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: baseline;
   gap: var(--space-1) var(--space-3);
   padding: var(--space-3) var(--pad-card);
   color: inherit;
   text-decoration: none;
+}
+
+.category > :first-child {
+  grid-row: span 2;
+  align-self: center;
 }
 
 .category:focus-visible {
@@ -132,5 +137,5 @@
 
 .bar {
   composes: bar from "../shared/bar.module.css";
-  grid-column: 1 / -1;
+  grid-column: 2 / -1;
 }

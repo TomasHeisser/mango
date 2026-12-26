@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { CategoryBadge } from '../categories/CategoryBadge.tsx'
 import type { Category } from '../categories/category.ts'
 import type { Market } from '../market/market.ts'
 import { useSelectedMonth } from '../month/MonthPicker.tsx'
@@ -106,6 +107,7 @@ function ByCategory({ month, comparison, currency, categories, isLinked }: ByCat
         {comparison.categories.map(({ categoryId, cents, previous, average }) => {
           const content = (
             <>
+              <CategoryBadge category={categories.find(({ id }) => id === categoryId)} />
               <span className={ledger.name}>
                 {nameOf(categoryId)}
                 {previous !== undefined && average !== undefined && (

@@ -8,6 +8,7 @@ import { AmountField, Field, focusFirstProblem, Options } from '../shared/fields
 import { parseMoney } from '../shared/money.ts'
 import { SaveBar } from '../shared/SaveBar.tsx'
 import { MAX_PERSON_NAME, type SavedPerson } from './debts.ts'
+import peopleStyles from './NewDebt.module.css'
 import { type DebtValues, type Direction, directions, findNameProblem } from './PersonForm.tsx'
 
 type NewDebtProps = {
@@ -73,7 +74,7 @@ export function NewDebt(props: NewDebtProps) {
         value={note}
         onChange={(event) => setNote(event.target.value)}
       />
-      <div data-invalid={Boolean(shown.person)}>
+      <div className={peopleStyles.who} data-invalid={Boolean(shown.person)}>
         <Options
           legend="Con quién"
           options={people

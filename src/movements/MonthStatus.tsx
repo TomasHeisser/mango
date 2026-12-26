@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { Empty } from '../shared/Empty.tsx'
 import styles from './MonthStatus.module.css'
 import type { MonthMovements } from './useMonth.ts'
 
@@ -19,8 +20,8 @@ export function MonthStatus({ movements }: { movements: MonthMovements }) {
     return <p className={styles.late}>Buscando tus movimientos…</p>
   }
   return (
-    <p>
+    <Empty>
       Todavía no hay movimientos en este mes. <Link to="/nuevo">Cargar uno</Link>
-    </p>
+    </Empty>
   )
 }

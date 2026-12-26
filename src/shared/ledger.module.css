@@ -78,7 +78,7 @@ button.row {
   outline-offset: -2px;
 }
 
-.row svg {
+.row > svg {
   flex-shrink: 0;
   color: var(--color-text-muted);
 }

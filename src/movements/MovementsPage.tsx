@@ -50,7 +50,7 @@ export function MovementsPage({ userId }: { userId: string }) {
 type DaysProps = { movements: SavedMovement[]; categories: Category[]; tags: SavedTag[] }
 
 function Days({ movements, categories, tags }: DaysProps) {
-  const names = new Map(categories.map(({ id, name }) => [id, name]))
+  const byId = new Map(categories.map((category) => [category.id, category]))
   // Ya vienen ordenados del más nuevo al más viejo, y los grupos conservan ese orden.
   const days = new Map<Day, SavedMovement[]>()
   for (const movement of movements) {
@@ -67,7 +67,7 @@ function Days({ movements, categories, tags }: DaysProps) {
               <li key={movement.id}>
                 <MovementRow
                   movement={movement}
-                  category={names.get(movement.categoryId)}
+                  category={byId.get(movement.categoryId)}
                   tags={tagNames(tags, movement.tagIds)}
                 />
               </li>

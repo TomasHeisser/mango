@@ -8,7 +8,9 @@ import { applyChanges } from '../data/changes.ts'
 import { fromHere } from '../navigation/BackLink.tsx'
 import { Page } from '../navigation/Page.tsx'
 import { Amount } from '../shared/Amount.tsx'
+import { Badge } from '../shared/Badge.tsx'
 import { today } from '../shared/dates.ts'
+import { Empty } from '../shared/Empty.tsx'
 import styles from '../shared/ledger.module.css'
 import { showNotice, warnRejected } from '../shared/notices.ts'
 import { netByPerson, type Person, type SavedPerson } from './debts.ts'
@@ -58,11 +60,12 @@ export function PeoplePage({ userId }: { userId: string }) {
           />
         )}
         {people.length === 0 && !isAdding && (
-          <p>
+          <Empty>
             Acá llevás lo que te deben y lo que debés. Empezá agregando a cada persona con la cuenta
-            que tengan hoy: el total entra solo en el control del mes.
-          </p>
+            que tengan hoy: el total entra solo en la cuenta del mes.
+          </Empty>
         )}
+        {people.length > 0 && nets.size === 0 && <Empty>Estás a mano con todos.</Empty>}
         <People title="Con deudas" people={sorted.filter(({ id }) => nets.has(id))} nets={nets} />
         <People title="A mano" people={sorted.filter(({ id }) => !nets.has(id))} nets={nets} />
         {isAdding ? (
@@ -100,6 +103,7 @@ function People({ title, people, nets }: PeopleProps) {
                 state={fromHere}
                 className={`${styles.row} pressable-row`}
               >
+                <Badge>{name.charAt(0).toUpperCase()}</Badge>
                 <span className={styles.name}>{name}</span>
                 {net !== 0 && (
                   <span className={styles.net}>
