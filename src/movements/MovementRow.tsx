@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { CategoryBadge } from '../categories/CategoryBadge.tsx'
 import type { Category } from '../categories/category.ts'
 import { fromHere } from '../navigation/BackLink.tsx'
+import { useRow } from '../navigation/pane.ts'
 import { Amount } from '../shared/Amount.tsx'
 import { formatShortDay, monthOf } from '../shared/dates.ts'
 import styles from './MovementsPage.module.css'
@@ -35,6 +36,7 @@ export function MovementRow(props: MovementRowProps) {
 
   return (
     <Link
+      {...useRow(`/movimientos/${id}`)}
       to={`/movimientos/${id}?mes=${monthOf(date)}`}
       state={{ ...fromHere, isResult }}
       className={`${styles.row} pressable-row`}

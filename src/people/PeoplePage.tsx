@@ -7,6 +7,7 @@ import { type Change, newId } from '../data/change.ts'
 import { applyChanges } from '../data/changes.ts'
 import { fromHere } from '../navigation/BackLink.tsx'
 import { Page } from '../navigation/Page.tsx'
+import { useRow } from '../navigation/pane.ts'
 import { Amount } from '../shared/Amount.tsx'
 import { Badge } from '../shared/Badge.tsx'
 import buttons from '../shared/buttons.module.css'
@@ -139,31 +140,35 @@ function People({ title, people, nets }: PeopleProps) {
     <section>
       <h2>{title}</h2>
       <ul>
-        {people.map(({ id, name }) => {
-          const net = nets.get(id) ?? 0
-          return (
-            <li key={id}>
-              <Link
-                to={`/personas/${id}`}
-                state={fromHere}
-                className={`${styles.row} pressable-row`}
-              >
-                <Badge tone="persona">{name.charAt(0).toUpperCase()}</Badge>
-                <span className={styles.name}>{name}</span>
-                {net !== 0 && (
-                  <span className={styles.net}>
-                    {net > 0 ? 'Te debe' : 'Le debés'}
-                    <strong>
-                      <Amount cents={Math.abs(net)} />
-                    </strong>
-                  </span>
-                )}
-                <IconChevronRight aria-hidden="true" size={20} />
-              </Link>
-            </li>
-          )
-        })}
+        {people.map((person) => (
+          <li key={person.id}>
+            <PersonRow person={person} net={nets.get(person.id) ?? 0} />
+          </li>
+        ))}
       </ul>
     </section>
+  )
+}
+
+function PersonRow({ person: { id, name }, net }: { person: SavedPerson; net: number }) {
+  return (
+    <Link
+      {...useRow(`/personas/${id}`)}
+      to={`/personas/${id}`}
+      state={fromHere}
+      className={`${styles.row} pressable-row`}
+    >
+      <Badge tone="persona">{name.charAt(0).toUpperCase()}</Badge>
+      <span className={styles.name}>{name}</span>
+      {net !== 0 && (
+        <span className={styles.net}>
+          {net > 0 ? 'Te debe' : 'Le debés'}
+          <strong>
+            <Amount cents={Math.abs(net)} />
+          </strong>
+        </span>
+      )}
+      <IconChevronRight aria-hidden="true" size={20} />
+    </Link>
   )
 }

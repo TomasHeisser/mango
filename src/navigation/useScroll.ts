@@ -1,5 +1,6 @@
 import { useLayoutEffect } from 'react'
-import { useLocation, useNavigationType } from 'react-router'
+import { useLocation } from 'react-router'
+import { usePane } from './pane.ts'
 
 /** Hasta dónde se había bajado en cada pantalla visitada, y la última vez en cada dirección. */
 const positions = new Map<string, number>()
@@ -16,22 +17,26 @@ const PATIENCE_MS = 1000
  */
 export function useScroll() {
   const { key, pathname, state } = useLocation()
-  const isBack = useNavigationType() === 'POP'
+  const isOwn = usePane().place !== 'detail'
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: cambiar de mes no cambia de pantalla.
   useLayoutEffect(() => {
-    const visited = isBack ? key : state?.resume ? pathname : ''
-    return scrollWhenReady(positions.get(visited) ?? 0)
+    // En la computadora, el detalle tiene su propio desplazamiento.
+    if (!isOwn) return
+    // Cada visita tiene su clave: si ya hay una posición con esa, es que se está volviendo.
+    const before = positions.get(key) ?? (state?.resume && positions.get(pathname))
+    return scrollWhenReady(before || 0)
   }, [pathname])
 
   useLayoutEffect(() => {
+    if (!isOwn) return
     const remember = () => {
       positions.set(key, window.scrollY)
       positions.set(pathname, window.scrollY)
     }
     window.addEventListener('scroll', remember, { passive: true })
     return () => window.removeEventListener('scroll', remember)
-  }, [key, pathname])
+  }, [key, pathname, isOwn])
 }
 
 /** Baja en cuanto el contenido alcanza, salvo que mientras tanto se empiece a usar la pantalla. */

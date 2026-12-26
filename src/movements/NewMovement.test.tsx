@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { starterCategories } from '../categories/category.ts'
 import { watchCategories } from '../categories/store.ts'
 import { applyChanges } from '../data/changes.ts'
+import { PaneContext } from '../navigation/pane.ts'
 import { today } from '../shared/dates.ts'
 import { Notice } from '../shared/Notice.tsx'
 import { closeNotice } from '../shared/notices.ts'
@@ -466,4 +467,24 @@ describe('desde otra pantalla, con algo ya elegido', () => {
     expect(screen.getByLabelText<HTMLInputElement>('Monto').value).toBe('')
     expect(screen.getByText('Pádel')).toBeTruthy()
   })
+})
+
+it('en la computadora, al guardar queda lista para el próximo', async () => {
+  cleanup()
+  render(
+    <PaneContext value={{ place: 'detail' }}>
+      <MemoryRouter>
+        <NewMovement userId="ana" />
+      </MemoryRouter>
+    </PaneContext>,
+  )
+  await screen.findByRole('button', { name: 'Guardar' })
+  await userEvent.keyboard('4500')
+  await userEvent.click(screen.getByRole('radio', { name: 'Kiosco' }))
+  await save()
+  expect(addMovement).toHaveBeenCalledOnce()
+  const amount = screen.getByLabelText<HTMLInputElement>('Monto')
+  expect(amount.value).toBe('')
+  expect(document.activeElement).toBe(amount)
+  expect(checked()).toEqual([])
 })

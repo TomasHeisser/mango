@@ -54,6 +54,13 @@ vi.mock('./movements/store.ts', () => ({
   watchUnpaidCredit: () => () => {},
 }))
 
+// El tamaño de un teléfono. La computadora se prueba en Panes.
+vi.stubGlobal('matchMedia', () => ({
+  matches: false,
+  addEventListener: () => {},
+  removeEventListener: () => {},
+}))
+
 afterEach(cleanup)
 
 function renderAt(path: string) {
