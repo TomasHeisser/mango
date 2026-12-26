@@ -171,6 +171,19 @@ it('al cambiar de mes sigue mostrando el anterior, con su nombre, hasta tener el
   expect(text()).toContain('Salidas$ 8.000')
 })
 
+it('al cambiar de mes queda una sola tarjeta, la del mes elegido', async () => {
+  vi.mocked(watchMonth).mockImplementation((_, month, onChange) => {
+    onChange([{ ...lunch, date: `${month}-10`, cents: Number(month.slice(5)) * 100_000 }], true)
+    return () => {}
+  })
+  open()
+  for (const month of ['Noviembre', 'Octubre']) {
+    await userEvent.click(screen.getByRole('link', { name: `Ir a ${month} de 2026` }))
+  }
+  expect(screen.getAllByText('Ingresos')).toHaveLength(1)
+  expect(text()).toContain('Gastos$ 10.000')
+})
+
 it('si el mes nuevo tarda, no deja los datos del anterior', async () => {
   open('/?mes=2026-11')
   vi.mocked(watchMonth).mockReturnValue(() => {})

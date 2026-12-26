@@ -22,6 +22,7 @@ export default defineConfig(({ mode }) => ({
   test: {
     // Sin esto las hojas de estilo llegan vacías y no se puede probar el contraste.
     css: true,
+    setupFiles: './src/shared/testSetup.ts',
     // Las pruebas de reglas necesitan el emulador: npm run test:rules.
     exclude: [...configDefaults.exclude, 'firestore/**'],
   },
