@@ -129,6 +129,7 @@ Cada fijo tiene nombre, tipo, categoría, monto inicial, medio, frecuencia y mes
 Confirmo, y si el monto cambió lo toco para corregirlo: el teclado no se abre solo. Recién ahí suma. También puedo omitirlo solo por ese mes, y las dos cosas se pueden deshacer. La fila se va de a poco, pero el cambio ya está guardado.
 
 - Se guarda con la fecha de hoy. Si hoy es de otro mes, conserva la suya: lo de enero que pago el 31 de diciembre queda en enero.
+- Al deshacer uno dividido vuelve con el total, y se borra lo que debían los demás. Si alguien ya saldó su parte no se puede deshacer, porque cambiaría una cuenta cerrada.
 
 ### CU-28 Ver lo que falta pagar y cobrar
 Desde que se abre el mes, aunque esté todo pendiente, se ve:
