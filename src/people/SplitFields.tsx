@@ -24,6 +24,8 @@ type SplitFieldsProps = {
   onChange: (value: SplitValues) => void
   /** Con crédito siempre pago yo: es mi tarjeta. */
   canOthersPay: boolean
+  /** Si ya hay alguien elegido, empieza desplegado. */
+  startsOpen?: boolean
   problem?: string | undefined
 }
 
@@ -38,10 +40,11 @@ export function SplitFields({
   value,
   onChange,
   canOthersPay,
+  startsOpen: canStartOpen = true,
   problem,
 }: SplitFieldsProps) {
   const { personIds, isByHand, amounts, parts = {}, payerId } = value
-  const [startsOpen] = useState(personIds.length > 0)
+  const [startsOpen] = useState(canStartOpen && personIds.length > 0)
   const chosen = people.filter(({ id }) => personIds.includes(id))
   const { shares } = readSplit(total, value)
   const set = (changes: Partial<SplitValues>) => onChange({ ...value, ...changes })
@@ -66,9 +69,16 @@ export function SplitFields({
     <Disclosure
       startsOpen={startsOpen}
       summary={
-        chosen.length > 0
-          ? `Dividido con ${listed(chosen.map(({ name }) => name))}`
-          : 'Dividir con alguien'
+        chosen.length > 0 ? (
+          <>
+            Dividido con {listed(chosen.map(({ name }) => name))}
+            <span className={styles.brief}>
+              Tu parte <Amount cents={Math.max(shares.mine, 0)} />
+            </span>
+          </>
+        ) : (
+          'Dividir con alguien'
+        )
       }
     >
       <div className={styles.split}>

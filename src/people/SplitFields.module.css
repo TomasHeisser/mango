@@ -32,6 +32,16 @@
   font-size: var(--text-sm);
 }
 
+/* Desplegado ya se ve en su renglón. */
+.brief {
+  composes: details;
+  font-weight: var(--weight-regular);
+}
+
+details[open] > summary .brief {
+  display: none;
+}
+
 .parts {
   composes: tinted from "../shared/buttons.module.css";
   font-size: var(--text-sm);

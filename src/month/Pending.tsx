@@ -5,14 +5,26 @@ import type { Category } from '../categories/category.ts'
 import type { SavedClosing } from '../control/closing.ts'
 import { applyWithUndo } from '../data/withUndo.ts'
 import { type Movement, purchaseDetails } from '../movements/movement.ts'
-import { divisionOf, isShared, unpay } from '../movements/purchase.ts'
+import {
+  divideAgain,
+  divisionOf,
+  isShared,
+  type Shares,
+  splitOf,
+  unpay,
+} from '../movements/purchase.ts'
 import { type SavedMovement, updateMovement, updateMovements } from '../movements/store.ts'
-import type { SavedDebt } from '../people/debts.ts'
+import { useUsualSplits } from '../movements/useUsualSplits.ts'
+import { addPerson } from '../people/addPerson.ts'
+import type { SavedDebt, SavedPerson } from '../people/debts.ts'
+import { SplitFields } from '../people/SplitFields.tsx'
+import { noSplit, readSplit, type SplitValues } from '../people/split.ts'
+import { usePeople } from '../people/usePeople.ts'
 import { confirmationDate, dueDate, type SavedRecurring } from '../recurring/recurring.ts'
 import { updateRecurring } from '../recurring/store.ts'
 import { Amount } from '../shared/Amount.tsx'
 import { Disclosure } from '../shared/Disclosure.tsx'
-import { type Day, monthOf, today } from '../shared/dates.ts'
+import { type Day, type Month, monthOf, today } from '../shared/dates.ts'
 import { Empty } from '../shared/Empty.tsx'
 import fields from '../shared/fields.module.css'
 import { Problem } from '../shared/fields.tsx'
@@ -20,6 +32,7 @@ import { Heading } from '../shared/Heading.tsx'
 import { MoneyInput } from '../shared/MoneyInput.tsx'
 import { formatMoney, moneyToText, parseMoney } from '../shared/money.ts'
 import { showNotice, warnRejected } from '../shared/notices.ts'
+import { listed } from '../shared/text.ts'
 import { canLeave, Leaving } from './Leaving.tsx'
 import styles from './Pending.module.css'
 
@@ -27,10 +40,11 @@ type Leaver = { movement: SavedMovement; isDone: boolean }
 
 type PendingProps = {
   userId: string
+  month: Month
   movements: SavedMovement[]
   categories: Category[]
   recurring: SavedRecurring[]
-  /** Lo que se dividió con otras personas, para no dejarlo anotado al deshacer un pago. */
+  /** Lo que se dividió con otras personas. */
   debts: SavedDebt[]
   closings: SavedClosing[]
   /** En un mes cerrado se ve lo que se resolvió, sin cambiarlo. */
@@ -39,7 +53,9 @@ type PendingProps = {
 
 /** Lo previsto para el mes y lo que ya se resolvió, en el orden definido en Fijos. */
 export function Pending(props: PendingProps) {
-  const { userId, movements, categories, recurring, debts, closings, isLocked } = props
+  const { userId, month, movements, categories, recurring, debts, closings, isLocked } = props
+  const people = usePeople(userId)
+  const usualSplitOf = useUsualSplits(userId, month, recurring, debts)
   const [editingId, setEditingId] = useState<string>()
   // Lo que se acaba de resolver, mientras su fila se va.
   const [leaving, setLeaving] = useState<Leaver[]>([])
@@ -84,10 +100,43 @@ export function Pending(props: PendingProps) {
     setEditingId(undefined)
   }
 
-  function confirm(movement: SavedMovement, cents: number) {
+  /** La propuesta para dividirlo, sin quienes ya no están en Personas. */
+  function splitFor(movement: SavedMovement) {
+    if (!canDivide(movement) || !Array.isArray(people)) return undefined
+    const split = isShared(movement, debts)
+      ? splitOf(movement, debts).split
+      : usualSplitOf(sourceOf(movement))
+    const personIds = split?.personIds.filter((id) => people.some((one) => one.id === id)) ?? []
+    return split && personIds.length > 0 ? { ...split, personIds } : undefined
+  }
+
+  /** Con quiénes se va a dividir, para saberlo antes de pagarlo. */
+  function companyOf(movement: SavedMovement) {
+    const ids = splitFor(movement)?.personIds ?? []
+    const names = ids.map(
+      (id) => Array.isArray(people) && people.find((one) => one.id === id)?.name,
+    )
+    return ids.length > 0 ? `Con ${listed(names.filter((name) => typeof name === 'string'))}` : ''
+  }
+
+  /** @param cents el total, también si se divide: es lo que se propone el próximo mes. */
+  function confirm(movement: SavedMovement, cents: number, shares?: Shares) {
     const date = confirmationDate(movement.date, today())
     const text = movement.kind === 'expense' ? 'pagado' : 'cobrado'
-    change(movement, { status: 'confirmed', cents, date }, text)
+    if (shares || (canDivide(movement) && isShared(movement, debts))) {
+      const { others: _, ...rest } = movement
+      const paid = { ...rest, status: 'confirmed' as const, cents, date }
+      applyWithUndo(
+        userId,
+        divideAgain(movement, { movement: paid, shares, categoryName: '' }, debts, closings),
+        { movements: [movement], debts, closings },
+        `${movement.note} ${text}`,
+      )
+      leave([movement], true)
+      setEditingId(undefined)
+    } else {
+      change(movement, { status: 'confirmed', cents, date }, text)
+    }
     const source = sourceOf(movement)
     // El próximo mes se propone este monto. Si no se pudiera guardar, solo habría que ajustarlo.
     if (source && source.cents !== cents) {
@@ -169,7 +218,10 @@ export function Pending(props: PendingProps) {
                         movement={movement}
                         badge={badge(movement)}
                         due={due}
-                        onConfirm={(cents) => confirm(movement, cents)}
+                        split={splitFor(movement)}
+                        people={canDivide(movement) && Array.isArray(people) ? people : undefined}
+                        onAddPerson={(name) => addPerson(userId, name)}
+                        onConfirm={(cents, shares) => confirm(movement, cents, shares)}
                         onSkip={() =>
                           change(movement, { status: 'skipped' }, 'omitido en este mes')
                         }
@@ -178,7 +230,7 @@ export function Pending(props: PendingProps) {
                     ) : (
                       <>
                         {badge(movement)}
-                        <Item movement={movement} due={due} />
+                        <Item movement={movement} due={due} company={companyOf(movement)} />
                         <div className={styles.end}>
                           <Money movement={movement} />
                           {!isLocked && (
@@ -227,6 +279,10 @@ export function Pending(props: PendingProps) {
 const kindsOf = (movements: SavedMovement[]) =>
   (['expense', 'income'] as const).filter((kind) => movements.some((one) => one.kind === kind))
 
+/** Lo que se paga de una sola vez. Con crédito se dividió al comprarlo. */
+const canDivide = ({ kind, method, planId }: SavedMovement) =>
+  kind === 'expense' && method !== 'credit' && !planId
+
 const sumOf = (movements: SavedMovement[]) => sum(movements.map(({ cents }) => cents))
 
 const sum = (amounts: number[]) => amounts.reduce((total, cents) => total + cents, 0)
@@ -264,7 +320,9 @@ function dueText({ kind, date }: SavedMovement) {
   return date < now ? `venció el ${when}` : `vence el ${day}`
 }
 
-function Item({ movement, due }: { movement: SavedMovement; due?: Day | undefined }) {
+type ItemProps = { movement: SavedMovement; due?: Day | undefined; company?: string }
+
+function Item({ movement, due, company }: ItemProps) {
   const { kind, status, note } = movement
   const details = [status === 'skipped' && 'Omitido en este mes', ...purchaseDetails(movement)]
   const extra = details.filter(Boolean).join(' · ')
@@ -279,6 +337,8 @@ function Item({ movement, due }: { movement: SavedMovement; due?: Day | undefine
             {dueText(movement)}
           </span>
         )}
+        {company && (extra || due) && ' · '}
+        {company}
       </span>
     </p>
   )
@@ -314,24 +374,35 @@ type ConfirmationProps = {
   movement: SavedMovement
   badge: ReactNode
   due: Day | undefined
-  onConfirm: (cents: number) => void
+  /** Cómo se dividió la última vez. */
+  split: SplitValues | undefined
+  /** Con quiénes se puede dividir. Sin esto, no se divide. */
+  people: SavedPerson[] | undefined
+  onAddPerson: (name: string) => string
+  onConfirm: (cents: number, shares?: Shares) => void
   onSkip: () => void
   onCancel: () => void
 }
 
 /** Casi siempre alcanza con confirmar. El teclado se abre solo si se toca el monto para cambiarlo. */
 function Confirmation(props: ConfirmationProps) {
-  const { movement, badge, due, onConfirm, onSkip, onCancel } = props
+  const { movement, badge, due, people, onAddPerson, onConfirm, onSkip, onCancel } = props
   const [amount, setAmount] = useState(moneyToText(movement.cents))
+  // Hasta que se la cambia, vale la propuesta.
+  const [changedSplit, setChangedSplit] = useState<SplitValues>()
   const [isEditing, setIsEditing] = useState(false)
   const [problem, setProblem] = useState('')
   const id = useId()
+  const cents = parseMoney(amount)
+  const split = changedSplit ?? props.split ?? noSplit
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const cents = parseMoney(amount)
-    if (cents) onConfirm(cents)
-    else setProblem('Escribí un monto, por ejemplo 12.500')
+    if (!cents) return setProblem('Escribí un monto, por ejemplo 12.500')
+    if (split.personIds.length === 0) return onConfirm(cents)
+    const { shares, problem } = readSplit(cents, split)
+    if (problem) setProblem(problem)
+    else onConfirm(cents, shares)
   }
 
   return (
@@ -363,6 +434,17 @@ function Confirmation(props: ConfirmationProps) {
           </button>
         )}
       </div>
+      {people && (
+        <SplitFields
+          people={people}
+          onAddPerson={onAddPerson}
+          total={cents ?? 0}
+          value={split}
+          onChange={setChangedSplit}
+          canOthersPay
+          startsOpen={false}
+        />
+      )}
       <Problem id={`${id}-problem`}>{problem}</Problem>
       <div className={styles.buttons}>
         {/* biome-ignore lint/a11y/noAutofocus: el botón que se tocó ya no está, y el foco sigue en lo más probable. */}
