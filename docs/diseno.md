@@ -22,10 +22,11 @@ Estilo minimalista, cercano a iOS: mucho aire, números protagonistas y un solo 
 - **iPhone horizontal:** también barra inferior, porque el menú lateral necesita alto.
 - **Mac y Windows:** menú lateral, tabla editable y atajos de teclado. En Mes, a la izquierda van el balance y los pendientes, y a la derecha el detalle.
 - **Pantallas internas:** tienen Volver arriba a la izquierda, que regresa a donde se estaba, a la misma altura de la lista, y el menú marca su sección.
+- **Encabezado:** en Mes, Movimientos y Análisis, el mes ocupa el lugar del título. Al tocarlo se abre un calendario con el año y sus doce meses.
 - **Listas de Ajustes:** cada fila se abre con todas sus acciones. Ordenar los fijos es un modo aparte.
-- **Mes** empieza por el balance y los pendientes, que es lo que se mira todos los días. Al final, *Cierre y planes* reúne el control, el cierre y lo que dura más de un mes: cuotas, deudas largas y dólares ahorrados (CU-16, 17, 19 y 20).
+- **Mes** empieza por el balance y los pendientes, que es lo que se mira todos los días. Los saldos de efectivo y banco se escriben ahí mismo. Al final, *Cierre y planes* reúne el cierre y lo que dura más de un mes: cuotas, deudas largas y dólares ahorrados (CU-16, 17, 19 y 20).
 - **Ajustes** reúne fijos, categorías, etiquetas, datos y cuenta. Invitados aparece solo para quien administra.
-- **Análisis** se divide en tres vistas: Meses, Evolución y Año.
+- **Análisis** se divide en tres vistas: Meses, Evolución y Año. La moneda y el crédito se eligen en un botón del encabezado, que cambia de color si no están como siempre.
 - **Etiquetas:** cada una muestra cuánto suma y en qué. También se ponen a varios movimientos juntos, desde Buscar.
 - **Primer uso:** antes de cargar nada dice qué se guarda, dónde y quién puede verlo. Es la única pantalla sin menú, porque todavía no hay nada que recorrer.
 - **Gráficos:** un solo color para lo elegido y gris para el resto. El valor se lee arriba y no junto al dedo, siempre hay una lista con los mismos números, y ocultar los montos también los oculta ahí.
@@ -33,7 +34,7 @@ Estilo minimalista, cercano a iOS: mucho aire, números protagonistas y un solo 
 ## Carga rápida
 Se abre con el teclado numérico listo. Después del monto hay dos caminos, y los dos terminan en Guardar:
 
-- **Tocar una categoría** entre las más usadas.
+- **Tocar una categoría** entre las más usadas. Las demás se pliegan.
 - **Escribir la descripción**, y la categoría sugerida queda marcada. Está debajo de la descripción, para verla antes de guardar, y se cambia con un toque.
 
 El monto muestra los puntos de miles mientras se escribe, para que un cero de más salte a la vista. Lo escrito se conserva si se pasa a otra pantalla. Si falta algo, el error aparece junto a ese dato y la pantalla va hasta ahí.
@@ -56,6 +57,7 @@ Tres pasos como máximo, con la opción de saltear los que no son imprescindible
 | **Montos** | Formato argentino: `$ 12.500`. Los centavos se muestran solo si existen |
 | **Modo claro y oscuro** | Sigue al dispositivo |
 | **Botones** | Salen de `src/shared/buttons.module.css`. Hay una sola acción principal por pantalla o tarjeta |
+| **Dibujos** | Uno por categoría y la inicial de cada persona, siempre junto a su nombre. Un botón lleva solo el dibujo si no hay duda (buscar, editar, ajustes); si la hay, lleva la palabra debajo. El mango aparece únicamente al entrar y donde no hay nada para mostrar |
 | **Respuesta** | Lo que se toca responde al apoyar el dedo: los botones se hunden apenas y las filas cambian de fondo |
 | **Avisos** | Aparecen arriba, para no tapar Guardar, y no se van mientras se los lee ni si se cambia de aplicación |
 | **Movimiento** | Transiciones breves, solo para responder o para que algo no aparezca de golpe. Las pantallas no se animan. Si el usuario prefiere menos movimiento, solo cambian el color y la opacidad |

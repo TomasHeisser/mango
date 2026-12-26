@@ -25,6 +25,7 @@ Es una guía propia de trabajo, no una certificación.
 ## Privacidad
 - Se guarda solo lo necesario para que la app funcione. Sin publicidad, analítica de terceros ni seguimiento.
 - El dólar y la inflación se leen de una fuente pública, sin mandarle ningún dato ([decisión 0008](decisiones/0008-dolar-e-inflacion.md)).
+- El WhatsApp de una persona es opcional, lo ve solo quien lo cargó y se borra junto con ella. Mango no manda mensajes: abre WhatsApp con el texto escrito, y recién ahí ese texto y el número llegan a WhatsApp.
 - Los registros de errores no incluyen montos, descripciones ni nombres.
 - Cada usuario puede exportar sus datos (CU-27) y eliminarlos junto con su cuenta (CU-30). Una prueba compara lo que se borra con las listas de las reglas, para que un dato nuevo no quede afuera.
 - Antes de cargar datos, cada persona ve qué se guarda, dónde, y que quien administra puede acceder técnicamente a sus datos. Seguimos los principios de la Ley 25.326 de Protección de Datos Personales de Argentina.
