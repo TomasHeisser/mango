@@ -18,13 +18,15 @@ const debtsIn = (changes: Change[]) =>
 
 it('un pago parcial se descuenta y la lista sigue abierta', () => {
   const open = [debt('pizza', 5_000), debt('cancha', 3_000)]
-  const changes = pay('ana', open, 6_000, day)
-  expect(debtsIn(changes)).toEqual([{ personId: 'ana', cents: -6_000, date: day, note: 'Pago' }])
+  const changes = pay('ana', open, { cents: 6_000, method: 'cash' }, day)
+  expect(debtsIn(changes)).toEqual([
+    { personId: 'ana', cents: -6_000, date: day, note: 'Pago', method: 'cash' },
+  ])
 })
 
 it('un pago total cierra la lista entera, sin perder nada', () => {
   const open = [debt('pizza', 5_000), debt('cancha', 3_000)]
-  const after = debtsIn(pay('ana', open, 8_000, day))
+  const after = debtsIn(pay('ana', open, { cents: 8_000, method: 'bank' }, day))
   expect(after).toHaveLength(3)
   expect(after.every(({ closedOn }) => closedOn === day)).toBe(true)
   expect(after.reduce((sum, { cents }) => sum + cents, 0)).toBe(0)
@@ -32,7 +34,9 @@ it('un pago total cierra la lista entera, sin perder nada', () => {
 })
 
 it('si debo yo, el pago va en positivo', () => {
-  expect(debtsIn(pay('ana', [debt('bar', -5_000)], 2_000, day))[0]?.cents).toBe(2_000)
+  expect(
+    debtsIn(pay('ana', [debt('bar', -5_000)], { cents: 2_000, method: 'bank' }, day))[0]?.cents,
+  ).toBe(2_000)
 })
 
 it.each([

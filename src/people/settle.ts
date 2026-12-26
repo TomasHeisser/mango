@@ -3,7 +3,7 @@ import { adjustClosings, previousDebt, type SavedClosing } from '../control/clos
 import { type Change, newId, saving } from '../data/change.ts'
 import type { Kind, Movement } from '../movements/movement.ts'
 import type { Day } from '../shared/dates.ts'
-import { type Debt, netOf, type SavedDebt } from './debts.ts'
+import { type Debt, netOf, type PaidBy, type SavedDebt } from './debts.ts'
 import type { DebtValues } from './PersonForm.tsx'
 
 /*
@@ -38,10 +38,23 @@ export function firstDebt(
   return [{ in: 'debts', id: newId(), data: { ...values, personId } }, saving('closings', closing)]
 }
 
+export type Payment = { cents: number; method: PaidBy }
+
 /** Anota un pago. Va con el signo contrario al saldo, y si lo cancela la lista se cierra. */
-export function pay(personId: string, open: SavedDebt[], cents: number, day: Day): Change[] {
+export function pay(
+  personId: string,
+  open: SavedDebt[],
+  { cents, method }: Payment,
+  day: Day,
+): Change[] {
   const net = netOf(open)
-  const payment: Debt = { personId, cents: net < 0 ? cents : -cents, date: day, note: 'Pago' }
+  const payment: Debt = {
+    personId,
+    cents: net < 0 ? cents : -cents,
+    date: day,
+    note: 'Pago',
+    method,
+  }
   const isSettled = net + payment.cents === 0
   return [
     { in: 'debts', id: newId(), data: isSettled ? { ...payment, closedOn: day } : payment },

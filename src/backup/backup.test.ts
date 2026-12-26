@@ -263,7 +263,7 @@ describe('las personas y sus deudas', () => {
     debts: [
       debt,
       { ...debt, id: 'd2', cents: -100_000, note: '' },
-      { ...debt, id: 'd3', cents: 900, closedOn: '2026-12-22' },
+      { ...debt, id: 'd3', cents: 900, closedOn: '2026-12-22', method: 'cash' },
       { id: 'd4', personId: 'p2', cents: -700, date: '2027-01-02', note: 'Entrada' },
     ],
   }
@@ -284,6 +284,18 @@ describe('las personas y sus deudas', () => {
     const added: string[] = [SHEETS.people, SHEETS.debts]
     const sheets = (await exported(withDebts)).filter(({ name }) => !added.includes(name))
     expect(readBackup(sheets)).toMatchObject({ errors: [], backup: { people: [], debts: [] } })
+  })
+
+  it('uno anterior, sin por dónde entró cada pago, también', async () => {
+    const old = (await exported(withDebts)).map((sheet) =>
+      sheet.name === SHEETS.debts
+        ? { ...sheet, rows: sheet.rows.map((row) => row.slice(0, 8)) }
+        : sheet,
+    )
+    const { backup: read, errors } = readBackup(old)
+    expect(errors).toEqual([])
+    expect(read.debts).toHaveLength(4)
+    expect(read.debts.some((one) => 'method' in one)).toBe(false)
   })
 
   it('uno anterior, sin la columna de WhatsApp, también', async () => {
@@ -311,8 +323,8 @@ describe('las personas y sus deudas', () => {
     const { backup: read, errors } = readBackup(sheets)
     expect(read.debts.at(-1)).toMatchObject({ personId: 'p2', cents: 1_000, note: 'A mano' })
     expect(errors).toEqual([
-      'Deudas, fila 7: revisá la Persona, las fechas y el Monto.',
-      'Deudas, fila 8: revisá la Persona, las fechas y el Monto.',
+      'Deudas, fila 7: revisá la Persona, las fechas, el Monto y el Medio del pago.',
+      'Deudas, fila 8: revisá la Persona, las fechas, el Monto y el Medio del pago.',
     ])
   })
 })

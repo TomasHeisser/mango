@@ -102,6 +102,7 @@ export const COLUMNS = {
     'Movimiento',
     'Código de persona',
     'Código',
+    'Medio del pago',
   ],
   plans: [
     'Nombre',

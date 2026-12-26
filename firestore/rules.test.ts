@@ -362,6 +362,7 @@ describe('personas y deudas', () => {
     await assertSucceeds(
       setDoc(saved('debts'), { ...debt, movementId: 'pizza', closedOn: '2026-12-30' }),
     )
+    await assertSucceeds(setDoc(saved('debts'), { ...debt, method: 'cash' }))
     await assertSucceeds(deleteDoc(saved('debts')))
   })
 
@@ -374,6 +375,7 @@ describe('personas y deudas', () => {
     { note: 'a'.repeat(201) },
     { closedOn: 'ayer' },
     { movementId: '' },
+    { method: 'credit' },
     { extra: true },
   ])('rechaza una deuda con %j', (change) =>
     assertFails(setDoc(saved('debts'), { ...debt, ...change })),

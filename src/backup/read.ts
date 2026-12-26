@@ -67,6 +67,7 @@ const addedLater: (keyof typeof COLUMNS)[] = [
 ]
 /** Ni estas columnas. */
 const addedColumns = [
+  'Medio del pago',
   'Parte de otros',
   'Fecha de compra',
   'Cuota',
@@ -326,9 +327,14 @@ function readDebts(sheets: Sheet[], people: SavedPerson[], errors: string[]): Sa
     const cents = toCents(get('Monto'))
     const note = text('Descripción').slice(0, MAX_NOTE)
     const movementId = text('Movimiento')
+    const paid = text('Medio del pago')
+    const method = paid ? valueNamed(NAMES.method, paid) : undefined
+    const isKnown = !paid || method === 'bank' || method === 'cash'
     const areDays = isDay(date) && (closedOn === undefined || isDay(closedOn))
-    if (!person || !areDays || !cents || Math.abs(cents) > MAX_CENTS) {
-      errors.push(`${SHEETS.debts}, fila ${number}: revisá la Persona, las fechas y el Monto.`)
+    if (!person || !areDays || !isKnown || !cents || Math.abs(cents) > MAX_CENTS) {
+      errors.push(
+        `${SHEETS.debts}, fila ${number}: revisá la Persona, las fechas, el Monto y el Medio del pago.`,
+      )
       return []
     }
     return {
@@ -337,6 +343,7 @@ function readDebts(sheets: Sheet[], people: SavedPerson[], errors: string[]): Sa
       date,
       note,
       ...(movementId && { movementId }),
+      ...((method === 'bank' || method === 'cash') && { method }),
       ...(closedOn && { closedOn }),
       id: text('Código') || `a-mano-${date}-${number}`,
     }
