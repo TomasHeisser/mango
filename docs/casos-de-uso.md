@@ -143,6 +143,19 @@ En la tarjeta del **Mes** escribo cuánto hay en efectivo y en banco. La app sum
 - Los saldos se guardan solos y siguen ahí al volver, también después de cerrar el mes. Así, cada gasto que cargo muestra enseguida cómo queda la diferencia.
 - Si son de otro día, dice de cuándo, para no compararlos por error con los gastos de hoy.
 
+**Si no coincide**, al tocar la diferencia se abre *Qué puede ser*, con pistas para hacer memoria. Ninguna cambia la cuenta:
+
+- **De dónde salió:** Mango recuerda la última vez que la cuenta coincidió. Compara cuánto cambió cada saldo desde entonces con lo que se anotó en efectivo y por banco, y así dice de cuál de los dos falta.
+- **Un pasaje:** si uno subió y el otro bajó, es plata que pasó de un lado al otro, y no hace falta anotarla. Cuando solo uno de los cambios es múltiplo de 10.000, el pasaje es ese, porque en el cajero se sacan montos redondos; si no, es el menor de los dos. Se puede descartar con *No fue así*.
+- **Lo que solés anotar:** categorías habituales con montos que entran en lo que falta, primero las que este mes no están. *Anotar* abre la carga con la categoría elegida, y al guardar se ve cuánto falta todavía.
+- **Para repasar:** pendientes vencidos y personas a quienes les debo, por si ya pagué y no lo anoté. Si sobra plata, al revés: lo que falta cobrar y quienes me deben.
+
+| Desde que coincidía | Efectivo | Banco | Qué dice |
+|---|---:|---:|---|
+| Saco 150.000 del cajero | +150.000 | −150.000 | Un pasaje, no falta nada |
+| Pago 16.000 en efectivo por dos y me transfieren 8.000 | −16.000 | +8.000 | Pasaron 8.000 al banco y faltan 8.000 del efectivo |
+| Saco 150.000 y gasto 17.000 en efectivo | +133.000 | −150.000 | Saqué 150.000 y faltan 17.000 del efectivo |
+
 ### CU-09 Cerrar el mes
 1. Hago el control (CU-08).
 2. Para cada pendiente decido si pasa al mes siguiente o se descarta.
@@ -175,6 +188,8 @@ Las personas se ordenan por cuánto me deben, de mayor a menor. Al final van aqu
 ### CU-13 Registrar un pago
 - **Parcial:** se anota en la lista y se descuenta del total. La lista sigue abierta.
 - **Total:** el saldo llega a cero y la lista se cierra (CU-15).
+
+Se elige si fue por **Banco**, que es lo habitual, o en **Efectivo**. No cambia la deuda: sirve para saber de dónde falta plata (CU-08).
 
 No es un gasto ni un ingreso.
 
@@ -313,7 +328,7 @@ Un botón descarga todos los datos. El archivo cumple dos funciones: **restaurar
 | **Por categoría** | Gasto de cada categoría en cada mes |
 | **Movimientos** | Una única tabla con todos los movimientos, incluidos los pendientes |
 | **Cierres** | Saldo inicial, efectivo, banco y deudas de cada mes cerrado, con lo esperado, lo real y la diferencia |
-| **Personas** y **Deudas** | El neto y el WhatsApp de cada persona, y sus anotaciones con listas abiertas y cerradas |
+| **Personas** y **Deudas** | El neto y el WhatsApp de cada persona, y sus anotaciones con listas abiertas y cerradas, y por dónde fue cada pago |
 | **Planes** | Deudas largas, con lo pagado y lo que falta. Las cuotas están en *Movimientos* |
 | **Dólares** | Los que se sumaron o usaron sin comprar ni vender. Las compras y las ventas están en *Movimientos* |
 | **Categorías**, **Fijos** y **Etiquetas** | Una hoja para cada uno. Las etiquetas de cada movimiento están en *Movimientos* |
@@ -358,7 +373,7 @@ Un toque reemplaza por puntos el saldo, los ingresos y los gastos totales, para 
 | **4. Planes y análisis** | Deudas largas, dólares, comparaciones e inflación | CU-17, 19, 20, 22 a 24, 37 |
 | **5. Organización** | Etiquetas y resumen anual | CU-38, 39 |
 | **6. Invitados** | Otras personas pueden usarla con sus propios datos | CU-34, 35 |
-| **7. Uso diario** | Ajustes que surgieron de usarla: saldos desde Mes, deudas más rápidas, WhatsApp, dibujos y tema | CU-01, 07, 08, 12, 15, 31, 33 |
+| **7. Uso diario** | Ajustes que surgieron de usarla: saldos desde Mes, buscar una diferencia, deudas más rápidas, WhatsApp, dibujos y tema | CU-01, 07, 08, 12, 13, 15, 31, 33 |
 
 El orden responde a tres criterios:
 - **El respaldo llega antes que el uso real.** Recién al terminar la etapa 2 se cargan copias de datos reales.
