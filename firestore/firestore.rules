@@ -154,6 +154,22 @@ service cloud.firestore {
         allow create, update: if isOwner() && isCheck(request.resource.data);
       }
 
+      // La última vez que la cuenta coincidió. También es una sola.
+      match /control/matched {
+        function isMatched(data) {
+          let fields = ['at', 'cash', 'bank', 'cashNoted', 'since'];
+          return data.keys().hasOnly(fields) && data.keys().hasAll(fields)
+            && data.at is int && data.at > 0
+            && isBalance(data.cash)
+            && isBalance(data.bank)
+            && isBalance(data.cashNoted)
+            && data.since is string && isMonth(data.since);
+        }
+
+        allow read, delete: if isOwner();
+        allow create, update: if isOwner() && isMatched(request.resource.data);
+      }
+
       // Qué se toma como sueldo en Análisis. Es uno solo.
       match /settings/salary {
         function isSalary(data) {

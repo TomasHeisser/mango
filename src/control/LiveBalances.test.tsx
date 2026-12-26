@@ -93,6 +93,34 @@ it('la diferencia se recalcula al anotar lo que faltaba', () => {
   expect(applyChanges).not.toHaveBeenCalled()
 })
 
+it('recuerda la última vez que coincidió, una sola vez y no mientras se escribe', () => {
+  const missing = { ...lunch, id: 'b', cents: 100_000, method: 'cash' as const }
+  const { rerender } = render(view({ check: today, matched: null }))
+  expect(applyChanges).not.toHaveBeenCalled()
+
+  rerender(view({ check: today, matched: null, movements: [lunch, missing] }))
+  const data = {
+    at: Date.now(),
+    cash: 500_000,
+    bank: 6_400_000,
+    cashNoted: -100_000,
+    since: '2026-11',
+  }
+  expect(applyChanges).toHaveBeenCalledExactlyOnceWith('yo', [
+    { in: 'control', id: 'matched', data },
+  ])
+
+  const matched = { ...data, at: 1 }
+  rerender(view({ check: today, matched, movements: [lunch, missing] }))
+  expect(applyChanges).toHaveBeenCalledOnce()
+
+  // Con 1.000 menos en el banco y sin ese gasto también daría justo, pero falta terminar de escribir.
+  rerender(view({ check: today, matched, movements: [lunch] }))
+  write('Efectivo', '6000')
+  expect(text()).toContain('Coincide')
+  expect(applyChanges).toHaveBeenCalledOnce()
+})
+
 it('muestra los saldos de otro día diciendo de cuándo son', () => {
   render(view({ check: { ...today, date: '2026-12-22' } }))
   expect(input('Efectivo').value).toBe('5.000')

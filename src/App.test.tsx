@@ -28,6 +28,7 @@ vi.mock('./auth/access.ts', () => ({ useAccess: vi.fn(() => 'invited') }))
 vi.mock('./categories/store.ts', () => ({ watchCategories: () => () => {} }))
 vi.mock('./control/store.ts', () => ({
   watchCheck: () => () => {},
+  watchMatched: () => () => {},
   watchClosings: () => () => {},
 }))
 vi.mock('./people/store.ts', () => ({ watchDebts: () => () => {}, watchPeople: () => () => {} }))

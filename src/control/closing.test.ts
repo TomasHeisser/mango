@@ -6,6 +6,7 @@ import {
   type Balances,
   balanceOf,
   type Closing,
+  cashNotedIn,
   closeMonth,
   currentMonth,
   differenceOf,
@@ -54,6 +55,26 @@ describe('la cuenta cierra en los casos menos obvios', () => {
     const closed = closeMonth('2027-01', 100_000, after, movements)
     expect(differenceOf(closed, -expense)).toBe(difference)
   })
+})
+
+it('el efectivo anotado incluye lo que pagué por otros y los pagos en mano', () => {
+  const inCash = { ...movement, method: 'cash' as const }
+  const debt = { personId: 'ana', date: '2027-01-05', note: '' }
+  const movements = [
+    { ...inCash, id: 'cena', cents: 1_000 },
+    { ...inCash, id: 'venta', cents: 400, kind: 'income' as const },
+    { ...inCash, id: 'futuro', cents: 9_000, status: 'pending' as const },
+    { ...movement, id: 'super', cents: 7_000 },
+  ]
+  const debts = [
+    { ...debt, cents: 2_000, movementId: 'cena' },
+    { ...debt, cents: 5_000, movementId: 'super' },
+    { ...debt, cents: -300, method: 'cash' as const },
+    { ...debt, cents: -800, method: 'bank' as const },
+    { ...debt, cents: -50 },
+  ]
+  // Salieron 3.000 por la cena y entraron 400 de la venta y 300 que me devolvieron.
+  expect(cashNotedIn(movements, debts)).toBe(-2_300)
 })
 
 it('descuenta lo que ya se pagó del mes siguiente', () => {

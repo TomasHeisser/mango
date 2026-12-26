@@ -1,5 +1,5 @@
 import type { Category } from '../categories/category.ts'
-import type { Check, Closing } from '../control/closing.ts'
+import type { Check, Closing, Matched } from '../control/closing.ts'
 import type { Movement } from '../movements/movement.ts'
 import type { Debt, Person } from '../people/debts.ts'
 import type { DollarEntry, Plan } from '../plans/plans.ts'
@@ -10,8 +10,8 @@ export type Collections = {
   movements: Movement & { createdAt?: number }
   categories: Omit<Category, 'id'>
   closings: Closing
-  /** Un solo documento, `last`: el último control. */
-  control: Check
+  /** Dos documentos: `last`, el último control, y `matched`, la última vez que coincidió. */
+  control: Check | Matched
   people: Person
   debts: Debt
   plans: Plan

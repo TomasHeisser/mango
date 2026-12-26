@@ -20,6 +20,7 @@ beforeEach(() => {
 vi.mock('../control/useClosings.ts', () => ({ useClosings: () => closings }))
 vi.mock('../data/changes.ts', () => ({ applyChanges: vi.fn(() => Promise.resolve()) }))
 vi.mock('../control/store.ts', () => ({
+  watchMatched: () => () => {},
   watchCheck: (_: string, onChange: (check: null) => void) => {
     onChange(null)
     return () => {}

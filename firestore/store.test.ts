@@ -24,8 +24,14 @@ import {
   updateCategory,
   watchCategories,
 } from '../src/categories/store.ts'
-import type { Check, Closing, SavedClosing } from '../src/control/closing.ts'
-import { deleteClosing, saveClosing, watchCheck, watchClosings } from '../src/control/store.ts'
+import type { Check, Closing, Matched, SavedClosing } from '../src/control/closing.ts'
+import {
+  deleteClosing,
+  saveClosing,
+  watchCheck,
+  watchClosings,
+  watchMatched,
+} from '../src/control/store.ts'
 import { newId, saving } from '../src/data/change.ts'
 import { applyChanges } from '../src/data/changes.ts'
 import {
@@ -394,6 +400,18 @@ it('sigue el último control y los movimientos desde un día', async () => {
   })
   stopCheck()
   stopSince()
+})
+
+it('sigue la última vez que coincidió, y restaurar un respaldo la olvida', async () => {
+  const seen: (Matched | null)[] = []
+  const stop = watchMatched('ana', (next) => seen.push(next))
+  await vi.waitFor(() => expect(seen).toEqual([null]))
+  const matched: Matched = { at: 1, cash: 2, bank: 3, cashNoted: -4, since: '2026-11' }
+  await applyChanges('ana', [{ in: 'control', id: 'matched', data: matched }])
+  await vi.waitFor(() => expect(seen.at(-1)).toEqual(matched))
+  await restoreBackup('ana', await readBackupData('ana'))
+  await vi.waitFor(() => expect(seen.at(-1)).toBeNull())
+  stop()
 })
 
 it('importar los cierres reemplaza los de la planilla y respeta los propios', async () => {

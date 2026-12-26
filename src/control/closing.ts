@@ -1,5 +1,6 @@
 import { summarize } from '../month/summary.ts'
 import type { Movement } from '../movements/movement.ts'
+import type { Debt } from '../people/debts.ts'
 import { addMonths, type Day, dayIn, type Month, monthOf, monthsBetween } from '../shared/dates.ts'
 
 /*
@@ -38,6 +39,21 @@ export type Check = {
   bank: number
   /** La de ese momento: después cambian la plata y los movimientos. `null` si no había con qué comparar. */
   difference: number | null
+}
+
+/**
+ * La última vez que la cuenta coincidió. Con lo que cambió desde entonces se sabe si lo que falta
+ * salió del efectivo o del banco. Alcanza con una: guardar todas sería juntar datos de más.
+ */
+export type Matched = {
+  /** Cuándo, en milisegundos. */
+  at: number
+  cash: number
+  bank: number
+  /** El efectivo que se movió según lo anotado en ese momento. Ver `cashNotedIn`. */
+  cashNoted: number
+  /** El último cierre que había. Con otro ya no sirve: se cuenta desde cero. */
+  since: Month
 }
 
 /** El mismo límite está en firestore.rules. */
@@ -176,6 +192,22 @@ export function previousDebt(cents: number, now: Day, closings: SavedClosing[]) 
     date: dayIn(first.id, 31),
     closing: { ...first, opening: first.opening + cents, people: first.people + cents },
   }
+}
+
+/**
+ * Cuánto efectivo entró o salió según lo anotado. Solo sirve para comparar dos momentos del mismo
+ * período: lo que no se sabe de dónde salió se toma como del banco.
+ */
+export function cashNotedIn(movements: (Movement & { id: string })[], debts: Debt[]): number {
+  const inCash = movements.filter(
+    ({ method, status }) => method === 'cash' && status === 'confirmed',
+  )
+  const ids = new Set(inCash.map(({ id }) => id))
+  // Si pagué por varios en efectivo, salió también lo de los demás.
+  const fromPeople = debts.filter(
+    ({ method, movementId }) => method === 'cash' || (movementId && ids.has(movementId)),
+  )
+  return summarize(inCash).net - fromPeople.reduce((sum, { cents }) => sum + cents, 0)
 }
 
 /** El primer mes sin cerrar. Sin ningún cierre, es el del movimiento más viejo. */

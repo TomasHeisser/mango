@@ -12,6 +12,7 @@ import { useBalances } from './Balances.tsx'
 import { Difference } from './Difference.tsx'
 import styles from './LiveBalances.module.css'
 import type { Control } from './useControl.ts'
+import { useMatched } from './useMatched.ts'
 
 /** Cuánto se espera sin escribir para guardar. */
 const PAUSE_MS = 800
@@ -32,6 +33,8 @@ export function LiveBalances({ userId, control }: { userId: string; control: Con
     check?.date === today() &&
     check.cash === account.closing.cash &&
     check.bank === account.closing.bank
+
+  useMatched(userId, control, account, !isFirst && (isSaved || !isTyped))
 
   function save() {
     if (!isTyped || !account || isSaved) return
