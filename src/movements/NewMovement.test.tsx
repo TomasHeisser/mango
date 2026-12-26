@@ -9,7 +9,7 @@ import { applyChanges } from '../data/changes.ts'
 import { today } from '../shared/dates.ts'
 import { Notice } from '../shared/Notice.tsx'
 import { closeNotice } from '../shared/notices.ts'
-import { forgetDraft } from './draft.ts'
+import { emptyValues, forgetDraft, keepDraft } from './draft.ts'
 import { NewMovement } from './NewMovement.tsx'
 import { addMovement, countUses, downloadHistory, readHistory } from './store.ts'
 
@@ -407,5 +407,43 @@ describe('deuda', () => {
     expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Ingreso' }).checked).toBe(true)
     expect(screen.getByLabelText<HTMLInputElement>('Monto').value).toBe('4.500')
     expect(screen.queryByText(/Recuperamos/)).toBeNull()
+  })
+})
+
+describe('desde otra pantalla, con algo ya elegido', () => {
+  const start = { kind: 'expense', categoryId: 'padel', method: 'cash' }
+  const openWith = async () => {
+    cleanup()
+    render(
+      <MemoryRouter
+        initialEntries={[
+          '/diferencia',
+          { pathname: '/nuevo', state: { cameFromApp: true, start } },
+        ]}
+      >
+        <Routes>
+          <Route path="/nuevo" element={<NewMovement userId="ana" />} />
+          <Route path="/diferencia" element={<p>Qué puede ser</p>} />
+        </Routes>
+      </MemoryRouter>,
+    )
+    await screen.findByRole('button', { name: 'Guardar' })
+  }
+
+  it('alcanza con el monto, y al guardar vuelve', async () => {
+    await openWith()
+    await userEvent.type(screen.getByLabelText('Monto'), '8000')
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
+    expect(vi.mocked(addMovement).mock.calls[0]?.[1]).toMatchObject({ ...start, cents: 800_000 })
+    expect(screen.getByText('Qué puede ser')).toBeTruthy()
+  })
+
+  it('no pisa algo a medio cargar, y se puede descartar', async () => {
+    keepDraft('ana', { ...emptyValues, amount: '500', categoryId: 'kiosco' })
+    await openWith()
+    expect(screen.getByLabelText<HTMLInputElement>('Monto').value).toBe('500')
+    await userEvent.click(screen.getByRole('button', { name: 'Empezar de nuevo' }))
+    expect(screen.getByLabelText<HTMLInputElement>('Monto').value).toBe('')
+    expect(screen.getByText('Pádel')).toBeTruthy()
   })
 })

@@ -36,6 +36,11 @@ export const withKind = (values: FormValues, kind: Kind): FormValues => ({
   method: values.method === 'credit' ? 'bank' : values.method,
 })
 
+/** El `state` de un enlace a la carga con algo ya elegido. Al guardar se vuelve a donde se estaba. */
+export const startingWith = (start: Pick<FormValues, 'kind' | 'categoryId' | 'method'>) => ({
+  start,
+})
+
 // Vive en memoria: alcanza para ir a mirar algo y volver, y no deja montos escritos en el equipo.
 let draft: { userId: string; values: FormValues } | undefined
 
