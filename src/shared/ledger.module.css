@@ -84,6 +84,7 @@
 }
 
 .row {
+  composes: ring from "./ring.module.css";
   display: flex;
   /* Con la letra muy grande el monto baja de renglón, en lugar de partir el nombre. */
   flex-wrap: wrap;
@@ -102,10 +103,6 @@ button.row {
   border-radius: var(--radius-control);
   text-align: left;
   cursor: pointer;
-}
-
-.row:focus-visible {
-  outline-offset: -2px;
 }
 
 .row > svg {

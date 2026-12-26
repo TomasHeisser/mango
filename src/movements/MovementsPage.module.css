@@ -35,6 +35,7 @@
 }
 
 .row {
+  composes: ring from "../shared/ring.module.css";
   display: flex;
   align-items: center;
   gap: 12px;
@@ -52,10 +53,6 @@
   align-items: flex-start;
   column-gap: var(--space-3);
   min-width: 0;
-}
-
-.row:focus-visible {
-  outline-offset: -2px;
 }
 
 .name {

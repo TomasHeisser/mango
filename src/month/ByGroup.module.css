@@ -57,6 +57,7 @@
 }
 
 .group {
+  composes: ring from "../shared/ring.module.css";
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -107,6 +108,7 @@
 }
 
 .category {
+  composes: ring from "../shared/ring.module.css";
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -128,11 +130,6 @@
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
-}
-
-.group:focus-visible,
-.category:focus-visible {
-  outline-offset: -2px;
 }
 
 /* Ocupa todo el ancho: hundida mostraría los bordes de la tarjeta. */
