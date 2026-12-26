@@ -29,6 +29,21 @@
   font-weight: var(--weight-medium);
 }
 
+/* Lleva el color de su grupo, como en la carga. */
+.usual {
+  composes: outlined from "../shared/buttons.module.css";
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  background: var(--tone-soft);
+  border-color: transparent;
+  color: var(--color-text);
+}
+
+.usual svg {
+  color: var(--tone-ink);
+}
+
 .clear,
 .more {
   composes: plain from "../shared/buttons.module.css";

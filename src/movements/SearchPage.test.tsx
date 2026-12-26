@@ -5,6 +5,7 @@ import { Link, MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { starterCategories } from '../categories/category.ts'
 import type { SavedDebt } from '../people/debts.ts'
+import { today } from '../shared/dates.ts'
 import { Notice } from '../shared/Notice.tsx'
 import { EditMovement } from './EditMovement.tsx'
 import { SearchPage } from './SearchPage.tsx'
@@ -63,7 +64,10 @@ const all: SavedMovement[] = [
   { ...pizza, id: 'sueldo', note: '', categoryId: 'sueldo', kind: 'income', date: '2024-03-01' },
 ]
 
-beforeEach(() => vi.clearAllMocks())
+beforeEach(() => {
+  vi.clearAllMocks()
+  localStorage.clear()
+})
 afterEach(cleanup)
 
 async function open(movements = all, fromServer = true) {
@@ -106,10 +110,10 @@ it('no muestra nada hasta que algo acote la búsqueda', async () => {
   await click('Banco')
   await userEvent.type(textBox(), 'p')
   expect(results()).toHaveLength(0)
-  expect(screen.getByText(/^Escribí qué buscás/)).toBeDefined()
+  expect(screen.getByText('Categorías más usadas')).toBeDefined()
   await userEvent.type(textBox(), 'i')
   expect(results()).toEqual([expect.stringContaining('Pizza')])
-  expect(screen.queryByText(/^Escribí qué buscás/)).toBeNull()
+  expect(screen.queryByText('Categorías más usadas')).toBeNull()
 })
 
 it('muestra el día, y suma los pendientes aparte', async () => {
@@ -263,6 +267,28 @@ it('no etiqueta más de los que se pueden guardar juntos', async () => {
   await showAll()
   await click('Etiquetar')
   expect(screen.getByText(/hasta 500 juntos/)).toBeDefined()
+})
+
+it('antes de buscar ofrece las últimas búsquedas y las categorías más usadas', async () => {
+  await open([{ ...pizza, date: today() }])
+  await userEvent.click(screen.getByRole('button', { name: 'Delivery' }))
+  expect(results()).toEqual([expect.stringContaining('Pizza')])
+  expect(screen.getByText('Más filtros: Delivery')).toBeDefined()
+
+  await click('Quitar filtros')
+  await userEvent.type(textBox(), 'Pizza')
+  cleanup()
+  await open()
+  await click('Pizza')
+  expect(textBox().value).toBe('Pizza')
+  expect(results()).toHaveLength(1)
+
+  await userEvent.clear(textBox())
+  cleanup()
+  await open()
+  await click('Borrar las últimas búsquedas')
+  expect(screen.queryByText('Últimas búsquedas')).toBeNull()
+  expect(localStorage).toHaveLength(0)
 })
 
 it('los resultados se separan por mes', async () => {
