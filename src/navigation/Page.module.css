@@ -4,7 +4,7 @@
   padding: calc(var(--space-4) + env(safe-area-inset-top))
     max(var(--space-4), env(safe-area-inset-right)) 0 max(var(--space-4), env(safe-area-inset-left));
   /* Evita que la barra inferior tape el final del contenido. */
-  padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+  padding-bottom: calc(var(--size-bar) + var(--gap-bar) + var(--space-8));
 }
 
 .header {
