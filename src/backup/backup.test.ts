@@ -257,8 +257,8 @@ describe('las personas y sus deudas', () => {
   const withDebts: Backup = {
     ...backup,
     people: [
-      { id: 'p1', name: 'Ana', phone: '5491155551234' },
-      { id: 'p2', name: 'Beto' },
+      { id: 'p1', name: 'Ana', phone: '5491155551234', partnerId: 'p2' },
+      { id: 'p2', name: 'Beto', partnerId: 'p1' },
     ],
     debts: [
       debt,
@@ -298,7 +298,7 @@ describe('las personas y sus deudas', () => {
     expect(read.debts.some((one) => 'method' in one)).toBe(false)
   })
 
-  it('uno anterior, sin la columna de WhatsApp, también', async () => {
+  it('uno anterior, sin WhatsApp ni con quién paga cada una, también', async () => {
     const sheets = await exported(withDebts)
     const old = sheets.map((sheet) =>
       sheet.name === SHEETS.people
@@ -310,6 +310,17 @@ describe('las personas y sus deudas', () => {
     expect(read.people).toEqual([
       { id: 'p1', name: 'Ana' },
       { id: 'p2', name: 'Beto' },
+    ])
+  })
+
+  it('avisa si alguien paga junto con una persona que no está, o consigo misma', async () => {
+    const sheets = await exported(withDebts)
+    const [, ana = [], beto = []] = rowsOf(sheets, SHEETS.people)
+    ana[4] = 'Carla'
+    beto[4] = 'beto'
+    expect(readBackup(sheets).errors).toEqual([
+      'Personas, fila 2: revisá Paga junto con.',
+      'Personas, fila 3: revisá Paga junto con.',
     ])
   })
 

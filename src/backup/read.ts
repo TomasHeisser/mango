@@ -78,6 +78,7 @@ const addedColumns = [
   'Etiquetas',
   'Códigos de etiquetas',
   'WhatsApp',
+  'Paga junto con',
 ]
 
 /** Las filas de una hoja. Busca cada columna por su título, por si alguien las movió. */
@@ -304,7 +305,9 @@ function readClosings(sheets: Sheet[], errors: string[]): SavedClosing[] {
 }
 
 function readPeople(sheets: Sheet[], errors: string[]): SavedPerson[] {
-  return rowsOf(sheets, 'people', errors).flatMap(({ number, text }) => {
+  /** Con quién paga cada una, por su nombre: puede estar en una fila de más abajo. */
+  const partners: [number, SavedPerson, string][] = []
+  const people = rowsOf(sheets, 'people', errors).flatMap(({ number, text }) => {
     const name = text('Nombre').trim()
     if (!name || name.length > MAX_PERSON_NAME || !text('Código')) {
       errors.push(`${SHEETS.people}, fila ${number}: revisá el Nombre y el Código.`)
@@ -313,8 +316,16 @@ function readPeople(sheets: Sheet[], errors: string[]): SavedPerson[] {
     const written = text('WhatsApp')
     // Guardado va sin el +. Uno escrito a mano puede estar de cualquier forma.
     const phone = readPhone(written) ?? (isPhone(written) ? written : undefined)
-    return { id: text('Código'), name, ...(phone && { phone }) }
+    const person: SavedPerson = { id: text('Código'), name, ...(phone && { phone }) }
+    if (text('Paga junto con')) partners.push([number, person, text('Paga junto con')])
+    return person
   })
+  for (const [number, person, name] of partners) {
+    const partner = people.find((one) => plain(one.name) === plain(name))
+    if (partner && partner !== person) person.partnerId = partner.id
+    else errors.push(`${SHEETS.people}, fila ${number}: revisá Paga junto con.`)
+  }
+  return people
 }
 
 function readDebts(sheets: Sheet[], people: SavedPerson[], errors: string[]): SavedDebt[] {

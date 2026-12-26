@@ -352,7 +352,7 @@ Un botón descarga todos los datos. El archivo cumple dos funciones: **restaurar
 | **Por categoría** | Gasto de cada categoría en cada mes |
 | **Movimientos** | Una única tabla con todos los movimientos, incluidos los pendientes |
 | **Cierres** | Saldo inicial, efectivo, banco y deudas de cada mes cerrado, con lo esperado, lo real y la diferencia |
-| **Personas** y **Deudas** | El neto y el WhatsApp de cada persona, y sus anotaciones con listas abiertas y cerradas, y por dónde fue cada pago |
+| **Personas** y **Deudas** | El neto, el WhatsApp y con quién paga junto cada persona, y sus anotaciones con listas abiertas y cerradas, y por dónde fue cada pago |
 | **Planes** | Deudas largas, con lo pagado y lo que falta. Las cuotas están en *Movimientos* |
 | **Dólares** | Los que se sumaron o usaron sin comprar ni vender. Las compras y las ventas están en *Movimientos* |
 | **Categorías**, **Fijos** y **Etiquetas** | Una hoja para cada uno. Las etiquetas de cada movimiento están en *Movimientos* |
