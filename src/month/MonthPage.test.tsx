@@ -277,6 +277,40 @@ describe('pendientes', () => {
     expect(updateRecurring).toHaveBeenCalledExactlyOnceWith('ana', 'internet', { cents: 2_150_000 })
   })
 
+  it('la fila se va de a poco, sin demorar el guardado, y no estorba si se deshace', async () => {
+    const animations: { onfinish?: () => void; cancel: () => void }[] = []
+    Element.prototype.animate = vi.fn(() => {
+      const animation = { cancel: vi.fn() }
+      animations.push(animation)
+      return animation as unknown as Animation
+    })
+    vi.stubGlobal('matchMedia', () => ({ matches: false }))
+    // Como la base: avisa el cambio en el momento.
+    let send = (_: SavedMovement[]) => {}
+    withData([internet])
+    vi.mocked(watchMonth).mockImplementation((_, __, onChange) => {
+      send = (movements) => act(() => onChange(movements, true))
+      onChange([pending(internet)], true)
+      return () => {}
+    })
+    const leaving = () => document.querySelector('li[inert]')?.textContent
+    open()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Pagar Internet' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Confirmar' }))
+    expect(updateMovement).toHaveBeenCalledOnce()
+    send([{ ...pending(internet), status: 'confirmed' }])
+    expect(leaving()).toContain('Internet')
+    expect(text()).not.toContain('Todo al día')
+
+    act(() => animations.at(-1)?.onfinish?.())
+    expect(leaving()).toBeUndefined()
+    expect(text()).toContain('Todo al día')
+
+    vi.unstubAllGlobals()
+    Reflect.deleteProperty(Element.prototype, 'animate')
+  })
+
   it('si el monto no cambió, no toca el fijo', async () => {
     withData([pay], [pending(pay)])
     open()

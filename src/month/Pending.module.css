@@ -26,6 +26,16 @@
   border-top: 1px solid var(--color-border);
 }
 
+/* Mientras se va, su contenido se recorta en lugar de salirse. */
+.list .leaving {
+  overflow: hidden;
+}
+
+.check {
+  flex-shrink: 0;
+  color: var(--color-accent);
+}
+
 /* Todas las compras de la tarjeta, arriba de cada una. */
 .card {
   display: flex;

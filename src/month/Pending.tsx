@@ -15,8 +15,11 @@ import { Problem } from '../shared/fields.tsx'
 import { MoneyInput } from '../shared/MoneyInput.tsx'
 import { formatMoney, moneyToText, parseMoney } from '../shared/money.ts'
 import { showNotice, warnRejected } from '../shared/notices.ts'
+import { canLeave, Leaving } from './Leaving.tsx'
 import styles from './Pending.module.css'
 import { summarize } from './summary.ts'
+
+type Leaver = { movement: SavedMovement; isDone: boolean }
 
 type PendingProps = {
   userId: string
@@ -31,6 +34,11 @@ type PendingProps = {
 export function Pending(props: PendingProps) {
   const { userId, movements, categories, recurring, isLocked } = props
   const [editingId, setEditingId] = useState<string>()
+  // Lo que se acaba de resolver, mientras su fila se va.
+  const [leaving, setLeaving] = useState<Leaver[]>([])
+  const leave = (movements: SavedMovement[], isDone: boolean) =>
+    canLeave() &&
+    setLeaving((all) => [...all, ...movements.map((movement) => ({ movement, isDone }))])
 
   const badge = ({ categoryId }: SavedMovement) => (
     <CategoryBadge category={categories.find(({ id }) => id === categoryId)} />
@@ -46,14 +54,18 @@ export function Pending(props: PendingProps) {
   // Lo que ya venció va primero, desde lo más atrasado.
   const lateDate = (movement: SavedMovement) =>
     sourceOf(movement)?.day && movement.date < today() ? movement.date : '9999'
-  const pending = sorted
-    .filter(({ status }) => status === 'pending')
-    .sort((a, b) => lateDate(a).localeCompare(lateDate(b)))
+  const byLateness = (a: SavedMovement, b: SavedMovement) =>
+    lateDate(a).localeCompare(lateDate(b)) || position(a) - position(b)
+  const pending = sorted.filter(({ status }) => status === 'pending').sort(byLateness)
+  // Si se deshizo antes de que terminara de irse, manda la fila de siempre.
+  const leavers = leaving.filter(({ movement }) => !pending.some(({ id }) => id === movement.id))
+  const rows = [...pending, ...leavers.map(({ movement }) => movement)].sort(byLateness)
   const card = pending.filter(({ method }) => method === 'credit')
   const done = sorted.filter(({ status, recurringId }) => status !== 'pending' && recurringId)
 
   function change(movement: SavedMovement, next: Partial<Movement>, text: string) {
     updateMovement(userId, movement.id, next).catch(warnRejected)
+    if (movement.status === 'pending') leave([movement], next.status === 'confirmed')
     const { status, cents, date } = movement
     showNotice({
       text: `${movement.note} ${text}`,
@@ -85,6 +97,7 @@ export function Pending(props: PendingProps) {
       ]),
     )
     updateMovements(userId, paid).catch(warnRejected)
+    leave(card, true)
     const before = new Map(card.map(({ id, date }) => [id, { status: 'pending' as const, date }]))
     showNotice({
       text: 'Resumen pagado',
@@ -101,17 +114,33 @@ export function Pending(props: PendingProps) {
     change(movement, { status: 'pending', date }, 'vuelve a pendientes')
   }
 
-  if (pending.length === 0 && done.length === 0) return null
+  if (rows.length === 0 && done.length === 0) return null
   return (
     <div className={styles.pending}>
-      {pending.length > 0 && (
+      {rows.length > 0 && (
         <section>
           <h2>Pendientes</h2>
           <Missing movements={pending} />
           {card.length > 1 && !isLocked && <Card purchases={card} onPay={payCard} />}
           <ul className={styles.list}>
-            {pending.map((movement) => {
+            {rows.map((movement) => {
               const due = sourceOf(movement)?.day ? movement.date : undefined
+              const leaver = leavers.find((one) => one.movement === movement)
+              if (leaver) {
+                return (
+                  <Leaving
+                    key={`${movement.id}-leaving`}
+                    isDone={leaver.isDone}
+                    onGone={() => setLeaving((all) => all.filter((one) => one !== leaver))}
+                  >
+                    {!leaver.isDone && badge(movement)}
+                    <Item movement={movement} />
+                    <div className={styles.end}>
+                      <Money movement={movement} />
+                    </div>
+                  </Leaving>
+                )
+              }
               return (
                 <li key={movement.id}>
                   {movement.id === editingId ? (
@@ -143,7 +172,7 @@ export function Pending(props: PendingProps) {
           </ul>
         </section>
       )}
-      {pending.length === 0 && !isLocked && (
+      {rows.length === 0 && !isLocked && (
         <Empty>Todo al día: no queda nada por pagar ni cobrar.</Empty>
       )}
       {done.length > 0 && (
