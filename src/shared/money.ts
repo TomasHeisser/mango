@@ -36,10 +36,23 @@ export function moneyToText(cents: number): string {
 /**
  * Lee un monto escrito a mano y lo devuelve en centavos, o `null` si no se entiende.
  * La coma separa los centavos. El punto separa los miles, salvo que lo sigan uno o dos números:
- * algunos teclados de iPhone solo ofrecen punto.
+ * algunos teclados de iPhone solo ofrecen punto. Varios montos unidos con `+` se suman.
  */
 export function parseMoney(text: string): number | null {
-  const clean = text.replace(/[$\s]/g, '')
+  // Un + al final es una suma a medio escribir: vale lo que ya está.
+  const amounts = text
+    .replace(/[$\s]/g, '')
+    .replace(/(?<=.)\+$/, '')
+    .split('+')
+    .map(parseOne)
+  const total = amounts.reduce<number>((sum, cents) => sum + (cents ?? Number.NaN), 0)
+  return Number.isSafeInteger(total) ? total : null
+}
+
+/** Si es una suma, y no un solo monto. */
+export const isSum = (text: string) => text.includes('+')
+
+function parseOne(clean: string): number | null {
   const match =
     /^(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,2})?)?$/.exec(clean) ??
     /^(\d{1,3}(?:\.\d{3})+|\d+)\.(\d{1,2})?$/.exec(clean)
@@ -55,9 +68,17 @@ const GROUPED = /^\d{1,3}(\.\d{3})*(,\d{0,2})?$/
 /**
  * Pone los puntos de miles a un monto a medio escribir, para que un cero de más salte a la vista.
  * Un punto recién escrito se respeta, porque no se sabe si separa miles o centavos hasta ver cuántos
- * números lo siguen. Lo que no parece un monto queda como está.
+ * números lo siguen. Lo que no parece un monto queda como está. En una suma, separa cada monto.
  */
 export function groupThousands(text: string, previous: string): string {
+  const before = previous.split('+')
+  const amounts = text.split('+')
+  // Si se agregó o se quitó un +, no se sabe cuál era cada uno.
+  const isSame = before.length === amounts.length
+  return amounts.map((one, index) => groupOne(one, (isSame && before[index]) || '')).join('+')
+}
+
+function groupOne(text: string, previous: string): string {
   if (!/^[\d.]*\d[\d.]*(,\d{0,2})?$/.test(text)) return text
   // Al borrar de un monto ya separado, los puntos eran de esta función y se vuelven a calcular.
   const isDeleting = text.length < previous.length && GROUPED.test(previous)

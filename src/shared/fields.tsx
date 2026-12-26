@@ -1,7 +1,8 @@
-import { IconChevronDown } from '@tabler/icons-react'
+import { IconChevronDown, IconPlus } from '@tabler/icons-react'
 import { type ComponentProps, type InputHTMLAttributes, type ReactNode, useId } from 'react'
 import styles from './fields.module.css'
 import { MoneyInput } from './MoneyInput.tsx'
+import { formatMoney, isSum, parseMoney } from './money.ts'
 
 type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
   label: string
@@ -120,13 +121,24 @@ type AmountFieldProps = {
   autoFocus?: boolean
 }
 
+/** El monto principal de una pantalla. También suma: `4.500+1.200`. */
 export function AmountField({ id, value, onChange, problem, autoFocus }: AmountFieldProps) {
+  const total = isSum(value) ? parseMoney(value) : null
+
+  function addAnother() {
+    onChange(`${value}+`)
+    const input = document.getElementById(id) as HTMLInputElement | null
+    input?.focus()
+    // Se sigue escribiendo al final, aunque el cursor estuviera en el medio.
+    requestAnimationFrame(() => input?.setSelectionRange(input.value.length, input.value.length))
+  }
+
   return (
     <div className={styles.field}>
       <label className={styles.label} htmlFor={id}>
         Monto
       </label>
-      <div className={styles.amount}>
+      <div className={styles.amount} data-sum={isSum(value) || undefined}>
         <span aria-hidden="true">$</span>
         <MoneyInput
           id={id}
@@ -135,9 +147,25 @@ export function AmountField({ id, value, onChange, problem, autoFocus }: AmountF
           value={value}
           onChange={onChange}
           aria-invalid={Boolean(problem)}
-          aria-describedby={`${id}-problem`}
+          aria-describedby={`${id}-problem ${id}-total`}
         />
+        {/* El teclado numérico del teléfono no trae el +. */}
+        <button
+          type="button"
+          className={`${styles.plus} pressable`}
+          aria-label="Sumar otro monto"
+          disabled={!/\d$/.test(value)}
+          // Sin sacar el cursor del monto: si no, el teclado se cerraría y volvería a abrirse.
+          onPointerDown={(event) => event.preventDefault()}
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={addAnother}
+        >
+          <IconPlus aria-hidden="true" size={20} />
+        </button>
       </div>
+      <p id={`${id}-total`} className={styles.total} aria-live="polite">
+        {total !== null && `= ${formatMoney(total)}`}
+      </p>
       <Problem id={`${id}-problem`}>{problem}</Problem>
     </div>
   )

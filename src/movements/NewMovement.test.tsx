@@ -101,6 +101,18 @@ it('con monto y categoría alcanza: el resto ya viene elegido', async () => {
   expect(screen.getByText('Pantalla del mes')).toBeDefined()
 })
 
+it('suma varios montos y guarda solo el total', async () => {
+  await userEvent.keyboard('4500')
+  await userEvent.click(screen.getByRole('button', { name: 'Sumar otro monto' }))
+  // El cursor sigue en el monto, así no se cierra el teclado.
+  await userEvent.keyboard('1200')
+  expect(screen.getByLabelText<HTMLInputElement>('Monto').value).toBe('4.500+1.200')
+  expect(screen.getByText(/^= \$.5\.700$/)).toBeDefined()
+  await userEvent.click(screen.getByRole('radio', { name: 'Kiosco' }))
+  await save()
+  expect(addMovement).toHaveBeenCalledWith('ana', expect.objectContaining({ cents: 570_000 }))
+})
+
 it('muestra primero la categoría más usada de los últimos tres meses y agrupa las demás', () => {
   const names = screen.getAllByRole('radio').map((radio) => radio.parentElement?.textContent)
   // Los tres primeros son Gasto, Ingreso y Deuda.

@@ -81,6 +81,27 @@ describe('parseMoney', () => {
   })
 })
 
+describe('una suma', () => {
+  it.each([
+    ['4.500+1.200', 570_000],
+    ['4500 + 1200,50 + 300', 600_050],
+    // A medio escribir vale lo que ya está.
+    ['4.500+', 450_000],
+    ['+', null],
+    ['+500', null],
+    ['4.500++200', null],
+    ['4.500+doce', null],
+  ])('"%s" da %s', (text, cents) => {
+    expect(parseMoney(text)).toBe(cents)
+  })
+
+  it('separa los miles de cada monto, también al borrar', () => {
+    expect(groupThousands('4.500+1200', '4.500+120')).toBe('4.500+1.200')
+    expect(groupThousands('4.500+1.20', '4.500+1.200')).toBe('4.500+120')
+    expect(groupThousands('4.5001', '4.500+1')).toBe('45.001')
+  })
+})
+
 describe('groupThousands', () => {
   /** Lo que se va viendo al escribir de a una letra. */
   const typing = (text: string) =>

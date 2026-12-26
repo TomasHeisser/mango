@@ -44,6 +44,33 @@
   color: var(--color-text-muted);
 }
 
+/* Una suma es más larga: se achica para verla entera. */
+.amount[data-sum] {
+  font-size: var(--text-title);
+  line-height: 3.75rem;
+}
+
+.plus {
+  composes: icon from "./buttons.module.css";
+  flex-shrink: 0;
+  align-self: center;
+  color: var(--color-accent);
+}
+
+.plus:disabled {
+  opacity: 0.35;
+}
+
+.total {
+  color: var(--color-text);
+  font-size: var(--text-total);
+  font-weight: var(--weight-medium);
+}
+
+.total:empty {
+  display: none;
+}
+
 .input {
   width: 100%;
   min-height: var(--size-touch);
