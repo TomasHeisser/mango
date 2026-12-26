@@ -6,6 +6,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { applyChanges } from '../data/changes.ts'
 import { type SavedMovement, watchSince } from '../movements/store.ts'
 import { watchDebts } from '../people/store.ts'
+import { forgetBalances } from './Balances.tsx'
 import { ControlPage } from './ControlPage.tsx'
 import type { Check, SavedClosing } from './closing.ts'
 import { watchCheck, watchClosings } from './store.ts'
@@ -59,6 +60,7 @@ function open(closings = [november], movements = [lunch], check: Check | null = 
 }
 
 beforeEach(() => {
+  forgetBalances()
   vi.clearAllMocks()
   vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 24) })
 })
@@ -74,7 +76,7 @@ it('compara mientras se escribe, con las personas ya sumadas, y guarda el contro
   open()
   await userEvent.type(screen.getByLabelText('Efectivo'), '5000')
   expect(text()).toContain('Completá los dos')
-  await userEvent.type(screen.getByLabelText('Banco'), '64000')
+  await userEvent.type(screen.getByLabelText('Banco y billeteras'), '64000')
   // Hay 5.000 + 64.000 + 20.000 que le deben, y empezó con 100.000 y gastó 10.000.
   expect(text()).toContain('Tenés$ 89.000Deberías tener$ 90.000Faltan $ 1.000')
   await save()
@@ -90,7 +92,7 @@ it('compara mientras se escribe, con las personas ya sumadas, y guarda el contro
 it('descuenta lo de otros que todavía no se pagó con la tarjeta', async () => {
   open([november], [lunch, { ...lunch, status: 'pending', method: 'credit', others: 2_000_000 }])
   await userEvent.type(screen.getByLabelText('Efectivo'), '0')
-  await userEvent.type(screen.getByLabelText('Banco'), '90000')
+  await userEvent.type(screen.getByLabelText('Banco y billeteras'), '90000')
   expect(text()).toContain('Tarjeta, parte de otros-$ 20.000')
   expect(text()).toContain('Coincide')
 })
@@ -98,7 +100,7 @@ it('descuenta lo de otros que todavía no se pagó con la tarjeta', async () => 
 it('la primera vez no hay con qué comparar', async () => {
   open([])
   await userEvent.type(screen.getByLabelText('Efectivo'), '0')
-  await userEvent.type(screen.getByLabelText('Banco'), '64000')
+  await userEvent.type(screen.getByLabelText('Banco y billeteras'), '64000')
   expect(text()).toContain('Es tu primer control')
   expect(text()).not.toContain('Deberías tener')
   await save()
@@ -120,4 +122,18 @@ it('recuerda lo escrito hoy, pero no lo de otro día', () => {
   cleanup()
   open([november], [lunch], { ...check, date: '2026-12-23' })
   expect(screen.getByLabelText<HTMLInputElement>('Efectivo').value).toBe('')
+})
+
+it('conserva lo escrito al ir a mirar Personas, hasta guardar', async () => {
+  const cash = () => screen.getByLabelText<HTMLInputElement>('Efectivo').value
+  open()
+  await userEvent.type(screen.getByLabelText('Efectivo'), '5000')
+  cleanup()
+  open()
+  expect(cash()).toBe('5.000')
+  await userEvent.type(screen.getByLabelText('Banco y billeteras'), '64000')
+  await save()
+  cleanup()
+  open()
+  expect(cash()).toBe('')
 })
