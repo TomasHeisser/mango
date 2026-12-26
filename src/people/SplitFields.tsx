@@ -89,6 +89,7 @@ export function SplitFields({
               />
             )}
             <Options
+              isJoined
               legend="Cómo se divide"
               options={ways}
               value={isByHand ? 'hand' : 'even'}

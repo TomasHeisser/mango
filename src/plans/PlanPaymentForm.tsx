@@ -72,6 +72,7 @@ export function PlanPaymentForm(props: PlanPaymentFormProps) {
     <form className={styles.form} onSubmit={submit} noValidate>
       {inDollars && savings > 0 && (
         <Options
+          isJoined
           legend="De dónde salieron los dólares"
           options={sources}
           value={source}
@@ -106,7 +107,13 @@ export function PlanPaymentForm(props: PlanPaymentFormProps) {
         problem={problems.date ?? ''}
       />
       {!isFromSavings && (
-        <Options legend="Medio" options={methodOptions} value={method} onChange={setMethod} />
+        <Options
+          isJoined
+          legend="Medio"
+          options={methodOptions}
+          value={method}
+          onChange={setMethod}
+        />
       )}
       <div className={styles.buttons}>
         <button type="submit" className={styles.save}>

@@ -12,7 +12,7 @@ const sections = [
   { to: '/ajustes/fijos', name: 'Fijos', details: 'Lo que pagás o cobrás todos los meses' },
   { to: '/ajustes/categorias', name: 'Categorías', details: 'Agregar, renombrar o archivar' },
   { to: '/ajustes/etiquetas', name: 'Etiquetas', details: 'Agrupar gastos, como los de un viaje' },
-  { to: '/ajustes/datos', name: 'Tus datos', details: 'Descargar todo, restaurar o importar' },
+  { to: '/ajustes/datos', name: 'Datos', details: 'Descargar todo, restaurar o importar' },
 ]
 
 const guests = { to: '/ajustes/invitados', name: 'Invitados', details: 'Quiénes pueden usar Mango' }
@@ -34,7 +34,7 @@ export function SettingsPage({ session, isAdmin }: { session: Session; isAdmin: 
       </nav>
       <section className={styles.section}>
         <h2>Apariencia</h2>
-        <Options legend="Tema" options={themeOptions} value={theme} onChange={setTheme} />
+        <Options isJoined legend="Tema" options={themeOptions} value={theme} onChange={setTheme} />
       </section>
       <Account session={session} />
     </Page>

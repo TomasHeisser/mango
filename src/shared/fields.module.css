@@ -171,10 +171,75 @@
   outline-offset: 2px;
 }
 
+/* Un selector: las opciones comparten un fondo, y la elegida queda por encima. */
+.joined {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.joined .label:not(:has(:global(.visually-hidden))) {
+  margin-bottom: var(--space-1);
+}
+
+.track {
+  display: flex;
+  /* Con la letra muy agrandada no entran en una línea. */
+  flex-wrap: wrap;
+  padding: 3px;
+  background: var(--color-track);
+  border-radius: var(--radius-control);
+}
+
+.segment {
+  position: relative;
+  display: grid;
+  flex: 1 1 auto;
+  place-items: center;
+  min-height: calc(var(--size-touch) - 6px);
+  padding: 0 var(--space-2);
+  border-radius: calc(var(--radius-control) - 3px);
+  color: var(--color-text);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* Lo que se toca llega hasta el borde del selector: así mide 44 px. */
+.segment::before {
+  position: absolute;
+  inset: -3px 0;
+  content: "";
+}
+
+.segment:has(:checked),
+.segment[aria-current] {
+  --pressed: var(--color-chosen);
+  background: var(--color-chosen);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 12%);
+  font-weight: var(--weight-medium);
+}
+
+.segment:has(:focus-visible) {
+  outline: 2px solid var(--color-accent);
+}
+
 .row {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
+}
+
+/* La fecha ocupa lo justo, y el medio, el resto. */
+.when {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-3);
+}
+
+.when > fieldset {
+  flex: 1 1 13rem;
 }
 
 .problem {

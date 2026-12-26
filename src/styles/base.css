@@ -12,6 +12,14 @@ html {
   scroll-padding-block: 5rem 6rem;
 }
 
+/* En iPhone y iPad, la app sigue el tamaño de texto elegido en Ajustes. */
+@supports (-webkit-touch-callout: none) {
+  html {
+    /* biome-ignore lint/a11y/useGenericFontNames: solo da el tamaño; la letra se define en body. */
+    font: -apple-system-body;
+  }
+}
+
 body {
   margin: 0;
   background: var(--color-bg);
@@ -41,12 +49,13 @@ p {
 h1,
 h2 {
   font-size: var(--text-md);
-  font-weight: var(--weight-medium);
+  font-weight: var(--weight-strong);
   line-height: 1.25;
 }
 
 h2 {
   font-size: var(--text-section);
+  letter-spacing: -0.01em;
 }
 
 h1 {

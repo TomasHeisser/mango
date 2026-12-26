@@ -40,7 +40,7 @@ export function PaymentForm({ net, onSave, onCancel }: PaymentFormProps) {
         onChange={setAmount}
         problem={problem}
       />
-      <Options legend="Medio" options={methods} value={method} onChange={setMethod} />
+      <Options isJoined legend="Medio" options={methods} value={method} onChange={setMethod} />
       <div className={styles.buttons}>
         {/* biome-ignore lint/a11y/noAutofocus: casi siempre pagan todo, así que alcanza con confirmar. */}
         <button type="submit" className={styles.save} autoFocus>

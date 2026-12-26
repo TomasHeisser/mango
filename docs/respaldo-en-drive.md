@@ -29,4 +29,4 @@ El script no se actualiza solo. Hay que generar `dist-drive/Codigo.js` otra vez 
 - Si de un día para otro queda menos de la mitad de los movimientos, el respaldo no se actualiza: puede ser un error, y ahí hace falta el anterior. Si el cambio es correcto, ejecutar `instalar` otra vez.
 
 ## Cómo se restaura
-En la planilla, **Archivo > Descargar > Microsoft Excel**. En Mango, **Ajustes > Tus datos > Elegir archivo**.
+En la planilla, **Archivo > Descargar > Microsoft Excel**. En Mango, **Ajustes > Datos > Elegir archivo**.
