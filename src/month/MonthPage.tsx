@@ -50,8 +50,14 @@ export function MonthPage({ userId }: { userId: string }) {
       hasSomething(list, month, control) ? (
         <div className={styles.columns}>
           <div className={styles.column}>
-            {/* Con otra clave, al cambiar de mes no gira: es otro saldo, no uno que cambió. */}
-            <Figures key={month} month={month} summary={summary} {...balanceIn(month, control)}>
+            {/* Con otra clave, al cambiar de mes no gira: es otro saldo, no uno que cambió. Es distinta
+                de la de los pendientes: si se repitiera, quedaría la tarjeta del mes anterior. */}
+            <Figures
+              key={`balance-${month}`}
+              month={month}
+              summary={summary}
+              {...balanceIn(month, control)}
+            >
               {/* Es la misma plata: si falta cerrar el mes anterior, se escribe en cualquiera de los dos. */}
               {control !== 'error' && isCounted(month, control) && (
                 <LiveBalances userId={userId} control={control} />
@@ -59,7 +65,7 @@ export function MonthPage({ userId }: { userId: string }) {
             </Figures>
             {list.length === 0 && <MonthStatus movements={movements} />}
             <Pending
-              key={month}
+              key={`pending-${month}`}
               userId={userId}
               movements={list.map((movement) => ({
                 ...movement,
