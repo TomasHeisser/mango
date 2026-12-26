@@ -15,6 +15,7 @@ import {
   watchMonth,
   watchSince,
 } from '../movements/store.ts'
+import type { SavedDebt } from '../people/debts.ts'
 import type { SavedRecurring } from '../recurring/recurring.ts'
 import { updateRecurring, watchRecurring } from '../recurring/store.ts'
 import { MonthPage } from './MonthPage.tsx'
@@ -32,8 +33,8 @@ vi.mock('../movements/store.ts', () => ({
 vi.mock('../plans/store.ts', () => ({ watchPlans: () => () => {}, watchDollars: () => () => {} }))
 vi.mock('../data/changes.ts', () => ({ applyChanges: vi.fn(() => Promise.resolve()) }))
 vi.mock('../people/store.ts', () => ({
-  watchDebts: (_: string, onChange: (debts: unknown[]) => void) => {
-    onChange([])
+  watchDebts: (_: string, onChange: (debts: SavedDebt[]) => void) => {
+    onChange(debts)
     return () => {}
   },
 }))
@@ -52,6 +53,8 @@ vi.mock('../categories/store.ts', () => ({
     return () => {}
   },
 }))
+
+let debts: SavedDebt[] = []
 
 const lunch: SavedMovement = {
   id: '1',
@@ -105,6 +108,7 @@ function withData(recurring: SavedRecurring[], movements: SavedMovement[] = [], 
 
 beforeEach(() => {
   vi.clearAllMocks()
+  debts = []
   withData([])
   vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 24) })
   vi.mocked(watchMonth).mockImplementation((_, month, onChange) => {
@@ -450,6 +454,35 @@ describe('pendientes', () => {
       status: 'pending',
       date: '2026-12-15',
     })
+  })
+
+  it('deshacer uno dividido vuelve con el total y sin deudas, salvo que alguien ya haya saldado', async () => {
+    const paid = { ...pending(internet), status: 'confirmed' as const, date: '2026-12-20' }
+    const owed = { id: 'd', personId: 'x', date: paid.date, note: 'Internet', movementId: paid.id }
+    debts = [{ ...owed, cents: 995_000 }]
+    withData([internet], [{ ...paid, cents: 995_000, others: 995_000 }])
+    open()
+    await click('Deshacer Internet')
+    const back = { status: 'pending', cents: 1_990_000, date: '2026-12-15', method: 'bank' }
+    expect(vi.mocked(applyChanges).mock.lastCall?.[1]).toEqual([
+      { in: 'movements', id: paid.id, data: expect.not.objectContaining({ others: 995_000 }) },
+      { in: 'debts', id: 'd', data: null },
+    ])
+    expect(vi.mocked(applyChanges).mock.lastCall?.[1][0]?.data).toMatchObject(back)
+    cleanup()
+
+    // Si pagó otra persona no se sabe el total: vuelve con el del fijo.
+    debts = [{ ...owed, cents: -500_000 }]
+    withData([internet], [{ ...paid, cents: 500_000, method: 'other' }])
+    open()
+    await click('Deshacer Internet')
+    expect(vi.mocked(applyChanges).mock.lastCall?.[1][0]?.data).toMatchObject(back)
+    cleanup()
+
+    debts = [{ ...owed, cents: 995_000, closedOn: '2026-12-22' }]
+    withData([internet], [{ ...paid, cents: 995_000, others: 995_000 }])
+    open()
+    expect(screen.queryByRole('button', { name: 'Deshacer Internet' })).toBeNull()
   })
 })
 

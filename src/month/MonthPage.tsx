@@ -79,6 +79,8 @@ export function MonthPage({ userId }: { userId: string }) {
               }))}
               categories={categories}
               recurring={Array.isArray(recurring) ? recurring : []}
+              debts={control === 'error' ? [] : control.debts}
+              closings={locks.closings}
               isLocked={locks.isLocked(month)}
             />
             <ByGroup month={month} summary={summary} categories={categories} />

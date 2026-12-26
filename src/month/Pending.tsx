@@ -2,8 +2,12 @@ import { IconPencil, IconX } from '@tabler/icons-react'
 import { type FormEvent, type ReactNode, useId, useState } from 'react'
 import { CategoryBadge } from '../categories/CategoryBadge.tsx'
 import type { Category } from '../categories/category.ts'
+import type { SavedClosing } from '../control/closing.ts'
+import { applyWithUndo } from '../data/withUndo.ts'
 import { type Movement, purchaseDetails } from '../movements/movement.ts'
+import { divisionOf, isShared, unpay } from '../movements/purchase.ts'
 import { type SavedMovement, updateMovement, updateMovements } from '../movements/store.ts'
+import type { SavedDebt } from '../people/debts.ts'
 import { confirmationDate, dueDate, type SavedRecurring } from '../recurring/recurring.ts'
 import { updateRecurring } from '../recurring/store.ts'
 import { Amount } from '../shared/Amount.tsx'
@@ -26,13 +30,16 @@ type PendingProps = {
   movements: SavedMovement[]
   categories: Category[]
   recurring: SavedRecurring[]
+  /** Lo que se dividió con otras personas, para no dejarlo anotado al deshacer un pago. */
+  debts: SavedDebt[]
+  closings: SavedClosing[]
   /** En un mes cerrado se ve lo que se resolvió, sin cambiarlo. */
   isLocked: boolean
 }
 
 /** Lo previsto para el mes y lo que ya se resolvió, en el orden definido en Fijos. */
 export function Pending(props: PendingProps) {
-  const { userId, movements, categories, recurring, isLocked } = props
+  const { userId, movements, categories, recurring, debts, closings, isLocked } = props
   const [editingId, setEditingId] = useState<string>()
   // Lo que se acaba de resolver, mientras su fila se va.
   const [leaving, setLeaving] = useState<Leaver[]>([])
@@ -111,7 +118,16 @@ export function Pending(props: PendingProps) {
   function undo(movement: SavedMovement) {
     const source = sourceOf(movement)
     const date = source ? dueDate(source, monthOf(movement.date)) : movement.date
-    change(movement, { status: 'pending', date }, 'vuelve a pendientes')
+    if (!isShared(movement, debts)) {
+      change(movement, { status: 'pending', date }, 'vuelve a pendientes')
+      return
+    }
+    applyWithUndo(
+      userId,
+      unpay(movement, date, source ?? movement, debts, closings),
+      { movements: [movement], debts, closings },
+      `${movement.note} vuelve a pendientes`,
+    )
   }
 
   if (rows.length === 0 && done.length === 0) return null
@@ -191,7 +207,8 @@ export function Pending(props: PendingProps) {
                 <Item movement={movement} />
                 <div className={styles.end}>
                   {movement.status !== 'skipped' && <Money movement={movement} hasSign />}
-                  {!isLocked && (
+                  {/* Si alguien ya saldó su parte, deshacerlo cambiaría una cuenta cerrada. */}
+                  {!isLocked && divisionOf(movement, debts) !== 'fixed' && (
                     <Action movement={movement} onClick={() => undo(movement)}>
                       Deshacer
                     </Action>

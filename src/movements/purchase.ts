@@ -2,7 +2,7 @@ import { adjustClosings, type SavedClosing } from '../control/closing.ts'
 import { type Change, newId, saving } from '../data/change.ts'
 import type { Debt, SavedDebt } from '../people/debts.ts'
 import { type SplitValues, splitEvenly } from '../people/split.ts'
-import { addMonths, type Month } from '../shared/dates.ts'
+import { addMonths, type Day, type Month } from '../shared/dates.ts'
 import { moneyToText } from '../shared/money.ts'
 import type { Movement } from './movement.ts'
 import type { SavedMovement } from './store.ts'
@@ -168,6 +168,30 @@ export function divideAgain(
     ...removed.map(({ id }): Change => ({ in: 'debts', id, data: null })),
     ...adjustClosings(closings, movedBetween(before, after)).map((one) => saving('closings', one)),
   ]
+}
+
+/**
+ * Vuelve a pendiente algo que se había pagado, con el total: hasta que se pague, nadie debe nada.
+ *
+ * @param usual cómo es el fijo del que salió. Si pagó otra persona, es lo único que dice cuánto era.
+ */
+export function unpay(
+  saved: SavedMovement,
+  date: Day,
+  usual: Pick<Movement, 'cents' | 'method'>,
+  debts: SavedDebt[],
+  closings: SavedClosing[],
+): Change[] {
+  const { others: _, ...rest } = saved
+  const isPaidByOther = saved.method === 'other'
+  const movement = {
+    ...rest,
+    status: 'pending' as const,
+    date,
+    cents: isPaidByOther ? usual.cents : splitOf(saved, debts).total,
+    method: isPaidByOther ? usual.method : saved.method,
+  }
+  return divideAgain(saved, { movement, categoryName: '' }, debts, closings)
 }
 
 /** Lo que cambió entre unas anotaciones y otras. Lo que quedó igual no mueve ningún cierre. */
