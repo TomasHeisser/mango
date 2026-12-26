@@ -3,7 +3,6 @@ import {
   IconCash,
   IconCopy,
   IconPencil,
-  IconPlus,
   type TablerIcon,
 } from '@tabler/icons-react'
 import { useState } from 'react'
@@ -32,7 +31,7 @@ import { NetFigure } from './NetFigure.tsx'
 import { PaymentForm } from './PaymentForm.tsx'
 import { type DebtValues, PersonForm } from './PersonForm.tsx'
 import pageStyles from './PersonPage.module.css'
-import { addDebt, evenUp, type Payment, pay } from './settle.ts'
+import { evenUp, type Payment, pay } from './settle.ts'
 import { useDebts, usePeople } from './usePeople.ts'
 
 export function PersonPage({ userId }: { userId: string }) {
@@ -173,42 +172,32 @@ function Account(props: AccountProps) {
         />
       )}
       <NetFigure cents={net} labels={['Te debe', 'Le debés', 'Están a mano']}>
-        <div className={pageStyles.actions}>
-          <Round Icon={IconPlus} label="Deuda" isMain onClick={() => setEditing('add')} />
-          {net !== 0 && <Round Icon={IconCash} label="Pago" onClick={() => setEditing('pay')} />}
-          {open.length > 0 && (
-            <>
-              <a
-                href={whatsappLink(person, message)}
-                target="_blank"
-                rel="noreferrer"
-                className={`${pageStyles.round} pressable`}
-              >
-                <span>
-                  <IconBrandWhatsapp aria-hidden="true" />
-                </span>
-                WhatsApp
-              </a>
-              <Round
-                Icon={IconCopy}
-                label="Copiar"
-                onClick={() => copyText(message, 'Lista copiada')}
-              />
-            </>
-          )}
-        </div>
+        {/* Una deuda se anota con el + de la barra, que ya abre con esta persona. */}
+        {open.length > 0 && (
+          <div className={pageStyles.actions}>
+            {net !== 0 && <Round Icon={IconCash} label="Pago" onClick={() => setEditing('pay')} />}
+            <a
+              href={whatsappLink(person, message)}
+              target="_blank"
+              rel="noreferrer"
+              className={`${pageStyles.round} pressable`}
+            >
+              <span>
+                <IconBrandWhatsapp aria-hidden="true" />
+              </span>
+              WhatsApp
+            </a>
+            <Round
+              Icon={IconCopy}
+              label="Copiar"
+              onClick={() => copyText(message, 'Lista copiada')}
+            />
+          </div>
+        )}
       </NetFigure>
 
       {editing === 'pay' && <PaymentForm net={net} onSave={savePayment} onCancel={close} />}
-      {editing === 'add' && (
-        <DebtForm
-          defaultDate={day}
-          onSave={(values) => apply(addDebt(person.id, values, closings), 'Deuda anotada')}
-          onCancel={close}
-        />
-      )}
-
-      {open.length === 0 && !editing && <Empty>No hay nada pendiente entre ustedes.</Empty>}
+      {open.length === 0 && <Empty>No hay nada pendiente entre ustedes.</Empty>}
       {open.length > 0 && (
         <section>
           <h2>Detalle</h2>
@@ -217,7 +206,6 @@ function Account(props: AccountProps) {
               <li key={debt.id}>
                 {debt.id === editing ? (
                   <DebtForm
-                    defaultDate={day}
                     initial={debt}
                     onSave={(values) => changeDebt(debt, values, 'Cambios guardados')}
                     onRemove={() => changeDebt(debt, undefined, 'Anotación borrada')}
@@ -271,17 +259,12 @@ function Account(props: AccountProps) {
   )
 }
 
-type RoundProps = { Icon: TablerIcon; label: string; isMain?: boolean; onClick: () => void }
+type RoundProps = { Icon: TablerIcon; label: string; onClick: () => void }
 
 /** Un dibujo con su palabra debajo: ocupa poco y no hay que adivinar qué hace. */
-function Round({ Icon, label, isMain = false, onClick }: RoundProps) {
+function Round({ Icon, label, onClick }: RoundProps) {
   return (
-    <button
-      type="button"
-      className={`${pageStyles.round} pressable`}
-      data-main={isMain}
-      onClick={onClick}
-    >
+    <button type="button" className={`${pageStyles.round} pressable`} onClick={onClick}>
       <span>
         <Icon aria-hidden="true" />
       </span>

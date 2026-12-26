@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, Route, Routes } from 'react-router'
+import { MemoryRouter, Route, Routes, useLocation, useNavigationType } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { starterCategories } from '../categories/category.ts'
 import { watchCategories } from '../categories/store.ts'
@@ -16,7 +16,7 @@ import { NewMovement } from './NewMovement.tsx'
 import { addMovement, countUses, downloadHistory, findMovement, readHistory } from './store.ts'
 
 /** Los meses cerrados. */
-let closings: { id: string }[] = []
+let closings: { id: string; [name: string]: unknown }[] = []
 let debts: SavedDebt[] = []
 beforeEach(() => {
   closings = []
@@ -61,6 +61,11 @@ vi.mock('./store.ts', () => ({
 }))
 vi.mock('../market/useMarket.ts', () => ({ useMarket: () => undefined }))
 vi.mock('../categories/store.ts', () => ({ watchCategories: vi.fn() }))
+
+/** Dice a qué dirección se llegó, y si fue volviendo. */
+function BackTo() {
+  return `Volvió a ${useLocation().pathname} (${useNavigationType()})`
+}
 
 const open = async () => {
   render(
@@ -466,6 +471,52 @@ describe('deuda', () => {
       }),
     ])
     expect(screen.getByText('Pantalla de la persona')).toBeDefined()
+  })
+
+  const openFrom = async (state: object) => {
+    cleanup()
+    render(
+      <MemoryRouter initialEntries={['/personas/ana', { pathname: '/nuevo', state }]}>
+        <Notice />
+        <Routes>
+          <Route path="/nuevo" element={<NewMovement userId="ana" />} />
+          <Route path="/personas/:id" element={<BackTo />} />
+        </Routes>
+      </MemoryRouter>,
+    )
+    await screen.findByRole('button', { name: 'Guardar' })
+  }
+
+  it('desde una persona ya viene elegida, al guardar vuelve a ella y se puede deshacer', async () => {
+    closings = [
+      {
+        id: '2026-11',
+        opening: 0,
+        cash: 0,
+        bank: 0,
+        people: 0,
+        card: 0,
+        ahead: 0,
+        imported: false,
+      },
+    ]
+    await openFrom({ cameFromApp: true, debt: { personId: 'ana' } })
+    await userEvent.type(screen.getByLabelText('Monto'), '1000')
+    const date = screen.getByLabelText('Fecha')
+    await userEvent.clear(date)
+    await userEvent.type(date, '2026-11-10')
+    await save()
+    // Con fecha de un mes cerrado, también corrige el cierre.
+    expect(vi.mocked(applyChanges).mock.lastCall?.[1]).toMatchObject([
+      { in: 'debts', data: { personId: 'ana', cents: 100_000, date: '2026-11-10' } },
+      { in: 'closings', id: '2026-11', data: { people: 100_000 } },
+    ])
+    expect(screen.getByText('Volvió a /personas/ana (POP)')).toBeDefined()
+    await userEvent.click(screen.getByRole('button', { name: 'Deshacer' }))
+    expect(vi.mocked(applyChanges).mock.lastCall?.[1]).toMatchObject([
+      { in: 'debts', data: null },
+      { in: 'closings', data: { people: 0 } },
+    ])
   })
 
   it('al volver a Ingreso conserva el monto', async () => {
