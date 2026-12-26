@@ -141,9 +141,10 @@ it('propone el pago total, que cierra la lista y se puede deshacer', async () =>
   open('/personas/ana', [pizza])
   await click('Pago')
   expect(screen.getByLabelText<HTMLInputElement>('Cuánto te pagó').value).toBe('5.000')
+  await userEvent.click(screen.getByLabelText('Efectivo'))
   await click('Anotar pago')
   expect(lastChanges()).toMatchObject([
-    { data: { cents: -500_000, closedOn: '2026-12-24' } },
+    { data: { cents: -500_000, method: 'cash', closedOn: '2026-12-24' } },
     { id: 'pizza', data: { closedOn: '2026-12-24' } },
   ])
   await click('Deshacer')

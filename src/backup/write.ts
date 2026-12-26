@@ -324,7 +324,7 @@ function writeDebts({ people, debts }: Backup): OutSheet {
   const sorted = [...debts].sort((a, b) => a.date.localeCompare(b.date) || (a.id < b.id ? -1 : 1))
   return {
     name: SHEETS.debts,
-    widths: [12, 24, 36, 16, 12, 24, 24, 24],
+    widths: [12, 24, 36, 16, 12, 24, 24, 24, 16],
     rows: [
       [...COLUMNS.debts],
       ...sorted.map((debt): OutCell[] => [
@@ -336,6 +336,7 @@ function writeDebts({ people, debts }: Backup): OutSheet {
         debt.movementId,
         debt.personId,
         debt.id,
+        debt.method && NAMES.method[debt.method],
       ]),
     ],
   }

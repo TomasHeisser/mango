@@ -198,13 +198,14 @@ service cloud.firestore {
       match /debts/{id} {
         function isDebt(data) {
           let fields = ['personId', 'cents', 'date', 'note'];
-          return data.keys().hasOnly(fields.concat(['movementId', 'closedOn'])) && data.keys().hasAll(fields)
+          return data.keys().hasOnly(fields.concat(['movementId', 'method', 'closedOn'])) && data.keys().hasAll(fields)
             && isText(data.personId, 1, 64)
             && data.cents is int && data.cents != 0
             && data.cents >= -10000000000000 && data.cents <= 10000000000000
             && isDate(data.date)
             && isText(data.note, 0, 200)
             && isText(data.get('movementId', 'ninguno'), 1, 100)
+            && data.get('method', 'bank') in ['bank', 'cash']
             && isDate(data.get('closedOn', data.date));
         }
 

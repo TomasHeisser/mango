@@ -7,6 +7,8 @@ export type SavedPerson = Person & { id: string }
 /** El mismo límite está en firestore.rules. */
 export const MAX_PERSON_NAME = 40
 
+export type PaidBy = 'bank' | 'cash'
+
 /** Una anotación en la lista de una persona. */
 export type Debt = {
   personId: string
@@ -16,6 +18,8 @@ export type Debt = {
   note: string
   /** El gasto dividido del que salió, si salió de uno. */
   movementId?: string
+  /** Solo en un pago: por dónde entró o salió la plata. Los de antes no lo tienen y se toman como del banco. */
+  method?: PaidBy
   /** Cuándo se cerró la lista en la que estaba. Sin este dato sigue abierta. */
   closedOn?: Day
 }

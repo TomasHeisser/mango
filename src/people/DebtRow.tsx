@@ -10,7 +10,7 @@ export const byDate = (a: SavedDebt, b: SavedDebt) => a.date.localeCompare(b.dat
 type DebtRowProps = { debt: SavedDebt; canEdit?: boolean }
 
 export function DebtRow({ debt, canEdit }: DebtRowProps) {
-  const { cents, note, date, movementId } = debt
+  const { cents, note, date, movementId, method } = debt
   return (
     <>
       <span className={styles.name}>
@@ -18,6 +18,7 @@ export function DebtRow({ debt, canEdit }: DebtRowProps) {
         <span className={styles.details}>
           {formatShortDay(date)}
           {movementId && ' · De un gasto'}
+          {method === 'cash' && ' · Efectivo'}
         </span>
       </span>
       <strong>

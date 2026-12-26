@@ -31,7 +31,7 @@ import { NetFigure } from './NetFigure.tsx'
 import { PaymentForm } from './PaymentForm.tsx'
 import { type DebtValues, PersonForm } from './PersonForm.tsx'
 import pageStyles from './PersonPage.module.css'
-import { addDebt, evenUp, pay } from './settle.ts'
+import { addDebt, evenUp, type Payment, pay } from './settle.ts'
 import { useDebts, usePeople } from './usePeople.ts'
 
 export function PersonPage({ userId }: { userId: string }) {
@@ -124,17 +124,18 @@ function Account(props: AccountProps) {
     close()
   }
 
-  function savePayment(cents: number) {
-    const isTotal = cents === Math.abs(net)
+  function savePayment(payment: Payment) {
+    const isTotal = payment.cents === Math.abs(net)
     apply(
-      pay(person.id, open, cents, day),
+      pay(person.id, open, payment, day),
       isTotal ? 'Lista cerrada. Quedó en el historial.' : 'Pago anotado',
     )
   }
 
   /** Corrige una anotación, o la borra. Si es de un mes cerrado, también corrige los cierres. */
   function changeDebt(old: SavedDebt, next: DebtValues | undefined, text: string) {
-    const debt = next && { ...next, personId: person.id }
+    const { method } = old
+    const debt = next && { ...next, personId: person.id, ...(method && { method }) }
     const moved = [{ ...old, cents: -old.cents }, ...(debt ? [debt] : [])]
     apply(
       [
