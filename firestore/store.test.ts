@@ -3,10 +3,13 @@
 import { readFileSync } from 'node:fs'
 import { initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing'
 import {
+  collection,
   disableNetwork,
   doc,
   enableNetwork,
   type Firestore,
+  getDoc,
+  getDocs,
   setDoc,
   waitForPendingWrites,
 } from 'firebase/firestore'
@@ -26,6 +29,7 @@ import { deleteClosing, saveClosing, watchCheck, watchClosings } from '../src/co
 import { newId, saving } from '../src/data/change.ts'
 import { applyChanges } from '../src/data/changes.ts'
 import {
+  deleteEverything,
   importClosings,
   readBackupData,
   readMovementIds,
@@ -601,4 +605,45 @@ it('es alguien nuevo solo si el servidor confirma que no tiene nada', async () =
   expect(await isNewHere('ana')).toBe(false)
   expect([...saved.values()]).toEqual(['ana'])
   vi.unstubAllGlobals()
+})
+
+it('eliminar la cuenta no deja nada, ni siquiera con la app abierta en otro lado', async () => {
+  // Salen de las reglas: si se agrega una lista y el borrado no la incluye, esto falla.
+  const rules = readFileSync(new URL('./firestore.rules', import.meta.url), 'utf8')
+  const mine = rules.slice(rules.indexOf('match /users/'))
+  const paths = [...mine.matchAll(/match \/([a-z]+)\/(\{?)([a-z]+)/g)]
+    .slice(1)
+    .map(([, list, isMany, id]) => `${list}/${isMany ? 'uno' : id}`)
+  expect(paths).toContain('settings/salary')
+  expect(paths.length).toBeGreaterThanOrEqual(11)
+  const { id: _, ...category } = starterCategories[0] as Category
+  await env.withSecurityRulesDisabled(async (context) => {
+    for (const path of paths) {
+      // Una categoría válida: así la app abierta la reconoce, y al ver la lista vacía la completaría.
+      const data = path.startsWith('categories') ? category : { algo: 1 }
+      await setDoc(doc(context.firestore(), `users/ana/${path}`), data)
+      await setDoc(doc(context.firestore(), `users/beto/${path}`), { algo: 1 })
+    }
+    await setDoc(doc(context.firestore(), 'invites/beto@example.com'), {})
+  })
+  let seen: Category[] = []
+  const stopWatching = watchCategories('ana', (next) => (seen = next), vi.fn())
+  await vi.waitFor(() => expect(seen).toHaveLength(1))
+
+  await deleteEverything('ana', 'Ana@example.com')
+  await waitForPendingWrites(connection.db)
+  await env.withSecurityRulesDisabled(async (context) => {
+    const left = async (userId: string) => {
+      const lists = [...new Set(paths.map((path) => path.split('/')[0]))]
+      const all = lists.map((list) =>
+        getDocs(collection(context.firestore(), `users/${userId}/${list}`)),
+      )
+      return (await Promise.all(all)).reduce((sum, { size }) => sum + size, 0)
+    }
+    expect(await left('ana')).toBe(0)
+    expect(await left('beto')).toBe(paths.length)
+    expect((await getDoc(doc(context.firestore(), 'invites/ana@example.com'))).exists()).toBe(false)
+    expect((await getDoc(doc(context.firestore(), 'invites/beto@example.com'))).exists()).toBe(true)
+  })
+  stopWatching()
 })
