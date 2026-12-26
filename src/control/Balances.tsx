@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { fromHere } from '../navigation/BackLink.tsx'
 import { netOf } from '../people/debts.ts'
 import { Amount } from '../shared/Amount.tsx'
-import { monthNameOf, today } from '../shared/dates.ts'
+import { type Day, monthNameOf, today } from '../shared/dates.ts'
 import { MoneyField } from '../shared/fields.tsx'
 import { moneyToText, parseMoney } from '../shared/money.ts'
 import styles from './Control.module.css'
@@ -13,12 +13,27 @@ import type { Control } from './useControl.ts'
 
 const isValid = (cents: number | null): cents is number => cents !== null && cents <= MAX_BALANCE
 
+// Vive en memoria: alcanza para ir a mirar Personas y volver, y no deja montos en el equipo.
+let written: { day: Day; cash: string; bank: string } | undefined
+
+/** Después de guardar, lo escrito ya no hace falta. */
+export function forgetBalances() {
+  written = undefined
+}
+
 /** Lo que se escribe que hay, y la cuenta que resulta. */
 export function useBalances({ closings, debts, movements, month, check }: Control) {
   // Lo de otro día ya no sirve: con un saldo viejo la diferencia engañaría.
-  const recent = check?.date === today() ? check : undefined
-  const [cash, setCash] = useState(recent ? moneyToText(recent.cash) : '')
-  const [bank, setBank] = useState(recent ? moneyToText(recent.bank) : '')
+  const [{ cash, bank }, setTexts] = useState(() => {
+    if (written?.day === today()) return written
+    if (check?.date !== today()) return { cash: '', bank: '' }
+    return { cash: moneyToText(check.cash), bank: moneyToText(check.bank) }
+  })
+
+  function change(next: { cash?: string; bank?: string }) {
+    written = { day: today(), cash, bank, ...next }
+    setTexts(written)
+  }
 
   const cashCents = parseMoney(cash)
   const bankCents = parseMoney(bank)
@@ -30,8 +45,16 @@ export function useBalances({ closings, debts, movements, month, check }: Contro
     card,
     /** Sin ningún cierre anterior no hay con qué comparar. */
     isFirst: !openingOf(month, closings, movements),
-    cash: { value: cash, onChange: setCash, isValid: isValid(cashCents) },
-    bank: { value: bank, onChange: setBank, isValid: isValid(bankCents) },
+    cash: {
+      value: cash,
+      onChange: (value: string) => change({ cash: value }),
+      isValid: isValid(cashCents),
+    },
+    bank: {
+      value: bank,
+      onChange: (value: string) => change({ bank: value }),
+      isValid: isValid(bankCents),
+    },
     account:
       isValid(cashCents) && isValid(bankCents)
         ? accountOf(month, closings, movements, {
@@ -58,12 +81,12 @@ export function Balances({ balances, wasSubmitted }: BalancesProps) {
     <>
       <p className={styles.hint}>Escribí cuánta plata tenés ahora.</p>
       <MoneyField label="Efectivo" autoFocus {...field(balances.cash)} />
-      <MoneyField label="Banco" {...field(balances.bank)} />
+      <MoneyField label="Banco y billeteras" {...field(balances.bank)} />
 
       <dl className={styles.rows}>
         <div>
           <dt>
-            <Link to="/personas" state={fromHere}>
+            <Link to="/personas" state={fromHere} className={styles.link}>
               Personas
             </Link>
           </dt>

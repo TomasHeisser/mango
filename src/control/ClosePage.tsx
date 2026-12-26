@@ -7,7 +7,7 @@ import { Page } from '../navigation/Page.tsx'
 import { Amount } from '../shared/Amount.tsx'
 import { addMonths, formatMonth, monthNameOf, monthOf, today } from '../shared/dates.ts'
 import { focusFirstProblem, Options } from '../shared/fields.tsx'
-import { Balances, useBalances } from './Balances.tsx'
+import { Balances, forgetBalances, useBalances } from './Balances.tsx'
 import styles from './Control.module.css'
 import { closeChanges } from './closeChanges.ts'
 import { setLocked } from './locks.ts'
@@ -46,9 +46,9 @@ function CloseForm({ userId, control }: { userId: string; control: Control }) {
   const navigate = useNavigate()
 
   const next = addMonths(month, 1)
-  const pending = movements.filter(
-    ({ status, date }) => status === 'pending' && monthOf(date) <= month,
-  )
+  const pending = movements
+    .filter(({ status, date }) => status === 'pending' && monthOf(date) <= month)
+    .toSorted((a, b) => a.date.localeCompare(b.date))
   const nameOf = ({ note, categoryId }: (typeof pending)[number]) =>
     note ||
     (Array.isArray(categories) && categories.find(({ id }) => id === categoryId)?.name) ||
@@ -70,6 +70,7 @@ function CloseForm({ userId, control }: { userId: string; control: Control }) {
       { closings, movements, control: check ? [{ ...check, id: 'last' }] : [] },
       `${formatMonth(month)} quedó cerrado`,
     )
+    forgetBalances()
     setLocked(month, true)
     navigate(`/?mes=${next}`)
   }

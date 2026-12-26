@@ -6,7 +6,7 @@ import { Page } from '../navigation/Page.tsx'
 import { today } from '../shared/dates.ts'
 import { focusFirstProblem } from '../shared/fields.tsx'
 import { showNotice, warnRejected } from '../shared/notices.ts'
-import { Balances, useBalances } from './Balances.tsx'
+import { Balances, forgetBalances, useBalances } from './Balances.tsx'
 import styles from './Control.module.css'
 import { type Control, useControl } from './useControl.ts'
 
@@ -38,6 +38,7 @@ function CheckForm({ userId, control }: { userId: string; control: Control }) {
     const { cash, bank } = closing
     const data = { date: today(), cash, bank, difference: balances.isFirst ? null : difference }
     applyChanges(userId, [{ in: 'control', id: 'last', data }]).catch(warnRejected)
+    forgetBalances()
     showNotice({ text: 'Control guardado' })
     navigate(`/?mes=${control.month}`)
   }
