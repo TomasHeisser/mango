@@ -1,9 +1,8 @@
 import { adjustClosings, type SavedClosing } from '../control/closing.ts'
 import { type Change, newId, saving } from '../data/change.ts'
 import type { Debt, SavedDebt } from '../people/debts.ts'
-import { type SplitValues, splitEvenly } from '../people/split.ts'
+import { splitFrom } from '../people/split.ts'
 import { addMonths, type Day, type Month } from '../shared/dates.ts'
-import { moneyToText } from '../shared/money.ts'
 import type { Movement } from './movement.ts'
 import type { SavedMovement } from './store.ts'
 
@@ -119,14 +118,7 @@ export function divisionOf(saved: SavedMovement, debts: SavedDebt[]): Division {
 export function splitOf(saved: SavedMovement, debts: SavedDebt[]) {
   const owed = debtsOf(saved, debts)
   const total = saved.cents + (saved.others ?? 0)
-  const even = splitEvenly(total, owed.length)
-  const split: SplitValues = {
-    personIds: owed.map(({ personId }) => personId),
-    isByHand: owed.some(({ cents }, index) => cents !== even.others[index]),
-    amounts: Object.fromEntries(owed.map(({ personId, cents }) => [personId, moneyToText(cents)])),
-    payerId: '',
-  }
-  return { total, split }
+  return { total, split: splitFrom(total, owed) }
 }
 
 /**

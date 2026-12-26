@@ -1,13 +1,18 @@
 import { useState } from 'react'
 import { AddByName } from '../shared/AddByName.tsx'
 import { Amount } from '../shared/Amount.tsx'
+import { Badge } from '../shared/Badge.tsx'
 import chips from '../shared/chips.module.css'
 import { Disclosure } from '../shared/Disclosure.tsx'
-import { MoneyField, Options, Problem } from '../shared/fields.tsx'
+import fields from '../shared/fields.module.css'
+import { Options, Problem } from '../shared/fields.tsx'
+import { MoneyInput } from '../shared/MoneyInput.tsx'
+import { moneyToText } from '../shared/money.ts'
+import { listed } from '../shared/text.ts'
 import { MAX_PERSON_NAME, type SavedPerson } from './debts.ts'
 import { findNameProblem } from './PersonForm.tsx'
 import styles from './SplitFields.module.css'
-import { readSplit, type SplitValues } from './split.ts'
+import { MAX_PARTS, readSplit, type SplitValues } from './split.ts'
 
 type SplitFieldsProps = {
   people: SavedPerson[]
@@ -22,12 +27,10 @@ type SplitFieldsProps = {
   problem?: string | undefined
 }
 
-const ways = [
-  ['even', 'Partes iguales'],
-  ['hand', 'A mano'],
-] as [string, string][]
-
-/** Con quién se comparte un gasto, cuánto le toca a cada uno y quién pagó. */
+/**
+ * Con quién se comparte un gasto, cuánto le toca a cada uno y quién pagó. Empieza en partes iguales,
+ * y cada una se puede cambiar: lo que se le saca o se le suma a alguien queda en la mía.
+ */
 export function SplitFields({
   people,
   onAddPerson,
@@ -37,22 +40,36 @@ export function SplitFields({
   canOthersPay,
   problem,
 }: SplitFieldsProps) {
-  const { personIds, isByHand, amounts, payerId } = value
+  const { personIds, isByHand, amounts, parts = {}, payerId } = value
   const [startsOpen] = useState(personIds.length > 0)
   const chosen = people.filter(({ id }) => personIds.includes(id))
   const { shares } = readSplit(total, value)
   const set = (changes: Partial<SplitValues>) => onChange({ ...value, ...changes })
 
-  function toggle(id: string) {
-    const others = personIds.filter((one) => one !== id)
-    set({ personIds: personIds.includes(id) ? others : [...personIds, id] })
+  /** Lo que se ve en cada campo. Sin un monto todavía no hay nada para repartir. */
+  const amountOf = (personId: string) => {
+    if (isByHand) return amounts[personId] ?? ''
+    const cents = shares.others.find((one) => one.personId === personId)?.cents
+    return cents ? moneyToText(cents) : ''
+  }
+  const current = () => Object.fromEntries(personIds.map((id) => [id, amountOf(id)]))
+
+  function add(id: string) {
+    const next = [...personIds, id]
+    // Con montos a mano, quien se suma empieza con lo que me tocaría a mí si lo dividiéramos.
+    const half = moneyToText(Math.floor(Math.max(shares.mine, 0) / 2))
+    set({ personIds: next, ...(isByHand && { amounts: { ...amounts, [id]: half } }) })
   }
 
-  const names = chosen.map(({ name }) => name).join(', ')
+  const isEven = !isByHand && personIds.every((id) => (parts[id] ?? 1) === 1)
   return (
     <Disclosure
       startsOpen={startsOpen}
-      summary={names ? `Dividido con ${names}` : 'Dividir con alguien'}
+      summary={
+        chosen.length > 0
+          ? `Dividido con ${listed(chosen.map(({ name }) => name))}`
+          : 'Dividir con alguien'
+      }
     >
       <div className={styles.split}>
         <div className={chips.chips}>
@@ -62,7 +79,11 @@ export function SplitFields({
               type="button"
               className={chips.chip}
               aria-pressed={personIds.includes(id)}
-              onClick={() => toggle(id)}
+              onClick={() =>
+                personIds.includes(id)
+                  ? set({ personIds: personIds.filter((one) => one !== id) })
+                  : add(id)
+              }
             >
               {name}
             </button>
@@ -72,10 +93,10 @@ export function SplitFields({
           label="Otra persona"
           maxLength={MAX_PERSON_NAME}
           findProblem={(name) => findNameProblem(people, name)}
-          onAdd={(name) => set({ personIds: [...personIds, onAddPerson(name)] })}
+          onAdd={(name) => add(onAddPerson(name))}
         />
 
-        {personIds.length > 0 && (
+        {chosen.length > 0 && (
           <>
             {canOthersPay && (
               <Options
@@ -88,30 +109,55 @@ export function SplitFields({
                 onChange={(payerId) => set({ payerId })}
               />
             )}
-            <Options
-              isJoined
-              legend="Cómo se divide"
-              options={ways}
-              value={isByHand ? 'hand' : 'even'}
-              onChange={(way) => set({ isByHand: way === 'hand' })}
-            />
-            {isByHand &&
-              chosen.map(({ id, name }) => (
-                <MoneyField
-                  key={id}
-                  label={`Le toca a ${name}`}
-                  value={amounts[id] ?? ''}
-                  onChange={(amount) => set({ amounts: { ...amounts, [id]: amount } })}
-                />
-              ))}
-            <p className={styles.mine}>
-              Tu parte, que cuenta como gasto: <Amount cents={Math.max(shares.mine, 0)} />
-              {!isByHand && total > 0 && (
-                <>
-                  . A cada uno: <Amount cents={shares.others[0]?.cents ?? 0} />
-                </>
-              )}
-            </p>
+            <ul className={styles.shares}>
+              {chosen.map(({ id, name }) => {
+                const count = parts[id] ?? 1
+                return (
+                  <li key={id}>
+                    <Badge tone="persona">{name.charAt(0).toUpperCase()}</Badge>
+                    <span className={styles.name}>{name}</span>
+                    {!isByHand && (
+                      <button
+                        type="button"
+                        className={styles.parts}
+                        aria-label={`${name}: ${count === 1 ? '1 parte' : `${count} partes`}. Cambiar`}
+                        onClick={() => set({ parts: { ...parts, [id]: (count % MAX_PARTS) + 1 } })}
+                      >
+                        {count === 1 ? '1 parte' : `${count} partes`}
+                      </button>
+                    )}
+                    <MoneyInput
+                      className={`${fields.input} ${styles.amount}`}
+                      aria-label={`Le toca a ${name}`}
+                      value={amountOf(id)}
+                      onFocus={(event) => event.target.select()}
+                      onChange={(amount) =>
+                        set({ isByHand: true, amounts: { ...current(), [id]: amount } })
+                      }
+                    />
+                  </li>
+                )
+              })}
+              <li>
+                <Badge tone="persona">Yo</Badge>
+                <span className={styles.name}>
+                  Tu parte
+                  <span className={styles.details}>Cuenta como gasto</span>
+                </span>
+                <span className={styles.mine}>
+                  <Amount cents={Math.max(shares.mine, 0)} />
+                </span>
+              </li>
+            </ul>
+            {!isEven && (
+              <button
+                type="button"
+                className={styles.even}
+                onClick={() => set({ isByHand: false, amounts: {}, parts: {} })}
+              >
+                Volver a partes iguales
+              </button>
+            )}
           </>
         )}
         <Problem>{problem}</Problem>

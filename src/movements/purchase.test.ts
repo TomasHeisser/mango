@@ -164,6 +164,7 @@ describe('dividir de nuevo', () => {
         personIds: ['ana', 'beto'],
         isByHand: false,
         amounts: { ana: '100', beto: '100' },
+        parts: { ana: 1, beto: 1 },
         payerId: '',
       },
     })

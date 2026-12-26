@@ -305,7 +305,9 @@ describe('dividir y comprar con crédito', () => {
     await userEvent.click(screen.getByText('Dividir con alguien'))
     await click('button', 'Ana')
     await click('button', 'Beto')
-    expect(text()).toContain('Tu parte, que cuenta como gasto: $ 10.000. A cada uno: $ 10.000')
+    expect(text()).toContain('Dividido con Ana y Beto')
+    expect(text()).toContain('Tu parteCuenta como gasto$ 10.000')
+    expect(screen.getByLabelText<HTMLInputElement>('Le toca a Ana').value).toBe('10.000')
     await save()
     expect(addMovement).not.toHaveBeenCalled()
     expect(changes()).toMatchObject([
@@ -315,13 +317,31 @@ describe('dividir y comprar con crédito', () => {
     ])
   })
 
+  it('quien paga por dos pone el doble, y se puede cambiar cualquier parte', async () => {
+    const amount = (name: string) => screen.getByLabelText<HTMLInputElement>(`Le toca a ${name}`)
+    await userEvent.click(screen.getByText('Dividir con alguien'))
+    await click('button', 'Ana')
+    await click('button', 'Ana: 1 parte. Cambiar')
+    expect(amount('Ana').value).toBe('20.000')
+    await click('button', 'Beto')
+    expect([amount('Ana').value, amount('Beto').value]).toEqual(['15.000', '7.500'])
+
+    // Lo que se le saca a alguien queda en mi parte: lo de los demás no cambia.
+    await userEvent.clear(amount('Ana'))
+    await userEvent.type(amount('Ana'), '12.000')
+    expect(amount('Beto').value).toBe('7.500')
+    expect(text()).toContain('Tu parteCuenta como gasto$ 10.500')
+    await click('button', 'Volver a partes iguales')
+    expect([amount('Ana').value, amount('Beto').value]).toEqual(['10.000', '10.000'])
+  })
+
   it('a mano y si pagó otra persona, y no deja guardar partes imposibles', async () => {
     await userEvent.click(screen.getByText('Dividir con alguien'))
     await click('button', 'Ana')
     await userEvent.click(
       within(screen.getByRole('group', { name: 'Quién pagó' })).getByRole('radio', { name: 'Ana' }),
     )
-    await click('radio', 'A mano')
+    await userEvent.clear(screen.getByLabelText('Le toca a Ana'))
     await userEvent.type(screen.getByLabelText('Le toca a Ana'), '40000')
     await save()
     expect(screen.getByText('Las partes suman más que el total')).toBeDefined()

@@ -235,7 +235,7 @@ it('en uno dividido se ve el total, y se cambian el monto y con quién', async (
   expect(screen.getByLabelText<HTMLInputElement>('Monto').value).toBe('12.000')
   // Las partes no eran iguales: se muestran como estaban.
   expect(screen.getByLabelText<HTMLInputElement>('Le toca a Beto').value).toBe('5.000')
-  await userEvent.click(screen.getByRole('radio', { name: 'Partes iguales' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Volver a partes iguales' }))
   await userEvent.click(screen.getByRole('button', { name: 'Carla' }))
   await userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
   expect(sent()).toMatchObject([
