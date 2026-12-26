@@ -79,7 +79,7 @@ export function RecurringForm({ categories, initial, order, onSave }: RecurringF
 
   return (
     <form className={styles.form} onSubmit={submit} noValidate>
-      <Options legend="Tipo" options={kindOptions} value={kind} onChange={changeKind} />
+      <Options isJoined legend="Tipo" options={kindOptions} value={kind} onChange={changeKind} />
       <Field
         label="Nombre"
         autoComplete="off"
@@ -133,7 +133,13 @@ export function RecurringForm({ categories, initial, order, onSave }: RecurringF
         onChange={(value) => setEnd(value || null)}
         problem={problems.end}
       />
-      <Options legend="Medio" options={methodOptions} value={method} onChange={setMethod} />
+      <Options
+        isJoined
+        legend="Medio"
+        options={methodOptions}
+        value={method}
+        onChange={setMethod}
+      />
       <SaveBar />
     </form>
   )

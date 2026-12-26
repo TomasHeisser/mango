@@ -71,7 +71,7 @@ function writeHelp(now: Day): OutSheet {
       ['Dividido', 'En algo compartido, el Monto es solo tu parte.'],
       ['Estado', 'Lo Pendiente figura aparte y lo Omitido no suma.'],
       ['Otras columnas', 'Quedan vacías. Las completa Mango.'],
-      ['Volver a Mango', 'En la app, andá a Ajustes > Tus datos y elegí este archivo.'],
+      ['Volver a Mango', 'En la app, andá a Ajustes > Datos y elegí este archivo.'],
     ],
   }
 }

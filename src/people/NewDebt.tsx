@@ -84,7 +84,13 @@ export function NewDebt(props: NewDebtProps) {
           onAdd={(name) => setPersonId(onAddPerson(name))}
         />
       </div>
-      <Options legend="Quién debe" options={directions} value={direction} onChange={setDirection} />
+      <Options
+        isJoined
+        legend="Quién debe"
+        options={directions}
+        value={direction}
+        onChange={setDirection}
+      />
       <Field
         label="Fecha"
         type="date"

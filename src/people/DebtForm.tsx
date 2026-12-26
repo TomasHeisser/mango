@@ -39,7 +39,13 @@ export function DebtForm({ defaultDate, initial, onSave, onCancel, onRemove }: D
 
   return (
     <form className={styles.form} onSubmit={submit} noValidate>
-      <Options legend="Quién debe" options={directions} value={direction} onChange={setDirection} />
+      <Options
+        isJoined
+        legend="Quién debe"
+        options={directions}
+        value={direction}
+        onChange={setDirection}
+      />
       <MoneyField
         label="Monto"
         autoFocus={!initial}

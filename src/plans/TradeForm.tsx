@@ -74,7 +74,13 @@ export function TradeForm(props: TradeFormProps) {
         onChange={(event) => setDate(event.target.value)}
         problem={problems.date ?? ''}
       />
-      <Options legend="Medio" options={methodOptions} value={method} onChange={setMethod} />
+      <Options
+        isJoined
+        legend="Medio"
+        options={methodOptions}
+        value={method}
+        onChange={setMethod}
+      />
       <div className={styles.buttons}>
         <button type="submit" className={styles.save}>
           Guardar

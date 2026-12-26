@@ -129,7 +129,7 @@ export function DataPage({ userId }: { userId: string }) {
   }
 
   return (
-    <Page title="Tus datos" back="/ajustes">
+    <Page title="Datos" back="/ajustes">
       {content}
     </Page>
   )

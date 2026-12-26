@@ -181,6 +181,8 @@ type OptionsProps<Value extends string> = {
   problem?: string
   /** Una aclaración junto al título. */
   hint?: string | undefined
+  /** Unidos en un selector: para dos o tres opciones cortas, siempre a la vista. */
+  isJoined?: boolean
 }
 
 /** Botones donde se elige uno solo. Son radios, así funcionan con las flechas del teclado. */
@@ -192,31 +194,36 @@ export function Options<Value extends string>({
   name: sharedName,
   problem,
   hint,
+  isJoined = false,
 }: OptionsProps<Value>) {
   const ownName = useId()
   const name = sharedName ?? ownName
+  const all = options.map(([option, label]) => (
+    <label key={option} className={`${isJoined ? styles.segment : styles.option} pressable`}>
+      <input
+        className={styles.radio}
+        type="radio"
+        name={name}
+        checked={option === value}
+        onChange={() => onChange(option)}
+        // Tocar la que ya está marcada la confirma: el navegador no lo avisa como un cambio.
+        onClick={() => option === value && onChange(option)}
+      />
+      {label}
+    </label>
+  ))
   return (
-    <fieldset className={styles.options} aria-describedby={`${ownName}-problem`}>
+    <fieldset
+      className={isJoined ? styles.joined : styles.options}
+      aria-describedby={`${ownName}-problem`}
+    >
       <legend className={styles.label}>
         {legend}
         {hint && ` · ${hint}`}
       </legend>
       {/* Antes de los botones: después de una lista larga quedaría fuera de la vista. */}
       <Problem id={`${ownName}-problem`}>{problem}</Problem>
-      {options.map(([option, label]) => (
-        <label key={option} className={`${styles.option} pressable`}>
-          <input
-            className={styles.radio}
-            type="radio"
-            name={name}
-            checked={option === value}
-            onChange={() => onChange(option)}
-            // Tocar la que ya está marcada la confirma: el navegador no lo avisa como un cambio.
-            onClick={() => option === value && onChange(option)}
-          />
-          {label}
-        </label>
-      ))}
+      {isJoined ? <div className={styles.track}>{all}</div> : all}
     </fieldset>
   )
 }

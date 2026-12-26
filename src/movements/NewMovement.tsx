@@ -140,6 +140,7 @@ export function NewMovement({ userId }: { userId: string }) {
       back="/"
       lead={
         <Options<Kind | 'debt'>
+          isJoined
           legend={<span className="visually-hidden">Tipo</span>}
           options={[...kindOptions, ['debt', 'Deuda']]}
           value={isDebt ? 'debt' : (draft?.kind ?? 'expense')}

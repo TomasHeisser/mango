@@ -38,9 +38,10 @@ export function ViewOptions({ hasCredit }: { hasCredit: boolean }) {
   const [basis, setBasis] = useBasis()
   return (
     <div className={styles.options}>
-      <Options legend="Mostrar en" options={unitOptions} value={unit} onChange={setUnit} />
+      <Options isJoined legend="Mostrar en" options={unitOptions} value={unit} onChange={setUnit} />
       {hasCredit && (
         <Options
+          isJoined
           legend="Contar las compras con crédito"
           options={basisOptions}
           value={basis}

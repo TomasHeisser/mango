@@ -178,6 +178,7 @@ export function MovementForm({
           {/* En uno nuevo se elige en el encabezado de la pantalla. */}
           {initial && initial.method !== 'credit' && (
             <Options
+              isJoined
               legend="Tipo"
               options={kindOptions}
               value={kind}
@@ -227,7 +228,7 @@ export function MovementForm({
         />
       )}
 
-      <div className={styles.row}>
+      <div className={styles.when}>
         <Field
           label={initial?.purchasedOn && initial.status === 'pending' ? 'Se paga el' : 'Fecha'}
           type="date"
@@ -238,6 +239,7 @@ export function MovementForm({
         {/* El crédito no se cambia después: tiene cuotas y fecha de pago. */}
         {!isShared && initial?.method !== 'credit' && (
           <Options
+            isJoined
             legend="Medio"
             options={
               isPurchase ? [...methodOptions, ['credit', methodNames.credit]] : methodOptions

@@ -10,7 +10,7 @@ export function Account({ session }: { session: Session }) {
   const isUnsynced = useUnsynced()
   return (
     <section className={styles.account}>
-      <h2>Tu cuenta</h2>
+      <h2>Cuenta</h2>
       <p className={styles.email}>{session.email}</p>
       {/* Si falta algo, lo dice el aviso que va arriba en todas las pantallas. */}
       {!isUnsynced && (

@@ -54,7 +54,13 @@ export function PlanForm({ categories, initial, onSave, onCancel }: PlanFormProp
         problem={wasSubmitted && !name.trim() ? 'Escribí un nombre' : undefined}
       />
       {!initial && (
-        <Options legend="Moneda" options={currencies} value={currency} onChange={setCurrency} />
+        <Options
+          isJoined
+          legend="Moneda"
+          options={currencies}
+          value={currency}
+          onChange={setCurrency}
+        />
       )}
       <MoneyField
         label={initial ? 'Total' : 'Cuánto debés hoy'}
