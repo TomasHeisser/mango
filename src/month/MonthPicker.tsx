@@ -53,22 +53,24 @@ export function MonthPicker({ selected, shown }: MonthPickerProps) {
       className={styles.picker}
       onKeyDown={(event) => isChoosing && event.key === 'Escape' && close()}
     >
-      <Arrow to={addMonths(selected, -1)} Icon={IconChevronLeft} />
-      <h2 className={styles.name} aria-live="polite">
-        <button
-          ref={toggle}
-          type="button"
-          className={`${styles.toggle} pressable`}
-          aria-expanded={isChoosing}
-          aria-controls={id}
-          onClick={() => setIsChoosing(!isChoosing)}
-        >
-          {/* Sin el "de" entra también con la letra grande. */}
-          {formatMonth(shown).replace(' de ', ' ')}
-          <IconChevronDown aria-hidden="true" size={18} />
-        </button>
-      </h2>
-      <Arrow to={addMonths(selected, 1)} Icon={IconChevronRight} />
+      <div className={styles.bar}>
+        <Arrow to={addMonths(selected, -1)} Icon={IconChevronLeft} />
+        <h2 className={styles.name} aria-live="polite">
+          <button
+            ref={toggle}
+            type="button"
+            className={`${styles.toggle} pressable`}
+            aria-expanded={isChoosing}
+            aria-controls={id}
+            onClick={() => setIsChoosing(!isChoosing)}
+          >
+            {/* Sin el "de" entra también con la letra grande. */}
+            {formatMonth(shown).replace(' de ', ' ')}
+            <IconChevronDown aria-hidden="true" size={18} />
+          </button>
+        </h2>
+        <Arrow to={addMonths(selected, 1)} Icon={IconChevronRight} />
+      </div>
       <div id={id} className={styles.calendar} hidden={!isChoosing}>
         {isChoosing && <Calendar key={selected} selected={selected} onChoose={close} />}
       </div>
