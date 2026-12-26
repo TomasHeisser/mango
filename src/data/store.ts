@@ -105,6 +105,41 @@ export async function importClosings(userId: string, closings: SavedClosing[]): 
   )
 }
 
+/** Todo lo que se guarda de una persona, menos sus categorías. Una prueba lo compara con las reglas. */
+const LISTS = [
+  'movements',
+  'debts',
+  'people',
+  'closings',
+  'plans',
+  'dollars',
+  'recurring',
+  'tags',
+] as const
+const SINGLES = ['control/last', 'settings/salary']
+
+/**
+ * Borra del servidor todos los datos de una persona y su acceso. No se puede deshacer. Si se corta,
+ * se puede repetir: el acceso es lo último que se pierde.
+ */
+export async function deleteEverything(userId: string, email: string): Promise<void> {
+  const refsOf = async (name: keyof Backup) =>
+    (await readAll(userId, name)).map(({ ref }) => ({ ref }))
+
+  for (const name of LISTS) await commitAll(await refsOf(name))
+
+  // Las categorías se van junto con el acceso: si la lista queda vacía mientras todavía puede
+  // guardar, cualquier dispositivo con Mango abierto vuelve a crear las iniciales.
+  const last = [
+    ...SINGLES.map((path) => ({ ref: doc(db, 'users', userId, path) })),
+    { ref: doc(db, 'invites', email.toLowerCase()) },
+  ]
+  const categories = await refsOf('categories')
+  const room = MAX_BATCH - last.length
+  await commitAll(categories.slice(room))
+  await commitAll([...categories.slice(0, room), ...last])
+}
+
 type Change = { ref: DocumentReference; data?: object }
 
 async function replaceAll(
@@ -129,6 +164,11 @@ async function replaceAll(
     if (!kept.has(id) && isReplaced(id)) changes.push({ ref })
   }
 
+  await commitAll(changes)
+}
+
+/** De a tandas y en orden. Cada tanda se guarda entera o no se guarda. */
+async function commitAll(changes: Change[]) {
   for (let from = 0; from < changes.length; from += MAX_BATCH) {
     const batch = writeBatch(db)
     for (const { ref, data } of changes.slice(from, from + MAX_BATCH)) {

@@ -483,7 +483,15 @@ describe('invitaciones', () => {
     await assertFails(setDoc(invite('ana', 'ana@example.com'), { role: 'admin' }))
     await assertFails(updateDoc(invite('ana', 'ana@example.com'), { role: 'admin' }))
     await assertFails(deleteDoc(invite('ana', 'beto@example.com')))
-    await assertFails(deleteDoc(invite('ana', 'ana@example.com')))
+  })
+
+  it('cada persona puede quitarse su propio acceso, y ahí deja de entrar', async () => {
+    await assertFails(
+      deleteDoc(doc(as('ana', { email_verified: false }), 'invites/ana@example.com')),
+    )
+    await assertSucceeds(deleteDoc(invite('ana', 'ana@example.com')))
+    await assertFails(getDoc(doc(as('ana'), 'users/ana/movements/1')))
+    await assertFails(setDoc(invite('ana', 'ana@example.com'), invited))
   })
 
   it('quien administra ve la lista, invita y quita el acceso', async () => {
