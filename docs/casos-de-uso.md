@@ -57,6 +57,10 @@ Pasar plata de efectivo a banco no cambia el total real, así que no se registra
 ### CU-02 Cargar en tandas
 En pantallas grandes, una tabla permite cargar varias filas seguidas con el teclado. Cada fila nueva hereda la fecha de la anterior.
 
+- Sugiere la categoría a partir de la descripción, igual que al cargar de a uno (CU-36).
+- Las etiquetas se eligen una vez y se ponen a todas las filas.
+- Debajo se ve cuánto suman las filas completas y cuánto deberías tener al guardarlas.
+
 ### CU-03 Editar o borrar
 - Al borrar se puede deshacer durante unos segundos.
 - Si el gasto estaba dividido, también se corrige el saldo de cada persona.

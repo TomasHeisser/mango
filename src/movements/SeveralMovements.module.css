@@ -24,16 +24,43 @@
 }
 
 .table th:nth-child(3) {
-  width: 22%;
+  width: auto;
 }
 
 .table th:nth-child(4) {
-  width: auto;
+  width: 22%;
 }
 
 .table td {
   padding: 0 var(--space-2) var(--space-2) 0;
   vertical-align: top;
+}
+
+.hint {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.tags {
+  max-width: 32rem;
+}
+
+.totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  margin: 0;
+}
+
+.totals dt {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.totals dd {
+  margin: 0;
+  font-weight: var(--weight-medium);
 }
 
 .buttons {
