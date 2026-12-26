@@ -385,6 +385,7 @@ describe('personas y deudas', () => {
     await assertSucceeds(setDoc(saved('people'), { name: 'Beto' }))
     await assertSucceeds(setDoc(saved('people'), { name: 'Beto P.' }))
     await assertSucceeds(setDoc(saved('people'), { name: 'Beto', phone: '5491155551234' }))
+    await assertSucceeds(setDoc(saved('people'), { name: 'Beto', partnerId: 'ana' }))
     await assertSucceeds(deleteDoc(saved('people')))
     await assertSucceeds(setDoc(saved('debts'), debt))
     await assertSucceeds(
@@ -417,6 +418,10 @@ describe('personas y deudas', () => {
     { name: 'Beto', phone: 5491155551234 },
     { name: 'Beto', phone: '+54 9 11 5555-1234' },
     { name: 'Beto', phone: '1'.repeat(16) },
+    { name: 'Beto', partnerId: '' },
+    { name: 'Beto', partnerId: 7 },
+    // Con uno mismo.
+    { name: 'Beto', partnerId: 'uno' },
   ])('rechaza a la persona %j', (person) => assertFails(setDoc(saved('people'), person)))
 
   it('nadie más las ve ni las cambia', async () => {

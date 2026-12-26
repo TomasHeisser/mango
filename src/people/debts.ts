@@ -1,7 +1,12 @@
 import type { Day } from '../shared/dates.ts'
 import type { Phone } from './phone.ts'
 
-export type Person = { name: string; phone?: Phone }
+export type Person = {
+  name: string
+  phone?: Phone
+  /** Con quién paga junto. Las dos se apuntan entre sí. */
+  partnerId?: string
+}
 export type SavedPerson = Person & { id: string }
 
 /** El mismo límite está en firestore.rules. */

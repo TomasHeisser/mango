@@ -303,10 +303,10 @@ function writePeople({ people, debts }: Backup): OutSheet {
   const { debts: from } = SHEETS
   return {
     name: SHEETS.people,
-    widths: [24, 16, 24, 18],
+    widths: [24, 16, 24, 18, 24],
     rows: [
       [...COLUMNS.people],
-      ...people.map(({ id, name, phone }, index): OutCell[] => [
+      ...people.map(({ id, name, phone, partnerId }, index): OutCell[] => [
         name,
         {
           formula: `SUMIFS(${from}!$D:$D,${from}!$G:$G,C${index + 2},${from}!$E:$E,"")`,
@@ -314,6 +314,7 @@ function writePeople({ people, debts }: Backup): OutSheet {
         },
         id,
         phone,
+        people.find((one) => one.id === partnerId)?.name,
       ]),
     ],
   }
