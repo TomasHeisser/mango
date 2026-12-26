@@ -10,6 +10,7 @@ import {
   MAX_ORIGIN,
 } from '../movements/movement.ts'
 import { MAX_PERSON_NAME, type SavedDebt, type SavedPerson } from '../people/debts.ts'
+import { isPhone, readPhone } from '../people/phone.ts'
 import { MAX_PLAN_NAME, type SavedDollarEntry, type SavedPlan } from '../plans/plans.ts'
 import {
   type Frequency,
@@ -75,6 +76,7 @@ const addedColumns = [
   'Plan',
   'Etiquetas',
   'Códigos de etiquetas',
+  'WhatsApp',
 ]
 
 /** Las filas de una hoja. Busca cada columna por su título, por si alguien las movió. */
@@ -307,7 +309,10 @@ function readPeople(sheets: Sheet[], errors: string[]): SavedPerson[] {
       errors.push(`${SHEETS.people}, fila ${number}: revisá el Nombre y el Código.`)
       return []
     }
-    return { id: text('Código'), name }
+    const written = text('WhatsApp')
+    // Guardado va sin el +. Uno escrito a mano puede estar de cualquier forma.
+    const phone = readPhone(written) ?? (isPhone(written) ? written : undefined)
+    return { id: text('Código'), name, ...(phone && { phone }) }
   })
 }
 

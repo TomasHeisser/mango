@@ -92,7 +92,7 @@ export const COLUMNS = {
     'Real',
     'Diferencia',
   ],
-  people: ['Nombre', 'Neto', 'Código'],
+  people: ['Nombre', 'Neto', 'Código', 'WhatsApp'],
   debts: [
     'Fecha',
     'Persona',

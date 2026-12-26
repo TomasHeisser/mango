@@ -1,7 +1,8 @@
 import { type Day, formatShortDay } from '../shared/dates.ts'
 import { formatMoney } from '../shared/money.ts'
+import type { Phone } from './phone.ts'
 
-export type Person = { name: string }
+export type Person = { name: string; phone?: Phone }
 export type SavedPerson = Person & { id: string }
 
 /** El mismo límite está en firestore.rules. */

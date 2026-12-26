@@ -356,6 +356,7 @@ describe('personas y deudas', () => {
   it('se guardan, se corrigen y se borran', async () => {
     await assertSucceeds(setDoc(saved('people'), { name: 'Beto' }))
     await assertSucceeds(setDoc(saved('people'), { name: 'Beto P.' }))
+    await assertSucceeds(setDoc(saved('people'), { name: 'Beto', phone: '5491155551234' }))
     await assertSucceeds(deleteDoc(saved('people')))
     await assertSucceeds(setDoc(saved('debts'), debt))
     await assertSucceeds(
@@ -378,10 +379,15 @@ describe('personas y deudas', () => {
     assertFails(setDoc(saved('debts'), { ...debt, ...change })),
   )
 
-  it.each([{ name: '' }, { name: 'a'.repeat(41) }, { name: 'Beto', extra: 1 }, {}])(
-    'rechaza a la persona %j',
-    (person) => assertFails(setDoc(saved('people'), person)),
-  )
+  it.each([
+    { name: '' },
+    { name: 'a'.repeat(41) },
+    { name: 'Beto', extra: 1 },
+    {},
+    { name: 'Beto', phone: 5491155551234 },
+    { name: 'Beto', phone: '+54 9 11 5555-1234' },
+    { name: 'Beto', phone: '1'.repeat(16) },
+  ])('rechaza a la persona %j', (person) => assertFails(setDoc(saved('people'), person)))
 
   it('nadie más las ve ni las cambia', async () => {
     await assertFails(getDoc(saved('people', 'beto')))

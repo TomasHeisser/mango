@@ -257,7 +257,7 @@ describe('las personas y sus deudas', () => {
   const withDebts: Backup = {
     ...backup,
     people: [
-      { id: 'p1', name: 'Ana' },
+      { id: 'p1', name: 'Ana', phone: '5491155551234' },
       { id: 'p2', name: 'Beto' },
     ],
     debts: [
@@ -284,6 +284,21 @@ describe('las personas y sus deudas', () => {
     const added: string[] = [SHEETS.people, SHEETS.debts]
     const sheets = (await exported(withDebts)).filter(({ name }) => !added.includes(name))
     expect(readBackup(sheets)).toMatchObject({ errors: [], backup: { people: [], debts: [] } })
+  })
+
+  it('uno anterior, sin la columna de WhatsApp, también', async () => {
+    const sheets = await exported(withDebts)
+    const old = sheets.map((sheet) =>
+      sheet.name === SHEETS.people
+        ? { ...sheet, rows: sheet.rows.map((row) => row.slice(0, 3)) }
+        : sheet,
+    )
+    const { backup: read, errors } = readBackup(old)
+    expect(errors).toEqual([])
+    expect(read.people).toEqual([
+      { id: 'p1', name: 'Ana' },
+      { id: 'p2', name: 'Beto' },
+    ])
   })
 
   it('en una fila a mano alcanza con el nombre, y explica lo que no entiende', async () => {
