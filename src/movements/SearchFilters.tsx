@@ -7,6 +7,7 @@ import { Field, MoneyField, SelectField } from '../shared/fields.tsx'
 import { parseMoney } from '../shared/money.ts'
 import type { SavedTag } from '../tags/tags.ts'
 import { methodNames } from './movement.ts'
+import { rememberSearch } from './recentSearches.ts'
 import styles from './SearchPage.module.css'
 import { type Filters, noFilters, type Period, periods } from './search.ts'
 
@@ -73,8 +74,9 @@ export function SearchFilters({ categories, tags, filters, onChange }: SearchFil
         type="search"
         autoComplete="off"
         enterKeyHint="search"
-        // Con una búsqueda ya hecha, el teclado taparía los resultados.
-        autoFocus={filters === noFilters}
+        // En el teléfono, el teclado taparía los atajos o los resultados.
+        autoFocus={filters === noFilters && navigator.maxTouchPoints === 0}
+        onBlur={(event) => rememberSearch(event.target.value)}
         value={filters.text}
         onChange={(event) => set({ text: event.target.value })}
       />

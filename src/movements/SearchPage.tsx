@@ -9,8 +9,10 @@ import type { SavedTag } from '../tags/tags.ts'
 import { useOptionalTags } from '../tags/useTags.ts'
 import { type Change, ChangeResults } from './ChangeResults.tsx'
 import { Days } from './Days.tsx'
+import { rememberSearch } from './recentSearches.ts'
 import { SearchFilters } from './SearchFilters.tsx'
 import styles from './SearchPage.module.css'
+import { SearchStart } from './SearchStart.tsx'
 import { type Filters, isNarrowed, noFilters, search, totalsOf } from './search.ts'
 import { type SavedMovement, watchAll } from './store.ts'
 
@@ -42,6 +44,9 @@ export function SearchPage({ userId }: { userId: string }) {
     lastFilters = filters
   }, [filters])
 
+  // Se anota al terminar, y no con cada letra.
+  useEffect(() => () => rememberSearch(lastFilters?.text ?? ''), [])
+
   useEffect(
     () =>
       watchAll(
@@ -66,9 +71,12 @@ export function SearchPage({ userId }: { userId: string }) {
               onChange={change}
             />
             {!isNarrowed(filters) && (
-              <p className={styles.start}>
-                Escribí qué buscás, o elegí una categoría, un período o un monto en Más filtros.
-              </p>
+              <SearchStart
+                movements={result?.movements ?? []}
+                categories={categories}
+                onText={(text) => change({ ...filters, text })}
+                onCategory={(categoryId) => change({ ...filters, categoryId })}
+              />
             )}
             {result && isNarrowed(filters) && (
               <Results
