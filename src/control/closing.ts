@@ -87,6 +87,16 @@ export function openingOf(
   }
 }
 
+/** Cuánto debería haber en un mes abierto, con lo confirmado hasta ahora. */
+export function expectedIn(
+  month: Month,
+  closings: SavedClosing[],
+  movements: Movement[],
+): number | undefined {
+  const opening = openingOf(month, closings, movements)
+  return opening && opening.cents + netOf(movements, (one) => one === month)
+}
+
 export function lastClosing(closings: SavedClosing[]): SavedClosing | undefined {
   return closings.toSorted((a, b) => a.id.localeCompare(b.id)).at(-1)
 }
