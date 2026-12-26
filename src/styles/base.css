@@ -90,10 +90,17 @@ label {
   touch-action: manipulation;
 }
 
-/* Al dejar el dedo apoyado, un botón no selecciona su texto. */
+/* Al dejar el dedo apoyado, un enlace no muestra una vista previa ni se arrastra: no es una web. */
+a {
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+}
+
+/* Tampoco se selecciona el texto de lo que se toca. */
 button,
 summary,
-.pressable {
+.pressable,
+.pressable-row {
   -webkit-touch-callout: none;
   -webkit-user-select: none;
   user-select: none;

@@ -6,7 +6,8 @@
   inset: auto max(var(--space-3), env(safe-area-inset-right)) var(--gap-bar)
     max(var(--space-3), env(safe-area-inset-left));
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  /* Movimientos es el nombre más largo: con partes iguales, su marca quedaría apretada. */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) auto minmax(0, 1.25fr) minmax(0, 1fr);
   align-items: center;
   max-width: 30rem;
   height: var(--size-bar);
@@ -27,8 +28,8 @@
   min-height: calc(var(--size-bar) - var(--space-2));
   /* El gris de los textos secundarios no alcanza sobre algo que cambia por detrás. */
   color: var(--color-text);
-  /* Con la letra muy grande, los nombres se pisarían: crecen hasta donde entran. */
-  font-size: min(0.6875rem, 3.2vw);
+  /* El tamaño de las barras del iPhone. Con la letra muy grande, los nombres se pisarían: crecen hasta donde entran. */
+  font-size: min(0.625rem, 3.2vw);
   text-decoration: none;
   border-radius: 999px;
 }
@@ -45,6 +46,7 @@
   grid-column: 3;
   grid-row: 1;
   justify-self: center;
+  margin: 0 var(--space-2);
   display: grid;
   place-items: center;
   width: min(3rem, 14vw);
