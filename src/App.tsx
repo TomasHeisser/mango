@@ -27,6 +27,7 @@ import { UpdateNotice } from './pwa/UpdateNotice.tsx'
 import { EditRecurring } from './recurring/EditRecurring.tsx'
 import { RecurringPage } from './recurring/RecurringPage.tsx'
 import { SettingsPage } from './settings/SettingsPage.tsx'
+import { trackKeyboard } from './shared/keyboard.ts'
 import noticeStyles from './shared/Notice.module.css'
 import { Notice } from './shared/Notice.tsx'
 import { keepStorage } from './shared/storage.ts'
@@ -67,6 +68,7 @@ function Sections({ session, isAdmin }: { session: Session; isAdmin: boolean }) 
   // Pueden haber quedado cambios de la última vez que se usó sin conexión.
   useEffect(trackSync, [])
   useEffect(keepStorage, [])
+  useEffect(trackKeyboard, [])
 
   if (isNew === undefined) return null
   if (isNew) return <FirstUse userId={session.userId} onFinish={finishFirstUse} />

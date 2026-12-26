@@ -13,6 +13,7 @@
 .field {
   display: grid;
   gap: var(--space-1);
+  min-width: 0;
 }
 
 .amount {
@@ -50,6 +51,16 @@
   background: var(--color-surface);
   border: 1px solid var(--color-field-border);
   border-radius: var(--radius-control);
+}
+
+/* En iPhone, la fecha con el estilo del sistema es más ancha que los demás campos y va centrada. */
+.input[type="date"] {
+  min-width: 0;
+  appearance: none;
+}
+
+.input::-webkit-date-and-time-value {
+  text-align: left;
 }
 
 /* Las opciones para completar aparecen solas al escribir: la flecha del navegador sobra. */
@@ -188,6 +199,11 @@
     bottom: 0;
     padding-bottom: var(--space-6);
   }
+}
+
+/* Con el teclado abierto se correría hasta el medio de la pantalla. */
+:global(:root[data-keyboard]) .saveBar {
+  position: static;
 }
 
 /* En un teléfono horizontal taparía lo que se está completando. */
