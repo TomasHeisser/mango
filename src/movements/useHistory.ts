@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react'
 import { addMonths, monthOf, today } from '../shared/dates.ts'
-import { downloadHistory, readHistory } from './store.ts'
-import type { Past } from './suggest.ts'
+import { downloadHistory, readHistory, type SavedMovement } from './store.ts'
 
 /** El último año, para sugerir. Nadie lo espera: sin esto se puede cargar igual. */
 export function useHistory(userId: string) {
-  const [history, setHistory] = useState<Past[]>([])
+  const [history, setHistory] = useState<SavedMovement[]>([])
 
   useEffect(() => {
     const from = `${addMonths(monthOf(today()), -11)}-01`
