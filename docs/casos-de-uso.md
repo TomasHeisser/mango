@@ -169,6 +169,8 @@ Para préstamos u otros casos: persona, monto, quién le debe a quién y una des
 
 Se anota desde el botón **+**, desde la persona, o al agregar a alguien: ahí la primera deuda es opcional.
 
+Las personas se ordenan por cuánto me deben, de mayor a menor. Al final van aquellas a las que les debo yo.
+
 ### CU-13 Registrar un pago
 - **Parcial:** se anota en la lista y se descuenta del total. La lista sigue abierta.
 - **Total:** el saldo llega a cero y la lista se cierra (CU-15).
@@ -353,7 +355,7 @@ Un toque reemplaza por puntos el saldo, los ingresos y los gastos totales, para 
 | **4. Planes y análisis** | Deudas largas, dólares, comparaciones e inflación | CU-17, 19, 20, 22 a 24, 37 |
 | **5. Organización** | Etiquetas y resumen anual | CU-38, 39 |
 | **6. Invitados** | Otras personas pueden usarla con sus propios datos | CU-34, 35 |
-| **7. Uso diario** | Ajustes que surgieron de usarla: saldos desde Mes, deudas más rápidas, WhatsApp y dibujos | CU-01, 07, 08, 12, 15, 31, 33 |
+| **7. Uso diario** | Ajustes que surgieron de usarla: saldos desde Mes, deudas más rápidas, WhatsApp, dibujos y tema | CU-01, 07, 08, 12, 15, 31, 33 |
 
 El orden responde a tres criterios:
 - **El respaldo llega antes que el uso real.** Recién al terminar la etapa 2 se cargan copias de datos reales.
