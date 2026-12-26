@@ -8,6 +8,7 @@ import buttons from '../shared/buttons.module.css'
 import { useOptionalTags } from '../tags/useTags.ts'
 import { Days } from './Days.tsx'
 import { MonthStatus } from './MonthStatus.tsx'
+import { inMonth } from './search.ts'
 import { useMonth } from './useMonth.ts'
 
 export function MovementsPage({ userId }: { userId: string }) {
@@ -25,9 +26,9 @@ export function MovementsPage({ userId }: { userId: string }) {
       actions={
         <Link
           to="/movimientos/buscar"
-          state={fromHere}
+          state={{ ...fromHere, filters: inMonth(month) }}
           className={`${buttons.icon} pressable`}
-          aria-label="Buscar en todos los meses"
+          aria-label="Buscar"
         >
           <IconSearch aria-hidden="true" />
         </Link>

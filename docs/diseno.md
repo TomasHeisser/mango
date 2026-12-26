@@ -46,7 +46,7 @@ El monto muestra los puntos de miles mientras se escribe, para que un cero de m�
 Fecha y medio comparten un renglón, con sus valores por defecto. La fecha es un botón que dice *Hoy* y abre el calendario. Dividir y etiquetar están plegados, para no frenar la carga habitual.
 
 ## Buscar
-Un campo de búsqueda y filtros en botones debajo. Hasta que algo acote la búsqueda no hay resultados: se ofrecen las últimas búsquedas, que quedan solo en el dispositivo, y las categorías más usadas. Los activos se ven y se quitan con un toque. El total de los resultados queda fijo mientras se recorre la lista, separada por mes.
+Un campo de búsqueda y filtros en botones debajo. Empieza con el mes que se estaba mirando, así ya hay una lista para filtrar. El mes va a la vista y se quita con un toque; si queda algo afuera, lo dice. Sin nada que acote la búsqueda no hay resultados: se ofrecen las últimas búsquedas, que quedan solo en el dispositivo, y las categorías más usadas. Los activos se ven y se quitan con un toque. El total de los resultados queda fijo mientras se recorre la lista, separada por mes.
 
 ## Primer uso
 Tres pasos como máximo, con la opción de saltear los que no son imprescindibles. Se llega a cargar el primer gasto en menos de dos minutos.

@@ -9,7 +9,7 @@ import { today } from '../shared/dates.ts'
 import { Notice } from '../shared/Notice.tsx'
 import { EditMovement } from './EditMovement.tsx'
 import { SearchPage } from './SearchPage.tsx'
-import { filtersFor } from './search.ts'
+import { filtersFor, noFilters } from './search.ts'
 import { type SavedMovement, updateMovements, watchAll, watchMonth } from './store.ts'
 
 /** Los meses cerrados. */
@@ -70,7 +70,8 @@ beforeEach(() => {
 })
 afterEach(cleanup)
 
-async function open(movements = all, fromServer = true) {
+/** Sin `state`, empieza como al entrar desde la barra de direcciones. */
+async function open(movements = all, fromServer = true, state: unknown = { filters: noFilters }) {
   vi.mocked(watchAll).mockImplementation((_, onChange) => {
     onChange(movements, fromServer)
     return () => {}
@@ -83,7 +84,14 @@ async function open(movements = all, fromServer = true) {
     <MemoryRouter>
       <Notice />
       <Routes>
-        <Route path="/" element={<Link to="/movimientos/buscar">Buscar</Link>} />
+        <Route
+          path="/"
+          element={
+            <Link to="/movimientos/buscar" state={state}>
+              Buscar
+            </Link>
+          }
+        />
         <Route path="/movimientos/buscar" element={<SearchPage userId="ana" />} />
         <Route path="/movimientos/:id" element={<EditMovement userId="ana" />} />
       </Routes>
@@ -151,7 +159,7 @@ it('filtra por categoría, fechas y monto, y avisa si un monto no se entiende', 
   expect(results()).toHaveLength(2)
   await userEvent.selectOptions(screen.getByLabelText('Categoría'), 'Luz')
   expect(results()).toEqual([expect.stringContaining('Pendiente')])
-  expect(screen.getByText(/^Más filtros: Luz, Fechas elegidas, Monto$/)).toBeDefined()
+  expect(screen.getByText(/^Más filtros: Luz, Monto$/)).toBeDefined()
   await userEvent.type(screen.getByLabelText('Monto hasta'), 'x')
   expect(screen.getByText(/Escribí un monto/)).toBeDefined()
 })
@@ -204,7 +212,8 @@ it('al llegar desde una categoría de Mes muestra solo sus gastos de ese mes', a
   )
   await userEvent.click(screen.getByRole('link', { name: 'Salidas' }))
   expect(results()).toHaveLength(1)
-  expect(screen.getByText(/^Más filtros/).textContent).toMatch(/Noviembre de 2026, Confirmados$/)
+  expect(screen.getByRole('button', { name: /^Noviembre de 2026$/ }).ariaPressed).toBe('true')
+  expect(screen.getByText(/^Más filtros/).textContent).toMatch(/Confirmados$/)
 })
 
 it('busca por etiqueta, escribiendo o eligiéndola', async () => {
@@ -296,4 +305,31 @@ it('los resultados se separan por mes', async () => {
   await showAll()
   const months = screen.getAllByRole('heading', { level: 2 }).map(({ textContent }) => textContent)
   expect(months).toEqual(['Diciembre de 2026', 'Marzo de 2024'])
+})
+
+it('empieza con este mes, dice cuántos quedan afuera y busca en todos con un toque', async () => {
+  const old = { ...pizza, id: 'vieja', date: '2024-03-01' }
+  await open(
+    [{ ...pizza, date: today() }, { ...all[1], date: today() } as SavedMovement, old],
+    true,
+    null,
+  )
+  const month = () => screen.getByRole('button', { name: 'Este mes' })
+  expect(month().ariaPressed).toBe('true')
+  expect(results()).toHaveLength(2)
+  // Todavía no se busca nada en particular: el resto del historial no es una respuesta.
+  expect(screen.queryByText(/fuera de ese período/)).toBeNull()
+
+  await userEvent.type(textBox(), 'pizza')
+  expect(results()).toHaveLength(1)
+  await click('Ver otro fuera de ese período')
+  expect(results()).toHaveLength(2)
+  expect(month().ariaPressed).toBe('false')
+
+  await click('Este mes')
+  expect(results()).toHaveLength(1)
+  await click('Ingresos')
+  await click('Quitar filtros')
+  // El mes no es un filtro más: queda como estaba.
+  expect(month().ariaPressed).toBe('true')
 })
