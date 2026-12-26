@@ -42,7 +42,7 @@ Se abre con el teclado numérico listo. Al pasar entre Gasto, Ingreso y Deuda, o
 - **Tocar una categoría** en la grilla. Están las siete más usadas, con su dibujo y su color, y *Todas*.
 - **Escribir la descripción**, y la categoría sugerida queda marcada en la grilla. Debajo de la descripción se dice cuál es, para verlo antes de guardar, y se cambia con un toque.
 
-El monto muestra los puntos de miles mientras se escribe, para que un cero de más salte a la vista. Lo escrito se conserva si se pasa a otra pantalla. Si falta algo, el error aparece junto a ese dato y la pantalla va hasta ahí.
+El monto muestra los puntos de miles mientras se escribe, para que un cero de más salte a la vista. Lo escrito se conserva si se pasa a otra pantalla. Al volver lo dice, y *Empezar de nuevo* lo borra, también en una deuda. Si falta algo, el error aparece junto a ese dato y la pantalla va hasta ahí.
 
 Fecha y medio comparten un renglón, con sus valores por defecto. La fecha es un botón que dice *Hoy* y abre el calendario. Dividir y etiquetar están plegados, para no frenar la carga habitual.
 

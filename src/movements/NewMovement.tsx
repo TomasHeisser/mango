@@ -180,9 +180,9 @@ export function NewMovement({ userId }: { userId: string }) {
         uses &&
         locks && (
           <>
-            {isRestored && !isDebt && (
+            {isRestored && (
               <p className={styles.draft}>
-                Recuperamos lo que habías escrito.
+                Recuperamos lo escrito
                 <button type="button" className={styles.startOver} onClick={startOver}>
                   Empezar de nuevo
                 </button>
@@ -190,6 +190,7 @@ export function NewMovement({ userId }: { userId: string }) {
             )}
             {isDebt ? (
               <NewDebt
+                key={version}
                 people={Array.isArray(people) ? people : []}
                 onAddPerson={(name) => addPerson(userId, name)}
                 start={{ ...written.current, personId: state?.debt?.personId }}
