@@ -60,7 +60,7 @@ Tres pasos como máximo, con la opción de saltear los que no son imprescindible
 | **Dibujos** | Uno por categoría y la inicial de cada persona, siempre junto a su nombre. Un botón lleva solo el dibujo si no hay duda (buscar, editar, ajustes); si la hay, lleva la palabra debajo. El mango aparece únicamente al entrar y donde no hay nada para mostrar |
 | **Respuesta** | Lo que se toca responde al apoyar el dedo: los botones se hunden apenas y las filas cambian de fondo |
 | **Avisos** | Aparecen arriba, para no tapar Guardar, y no se van mientras se los lee ni si se cambia de aplicación. Se cierran con su botón o deslizándolos hacia arriba |
-| **Movimiento** | Transiciones breves, solo para responder o para que algo no aparezca de golpe. Las pantallas no se animan. Si el usuario prefiere menos movimiento, solo cambian el color y la opacidad |
+| **Movimiento** | Transiciones breves, solo para responder o para que algo no aparezca de golpe. Las pantallas no se animan. Lo que se va de una lista se cierra en su lugar, sin demorar el guardado. Si el usuario prefiere menos movimiento, solo cambian el color y la opacidad |
 
 ## Accesibilidad
 - Contraste mínimo de 4,5:1 en textos y de 3:1 en el borde de los campos. Si el dispositivo pide más contraste, aumenta.
