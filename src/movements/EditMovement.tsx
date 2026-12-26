@@ -32,7 +32,11 @@ import {
   type SavedMovement,
   updateMovement,
 } from './store.ts'
+import { useLastGroup } from './useLastGroup.ts'
 import { useMonth } from './useMonth.ts'
+
+/** Siempre la misma, para no volver a buscar el último grupo. */
+const NONE: never[] = []
 
 export function EditMovement({ userId }: { userId: string }) {
   const { id } = useParams()
@@ -42,6 +46,7 @@ export function EditMovement({ userId }: { userId: string }) {
   const locks = useLocks(userId)
   const debts = useDebts(userId)
   const people = usePeople(userId)
+  const lastGroup = useLastGroup(userId, Array.isArray(debts) ? debts : NONE)
   const tags = useOptionalTags(userId)
   const navigate = useNavigate()
   const { state } = useLocation()
@@ -145,6 +150,7 @@ export function EditMovement({ userId }: { userId: string }) {
           isLocked={locks.isLocked}
           {...divisionProps(saved, debts, Array.isArray(people) ? people : [])}
           onAddPerson={(name) => addPerson(userId, name)}
+          lastGroup={lastGroup}
           tags={tags}
           onAddTag={(name) => addTag(userId, name)}
           onSave={(movement, rest) => save(saved, debts, { ...rest, movement })}
