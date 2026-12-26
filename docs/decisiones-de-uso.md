@@ -55,6 +55,9 @@ Si una cambia, se corrige acá en el mismo pull request.
 | Las partes iguales se redondean para arriba a $ 100, y quien pagó pone el resto | Una lista de números redondos se lee de un vistazo, y a los demás les toca lo mismo | Centavos exactos; redondear también el total, que no coincidiría con la plata que salió |
 | Una división hecha antes de redondear conserva sus montos | Corregir la descripción no puede cambiar lo que debe alguien | Volver a calcularla |
 | Alguien puede pagar por 2 o 3 partes | Si cambia el total, la cuenta se ajusta sola | Escribir el monto cada vez |
+| Dos que pagan juntas conservan cada una su cuenta, y *Juntos* las suma | Una puede deber cosas que la otra no | Una sola persona con 2 partes, donde no se distingue lo de cada una; una cuenta de grupo |
+| Son una sola fila en Personas y se abren en *Juntos* | Es como se cobra, y la suma de la fila es la que se ve al entrar | Dos filas |
+| Un pago por menos del total pregunta de quién es | Repartirlo solo inventaría un acuerdo entre ellas | Descontarlo de lo más viejo |
 | Un fijo propone la división de la última vez que se pagó | Suele ser la misma, y sin configurar nada | Definirla en el fijo |
 | Si alguien ya saldó, el monto y la división no cambian | Movería una cuenta cerrada | Reabrir la cuenta de esa persona |
 | Lo que salió de un gasto se corrige en el gasto | Las partes siguen coincidiendo | Editar la deuda suelta |

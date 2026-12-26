@@ -56,6 +56,9 @@ Es el mismo panel al cargar, al corregir y al pagar un pendiente. Plegado dice c
 - **Como la última vez** aparece si no hay nadie elegido, y desaparece al elegir.
 - Al pagar un pendiente, la fila dice *Con Ana* o *Con 3 personas*: varios nombres la estirarían.
 
+## Dos que pagan juntas
+Arriba del saldo se elige qué cuenta se ve: *Juntos*, o la de cada una. El título y el saldo cambian con ella, y el resto de la pantalla es igual. Editar a una persona está solo en su cuenta.
+
 ## Buscar
 Un campo de búsqueda y filtros en botones debajo. Empieza con el mes que se estaba mirando, así ya hay una lista para filtrar. El mes va a la vista y se quita con un toque; si queda algo afuera, lo dice. Sin nada que acote la búsqueda no hay resultados: se ofrecen las últimas búsquedas, que quedan solo en el dispositivo, y las categorías más usadas. Los activos se ven y se quitan con un toque. El total de los resultados queda fijo mientras se recorre la lista, separada por mes.
 

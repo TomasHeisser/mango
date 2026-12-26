@@ -3,11 +3,12 @@ import { flushSync } from 'react-dom'
 import { MAX_CENTS, MAX_NOTE } from '../movements/movement.ts'
 import { DateField } from '../shared/DateField.tsx'
 import { type Day, isDay } from '../shared/dates.ts'
-import { Field, focusFirstProblem, MoneyField, Options } from '../shared/fields.tsx'
+import { Field, focusFirstProblem, MoneyField, Options, SelectField } from '../shared/fields.tsx'
 import styles from '../shared/ledger.module.css'
 import { parseMoney } from '../shared/money.ts'
 import { plain } from '../shared/text.ts'
 import { MAX_PERSON_NAME, type Person, type SavedPerson } from './debts.ts'
+import { byName, partnerOf } from './partners.ts'
 import { formatPhone, readPhone } from './phone.ts'
 
 export type Direction = 'owed' | 'owing'
@@ -40,6 +41,7 @@ export function PersonForm(props: PersonFormProps) {
   const { people, initial, defaultDate = '', onSave, onCancel, onRemove } = props
   const [name, setName] = useState(initial?.name ?? '')
   const [phoneText, setPhoneText] = useState(initial?.phone ? formatPhone(initial.phone) : '')
+  const [partnerId, setPartnerId] = useState((initial && partnerOf(initial, people)?.id) ?? '')
   const [direction, setDirection] = useState<Direction>('owed')
   const [amount, setAmount] = useState('')
   const [note, setNote] = useState('')
@@ -66,7 +68,7 @@ export function PersonForm(props: PersonFormProps) {
     flushSync(() => setWasSubmitted(true))
     if (Object.values(problems).some(Boolean)) return focusFirstProblem(form)
     onSave(
-      { name: name.trim(), ...(phone && { phone }) },
+      { name: name.trim(), ...(phone && { phone }), ...(partnerId && { partnerId }) },
       cents ? { cents: direction === 'owed' ? cents : -cents, date, note: note.trim() } : undefined,
     )
   }
@@ -91,6 +93,24 @@ export function PersonForm(props: PersonFormProps) {
         onChange={(event) => setPhoneText(event.target.value)}
         problem={shown.phone}
       />
+      {initial && people.length > 1 && (
+        <SelectField
+          label="Paga junto con (opcional)"
+          options={[
+            ['', 'Nadie'],
+            ...people
+              .filter(({ id }) => id !== initial.id)
+              .toSorted(byName)
+              .map((one): [string, string] => {
+                const other = partnerOf(one, people)
+                const isTaken = other && other.id !== initial.id
+                return [one.id, isTaken ? `${one.name} (hoy, con ${other.name})` : one.name]
+              }),
+          ]}
+          value={partnerId}
+          onChange={setPartnerId}
+        />
+      )}
       {!initial && (
         <>
           <Options

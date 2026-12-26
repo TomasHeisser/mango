@@ -2,7 +2,7 @@
 import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { starterCategories } from '../categories/category.ts'
 import { type SavedClosing, startingPoint } from '../control/closing.ts'
 import * as control from '../control/store.ts'
@@ -90,7 +90,7 @@ it('muestra el total y separa a quienes están al día', () => {
 
 it('al editar no pone el cursor en ningún campo, así no se abre el teclado', async () => {
   open('/personas/ana', [pizza])
-  await click('Editar nombre y WhatsApp')
+  await click('Editar persona')
   expect(document.activeElement?.tagName).not.toBe('INPUT')
   await click('Cancelar')
   await click(/^Pizza/)
@@ -200,9 +200,76 @@ it('copia la lista, o la abre en el chat de la persona', async () => {
   people[1] = { id: 'ana', name: 'Ana' }
 })
 
+describe('dos que pagan juntas', () => {
+  const alone = [...people]
+  beforeEach(() => {
+    people[0] = { id: 'beto', name: 'Beto', partnerId: 'ana' }
+    people[1] = { id: 'ana', name: 'Ana', partnerId: 'beto' }
+  })
+  afterEach(() => {
+    people.splice(0, people.length, ...alone)
+  })
+  const shared = { ...pizza, note: 'Internet', movementId: 'x', cents: 340_000 }
+  const debts = [
+    shared,
+    { ...shared, id: 'otra', personId: 'beto' },
+    { ...pizza, id: 'bebidas', note: 'Bebidas', cents: 200_000 },
+  ]
+
+  it('un pago por el total cierra las dos listas', async () => {
+    open('/personas/ana?ver=juntos', debts)
+    await click('Pago')
+    expect(screen.getByLabelText<HTMLInputElement>('Cuánto te pagaron').value).toBe('8.800')
+    await click('Anotar pago')
+    const changes = lastChanges() ?? []
+    expect(changes).toHaveLength(5)
+    expect(changes.every(({ data }) => data && 'closedOn' in data)).toBe(true)
+  })
+
+  it('uno por menos pregunta de quién se descuenta', async () => {
+    open('/personas/ana?ver=juntos', debts)
+    await click('Pago')
+    const amount = screen.getByLabelText('Cuánto te pagaron')
+    await userEvent.clear(amount)
+    await userEvent.type(amount, '3400')
+    await click('Anotar pago')
+    expect(screen.getByText('Elegí una persona')).toBeTruthy()
+    expect(applyChanges).not.toHaveBeenCalled()
+    const whose = screen.getByRole('group', { name: 'De quién se descuenta' })
+    await userEvent.click(within(whose).getByLabelText('Beto'))
+    await click('Anotar pago')
+    // Beto queda a mano, y la lista de Ana sigue abierta.
+    expect(lastChanges()).toMatchObject([
+      { data: { personId: 'beto', cents: -340_000, closedOn: '2026-12-24' } },
+      { id: 'otra', data: { closedOn: '2026-12-24' } },
+    ])
+  })
+
+  it('corregir algo de una no la pasa a la otra', async () => {
+    open('/personas/beto?ver=juntos', debts)
+    await click(/^Bebidas/)
+    await click('Guardar')
+    expect(lastChanges()).toMatchObject([
+      { in: 'debts', id: 'bebidas', data: { personId: 'ana', cents: 200_000 } },
+    ])
+    expect(lastChanges()?.[0]?.data).not.toHaveProperty('who')
+  })
+
+  it('se eligen y se separan al editar a una', async () => {
+    open('/personas/ana', debts)
+    await click('Editar persona')
+    await userEvent.selectOptions(screen.getByLabelText(/^Paga junto con/), 'Nadie')
+    await click('Guardar')
+    expect(lastChanges()).toEqual([
+      { in: 'people', id: 'ana', data: { name: 'Ana' } },
+      { in: 'people', id: 'beto', data: { name: 'Beto' } },
+    ])
+  })
+})
+
 it('cambia el nombre y el número', async () => {
   open('/personas/ana', [pizza])
-  await click('Editar nombre y WhatsApp')
+  await click('Editar persona')
   await userEvent.type(screen.getByLabelText('Nombre'), ' B')
   await click('Guardar')
   expect(lastChanges()).toEqual([{ in: 'people', id: 'ana', data: { name: 'Ana B' } }])
@@ -211,12 +278,12 @@ it('cambia el nombre y el número', async () => {
 
 it('solo se puede borrar a quien nunca tuvo anotaciones', async () => {
   open('/personas/ana', [{ ...pizza, closedOn: '2026-12-01' }])
-  await click('Editar nombre y WhatsApp')
+  await click('Editar persona')
   expect(screen.queryByRole('button', { name: 'Borrar persona' })).toBeNull()
   expect(screen.getByText('Cerrada el 1 dic 2026')).toBeTruthy()
   cleanup()
   open('/personas/carla')
-  await click('Editar nombre y WhatsApp')
+  await click('Editar persona')
   await click('Borrar persona')
   expect(lastChanges()).toEqual([{ in: 'people', id: 'carla', data: null }])
 })

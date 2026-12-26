@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import type { SavedPerson } from './debts.ts'
-import { partnerOf, savePerson } from './partners.ts'
+import { accountsOf, partnerOf, savePerson } from './partners.ts'
 
 const ana: SavedPerson = { id: 'ana', name: 'Ana', partnerId: 'beto' }
 const beto: SavedPerson = { id: 'beto', name: 'Beto', phone: '5491155551234', partnerId: 'ana' }
@@ -12,6 +12,10 @@ it('pagan juntas solo si las dos se apuntan', () => {
   expect(partnerOf(carla, people)).toBeUndefined()
   expect(partnerOf(ana, [ana, carla])).toBeUndefined()
   expect(partnerOf(ana, [ana, { ...beto, partnerId: 'carla' }])).toBeUndefined()
+})
+
+it('en la lista, las dos que pagan juntas son una sola cuenta', () => {
+  expect(accountsOf([carla, beto, ana])).toEqual([[ana, beto], [carla]])
 })
 
 it('al elegir a alguien, la otra también queda apuntada', () => {

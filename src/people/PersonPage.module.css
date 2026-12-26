@@ -67,3 +67,9 @@
   color: var(--color-text-muted);
   font-size: var(--text-sm);
 }
+
+/* De quién es la cuenta va antes que el saldo: lo que sigue depende de eso. */
+.accounts {
+  max-width: 32rem;
+  margin-bottom: var(--space-4);
+}
