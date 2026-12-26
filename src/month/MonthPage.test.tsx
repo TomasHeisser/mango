@@ -9,19 +9,21 @@ import { watchCheck, watchClosings } from '../control/store.ts'
 import { applyChanges } from '../data/changes.ts'
 import {
   addMovements,
+  findMovement,
   type SavedMovement,
   updateMovement,
   updateMovements,
   watchMonth,
   watchSince,
 } from '../movements/store.ts'
-import type { SavedDebt } from '../people/debts.ts'
+import type { SavedDebt, SavedPerson } from '../people/debts.ts'
 import type { SavedRecurring } from '../recurring/recurring.ts'
 import { updateRecurring, watchRecurring } from '../recurring/store.ts'
 import { MonthPage } from './MonthPage.tsx'
 
 vi.mock('../movements/store.ts', () => ({
   addMovements: vi.fn(() => Promise.resolve()),
+  findMovement: vi.fn(() => Promise.resolve(undefined)),
   updateMovement: vi.fn(() => Promise.resolve()),
   updateMovements: vi.fn(() => Promise.resolve()),
   watchMonth: vi.fn(),
@@ -35,6 +37,14 @@ vi.mock('../data/changes.ts', () => ({ applyChanges: vi.fn(() => Promise.resolve
 vi.mock('../people/store.ts', () => ({
   watchDebts: (_: string, onChange: (debts: SavedDebt[]) => void) => {
     onChange(debts)
+    return () => {}
+  },
+  watchPeople: (_: string, onChange: (people: SavedPerson[]) => void) => {
+    onChange([
+      { id: 'x', name: 'Ana' },
+      { id: 'y', name: 'Beto' },
+      { id: 'z', name: 'Carla' },
+    ])
     return () => {}
   },
 }))
@@ -454,6 +464,67 @@ describe('pendientes', () => {
       status: 'pending',
       date: '2026-12-15',
     })
+  })
+
+  it('se divide al pagarlo: la deuda aparece recién ahí, y el fijo recuerda el total', async () => {
+    withData([internet], [{ ...pending(internet), cents: 4_000_000 }])
+    open()
+    await click('Pagar Internet')
+    await userEvent.click(screen.getByText('Dividir con alguien'))
+    await click('Ana')
+    await click('Ana: 1 parte. Cambiar')
+    await click('Beto')
+    expect(applyChanges).not.toHaveBeenCalled()
+    await click('Confirmar')
+    expect(updateMovement).not.toHaveBeenCalled()
+    expect(vi.mocked(applyChanges).mock.lastCall?.[1]).toMatchObject([
+      {
+        in: 'movements',
+        id: '2026-12-internet',
+        data: { status: 'confirmed', cents: 1_000_000, others: 3_000_000, date: '2026-12-24' },
+      },
+      { in: 'debts', data: { personId: 'x', cents: 2_000_000, note: 'Internet' } },
+      { in: 'debts', data: { personId: 'y', cents: 1_000_000 } },
+    ])
+    expect(updateRecurring).toHaveBeenCalledExactlyOnceWith('ana', 'internet', { cents: 4_000_000 })
+  })
+
+  it('propone la división de la última vez, y se puede cambiar', async () => {
+    const id = '2026-11-internet'
+    const owed = { id: 'a', personId: 'x', date: '2026-11-05', note: 'Internet', movementId: id }
+    debts = [
+      { ...owed, cents: 1_000_000, closedOn: '2026-11-20' },
+      { ...owed, id: 'b', personId: 'y', cents: 500_000 },
+    ]
+    const november = { ...pending(internet), id, cents: 500_000, others: 1_500_000 }
+    vi.mocked(findMovement).mockResolvedValue({ ...november, status: 'confirmed' })
+    withData([internet], [{ ...pending(internet), cents: 2_400_000 }])
+    open()
+    // Ana paga por dos: con otro total, la cuenta se ajusta.
+    expect(await screen.findByText(/Con Ana y Beto/)).toBeDefined()
+    await click('Pagar Internet')
+    await vi.waitFor(() => expect(text()).toContain('Tu parte $ 6.000'))
+    await userEvent.click(screen.getByText('Dividido con Ana y Beto'))
+    await click('Carla')
+    await click('Beto')
+    await click('Confirmar')
+    expect(vi.mocked(applyChanges).mock.lastCall?.[1]).toMatchObject([
+      { data: { cents: 600_000, others: 1_800_000 } },
+      { data: { personId: 'x', cents: 1_200_000 } },
+      { data: { personId: 'z', cents: 600_000 } },
+    ])
+  })
+
+  it('no confirma si las partes de la última vez ya no entran en el total', async () => {
+    const id = '2026-11-internet'
+    const owed = { id: 'a', personId: 'x', date: '2026-11-05', note: 'Internet', movementId: id }
+    debts = [{ ...owed, cents: 1_900_000 }]
+    withData([internet], [{ ...pending(internet), cents: 1_500_000 }])
+    open()
+    await click('Pagar Internet')
+    await click('Confirmar')
+    expect(screen.getByRole('alert').textContent).toContain('más que el total')
+    expect(applyChanges).not.toHaveBeenCalled()
   })
 
   it('deshacer uno dividido vuelve con el total y sin deudas, salvo que alguien ya haya saldado', async () => {

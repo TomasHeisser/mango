@@ -29,6 +29,9 @@ import { OpenMonth } from './OpenMonth.tsx'
 import { Pending } from './Pending.tsx'
 import { type Summary, summarize } from './summary.ts'
 
+/** Siempre la misma, para no volver a calcular lo que depende de ella. */
+const NONE: never[] = []
+
 export function MonthPage({ userId }: { userId: string }) {
   const selected = useSelectedMonth()
   const { month, movements } = useMonth(userId, selected)
@@ -78,8 +81,9 @@ export function MonthPage({ userId }: { userId: string }) {
                 note: movement.note || nameOf(categories, movement.categoryId),
               }))}
               categories={categories}
-              recurring={Array.isArray(recurring) ? recurring : []}
-              debts={control === 'error' ? [] : control.debts}
+              month={month}
+              recurring={Array.isArray(recurring) ? recurring : NONE}
+              debts={control === 'error' ? NONE : control.debts}
               closings={locks.closings}
               isLocked={locks.isLocked(month)}
             />
