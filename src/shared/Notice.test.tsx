@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Notice } from './Notice.tsx'
 import { closeNotice, showNotice } from './notices.ts'
 
@@ -59,4 +59,38 @@ it('espera mientras se está en otra aplicación', () => {
   fireEvent(document, new Event('visibilitychange'))
   wait(5000)
   expect(isVisible('Gasto borrado')).toBe(false)
+})
+
+describe('al deslizarlo', () => {
+  function slide(text: string, to: number) {
+    const element = notice(text)
+    if (!element) throw new Error('Falta el aviso')
+    element.setPointerCapture = vi.fn()
+    const at = (clientY: number) => ({ pointerId: 1, isPrimary: true, clientY })
+    fireEvent.pointerDown(element, at(100))
+    fireEvent.pointerMove(element, at(to))
+    return { element, release: () => fireEvent.pointerUp(element, at(to)) }
+  }
+
+  it('sigue al dedo y se cierra si se lo sube', () => {
+    act(() => showNotice({ text: 'Gasto guardado' }))
+    const { element, release } = slide('Gasto guardado', 60)
+    expect(element.style.transform).toBe('translateY(-40px)')
+    expect(isVisible('Gasto guardado')).toBe(true)
+    release()
+    expect(isVisible('Gasto guardado')).toBe(false)
+  })
+
+  it('hacia abajo no se cierra, y un toque sigue siendo un toque', () => {
+    act(() => showNotice({ text: 'Gasto guardado' }))
+    const { element, release } = slide('Gasto guardado', 200)
+    release()
+    expect(isVisible('Gasto guardado')).toBe(true)
+    expect(element.style.transform).toBe('')
+
+    const tap = slide('Gasto guardado', 96)
+    tap.release()
+    expect(tap.element.setPointerCapture).not.toHaveBeenCalled()
+    expect(isVisible('Gasto guardado')).toBe(true)
+  })
 })
