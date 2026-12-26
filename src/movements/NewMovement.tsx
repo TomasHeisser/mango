@@ -101,7 +101,7 @@ export function NewMovement({ userId }: { userId: string }) {
   }
 
   return (
-    <Page title="Nuevo movimiento">
+    <Page title="Nuevo movimiento" back="/">
       <Link to="/nuevo/varios" state={fromHere} className={styles.link}>
         Cargar varios en una tabla
       </Link>

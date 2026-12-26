@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { balanceOf, type SavedClosing } from '../control/closing.ts'
 import type { Market } from '../market/market.ts'
+import { fromHere } from '../navigation/BackLink.tsx'
 import { Amount } from '../shared/Amount.tsx'
 import { RememberedDisclosure } from '../shared/Disclosure.tsx'
 import { dayIn, formatMonth, monthNameOf } from '../shared/dates.ts'
@@ -28,7 +29,11 @@ export function Evolution({ closings, market }: EvolutionProps) {
     return (
       <p className={styles.note}>
         Acá vas a ver cómo cambia tu plata de un mes a otro. Hacen falta por lo menos dos meses
-        cerrados: se cierran desde <Link to="/">Mes</Link>.
+        cerrados: se cierran desde{' '}
+        <Link to="/" state={fromHere}>
+          Mes
+        </Link>
+        .
       </p>
     )
   }

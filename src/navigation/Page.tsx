@@ -2,13 +2,16 @@ import { IconCloudOff, IconSettings } from '@tabler/icons-react'
 import { type ReactNode, useEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router'
 import { useUnsynced } from '../shared/unsynced.ts'
-import { BackLink } from './BackLink.tsx'
+import { BackLink, fromHere } from './BackLink.tsx'
 import styles from './Page.module.css'
 import { useScroll } from './useScroll.ts'
 
 type PageProps = {
   title: string
-  /** La sección a la que pertenece una pantalla interna. Con esto aparece Volver. */
+  /**
+   * La sección a la que pertenece una pantalla interna, que siempre muestra Volver. Las demás lo
+   * muestran solo si se llegó desde otra pantalla.
+   */
   back?: string
   /** Lo que va en lugar del título, como el mes que se mira. El título queda para los lectores. */
   lead?: ReactNode
@@ -42,7 +45,8 @@ function useFocusOnTitle() {
 export function Page({ title, back, lead, actions, children }: PageProps) {
   const heading = useFocusOnTitle()
   useScroll()
-  const { pathname } = useLocation()
+  const { pathname, state } = useLocation()
+  const cameFromApp = Boolean(state?.cameFromApp)
   const isUnsynced = useUnsynced()
 
   useEffect(() => {
@@ -52,7 +56,7 @@ export function Page({ title, back, lead, actions, children }: PageProps) {
   return (
     <main className={styles.main}>
       <header className={styles.header}>
-        {back && <BackLink to={back} />}
+        {(back || cameFromApp) && <BackLink to={back ?? '/'} />}
         <h1 ref={heading} tabIndex={-1} className={lead ? 'visually-hidden' : undefined}>
           {title}
         </h1>
@@ -60,9 +64,10 @@ export function Page({ title, back, lead, actions, children }: PageProps) {
         <div className={styles.actions}>
           {actions}
           {/* En la computadora está en el menú. En el teléfono, solo en el inicio. */}
-          {pathname === '/' && (
+          {pathname === '/' && !cameFromApp && (
             <Link
               to="/ajustes"
+              state={fromHere}
               className={`${styles.action} ${styles.settings} pressable`}
               aria-label="Abrir ajustes"
             >
