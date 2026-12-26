@@ -31,9 +31,24 @@
   outline: 2px solid var(--color-accent);
 }
 
-.controls {
+.viewButton[data-changed="true"],
+.viewButton[aria-expanded="true"] {
+  color: var(--color-accent);
+}
+
+.options {
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-3);
+  max-width: 32rem;
+  margin-bottom: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius-card);
+}
+
+.explained {
+  margin-bottom: var(--space-4);
 }
 
 .note {

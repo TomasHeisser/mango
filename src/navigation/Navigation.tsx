@@ -6,9 +6,10 @@ import {
   IconSettings,
   IconUsers,
 } from '@tabler/icons-react'
+import { useState } from 'react'
 import { NavLink, useLocation } from 'react-router'
 import styles from './Navigation.module.css'
-import { scrollToTop } from './useScroll.ts'
+import { resuming, scrollToTop } from './useScroll.ts'
 
 const sections = [
   { to: '/', label: 'Mes', Icon: IconCalendar },
@@ -19,7 +20,11 @@ const sections = [
 
 /** Barra inferior en pantallas angostas y menú lateral en las anchas. */
 export function Navigation() {
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
+  // Análisis vuelve a la vista, el mes y la moneda que se estaban mirando. Mes y Movimientos no: se
+  // entra para ver lo de ahora.
+  const [analysis, setAnalysis] = useState('')
+  if (pathname === '/analisis' && search !== analysis) setAnalysis(search)
 
   return (
     <nav className={styles.nav} aria-label="Principal">
@@ -32,7 +37,8 @@ export function Navigation() {
         // Las pantallas internas marcan su sección. Mes es `/`, que si no coincidiría con todas.
         <NavLink
           key={to}
-          to={to}
+          to={to === '/analisis' ? { pathname: to, search: analysis } : to}
+          state={to === '/analisis' ? resuming : undefined}
           end={to === '/'}
           className={`${styles.link} pressable`}
           onClick={() => pathname === to && scrollToTop()}

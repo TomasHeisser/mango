@@ -1,13 +1,13 @@
-import { useState } from 'react'
 import type { Category } from '../categories/category.ts'
 import type { Market } from '../market/market.ts'
 import type { SavedMovement } from '../movements/store.ts'
 import { Amount } from '../shared/Amount.tsx'
-import { Disclosure } from '../shared/Disclosure.tsx'
+import { RememberedDisclosure } from '../shared/Disclosure.tsx'
 import { formatMonth, formatShortDay } from '../shared/dates.ts'
 import { SelectField } from '../shared/fields.tsx'
 import ledger from '../shared/ledger.module.css'
 import { warnRejected } from '../shared/notices.ts'
+import { useRemembered } from '../shared/remembered.ts'
 import { useWatched } from '../shared/useWatched.ts'
 import styles from './Analysis.module.css'
 import { LineChart } from './LineChart.tsx'
@@ -32,7 +32,7 @@ type SalaryProps = {
 /** Si el sueldo le gana o le pierde a los precios. */
 export function Salary({ userId, movements, categories, market }: SalaryProps) {
   const settings = useWatched(watchSalary, userId)
-  const [picked, setPicked] = useState<number>()
+  const [picked, setPicked] = useRemembered<number | undefined>('salary', undefined)
   // Es una comparación aparte: si no se puede leer, el resto se ve igual.
   if (!settings || settings === 'error') return null
 
@@ -75,7 +75,7 @@ export function Salary({ userId, movements, categories, market }: SalaryProps) {
                 : 'Todavía no pudimos traer la inflación. Conectate a internet y volvé a entrar.'}
           </p>
         )}
-        <Disclosure summary="Qué se cuenta como sueldo" isQuiet>
+        <RememberedDisclosure name="salary" summary="Qué se cuenta como sueldo" isQuiet>
           <Settings
             settings={settings}
             since={since}
@@ -84,7 +84,7 @@ export function Salary({ userId, movements, categories, market }: SalaryProps) {
             categories={categories}
             onChange={change}
           />
-        </Disclosure>
+        </RememberedDisclosure>
       </section>
     </div>
   )
