@@ -23,7 +23,7 @@ export function Accounts({ userId, control, locks, month, net }: AccountsProps) 
         <MonthControl userId={userId} control={control} locks={locks} month={month} net={net} />
       )}
       <section className={styles.accounts}>
-        <h2>Tus cuentas</h2>
+        <h2>Cierre y planes</h2>
         <ul className={styles.list}>
           {isOpen && <OpenControl month={month} check={control.check} />}
           {month === monthOf(today()) && <PlansRow userId={userId} />}

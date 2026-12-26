@@ -121,7 +121,7 @@ function ByCategory({ month, comparison, currency, categories, isLinked }: ByCat
   const last = monthNameOf(previousOf(month))
   return (
     <section>
-      <h2>Por categoría</h2>
+      <h2>Gastos por categoría</h2>
       <ul>
         {comparison.categories.map(({ categoryId, cents, previous, average }) => {
           const content = (

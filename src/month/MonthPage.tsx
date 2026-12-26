@@ -111,7 +111,7 @@ function Figures({ summary, opening, closing }: FiguresProps) {
       </div>
       {opening !== undefined && (
         <div className={styles.line}>
-          <dt>Empezaste con</dt>
+          <dt>Del mes anterior</dt>
           <dd>
             <Amount cents={opening} />
           </dd>
@@ -151,7 +151,7 @@ function ByCategory({ month, summary, categories }: ByCategoryProps) {
   if (byCategory.length === 0) return null
   return (
     <section>
-      <h2>En qué gastaste</h2>
+      <h2>Gastos por categoría</h2>
       <ul className={styles.list}>
         {byCategory.map(({ categoryId, cents }) => (
           <li key={categoryId}>

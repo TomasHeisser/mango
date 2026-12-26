@@ -267,7 +267,7 @@ function ByCategory({ year, summary, currency, nameOf }: ByCategoryProps) {
   ))
   return (
     <section className={styles.section}>
-      <h2>En qué se fue</h2>
+      <h2>Gastos por categoría</h2>
       <ul>{rows.slice(0, SHOWN)}</ul>
       {rows.length > SHOWN && (
         <Disclosure summary={`Ver las otras ${rows.length - SHOWN}`} isQuiet>

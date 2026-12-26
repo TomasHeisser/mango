@@ -42,7 +42,7 @@ export function Evolution({ closings, market }: EvolutionProps) {
       </div>
       {at && (
         <section className={styles.section}>
-          <h2>Tu plata al cerrar cada mes</h2>
+          <h2>Ahorro por mes</h2>
           <div className={ledger.figure}>
             <div aria-live="polite">
               {formatMonth(at.month)}

@@ -50,7 +50,7 @@ export function Salary({ userId, movements, categories, market }: SalaryProps) {
   return (
     <div className={ledger.page}>
       <section className={styles.section}>
-        <h2>Tu sueldo contra la inflación</h2>
+        <h2>Sueldo e inflación</h2>
         {at && since && points.length > 1 ? (
           <div className={ledger.figure}>
             <Result point={at} since={points[0] as SalaryPoint} />

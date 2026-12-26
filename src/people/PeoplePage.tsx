@@ -74,12 +74,8 @@ export function PeoplePage({ userId }: { userId: string }) {
             Agregar persona
           </button>
         )}
-        <People
-          title="Con cuentas pendientes"
-          people={sorted.filter(({ id }) => nets.has(id))}
-          nets={nets}
-        />
-        <People title="Al día" people={sorted.filter(({ id }) => !nets.has(id))} nets={nets} />
+        <People title="Con deudas" people={sorted.filter(({ id }) => nets.has(id))} nets={nets} />
+        <People title="A mano" people={sorted.filter(({ id }) => !nets.has(id))} nets={nets} />
       </div>
     </Page>
   )
