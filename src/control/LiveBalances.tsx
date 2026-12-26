@@ -63,7 +63,7 @@ export function LiveBalances({ userId, control }: { userId: string; control: Con
     if (isTyped && isSaved && !isFocused) settle()
   }, [isTyped, isSaved, isFocused, settle])
 
-  if (isHidden) return <p className={styles.hint}>Saldos ocultos. Se muestran con el ojo.</p>
+  if (isHidden) return null
 
   const field = {
     // Se reemplaza el saldo entero: casi nunca se corrige un solo número.

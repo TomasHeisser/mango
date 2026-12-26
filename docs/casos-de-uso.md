@@ -247,7 +247,7 @@ Es un ingreso en pesos y descuenta del ahorro en dólares.
 ## Análisis
 
 ### CU-21 Resumen del mes
-Total de gastos, ingresos, neto y gasto por categoría.
+Total de gastos, ingresos, neto y gasto por categoría. Al tocar Ingresos o Gastos se ven los movimientos que los suman.
 
 ### CU-22 Comparar meses
 Variación de cada categoría contra el mes anterior y contra el promedio de los seis anteriores.

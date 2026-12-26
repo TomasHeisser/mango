@@ -1,6 +1,6 @@
 import { IconArrowsExchange, IconChevronRight } from '@tabler/icons-react'
 import { type ReactNode, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, Navigate } from 'react-router'
 import { CategoryBadge } from '../categories/CategoryBadge.tsx'
 import type { Category } from '../categories/category.ts'
 import { useCategories } from '../categories/useCategories.ts'
@@ -64,7 +64,8 @@ function Search({ userId, control, categories }: SearchProps) {
   const isHidden = useHiddenAmounts()
   const { account, isFirst, date } = useBalances(control, { acceptsOld: true })
 
-  if (isHidden) return <Empty>Los saldos están ocultos. Se muestran con el ojo, en Mes.</Empty>
+  // Con los saldos ocultos, en Mes tampoco está la diferencia que trae hasta acá.
+  if (isHidden) return <Navigate to="/" replace />
   if (!account || isFirst) {
     return <Empty>Escribí en Mes cuánto tenés en efectivo y en el banco, y volvé acá.</Empty>
   }
