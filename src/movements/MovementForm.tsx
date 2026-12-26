@@ -94,6 +94,7 @@ export function MovementForm({
   const suggested = values.categoryId
     ? undefined
     : suggestCategory(note, history, selectable(categories, kind))
+  const nameOf = (id: string) => categories.find((one) => one.id === id)?.name
   const categoryId = values.categoryId || suggested || ''
   const date = values.date ?? defaultDate
   const cents = parseMoney(amount)
@@ -161,7 +162,7 @@ export function MovementForm({
       {
         shares: split?.shares,
         credit: hasCredit ? { installments, firstMonth } : undefined,
-        categoryName: categories.find(({ id }) => id === categoryId)?.name ?? '',
+        categoryName: nameOf(categoryId) ?? '',
       },
     )
   }
@@ -196,15 +197,6 @@ export function MovementForm({
         </>
       )}
 
-      <Field
-        label="Descripción (opcional)"
-        autoComplete="off"
-        maxLength={MAX_NOTE}
-        value={note}
-        onChange={(event) => set({ note: event.target.value })}
-        completions={suggestNotes(note, history, kind)}
-      />
-
       <CategoryPicker
         key={kind}
         categories={categories}
@@ -212,9 +204,23 @@ export function MovementForm({
         value={categoryId}
         onChange={(categoryId) => set({ categoryId })}
         uses={uses}
-        suggested={suggested}
         problem={problems.categoryId}
       />
+
+      <div>
+        <Field
+          label="Descripción (opcional)"
+          autoComplete="off"
+          maxLength={MAX_NOTE}
+          value={note}
+          onChange={(event) => set({ note: event.target.value })}
+          completions={suggestNotes(note, history, kind)}
+        />
+        {/* Mientras se escribe, las categorías pueden haber quedado fuera de la vista. */}
+        <p className={styles.suggestion} aria-live="polite">
+          {suggested && `Categoría sugerida: ${nameOf(suggested)}`}
+        </p>
+      </div>
 
       {hasDollars && (
         <DollarField

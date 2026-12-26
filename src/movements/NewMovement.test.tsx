@@ -80,6 +80,23 @@ beforeEach(async () => {
 })
 afterEach(cleanup)
 
+/** Las categorías de la primera grilla. */
+const radios = () =>
+  within(screen.getByRole('group', { name: 'Categoría' })).getAllByRole<HTMLInputElement>('radio')
+const nameOf = (radio: HTMLInputElement) => radio.parentElement?.textContent
+const offered = () => radios().map(nameOf)
+const checked = () =>
+  radios()
+    .filter(({ checked }) => checked)
+    .map(nameOf)
+
+/** Elige una categoría aunque no esté entre las primeras. */
+const pick = async (name: string) => {
+  if (!screen.queryByRole('radio', { name })) {
+    await userEvent.click(screen.getByRole('button', { name: 'Todas' }))
+  }
+  await userEvent.click(screen.getByRole('radio', { name }))
+}
 const save = () => userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
 
 it('con monto y categoría alcanza: el resto ya viene elegido', async () => {
@@ -113,25 +130,31 @@ it('suma varios montos y guarda solo el total', async () => {
   expect(addMovement).toHaveBeenCalledWith('ana', expect.objectContaining({ cents: 570_000 }))
 })
 
-it('muestra primero la categoría más usada de los últimos tres meses y agrupa las demás', () => {
-  const names = screen.getAllByRole('radio').map((radio) => radio.parentElement?.textContent)
-  // Los tres primeros son Gasto, Ingreso y Deuda.
-  expect(names.slice(3, 5)).toEqual(['Kiosco', 'Supermercado'])
-  expect(screen.getByRole('group', { name: 'Comida' }).textContent).not.toContain('Kiosco')
+it('muestra primero la categoría más usada de los últimos tres meses y agrupa las demás', async () => {
+  expect(offered()).toHaveLength(7)
+  expect(offered().slice(0, 2)).toEqual(['Kiosco', 'Supermercado'])
+  await userEvent.click(screen.getByRole('button', { name: 'Todas' }))
+  expect(screen.getByRole('group', { name: 'Casa' }).textContent).not.toContain('Alquiler')
   expect(countUses).toHaveBeenCalledWith('ana', expect.stringMatching(/^20\d\d-\d\d-01$/))
 })
 
-it('al elegir una categoría, las demás se pliegan hasta tocar Cambiar', async () => {
-  await userEvent.click(screen.getByRole('radio', { name: 'Kiosco' }))
-  expect(screen.queryByRole('radio', { name: 'Supermercado' })).toBeNull()
-  const change = screen.getByRole('button', { name: 'Cambiar la categoría, Kiosco' })
-  expect(document.activeElement).toBe(change)
+it('la elegida en Todas pasa adelante, y las demás se guardan', async () => {
+  await pick('Viajes')
+  expect(offered().slice(0, 2)).toEqual(['Viajes', 'Kiosco'])
+  expect(offered()).toHaveLength(7)
+  expect(checked()).toEqual(['Viajes'])
+  expect(document.activeElement).toBe(screen.getByRole('radio', { name: 'Viajes' }))
+  // Una que ya estaba a la vista no cambia de lugar.
+  await pick('Kiosco')
+  await pick('Supermercado')
+  expect(offered().slice(0, 2)).toEqual(['Kiosco', 'Supermercado'])
 
-  await userEvent.click(change)
-  expect(document.activeElement).toBe(screen.getByRole('radio', { name: 'Kiosco' }))
-  // Con las flechas se pasa por varias: no se pliega en la primera.
+  // Con las flechas se pasa por varias: no se guardan en la primera.
+  await userEvent.click(screen.getByRole('button', { name: 'Todas' }))
+  screen.getByRole('radio', { name: 'Kiosco' }).focus()
   await userEvent.keyboard('{ArrowRight}')
-  expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Supermercado' }).checked).toBe(true)
+  expect(checked()).toEqual(['Supermercado'])
+  expect(screen.getByRole('button', { name: 'Menos' })).toBeDefined()
 })
 
 it('permite cambiar tipo, medio, fecha y descripción', async () => {
@@ -192,7 +215,7 @@ it('conserva lo escrito al salir y volver, y deja empezar de nuevo', async () =>
   await open()
   const amount = () => screen.getByLabelText<HTMLInputElement>('Monto').value
   expect(amount()).toBe('12.500')
-  expect(screen.getByRole('button', { name: 'Cambiar la categoría, Kiosco' })).toBeDefined()
+  expect(checked()).toEqual(['Kiosco'])
 
   await userEvent.click(screen.getByRole('button', { name: 'Empezar de nuevo' }))
   expect(amount()).toBe('')
@@ -210,13 +233,6 @@ it('después de guardar empieza vacío', async () => {
   expect(screen.getByLabelText<HTMLInputElement>('Monto').value).toBe('')
 })
 
-const checked = () =>
-  screen
-    .getAllByRole<HTMLInputElement>('radio')
-    // Sin Tipo ni Medio.
-    .slice(3, -3)
-    .filter((radio) => radio.checked)
-    .map((radio) => radio.parentElement?.textContent)
 const writeNote = (text: string) =>
   userEvent.type(screen.getByLabelText('Descripción (opcional)'), text)
 
@@ -224,7 +240,8 @@ it('sugiere la categoría según la descripción, y alcanza con guardar', async 
   await userEvent.keyboard('9000')
   await writeNote('pizza')
   expect(checked()).toEqual(['Delivery'])
-  expect(screen.getByRole('group', { name: 'Categoría · sugerida' })).toBeDefined()
+  // También lo dice donde se está escribiendo.
+  expect(screen.getByText('Categoría sugerida: Delivery')).toBeDefined()
   const options = [...document.querySelectorAll('datalist option')]
   expect(options.map((option) => option.getAttribute('value'))).toEqual(['pizza con amigos'])
   await save()
@@ -237,7 +254,7 @@ it('sugiere la categoría según la descripción, y alcanza con guardar', async 
 it('nunca cambia una categoría ya elegida, tampoco si se tocó la sugerida', async () => {
   await userEvent.click(screen.getByRole('radio', { name: 'Kiosco' }))
   await writeNote('pizza')
-  expect(screen.getByRole('button', { name: 'Cambiar la categoría, Kiosco' })).toBeDefined()
+  expect(checked()).toEqual(['Kiosco'])
 
   cleanup()
   forgetDraft()
@@ -246,7 +263,7 @@ it('nunca cambia una categoría ya elegida, tampoco si se tocó la sugerida', as
   await userEvent.click(screen.getByRole('radio', { name: 'Delivery' }))
   await userEvent.clear(screen.getByLabelText('Descripción (opcional)'))
   await writeNote('ypf')
-  expect(screen.getByRole('button', { name: 'Cambiar la categoría, Delivery' })).toBeDefined()
+  expect(checked()).toEqual(['Delivery'])
   expect(screen.queryByText(/sugerida/)).toBeNull()
 })
 
@@ -280,7 +297,7 @@ describe('dividir y comprar con crédito', () => {
 
   beforeEach(async () => {
     await userEvent.type(screen.getByLabelText('Monto'), '30.000')
-    await click('radio', 'Salidas')
+    await pick('Salidas')
   })
 
   it('divide en partes iguales: solo la mía es un gasto', async () => {
@@ -345,7 +362,7 @@ describe('dividir y comprar con crédito', () => {
 it('al comprar dólares se puede anotar cuántos, sin que sea obligatorio', async () => {
   await userEvent.keyboard('160000')
   expect(screen.queryByLabelText('Cuántos dólares (opcional)')).toBeNull()
-  await userEvent.click(screen.getByLabelText('Dólares'))
+  await pick('Dólares')
   await userEvent.type(screen.getByLabelText('Cuántos dólares (opcional)'), 'cien')
   await save()
   expect(addMovement).not.toHaveBeenCalled()
