@@ -76,6 +76,14 @@ export function formatDay(day: Day): string {
   return capitalize(dayName.format(new Date(`${day}T00:00:00Z`)))
 }
 
+/** `Hoy` o `20/12`. El año aparece si no es el actual. */
+export function formatNearDay(day: Day, now: Day = today()): string {
+  if (day === now) return 'Hoy'
+  const [year, month, date] = day.split('-')
+  const short = `${Number(date)}/${Number(month)}`
+  return year === now.slice(0, 4) ? short : `${short}/${year?.slice(2)}`
+}
+
 /** `24 dic 2026`, para cuando se mezclan días de distintos años. */
 export function formatShortDay(day: Day): string {
   return shortDay.format(new Date(`${day}T00:00:00Z`)).replace(/ de /g, ' ')

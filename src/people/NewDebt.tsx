@@ -2,6 +2,7 @@ import { type FormEvent, useId, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { MAX_CENTS, MAX_NOTE } from '../movements/movement.ts'
 import { AddByName } from '../shared/AddByName.tsx'
+import { DateField } from '../shared/DateField.tsx'
 import { type Day, isDay } from '../shared/dates.ts'
 import styles from '../shared/fields.module.css'
 import { AmountField, Field, focusFirstProblem, Options } from '../shared/fields.tsx'
@@ -98,13 +99,9 @@ export function NewDebt(props: NewDebtProps) {
         value={note}
         onChange={(event) => setNote(event.target.value)}
       />
-      <Field
-        label="Fecha"
-        type="date"
-        value={date}
-        onChange={(event) => setDate(event.target.value)}
-        problem={shown.date}
-      />
+      <div className={styles.when}>
+        <DateField label="Fecha" value={date} onChange={setDate} problem={shown.date} />
+      </div>
       <SaveBar />
     </form>
   )
