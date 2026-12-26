@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest'
+import { type Category, starterCategories } from '../categories/category.ts'
 import type { Movement } from '../movements/movement.ts'
-import { summarize } from './summary.ts'
+import { groupSpending, summarize } from './summary.ts'
 
 const movement = (change: Partial<Movement>): Movement => ({
   kind: 'expense',
@@ -59,4 +60,24 @@ it('lo omitido no cuenta en ningún total', () => {
 
 it('el neto es negativo si se gastó más de lo que entró', () => {
   expect(summarize([movement({ cents: 700 })]).net).toBe(-700)
+})
+
+it('reúne los gastos en grupos, sin perder ninguno', () => {
+  const byId = new Map(starterCategories.map((one): [string, Category] => [one.id, one]))
+  const { byCategory, expenses } = summarize([
+    movement({ cents: 1_000 }),
+    movement({ cents: 4_000, categoryId: 'kiosco' }),
+    movement({ cents: 2_000, categoryId: 'nafta' }),
+    // Lo de los vehículos se suma a Transporte.
+    movement({ cents: 2_500, categoryId: 'moto-seguro' }),
+    movement({ cents: 300, categoryId: 'borrada' }),
+  ])
+  const spending = groupSpending(byCategory, byId)
+  expect(spending.map(({ family, cents }) => [family, cents])).toEqual([
+    ['comida', 5_000],
+    ['transporte', 4_500],
+    ['otros', 300],
+  ])
+  expect(spending[0]?.categories.map(({ categoryId }) => categoryId)).toEqual(['kiosco', 'super'])
+  expect(spending.reduce((sum, { cents }) => sum + cents, 0)).toBe(expenses)
 })
