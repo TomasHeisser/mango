@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Link, Route, Routes } from 'react-router'
 import { AnalysisPage } from './analysis/AnalysisPage.tsx'
 import { useAccess } from './auth/access.ts'
+import { DeleteAccountPage } from './auth/DeleteAccountPage.tsx'
 import { NoAccess } from './auth/NoAccess.tsx'
 import { SignIn } from './auth/SignIn.tsx'
 import { type Session, useSession } from './auth/session.ts'
@@ -88,6 +89,10 @@ function Sections({ session, isAdmin }: { session: Session; isAdmin: boolean }) 
         <Route path="/ajustes" element={<SettingsPage session={session} isAdmin={isAdmin} />} />
         <Route path="/ajustes/categorias" element={<CategoriesPage userId={session.userId} />} />
         <Route path="/ajustes/datos" element={<DataPage userId={session.userId} />} />
+        <Route
+          path="/ajustes/eliminar-cuenta"
+          element={<DeleteAccountPage session={session} isAdmin={isAdmin} />}
+        />
         <Route path="/ajustes/etiquetas" element={<TagsPage userId={session.userId} />} />
         <Route path="/ajustes/etiquetas/:id" element={<TagPage userId={session.userId} />} />
         <Route path="/ajustes/fijos" element={<RecurringPage userId={session.userId} />} />

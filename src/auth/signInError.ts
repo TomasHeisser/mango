@@ -4,7 +4,8 @@ const messages: Record<string, string | null> = {
   'auth/cancelled-popup-request': null,
   'auth/popup-blocked':
     'El navegador bloqueó la ventana de Google. Permití las ventanas emergentes y probá de nuevo.',
-  'auth/network-request-failed': 'No hay conexión. Conectate a internet para entrar.',
+  'auth/user-mismatch': 'Elegiste otra cuenta. Tiene que ser la misma que usás en Mango.',
+  'auth/network-request-failed': 'No hay conexión. Conectate a internet y probá de nuevo.',
 }
 
 /** Qué decir cuando falla el ingreso, o `null` si no hace falta decir nada. */
