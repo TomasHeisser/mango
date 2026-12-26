@@ -5,11 +5,25 @@
   max-width: 32rem;
 }
 
-.days h3 {
-  margin: 0 0 var(--space-2);
+.day {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: var(--space-3);
+  /* El total queda en la misma línea que los montos de la tarjeta. */
+  margin: 0 var(--pad-card) var(--space-2) 0;
   color: var(--color-text-muted);
   font-size: var(--text-sm);
+}
+
+.day h3 {
+  margin: 0;
+  font-size: inherit;
   font-weight: var(--weight-regular);
+}
+
+.day p {
+  margin-left: auto;
 }
 
 .days ul {

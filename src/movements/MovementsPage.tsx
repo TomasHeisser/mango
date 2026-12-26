@@ -5,6 +5,7 @@ import { useCategories } from '../categories/useCategories.ts'
 import { MonthPicker, useSelectedMonth } from '../month/MonthPicker.tsx'
 import { fromHere } from '../navigation/BackLink.tsx'
 import { Page } from '../navigation/Page.tsx'
+import { Amount } from '../shared/Amount.tsx'
 import buttons from '../shared/buttons.module.css'
 import { type Day, formatDay } from '../shared/dates.ts'
 import { type SavedTag, tagNames } from '../tags/tags.ts'
@@ -61,7 +62,10 @@ function Days({ movements, categories, tags }: DaysProps) {
     <div className={styles.days}>
       {[...days].map(([day, ofDay]) => (
         <section key={day}>
-          <h3>{formatDay(day)}</h3>
+          <div className={styles.day}>
+            <h3>{formatDay(day)}</h3>
+            <Spent movements={ofDay} />
+          </div>
           <ul>
             {ofDay.map((movement) => (
               <li key={movement.id}>
@@ -76,5 +80,17 @@ function Days({ movements, categories, tags }: DaysProps) {
         </section>
       ))}
     </div>
+  )
+}
+
+/** Lo gastado en el día. Con un solo gasto repetiría el mismo monto. */
+function Spent({ movements }: { movements: SavedMovement[] }) {
+  const spent = movements.filter(({ kind, status }) => kind === 'expense' && status === 'confirmed')
+  if (spent.length < 2) return null
+  return (
+    <p>
+      <span className="visually-hidden">Gastos del día: </span>
+      <Amount cents={spent.reduce((sum, { cents }) => sum + cents, 0)} sign="−" />
+    </p>
   )
 }
