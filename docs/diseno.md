@@ -24,7 +24,7 @@ Estilo minimalista, cercano a iOS: mucho aire, números protagonistas y un solo 
 - **Volver** aparece arriba a la izquierda siempre que se llega desde otra pantalla, también con el botón **+**, y regresa a donde se estaba, a la misma altura de la lista. Desde la barra no aparece, porque es un cambio de sección. Es una flecha con cola, para no confundirla con las que cambian de mes.
 - **Encabezado:** en Mes, Movimientos y Análisis, el mes ocupa el lugar del título. Al tocarlo se abre un calendario con el año y sus doce meses. Al cargar, ese lugar es para elegir gasto, ingreso o deuda.
 - **Listas de Ajustes:** cada fila se abre con todas sus acciones. Ordenar los fijos es un modo aparte.
-- **Mes** empieza por el balance y los pendientes, que es lo que se mira todos los días. Los saldos de efectivo y banco se escriben ahí mismo. Al final, *Cierre y planes* reúne el cierre y lo que dura más de un mes: cuotas, deudas largas y dólares ahorrados (CU-16, 17, 19 y 20).
+- **Mes** empieza por el balance y los pendientes, que es lo que se mira todos los días. Los saldos de efectivo y banco se escriben ahí mismo, y si no coinciden un toque lleva a *Qué puede ser*. Al final, *Cierre y planes* reúne el cierre y lo que dura más de un mes: cuotas, deudas largas y dólares ahorrados (CU-16, 17, 19 y 20).
 - **Ajustes** reúne fijos, categorías, etiquetas, datos, tema y cuenta. Invitados aparece solo para quien administra.
 - **Análisis** se divide en tres vistas: Meses, Evolución y Año. La moneda y el crédito se eligen en un botón del encabezado, que cambia de color si no están como siempre.
 - **Etiquetas:** cada una muestra cuánto suma y en qué. También se ponen a varios movimientos juntos, desde Buscar.
@@ -52,7 +52,9 @@ Tres pasos como máximo, con la opción de saltear los que no son imprescindible
 | Elemento | Definición |
 |---|---|
 | **Color** | Neutros y acento mango. En claro, `#A94D08` para textos y enlaces; `#FFB020` para rellenos con texto oscuro. En oscuro, `#FFB020`. Todos los valores están en `src/styles/tokens.css` |
-| **Tarjetas** | Cada sección va en una tarjeta amplia y sin borde, que se distingue por el fondo. El borde aparece si el dispositivo pide más contraste |
+| **Tarjetas** | Cada sección va en una tarjeta amplia y sin borde, con una sombra muy suave. El borde aparece si el dispositivo pide más contraste |
+| **Profundidad** | La barra de abajo y los botones del encabezado flotan: son translúcidos y el contenido pasa por detrás. Es lo único translúcido, para que se note qué está encima. Con más contraste o menos transparencia en el dispositivo son sólidos y con borde |
+| **Campos** | Un fondo distinto al de alrededor, sin borde. El borde vuelve si el dispositivo pide más contraste |
 | **Tipografía** | La del sistema, con cifras del mismo ancho para que las columnas alineen. Cuatro tamaños de monto: el principal de la pantalla, los totales, los de una lista y los de apoyo. Todas las secciones llevan el mismo título |
 | **Montos** | Formato argentino: `$ 12.500`. Los centavos se muestran solo si existen |
 | **Modo claro y oscuro** | Sigue al dispositivo, o el que se elija en Ajustes |
@@ -60,10 +62,10 @@ Tres pasos como máximo, con la opción de saltear los que no son imprescindible
 | **Dibujos** | Uno por categoría y la inicial de cada persona, siempre junto a su nombre. Un botón lleva solo el dibujo si no hay duda (buscar, editar, ajustes); si la hay, lleva la palabra debajo. El mango aparece únicamente al entrar y donde no hay nada para mostrar |
 | **Respuesta** | Lo que se toca responde al apoyar el dedo: los botones se hunden apenas y las filas cambian de fondo |
 | **Avisos** | Aparecen arriba, para no tapar Guardar, y no se van mientras se los lee ni si se cambia de aplicación. Se cierran con su botón o deslizándolos hacia arriba |
-| **Movimiento** | Transiciones breves, solo para responder o para que algo no aparezca de golpe. Las pantallas no se animan. Lo que se va de una lista se cierra en su lugar, sin demorar el guardado. Si el usuario prefiere menos movimiento, solo cambian el color y la opacidad |
+| **Movimiento** | Transiciones breves, solo para responder o para que algo no aparezca de golpe. Las pantallas no se animan. Lo que se va de una lista se cierra en su lugar, sin demorar el guardado. El balance del Mes gira sus números cuando cambia, para ver el efecto de lo que se anotó. Si el usuario prefiere menos movimiento, solo cambian el color y la opacidad |
 
 ## Accesibilidad
-- Contraste mínimo de 4,5:1 en textos y de 3:1 en el borde de los campos. Si el dispositivo pide más contraste, aumenta.
+- Contraste mínimo de 4,5:1 en textos, también en los de la barra con cualquier color detrás. Si el dispositivo pide más contraste, aumenta y los campos llevan un borde de al menos 3:1.
 - Zonas táctiles de al menos 44 × 44.
 - Ningún dato depende solo del color: gastos e ingresos llevan signo y texto.
 - Todo se puede usar con teclado y lector de pantalla, y con el texto agrandado al 200 %: si un monto no entra al lado de su nombre, baja de renglón.
