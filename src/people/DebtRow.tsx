@@ -3,11 +3,11 @@ import { Amount } from '../shared/Amount.tsx'
 import { Disclosure } from '../shared/Disclosure.tsx'
 import { type Day, formatShortDay } from '../shared/dates.ts'
 import styles from '../shared/ledger.module.css'
+import { moneyToText } from '../shared/money.ts'
 import type { SavedDebt } from './debts.ts'
+import { byDate, type Line, whoIn } from './together.ts'
 
-export const byDate = (a: SavedDebt, b: SavedDebt) => a.date.localeCompare(b.date)
-
-type DebtRowProps = { debt: SavedDebt; canEdit?: boolean }
+type DebtRowProps = { debt: Line; canEdit?: boolean }
 
 export function DebtRow({ debt, canEdit }: DebtRowProps) {
   const { cents, note, date, movementId, method } = debt
@@ -19,6 +19,7 @@ export function DebtRow({ debt, canEdit }: DebtRowProps) {
           {formatShortDay(date)}
           {movementId && ' · De un gasto'}
           {method === 'cash' && ' · Efectivo'}
+          {debt.who && ` · ${whoIn(debt, (cents) => `$\u00a0${moneyToText(Math.abs(cents))}`)}`}
         </span>
       </span>
       <strong>

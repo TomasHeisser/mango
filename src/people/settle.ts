@@ -3,7 +3,7 @@ import { adjustClosings, previousDebt, type SavedClosing } from '../control/clos
 import { type Change, newId, saving } from '../data/change.ts'
 import type { Kind, Movement } from '../movements/movement.ts'
 import type { Day } from '../shared/dates.ts'
-import { type Debt, netOf, type PaidBy, type SavedDebt } from './debts.ts'
+import { type Debt, netByPerson, netOf, type PaidBy, type SavedDebt } from './debts.ts'
 import type { DebtValues } from './PersonForm.tsx'
 
 /*
@@ -61,6 +61,13 @@ export function pay(
     ...(isSettled ? closing(open, day) : []),
   ]
 }
+
+/** Cierra las listas de varias personas con un solo pago: a cada una se le anota lo suyo. */
+export const payAll = (open: SavedDebt[], method: PaidBy, day: Day): Change[] =>
+  [...netByPerson(open)].flatMap(([personId, net]) => {
+    const own = open.filter((debt) => debt.personId === personId)
+    return net === 0 ? closing(own, day) : pay(personId, own, { cents: Math.abs(net), method }, day)
+  })
 
 /** Dónde se registran las diferencias que se perdonan. Se crean la primera vez que hacen falta. */
 const adjustments: Record<Kind, Category> = {

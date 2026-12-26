@@ -24,14 +24,15 @@ import styles from '../shared/ledger.module.css'
 import { showNotice, warnRejected } from '../shared/notices.ts'
 import { copyText } from '../shared/share.ts'
 import { DebtForm } from './DebtForm.tsx'
-import { byDate, DebtRow, History } from './DebtRow.tsx'
+import { DebtRow, History } from './DebtRow.tsx'
 import { netOf, type Person, type SavedDebt, type SavedPerson } from './debts.ts'
-import { toMessage, whatsappLink } from './message.ts'
+import { phoneOf, toMessage, whatsappLink } from './message.ts'
 import { NetFigure } from './NetFigure.tsx'
 import { PaymentForm } from './PaymentForm.tsx'
 import { type DebtValues, PersonForm } from './PersonForm.tsx'
 import pageStyles from './PersonPage.module.css'
 import { evenUp, type Payment, pay } from './settle.ts'
+import { byDate } from './together.ts'
 import { useDebts, usePeople } from './usePeople.ts'
 
 export function PersonPage({ userId }: { userId: string }) {
@@ -157,7 +158,7 @@ function Account(props: AccountProps) {
     navigate('/personas')
   }
 
-  const message = toMessage(person, open)
+  const message = toMessage([person], open)
 
   return (
     <div className={styles.page}>
@@ -177,7 +178,7 @@ function Account(props: AccountProps) {
           <div className={pageStyles.actions}>
             {net !== 0 && <Round Icon={IconCash} label="Pago" onClick={() => setEditing('pay')} />}
             <a
-              href={whatsappLink(person, message)}
+              href={whatsappLink(phoneOf([person]), message)}
               target="_blank"
               rel="noreferrer"
               className={`${pageStyles.round} pressable`}
