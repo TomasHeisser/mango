@@ -63,7 +63,7 @@ export function PlansPage({ userId }: { userId: string }) {
           </li>
         </ul>
         <section>
-          <h2>Deudas que devolvés de a poco</h2>
+          <h2>Planes de pago</h2>
           {open.length === 0 && !isAdding && (
             <p className={planStyles.empty}>
               Anotá cuánto debés y andá registrando cada pago: Mango lleva la cuenta de lo que

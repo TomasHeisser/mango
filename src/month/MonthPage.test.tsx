@@ -379,7 +379,7 @@ describe('la cuenta central', () => {
     withControl([november], [december])
     open()
     expect(text()).toContain('Estimado a fin de mes$ 67.600')
-    expect(text()).toContain('Deberías tener$ 87.500Empezaste con$ 100.000')
+    expect(text()).toContain('Deberías tener$ 87.500Del mes anterior$ 100.000')
   })
 
   it('muestra el último control y lleva a hacer otro', () => {
@@ -399,7 +399,7 @@ describe('la cuenta central', () => {
     withData([], [january])
     withControl([november], [december, january])
     open('/?mes=2027-01')
-    expect(text()).toContain('Empezaste con$ 87.500')
+    expect(text()).toContain('Del mes anterior$ 87.500')
     expect(text()).toContain('El saldo es provisorio hasta cerrar diciembre')
     expect(screen.queryByRole('link', { name: /^Controlar/ })).toBeNull()
   })
@@ -421,7 +421,7 @@ describe('la cuenta central', () => {
     withData([internet], [paid])
     withControl([november], [])
     open('/?mes=2026-11')
-    expect(text()).toContain('Cerró con$ 100.000Empezaste con$ 0')
+    expect(text()).toContain('Cerró con$ 100.000Del mes anterior$ 0')
     expect(text()).toContain('Sin identificar: Sobran $ 119.900')
     expect(screen.queryByRole('button', { name: 'Deshacer Internet' })).toBeNull()
 

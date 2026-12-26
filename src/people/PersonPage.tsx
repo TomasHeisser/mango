@@ -162,7 +162,7 @@ function Account({ userId, person, people, debts, closings, categories }: Accoun
 
       {open.length > 0 && (
         <section>
-          <h2>Lista abierta</h2>
+          <h2>Detalle</h2>
           <ul>
             {open.map((debt) => (
               <li key={debt.id}>

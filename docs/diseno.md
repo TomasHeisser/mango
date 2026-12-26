@@ -23,7 +23,7 @@ Estilo minimalista, cercano a iOS: mucho aire, números protagonistas y un solo 
 - **Mac y Windows:** menú lateral, tabla editable y atajos de teclado. En Mes, a la izquierda van el balance y los pendientes, y a la derecha el detalle.
 - **Pantallas internas:** tienen Volver arriba a la izquierda, que regresa a donde se estaba, a la misma altura de la lista, y el menú marca su sección.
 - **Listas de Ajustes:** cada fila se abre con todas sus acciones. Ordenar los fijos es un modo aparte.
-- **Mes** empieza por el balance y los pendientes, que es lo que se mira todos los días. Al final, *Tus cuentas* reúne el control, el cierre y lo que dura más de un mes: cuotas, deudas largas y dólares ahorrados (CU-16, 17, 19 y 20).
+- **Mes** empieza por el balance y los pendientes, que es lo que se mira todos los días. Al final, *Cierre y planes* reúne el control, el cierre y lo que dura más de un mes: cuotas, deudas largas y dólares ahorrados (CU-16, 17, 19 y 20).
 - **Ajustes** reúne fijos, categorías, etiquetas, datos y cuenta. Invitados aparece solo para quien administra.
 - **Análisis** se divide en tres vistas: Meses, Evolución y Año.
 - **Etiquetas:** cada una muestra cuánto suma y en qué. También se ponen a varios movimientos juntos, desde Buscar.
