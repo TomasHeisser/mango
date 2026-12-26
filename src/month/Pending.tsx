@@ -33,7 +33,6 @@ import { Heading } from '../shared/Heading.tsx'
 import { MoneyInput } from '../shared/MoneyInput.tsx'
 import { formatMoney, moneyToText, parseMoney } from '../shared/money.ts'
 import { showNotice, warnRejected } from '../shared/notices.ts'
-import { listed } from '../shared/text.ts'
 import { canLeave, Leaving } from './Leaving.tsx'
 import styles from './Pending.module.css'
 
@@ -112,13 +111,12 @@ export function Pending(props: PendingProps) {
     return split && personIds.length > 0 ? { ...split, personIds } : undefined
   }
 
-  /** Con quiénes se va a dividir, para saberlo antes de pagarlo. */
+  /** Con quiénes se va a dividir, para saberlo antes de pagarlo. Varios nombres estirarían la fila. */
   function companyOf(movement: SavedMovement) {
-    const ids = splitFor(movement)?.personIds ?? []
-    const names = ids.map(
-      (id) => Array.isArray(people) && people.find((one) => one.id === id)?.name,
-    )
-    return ids.length > 0 ? `Con ${listed(names.filter((name) => typeof name === 'string'))}` : ''
+    const [first, ...rest] = splitFor(movement)?.personIds ?? []
+    if (!first || !Array.isArray(people)) return ''
+    if (rest.length > 0) return `Con ${rest.length + 1} personas`
+    return `Con ${people.find(({ id }) => id === first)?.name}`
   }
 
   /** @param cents el total, también si se divide: es lo que se propone el próximo mes. */

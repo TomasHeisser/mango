@@ -1,5 +1,7 @@
 .split {
   display: grid;
+  /* Con la letra muy grande, un nombre largo no ensancha la tarjeta. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
   padding-top: var(--space-2);
 }
@@ -7,12 +9,9 @@
 .shares {
   display: grid;
   gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
-.shares li {
+.shares > div {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
@@ -21,9 +20,10 @@
 }
 
 .name {
-  flex: 1 1 5rem;
+  flex: 1 1 4rem;
   min-width: 0;
   overflow-wrap: anywhere;
+  hyphens: auto;
 }
 
 .details {
@@ -48,7 +48,7 @@ details[open] > summary .brief {
 }
 
 .shares .amount {
-  flex: 0 1 7.5rem;
+  flex: 0 1 7rem;
   min-width: 0;
   text-align: right;
 }

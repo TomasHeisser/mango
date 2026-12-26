@@ -118,31 +118,14 @@ export function SplitFields({
             </button>
           ))}
         </div>
-        <AddByName
-          label="Otra persona"
-          maxLength={MAX_PERSON_NAME}
-          findProblem={(name) => findNameProblem(people, name)}
-          onAdd={(name) => add(onAddPerson(name))}
-        />
 
         {chosen.length > 0 && (
           <>
-            {canOthersPay && (
-              <Options
-                legend="Quién pagó"
-                options={[
-                  ['', 'Yo'],
-                  ...chosen.map(({ id, name }): [string, string] => [id, name]),
-                ]}
-                value={personIds.includes(payerId) ? payerId : ''}
-                onChange={(payerId) => set({ payerId })}
-              />
-            )}
-            <ul className={styles.shares}>
+            <div className={styles.shares}>
               {chosen.map(({ id, name }) => {
                 const count = parts[id] ?? 1
                 return (
-                  <li key={id}>
+                  <div key={id}>
                     <Badge tone="persona">{name.charAt(0).toUpperCase()}</Badge>
                     <span className={styles.name}>{name}</span>
                     {!isByHand && (
@@ -164,10 +147,10 @@ export function SplitFields({
                         set({ isByHand: true, amounts: { ...current(), [id]: amount } })
                       }
                     />
-                  </li>
+                  </div>
                 )
               })}
-              <li>
+              <div>
                 <Badge tone="persona">Yo</Badge>
                 <span className={styles.name}>
                   Tu parte
@@ -176,8 +159,8 @@ export function SplitFields({
                 <span className={styles.mine}>
                   <Amount cents={Math.max(shares.mine, 0)} />
                 </span>
-              </li>
-            </ul>
+              </div>
+            </div>
             {!isEven && (
               <button
                 type="button"
@@ -187,8 +170,26 @@ export function SplitFields({
                 Volver a partes iguales
               </button>
             )}
+            {canOthersPay && (
+              <Options
+                legend="Quién pagó"
+                options={[
+                  ['', 'Yo'],
+                  ...chosen.map(({ id, name }): [string, string] => [id, name]),
+                ]}
+                value={personIds.includes(payerId) ? payerId : ''}
+                onChange={(payerId) => set({ payerId })}
+              />
+            )}
           </>
         )}
+        {/* Lo que menos se usa, al final: así los montos quedan a la vista. */}
+        <AddByName
+          label="Otra persona"
+          maxLength={MAX_PERSON_NAME}
+          findProblem={(name) => findNameProblem(people, name)}
+          onAdd={(name) => add(onAddPerson(name))}
+        />
         <Problem>{problem}</Problem>
       </div>
     </Disclosure>

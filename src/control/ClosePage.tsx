@@ -116,7 +116,7 @@ function CloseForm({ userId, control, categories }: CloseFormProps) {
       <Balances balances={balances} wasSubmitted={wasSubmitted} />
 
       {difference !== 0 && categories && (
-        <div>
+        <div className={styles.choice}>
           <Options<'note' | 'aside'>
             legend="Qué hacer con la diferencia"
             options={[

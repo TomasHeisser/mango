@@ -501,7 +501,7 @@ describe('pendientes', () => {
     withData([internet], [{ ...pending(internet), cents: 2_400_000 }])
     open()
     // Ana paga por dos: con otro total, la cuenta se ajusta.
-    expect(await screen.findByText(/Con Ana y Beto/)).toBeDefined()
+    expect(await screen.findByText(/Con 2 personas/)).toBeDefined()
     await click('Pagar Internet')
     await vi.waitFor(() => expect(text()).toContain('Tu parte $ 6.000'))
     await userEvent.click(screen.getByText('Dividido con Ana y Beto'))
