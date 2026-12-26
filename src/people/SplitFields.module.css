@@ -4,7 +4,56 @@
   padding-top: var(--space-2);
 }
 
-.mine {
+.shares {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shares li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: var(--size-touch);
+}
+
+.name {
+  flex: 1 1 5rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.details {
+  display: block;
   color: var(--color-text-muted);
   font-size: var(--text-sm);
+}
+
+.parts {
+  composes: tinted from "../shared/buttons.module.css";
+  font-size: var(--text-sm);
+}
+
+.shares .amount {
+  flex: 0 1 7.5rem;
+  min-width: 0;
+  text-align: right;
+}
+
+/* Alineado con los números de los campos de arriba. */
+.mine {
+  margin-left: auto;
+  padding-right: var(--space-3);
+  font-size: var(--text-figure);
+  font-weight: var(--weight-medium);
+}
+
+.even {
+  composes: plain from "../shared/buttons.module.css";
+  justify-self: start;
+  padding: 0;
+  color: var(--color-accent);
 }

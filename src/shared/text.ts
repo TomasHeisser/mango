@@ -7,3 +7,8 @@ export function plain(text: string): string {
 export function count(amount: number, one: string, many: string): string {
   return `${amount.toLocaleString('es-AR')} ${amount === 1 ? one : many}`
 }
+
+const list = new Intl.ListFormat('es-AR', { type: 'conjunction' })
+
+/** Varios nombres seguidos: `Ana, Bruno y Carla`. */
+export const listed = (names: string[]) => list.format(names)
