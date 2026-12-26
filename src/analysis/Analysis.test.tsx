@@ -4,7 +4,9 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { starterCategories } from '../categories/category.ts'
+import { Navigation } from '../navigation/Navigation.tsx'
 import { toggleHiddenAmounts } from '../shared/hiddenAmounts.ts'
+import { forgetAll } from '../shared/remembered.ts'
 import { AnalysisPage } from './AnalysisPage.tsx'
 import { roughly, scaleOf } from './LineChart.tsx'
 import { defaultSettings } from './salary.ts'
@@ -67,7 +69,9 @@ function open(path: string, changes: Partial<typeof data> = {}) {
     <MemoryRouter initialEntries={[path]}>
       <Routes>
         <Route path="/analisis" element={<AnalysisPage userId="yo" />} />
+        <Route path="*" element={<main>Otra pantalla</main>} />
       </Routes>
+      <Navigation />
     </MemoryRouter>,
   )
 }
@@ -76,6 +80,7 @@ const page = () => screen.getByRole('main').textContent?.replaceAll('\u00a0', ' 
 beforeEach(() => vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 24) }))
 afterEach(() => {
   cleanup()
+  forgetAll()
   vi.useRealTimers()
 })
 
@@ -99,10 +104,28 @@ it('compara el mes con el anterior y con el promedio', async () => {
 
 it('muestra los montos en dólares, y los conserva al cambiar de mes', async () => {
   open('/analisis', { movements: spent })
+  expect(screen.queryByLabelText('Dólares')).toBeNull()
+  await userEvent.click(screen.getByRole('button', { name: 'Cómo mostrar los montos' }))
   await userEvent.click(screen.getByLabelText('Dólares'))
   expect(page()).toContain('GastasteUS$ 2')
   await userEvent.click(screen.getByRole('link', { name: 'Ir a Noviembre de 2026' }))
   expect(screen.getByLabelText<HTMLInputElement>('Dólares').checked).toBe(true)
+})
+
+it('al volver desde otra sección, sigue como se lo dejó', async () => {
+  open('/analisis', {
+    movements: spent,
+    closings: [closing('2026-10', 50_000), closing('2026-11', 80_000)],
+  })
+  await userEvent.click(screen.getByRole('link', { name: 'Evolución' }))
+  await userEvent.click(screen.getByText('Ver todos los meses'))
+  fireEvent.change(screen.getByRole('slider', { name: 'Mes' }), { target: { value: '0' } })
+
+  await userEvent.click(screen.getByRole('link', { name: 'Personas' }))
+  expect(page()).toBe('Otra pantalla')
+  await userEvent.click(screen.getByRole('link', { name: 'Análisis' }))
+  expect(page()).toContain('Octubre de 2026$ 50.000Tu primer cierre')
+  expect(screen.getByText('Ver todos los meses').closest('details')?.open).toBe(true)
 })
 
 it('avisa si todavía no están los datos para convertir', async () => {

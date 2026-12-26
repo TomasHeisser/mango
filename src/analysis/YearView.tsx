@@ -7,15 +7,14 @@ import { type Filters, noFilters } from '../movements/search.ts'
 import type { SavedMovement } from '../movements/store.ts'
 import { fromHere } from '../navigation/BackLink.tsx'
 import { Amount } from '../shared/Amount.tsx'
-import { Disclosure } from '../shared/Disclosure.tsx'
+import { RememberedDisclosure } from '../shared/Disclosure.tsx'
 import { formatMonth, type Month, monthNameOf, monthOf, today } from '../shared/dates.ts'
-import { Options } from '../shared/fields.tsx'
 import { HideButton } from '../shared/HideButton.tsx'
 import ledger from '../shared/ledger.module.css'
 import type { Currency } from '../shared/money.ts'
 import styles from './Analysis.module.css'
 import { Difference } from './Difference.tsx'
-import { converter, currencyOf, explain, type Unit, unitOptions } from './units.ts'
+import { converter, currencyOf, type Unit } from './units.ts'
 import { useParam, useUnit } from './useUnit.ts'
 import {
   type Comparison,
@@ -39,10 +38,9 @@ type YearViewProps = {
 /** Un año entero: cuánto entró, cuánto se fue y en qué, contra el anterior. */
 export function YearView({ movements, categories, market }: YearViewProps) {
   const now = monthOf(today())
-  const [unit, setUnit] = useUnit()
+  const [unit] = useUnit()
   const pick = useYearIn()
   const currency = currencyOf(unit)
-  const note = explain(unit, market)
   const flows = flowsOf(movements, converter(unit, market), now)
   if (!flows) {
     return <p className={styles.note}>Acá vas a ver cada año completo, a medida que cargues.</p>
@@ -56,10 +54,6 @@ export function YearView({ movements, categories, market }: YearViewProps) {
   return (
     <div className={styles.sections}>
       <div className={ledger.page}>
-        <div className={styles.controls}>
-          <Options legend="Mostrar en" options={unitOptions} value={unit} onChange={setUnit} />
-          {note && <p className={styles.note}>{note}</p>}
-        </div>
         <Total year={year} summary={summary} currency={currency} now={now} />
         {summary.comparison && (
           <Against year={year} comparison={summary.comparison} unit={unit} now={now} />
@@ -211,7 +205,7 @@ function Against({ year, comparison, unit, now }: AgainstProps) {
         {months.length < 12 && `Compara solo ${rangeOf(months)} de cada año. `}
         {months.includes(now) && `${formatMonth(now).split(' ')[0]} todavía no terminó. `}
         {unit === 'pesos' &&
-          'Los pesos de un año y otro no valen lo mismo: para comparar, mirá Con inflación.'}
+          'Los pesos de un año y otro no valen lo mismo: para comparar, elegí Con inflación arriba.'}
       </p>
     </section>
   )
@@ -242,9 +236,14 @@ function Extremes({ summary, currency }: Pick<TotalProps, 'summary' | 'currency'
           {row(worst, formatMonth(worst), 'El peor')}
         </ul>
       )}
-      <Disclosure summary="Ver todos los meses" isQuiet startsOpen={!best}>
+      <RememberedDisclosure
+        name="year-months"
+        summary="Ver todos los meses"
+        isQuiet
+        startsOpen={!best}
+      >
         <ul>{nets.map(({ month }) => row(month, formatMonth(month)))}</ul>
-      </Disclosure>
+      </RememberedDisclosure>
     </section>
   )
 }
@@ -296,9 +295,13 @@ function ByCategory({ year, summary, currency, nameOf }: ByCategoryProps) {
       <h2>Gastos por categoría</h2>
       <ul>{rows.slice(0, SHOWN)}</ul>
       {rows.length > SHOWN && (
-        <Disclosure summary={`Ver las otras ${rows.length - SHOWN}`} isQuiet>
+        <RememberedDisclosure
+          name="year-categories"
+          summary={`Ver las otras ${rows.length - SHOWN}`}
+          isQuiet
+        >
           <ul>{rows.slice(SHOWN)}</ul>
-        </Disclosure>
+        </RememberedDisclosure>
       )}
     </section>
   )

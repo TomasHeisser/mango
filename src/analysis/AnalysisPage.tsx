@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useCategories } from '../categories/useCategories.ts'
 import { useClosings } from '../control/useClosings.ts'
@@ -10,6 +11,9 @@ import styles from './Analysis.module.css'
 import { Evolution } from './Evolution.tsx'
 import { Months } from './Months.tsx'
 import { Salary } from './Salary.tsx'
+import { explain } from './units.ts'
+import { useBasis, useUnit } from './useUnit.ts'
+import { ViewButton, ViewOptions } from './ViewOptions.tsx'
 import { YearPicker, YearView } from './YearView.tsx'
 
 /** Qué se ve está en la dirección, así Volver regresa a lo mismo. */
@@ -21,6 +25,18 @@ export function AnalysisPage({ userId }: { userId: string }) {
   const [params] = useSearchParams()
   const view = params.get('vista')
   const month = useSelectedMonth()
+  const [unit] = useUnit()
+  const [basis] = useBasis()
+  const [isChoosing, setIsChoosing] = useState(false)
+
+  const isMonths = view !== 'anual' && view !== 'evolucion'
+  const hasCredit =
+    isMonths && Array.isArray(movements) && movements.some(({ purchasedOn }) => purchasedOn)
+  // Con las opciones cerradas, esto dice qué se está viendo.
+  const notes = [
+    explain(unit, market),
+    hasCredit && basis === 'bought' && 'Las compras con crédito cuentan cuando se hicieron.',
+  ].filter(Boolean)
 
   // Lo que se mira va en el encabezado. La evolución abarca todos los meses.
   let lead = view ? null : <MonthPicker selected={month} shown={month} />
@@ -43,9 +59,14 @@ export function AnalysisPage({ userId }: { userId: string }) {
   }
 
   return (
-    <Page title="Análisis" lead={lead}>
+    <Page
+      title="Análisis"
+      lead={lead}
+      actions={<ViewButton isOpen={isChoosing} onToggle={() => setIsChoosing(!isChoosing)} />}
+    >
+      {isChoosing && <ViewOptions hasCredit={hasCredit} />}
       <nav className={styles.tabs} aria-label="Vistas de Análisis">
-        <Tab to="/analisis" isCurrent={view !== 'anual' && view !== 'evolucion'}>
+        <Tab to="/analisis" isCurrent={isMonths}>
           Meses
         </Tab>
         <Tab to="/analisis?vista=evolucion" isCurrent={view === 'evolucion'}>
@@ -55,6 +76,9 @@ export function AnalysisPage({ userId }: { userId: string }) {
           Año
         </Tab>
       </nav>
+      {notes.length > 0 && (
+        <p className={`${styles.note} ${styles.explained}`}>{notes.join(' ')}</p>
+      )}
       {content}
     </Page>
   )

@@ -7,21 +7,15 @@ import type { SavedMovement } from '../movements/store.ts'
 import { fromHere } from '../navigation/BackLink.tsx'
 import { Amount } from '../shared/Amount.tsx'
 import { addMonths, type Month, monthNameOf, monthOf, today } from '../shared/dates.ts'
-import { Options } from '../shared/fields.tsx'
 import { HideButton } from '../shared/HideButton.tsx'
 import ledger from '../shared/ledger.module.css'
 import type { Currency } from '../shared/money.ts'
 import styles from './Analysis.module.css'
 import { Columns } from './Columns.tsx'
 import { Difference } from './Difference.tsx'
-import { type Basis, type Comparison, compareMonth, spendingOf } from './spending.ts'
-import { converter, currencyOf, explain, unitOptions } from './units.ts'
-import { useParam, useUnit } from './useUnit.ts'
-
-const basisOptions: [Basis, string][] = [
-  ['paid', 'Cuando se paga'],
-  ['bought', 'Cuando se compra'],
-]
+import { type Comparison, compareMonth, spendingOf } from './spending.ts'
+import { converter, currencyOf } from './units.ts'
+import { useBasis, useUnit } from './useUnit.ts'
 
 type MonthsProps = {
   movements: SavedMovement[]
@@ -32,32 +26,17 @@ type MonthsProps = {
 /** En qué cambió lo que se gastó: contra el mes anterior y contra lo habitual. */
 export function Months({ movements, categories, market }: MonthsProps) {
   const month = useSelectedMonth()
-  const [unit, setUnit] = useUnit()
-  const [by, setBy] = useParam('por')
-  const basis: Basis = by === 'bought' ? 'bought' : 'paid'
-  const hasCredit = movements.some(({ purchasedOn }) => purchasedOn)
+  const [unit] = useUnit()
+  const [basis] = useBasis()
 
   const spending = spendingOf(movements, basis, converter(unit, market))
   const comparison = compareMonth(spending, month)
   const currency = currencyOf(unit)
-  const note = explain(unit, market)
   const isEmpty = comparison.categories.length === 0
 
   return (
     <div className={styles.sections}>
       <div className={ledger.page}>
-        <div className={styles.controls}>
-          <Options legend="Mostrar en" options={unitOptions} value={unit} onChange={setUnit} />
-          {note && <p className={styles.note}>{note}</p>}
-          {hasCredit && (
-            <Options
-              legend="Contar las compras con crédito"
-              options={basisOptions}
-              value={basis}
-              onChange={setBy}
-            />
-          )}
-        </div>
         <Total month={month} comparison={comparison} currency={currency} />
         <Columns spending={spending} selected={month} currency={currency} />
       </div>

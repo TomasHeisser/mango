@@ -1,8 +1,11 @@
 import { useLayoutEffect } from 'react'
 import { useLocation, useNavigationType } from 'react-router'
 
-/** Hasta dónde se había bajado en cada pantalla visitada. */
+/** Hasta dónde se había bajado en cada pantalla visitada, y la última vez en cada dirección. */
 const positions = new Map<string, number>()
+
+/** El `state` de un enlace que vuelve a una pantalla donde se la había dejado. */
+export const resuming = { resume: true }
 
 /** Cuánto se espera a que lleguen los datos para volver al lugar. */
 const PATIENCE_MS = 1000
@@ -12,20 +15,23 @@ const PATIENCE_MS = 1000
  * antes de que la lista tenga sus datos, cuando todavía no hay a dónde bajar.
  */
 export function useScroll() {
-  const { key, pathname } = useLocation()
+  const { key, pathname, state } = useLocation()
   const isBack = useNavigationType() === 'POP'
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: cambiar de mes no cambia de pantalla.
   useLayoutEffect(() => {
-    const target = isBack ? (positions.get(key) ?? 0) : 0
-    return scrollWhenReady(target)
+    const visited = isBack ? key : state?.resume ? pathname : ''
+    return scrollWhenReady(positions.get(visited) ?? 0)
   }, [pathname])
 
   useLayoutEffect(() => {
-    const remember = () => positions.set(key, window.scrollY)
+    const remember = () => {
+      positions.set(key, window.scrollY)
+      positions.set(pathname, window.scrollY)
+    }
     window.addEventListener('scroll', remember, { passive: true })
     return () => window.removeEventListener('scroll', remember)
-  }, [key])
+  }, [key, pathname])
 }
 
 /** Baja en cuanto el contenido alcanza, salvo que mientras tanto se empiece a usar la pantalla. */

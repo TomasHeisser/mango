@@ -1,28 +1,26 @@
-import { useState } from 'react'
 import { Link } from 'react-router'
 import { balanceOf, type SavedClosing } from '../control/closing.ts'
 import type { Market } from '../market/market.ts'
 import { Amount } from '../shared/Amount.tsx'
-import { Disclosure } from '../shared/Disclosure.tsx'
+import { RememberedDisclosure } from '../shared/Disclosure.tsx'
 import { dayIn, formatMonth, monthNameOf } from '../shared/dates.ts'
-import { Options } from '../shared/fields.tsx'
 import { HideButton } from '../shared/HideButton.tsx'
 import ledger from '../shared/ledger.module.css'
+import { useRemembered } from '../shared/remembered.ts'
 import styles from './Analysis.module.css'
 import { LineChart } from './LineChart.tsx'
-import { type Convert, converter, currencyOf, explain, unitOptions } from './units.ts'
+import { type Convert, converter, currencyOf } from './units.ts'
 import { useUnit } from './useUnit.ts'
 
 type EvolutionProps = { closings: SavedClosing[]; market: Market | undefined }
 
 /** Con cuánta plata terminó cada mes. */
 export function Evolution({ closings, market }: EvolutionProps) {
-  const [unit, setUnit] = useUnit()
+  const [unit] = useUnit()
   const currency = currencyOf(unit)
-  const note = explain(unit, market)
   const points = balancesOf(closings, converter(unit, market))
   // Mientras no se toque nada, se ve el último.
-  const [picked, setPicked] = useState<number>()
+  const [picked, setPicked] = useRemembered<number | undefined>('evolution', undefined)
   const selected = Math.min(picked ?? points.length - 1, points.length - 1)
   const [at, before] = [points[selected], points[selected - 1]]
 
@@ -37,10 +35,6 @@ export function Evolution({ closings, market }: EvolutionProps) {
 
   return (
     <div className={ledger.page}>
-      <div className={styles.controls}>
-        <Options legend="Mostrar en" options={unitOptions} value={unit} onChange={setUnit} />
-        {note && <p className={styles.note}>{note}</p>}
-      </div>
       {at && (
         <section className={styles.section}>
           <h2>Ahorro por mes</h2>
@@ -73,7 +67,7 @@ export function Evolution({ closings, market }: EvolutionProps) {
           <p className={styles.note}>
             Efectivo, banco y lo que te deben o debés. No incluye los dólares ahorrados.
           </p>
-          <Disclosure summary="Ver todos los meses" isQuiet>
+          <RememberedDisclosure name="evolution" summary="Ver todos los meses" isQuiet>
             <ul>
               {points.toReversed().map(({ month, cents }) => (
                 <li key={month} className={ledger.row}>
@@ -82,7 +76,7 @@ export function Evolution({ closings, market }: EvolutionProps) {
                 </li>
               ))}
             </ul>
-          </Disclosure>
+          </RememberedDisclosure>
         </section>
       )}
     </div>
