@@ -18,7 +18,7 @@ Cercano a iOS: fondo azul noche, números protagonistas, un color suave por grup
 | **Personas** | ¿Quién me debe y a quién le debo? | CU-11 a 15 |
 | **Análisis** | ¿Cómo cambió con el tiempo? | CU-22 a 24, 37, 38 |
 
-- **iPhone:** barra inferior con las cuatro secciones, y el botón **+** separado a su derecha: cargar es una acción y no una sección. En Personas abre una deuda.
+- **iPhone:** barra inferior con las cuatro secciones, y el botón **+** separado a su derecha: cargar es una acción y no una sección. En Personas abre una deuda, y en una persona ya viene elegida: por eso esa pantalla no tiene otro **+**.
 - **Al bajar**, la barra se achica y quedan los dibujos; vuelve al subir o al cambiar de pantalla. Nunca se esconde: las secciones y el **+** siguen a mano. En Mes, Ajustes se va con el contenido porque se usa poco, y el mes elegido queda fijo porque dice de cuándo son los números.
 - **iPhone horizontal:** también barra inferior, porque el menú lateral necesita alto.
 - **Mac y Windows:** menú lateral, tabla editable y atajos de teclado. En Mes, a la izquierda van el balance y los pendientes, y a la derecha el detalle.

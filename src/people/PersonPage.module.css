@@ -56,16 +56,6 @@
   }
 }
 
-/* Lo que más se usa. */
-.round[data-main="true"] {
-  --circle-pressed: var(--color-accent-fill-pressed);
-}
-
-.round[data-main="true"] span {
-  background: var(--color-accent-fill);
-  color: var(--color-on-accent);
-}
-
 .even {
   display: grid;
   justify-items: start;

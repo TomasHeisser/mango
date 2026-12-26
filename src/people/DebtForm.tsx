@@ -2,7 +2,7 @@ import { type FormEvent, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { MAX_CENTS, MAX_NOTE } from '../movements/movement.ts'
 import { DateField } from '../shared/DateField.tsx'
-import { type Day, isDay } from '../shared/dates.ts'
+import { isDay } from '../shared/dates.ts'
 import { Field, focusFirstProblem, MoneyField, Options } from '../shared/fields.tsx'
 import styles from '../shared/ledger.module.css'
 import { moneyToText, parseMoney } from '../shared/money.ts'
@@ -10,21 +10,18 @@ import type { SavedDebt } from './debts.ts'
 import { type DebtValues, type Direction, directions } from './PersonForm.tsx'
 
 type DebtFormProps = {
-  defaultDate: Day
-  initial?: SavedDebt
+  initial: SavedDebt
   onSave: (values: DebtValues) => void
   onCancel: () => void
-  onRemove?: () => void
+  onRemove: () => void
 }
 
-/** Una deuda que no sale de un gasto, como un préstamo. */
-export function DebtForm({ defaultDate, initial, onSave, onCancel, onRemove }: DebtFormProps) {
-  const [direction, setDirection] = useState<Direction>(
-    initial && initial.cents < 0 ? 'owing' : 'owed',
-  )
-  const [amount, setAmount] = useState(initial ? moneyToText(Math.abs(initial.cents)) : '')
-  const [note, setNote] = useState(initial?.note ?? '')
-  const [date, setDate] = useState(initial?.date ?? defaultDate)
+/** Para corregir una deuda que no salió de un gasto, como un préstamo. */
+export function DebtForm({ initial, onSave, onCancel, onRemove }: DebtFormProps) {
+  const [direction, setDirection] = useState<Direction>(initial.cents < 0 ? 'owing' : 'owed')
+  const [amount, setAmount] = useState(moneyToText(Math.abs(initial.cents)))
+  const [note, setNote] = useState(initial.note)
+  const [date, setDate] = useState(initial.date)
   const [wasSubmitted, setWasSubmitted] = useState(false)
 
   const cents = parseMoney(amount)
@@ -49,7 +46,6 @@ export function DebtForm({ defaultDate, initial, onSave, onCancel, onRemove }: D
       />
       <MoneyField
         label="Monto"
-        autoFocus={!initial}
         value={amount}
         onChange={setAmount}
         problem={wasSubmitted && !isValid ? 'Escribí un monto, por ejemplo 12.500' : undefined}
@@ -74,15 +70,13 @@ export function DebtForm({ defaultDate, initial, onSave, onCancel, onRemove }: D
         <button type="button" className={styles.action} onClick={onCancel}>
           Cancelar
         </button>
-        {onRemove && (
-          <button
-            type="button"
-            className={`${styles.action} ${styles.last} ${styles.danger}`}
-            onClick={onRemove}
-          >
-            Borrar
-          </button>
-        )}
+        <button
+          type="button"
+          className={`${styles.action} ${styles.last} ${styles.danger}`}
+          onClick={onRemove}
+        >
+          Borrar
+        </button>
       </div>
     </form>
   )

@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router'
 import { useCategories } from '../categories/useCategories.ts'
 import { useLocks } from '../control/locks.ts'
 import { applyChanges } from '../data/changes.ts'
+import { applyWithUndo } from '../data/withUndo.ts'
 import { fromHere } from '../navigation/BackLink.tsx'
 import { Page } from '../navigation/Page.tsx'
 import { usePane } from '../navigation/pane.ts'
@@ -14,7 +15,7 @@ import { addDebt } from '../people/settle.ts'
 import { useDebts, usePeople } from '../people/usePeople.ts'
 import { addMonths, monthNameOf, monthOf, today } from '../shared/dates.ts'
 import { Options } from '../shared/fields.tsx'
-import { showNotice, warnRejected } from '../shared/notices.ts'
+import { showNotice } from '../shared/notices.ts'
 import { addTag, useOptionalTags } from '../tags/useTags.ts'
 import {
   emptyValues,
@@ -103,9 +104,11 @@ export function NewMovement({ userId }: { userId: string }) {
 
   function saveDebt(personId: string, values: DebtValues) {
     forgetDraft()
-    applyChanges(userId, addDebt(personId, values, locks?.closings ?? [])).catch(warnRejected)
-    showNotice({ text: 'Deuda anotada' })
-    navigate(`/personas/${personId}`)
+    const closings = locks?.closings ?? []
+    applyWithUndo(userId, addDebt(personId, values, closings), { closings }, 'Deuda anotada')
+    // Desde esa persona, se sigue con lo que se estaba mirando.
+    if (state?.cameFromApp && state.debt?.personId === personId) navigate(-1)
+    else navigate(`/personas/${personId}`)
   }
 
   function save(movement: Movement, purchase: Omit<Purchase, 'movement'>) {

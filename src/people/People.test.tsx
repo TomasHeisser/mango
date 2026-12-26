@@ -95,10 +95,6 @@ it('al editar no pone el cursor en ningún campo, así no se abre el teclado', a
   await click('Cancelar')
   await click(/^Pizza/)
   expect(document.activeElement?.tagName).not.toBe('INPUT')
-  await click('Cancelar')
-  // En una nueva sí: hay que escribir el monto.
-  await click('Deuda')
-  expect(document.activeElement).toBe(screen.getByLabelText('Monto'))
 })
 
 it('agrega a alguien con su número y su primera deuda', async () => {
@@ -164,30 +160,16 @@ it('quedar a mano crea el movimiento y cierra la lista', async () => {
   ])
 })
 
-it('una deuda con fecha de un mes cerrado también corrige el cierre', async () => {
-  const november: SavedClosing = {
-    id: '2026-11',
-    opening: 0,
-    cash: 0,
-    bank: 0,
-    people: 0,
-    card: 0,
-    ahead: 0,
-    imported: false,
+it('solo ofrece lo que se puede hacer con lo pendiente: una deuda se anota con el + de la barra', () => {
+  open('/personas/ana', [{ ...pizza, closedOn: '2026-12-01' }])
+  expect(screen.getByText('No hay nada pendiente entre ustedes.')).toBeTruthy()
+  for (const name of ['Deuda', 'Pago', 'Copiar']) {
+    expect(screen.queryByRole('button', { name })).toBeNull()
   }
-  open('/personas/ana', [], [november])
-  await click('Deuda')
-  await userEvent.type(screen.getByLabelText('Monto'), '1000')
-  const date = screen.getByLabelText('Fecha')
-  await userEvent.clear(date)
-  await userEvent.type(date, '2026-11-10')
-  await click('Guardar')
-  expect(lastChanges()).toMatchObject([
-    { in: 'debts', data: { cents: 100_000, date: '2026-11-10' } },
-    { in: 'closings', id: '2026-11', data: { people: 100_000 } },
-  ])
-  await click('Deshacer')
-  expect(lastChanges()).toMatchObject([{ data: null }, { in: 'closings', data: { people: 0 } }])
+  cleanup()
+  open('/personas/ana', [pizza])
+  expect(screen.getByRole('button', { name: 'Pago' })).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'Deuda' })).toBeNull()
 })
 
 it('corrige y borra una anotación, pero no la que salió de un gasto', async () => {
