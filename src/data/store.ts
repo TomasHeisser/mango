@@ -62,6 +62,8 @@ export async function readBackupData(userId: string): Promise<Backup> {
 /** Deja en Mango exactamente lo que hay en un respaldo, y borra lo demás. */
 export async function restoreBackup(userId: string, backup: Backup): Promise<void> {
   const everything = () => true
+  // Con otros datos ya no sirve para comparar.
+  await commitAll([{ ref: doc(db, 'users', userId, 'control', 'matched') }])
   // Las categorías y las etiquetas van primero, así ningún movimiento queda sin las suyas si se
   // corta la conexión.
   await replaceAll(userId, 'categories', backup.categories, everything)
@@ -143,7 +145,7 @@ const LISTS = [
   'recurring',
   'tags',
 ] as const
-const SINGLES = ['control/last', 'settings/salary']
+const SINGLES = ['control/last', 'control/matched', 'settings/salary']
 
 /**
  * Borra del servidor todos los datos de una persona y su acceso. No se puede deshacer. Si se corta,

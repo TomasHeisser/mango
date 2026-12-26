@@ -37,7 +37,11 @@ vi.mock('../people/store.ts', () => ({
     return () => {}
   },
 }))
-vi.mock('../control/store.ts', () => ({ watchCheck: vi.fn(), watchClosings: vi.fn() }))
+vi.mock('../control/store.ts', () => ({
+  watchCheck: vi.fn(),
+  watchClosings: vi.fn(),
+  watchMatched: () => () => {},
+}))
 vi.mock('../recurring/store.ts', () => ({
   updateRecurring: vi.fn(() => Promise.resolve()),
   watchRecurring: vi.fn(),

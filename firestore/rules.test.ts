@@ -349,6 +349,34 @@ describe('el último control', () => {
   })
 })
 
+describe('la última vez que coincidió', () => {
+  const matched = {
+    at: 1_798_000_000_000,
+    cash: 0,
+    bank: 90_000,
+    cashNoted: -500,
+    since: '2026-11',
+  }
+  const saved = (uid = 'ana') => doc(as(uid), 'users/ana/control/matched')
+
+  it('se guarda, se reemplaza y se borra', async () => {
+    await assertSucceeds(setDoc(saved(), matched))
+    await assertSucceeds(setDoc(saved(), { ...matched, cash: 1 }))
+    await assertSucceeds(getDoc(saved()))
+    await assertSucceeds(deleteDoc(saved()))
+  })
+
+  it.each([{ at: 'hoy' }, { cash: 0.5 }, { cashNoted: null }, { since: '2026-13' }, { extra: 1 }])(
+    'rechaza %j',
+    (change) => assertFails(setDoc(saved(), { ...matched, ...change })),
+  )
+
+  it('nadie más la ve ni la cambia', async () => {
+    await assertFails(getDoc(saved('beto')))
+    await assertFails(setDoc(saved('beto'), matched))
+  })
+})
+
 describe('personas y deudas', () => {
   const debt = { personId: 'beto', cents: -5_000, date: '2026-12-24', note: 'Pizza' }
   const saved = (name: 'people' | 'debts', uid = 'ana') => doc(as(uid), `users/ana/${name}/uno`)

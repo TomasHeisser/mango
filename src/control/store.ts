@@ -2,7 +2,7 @@ import { collection, deleteDoc, doc, onSnapshot, setDoc } from 'firebase/firesto
 import { db } from '../firebase.ts'
 import type { Month } from '../shared/dates.ts'
 import { trackSync } from '../shared/sync.ts'
-import type { Check, Closing, SavedClosing } from './closing.ts'
+import type { Check, Closing, Matched, SavedClosing } from './closing.ts'
 
 /*
  * Como en los movimientos, los cambios se ven al instante y la promesa solo sirve para enterarse
@@ -40,6 +40,15 @@ export function watchCheck(
     doc(db, 'users', userId, 'control', 'last'),
     (saved) => onChange((saved.data() as Check | undefined) ?? null),
     onError,
+  )
+}
+
+/** La última vez que la cuenta coincidió. Solo ayuda a buscar: si no se puede leer, no hay pistas. */
+export function watchMatched(userId: string, onChange: (matched: Matched | null) => void) {
+  return onSnapshot(
+    doc(db, 'users', userId, 'control', 'matched'),
+    (saved) => onChange((saved.data() as Matched | undefined) ?? null),
+    () => onChange(null),
   )
 }
 
