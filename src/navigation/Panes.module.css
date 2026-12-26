@@ -24,3 +24,14 @@
   color: var(--color-text-muted);
   text-align: center;
 }
+
+.keys {
+  font-size: var(--text-sm);
+}
+
+/* En una tableta sin teclado no hacen falta. */
+@media (pointer: coarse) {
+  .keys {
+    display: none;
+  }
+}

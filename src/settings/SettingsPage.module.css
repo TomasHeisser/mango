@@ -42,3 +42,20 @@
   gap: var(--space-2);
   margin-top: var(--space-6);
 }
+
+.shortcuts {
+  margin-top: var(--space-4);
+}
+
+.shortcuts p {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* En el teléfono no hay teclas que apretar. */
+@media (pointer: coarse) {
+  .shortcuts {
+    display: none;
+  }
+}

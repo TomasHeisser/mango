@@ -28,6 +28,7 @@ export function BackLink({ to, isClose = false }: { to: string; isClose?: boolea
       to={to}
       className={`${styles.action} ${styles.back} pressable`}
       aria-label={isClose ? 'Cerrar' : 'Volver'}
+      data-close={isClose || undefined}
       onClick={goBack}
     >
       {isClose ? <IconX aria-hidden="true" /> : <IconArrowLeft aria-hidden="true" />}

@@ -156,7 +156,21 @@ button:not(:disabled):active,
   outline-offset: 2px;
 }
 
+/* Una tecla, como la N que carga un movimiento. */
+kbd {
+  padding: 0 0.4em;
+  border: 1px solid currentColor;
+  border-radius: 0.375rem;
+  font: inherit;
+  font-size: 0.8em;
+}
+
 /* La fila abierta al lado, en la computadora. */
 [data-row][aria-current="true"] {
   background: var(--color-accent-soft);
+}
+
+/* Al recorrerlas con las flechas no quedan debajo del encabezado. */
+[data-row] {
+  scroll-margin-block: 5.5rem 2rem;
 }

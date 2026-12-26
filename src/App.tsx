@@ -20,6 +20,7 @@ import { SeveralMovements } from './movements/SeveralMovements.tsx'
 import { Navigation } from './navigation/Navigation.tsx'
 import { Page } from './navigation/Page.tsx'
 import { Panes } from './navigation/Panes.tsx'
+import { useShortcuts } from './navigation/shortcuts.ts'
 import { PeoplePage } from './people/PeoplePage.tsx'
 import { PersonPage } from './people/PersonPage.tsx'
 import { DollarsPage } from './plans/DollarsPage.tsx'
@@ -71,6 +72,7 @@ function Sections({ session, isAdmin }: { session: Session; isAdmin: boolean }) 
   useEffect(trackSync, [])
   useEffect(keepStorage, [])
   useEffect(trackKeyboard, [])
+  useShortcuts()
 
   if (isNew === undefined) return null
   if (isNew) return <FirstUse userId={session.userId} onFinish={finishFirstUse} />

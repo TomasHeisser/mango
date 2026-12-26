@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { Link, MemoryRouter, Route, useParams } from 'react-router'
@@ -8,6 +8,7 @@ import { fromHere } from './BackLink.tsx'
 import { Page } from './Page.tsx'
 import { Panes } from './Panes.tsx'
 import { useRow } from './pane.ts'
+import { setShortcuts, useShortcuts } from './shortcuts.ts'
 
 vi.mock('../shared/unsynced.ts', () => ({ useUnsynced: () => false }))
 
@@ -20,9 +21,11 @@ beforeEach(() => {
     removeEventListener: () => {},
   }))
   vi.stubGlobal('scrollTo', () => {})
+  Element.prototype.scrollIntoView = () => {}
 })
 afterEach(() => {
   cleanup()
+  setShortcuts(true)
   vi.unstubAllGlobals()
 })
 
@@ -58,6 +61,7 @@ function Detail() {
 }
 
 function Screens() {
+  useShortcuts()
   return (
     <Panes>
       <Route path="/" element={<Page title="Mes">Saldo</Page>} />
@@ -78,6 +82,7 @@ const open = (path: string) =>
   )
 const titles = () =>
   screen.getAllByRole('heading', { level: 1 }).map(({ textContent }) => textContent)
+const press = (keys: string) => userEvent.keyboard(keys)
 const row = (id: string) => screen.getByRole('link', { name: `Fila ${id}` })
 
 it('el detalle se abre al lado, y la lista queda como estaba', async () => {
@@ -117,4 +122,43 @@ it('en una pantalla angosta, el detalle reemplaza a la lista', async () => {
   await userEvent.click(row('a'))
   expect(titles()).toEqual(['Detalle a'])
   expect(screen.getByRole('link', { name: 'Volver' })).toBeDefined()
+})
+
+it('N carga con lo que se miraba al lado, y Esc lo cierra', async () => {
+  open('/')
+  await press('n')
+  expect(titles()).toEqual(['Mes', 'Nuevo'])
+  await press('{Escape}')
+  expect(titles()).toEqual(['Mes'])
+})
+
+it('las flechas recorren la lista y abren donde se detienen', async () => {
+  open('/movimientos')
+  await press('{ArrowDown}{ArrowDown}{ArrowDown}{ArrowDown}{ArrowUp}')
+  expect(document.activeElement).toBe(row('b'))
+  await waitFor(() => expect(titles()).toEqual(['Movimientos', 'Detalle b']))
+  // El foco se queda en la lista, y al cerrar también.
+  expect(document.activeElement).toBe(row('b'))
+  await press('{Escape}')
+  expect(document.activeElement).toBe(row('b'))
+})
+
+it('mientras se escribe, las letras son letras y Esc solo sale del campo', async () => {
+  open('/movimientos/a')
+  await userEvent.type(screen.getByLabelText('Descripción'), 'n/')
+  expect(screen.getByLabelText<HTMLInputElement>('Descripción').value).toBe('an/')
+  await press('{Escape}')
+  expect(titles()).toEqual(['Movimientos', 'Detalle a'])
+  await press('{Escape}')
+  expect(titles()).toEqual(['Movimientos'])
+})
+
+it('las letras se pueden apagar', async () => {
+  setShortcuts(false)
+  open('/')
+  await press('n/')
+  expect(titles()).toEqual(['Mes'])
+  setShortcuts(true)
+  await press('/')
+  expect(titles()).toEqual(['Buscar'])
 })
