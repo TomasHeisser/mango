@@ -265,3 +265,8 @@
 ul + .note {
   margin-top: var(--space-2);
 }
+
+/* Una fila que no se abre, entre otras que sí: su monto queda en la misma columna. */
+.still {
+  padding-right: calc(var(--pad-card) + 20px + var(--space-3));
+}

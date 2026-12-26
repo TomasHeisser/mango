@@ -72,6 +72,11 @@ La [guía de diseño](diseno.md) dice cómo es Mango. Acá está lo que no depen
 - **Solución:** va separado y con otra forma. Lo que abre es una pantalla propia, sin la barra: se termina o se cierra.
 - **Cómo comprobarlo:** en la barra, cada botón tiene que responder "¿a dónde voy?" y ninguno "¿qué hago?".
 
+### Lo que se puede tocar se distingue
+- **Problema:** unas filas abrían otra pantalla y otras solo informaban, y se veían iguales.
+- **Solución:** una flecha a la derecha en las que se abren. En una lista donde se abren todas no hace falta.
+- **Cómo comprobarlo:** mirar una captura, sin tocar nada, y marcar qué se abre. Después compararlo con la app.
+
 ### Los números llevan a su detalle
 - **Problema:** un total llamaba la atención, y para entenderlo había que buscar a mano.
 - **Solución:** tocarlo abre la lista ya filtrada, que suma exactamente lo mismo.

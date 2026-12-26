@@ -1,3 +1,4 @@
+import { IconChevronRight } from '@tabler/icons-react'
 import { Link } from 'react-router'
 import { CategoryBadge } from '../categories/CategoryBadge.tsx'
 import type { Category } from '../categories/category.ts'
@@ -175,9 +176,10 @@ function ByCategory(props: ByCategoryProps) {
                   className={`${ledger.row} pressable-row`}
                 >
                   {content}
+                  <IconChevronRight aria-hidden="true" size={20} />
                 </Link>
               ) : (
-                <div className={ledger.row}>{content}</div>
+                <div className={`${ledger.row} ${isLinked ? styles.still : ''}`}>{content}</div>
               )}
             </li>
           )

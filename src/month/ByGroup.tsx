@@ -1,4 +1,4 @@
-import { IconChevronDown } from '@tabler/icons-react'
+import { IconChevronDown, IconChevronRight } from '@tabler/icons-react'
 import type { CSSProperties } from 'react'
 import { Link } from 'react-router'
 import { type Category, type Family, groups } from '../categories/category.ts'
@@ -87,6 +87,7 @@ export function ByGroup({ month, summary: { byCategory, expenses }, categories }
                             <CategoryIcon aria-hidden="true" size={20} />
                             <span className={styles.categoryName}>{nameOf(categoryId)}</span>
                             <Amount cents={cents} />
+                            <IconChevronRight aria-hidden="true" size={20} />
                           </Link>
                         </li>
                       )

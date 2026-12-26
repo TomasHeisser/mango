@@ -114,7 +114,8 @@
   align-items: center;
   gap: 0 var(--space-2);
   min-height: var(--size-touch);
-  /* Su dibujo queda debajo del nombre del grupo, y su monto, debajo del total. */
+  position: relative;
+  /* Su dibujo queda debajo del nombre del grupo. */
   padding: 0 calc(var(--pad-card) + 20px + var(--space-3)) 0
     calc(var(--pad-card) + 36px + var(--space-3));
   color: var(--color-text);
@@ -124,6 +125,14 @@
 .category svg {
   flex-shrink: 0;
   color: var(--tone-ink);
+}
+
+/* La flecha queda debajo de la del grupo, y el monto, debajo del total. */
+.category svg:last-child {
+  position: absolute;
+  top: calc(50% - 10px);
+  right: var(--pad-card);
+  color: var(--color-text-muted);
 }
 
 .categoryName {
