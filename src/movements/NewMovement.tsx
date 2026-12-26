@@ -1,6 +1,6 @@
 import { IconTable } from '@tabler/icons-react'
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { useCategories } from '../categories/useCategories.ts'
 import { useLocks } from '../control/locks.ts'
 import { newId } from '../data/change.ts'
@@ -52,18 +52,26 @@ export function NewMovement({ userId }: { userId: string }) {
   const people = usePeople(userId)
   const tags = useOptionalTags(userId)
   const navigate = useNavigate()
-  const [draft, setDraft] = useState(() => readDraft(userId))
+  const { state } = useLocation()
+  /** Lo que ya venía elegido desde otra pantalla. */
+  const start: FormValues | undefined = state?.start && { ...emptyValues, ...state.start }
+  // Algo a medio cargar no se pisa: se puede descartar con Empezar de nuevo.
+  const [kept] = useState(() => {
+    const found = readDraft(userId)
+    return start && !found?.amount && !found?.note ? undefined : found
+  })
+  const [draft, setDraft] = useState(kept ?? start)
   // Lo último que se escribió, para seguir con eso al cambiar de tipo.
   const written = useRef(draft ?? emptyValues)
   /** Cambia cuando el formulario tiene que volver a empezar con otros datos. */
   const [version, setVersion] = useState(0)
-  const [isRestored, setIsRestored] = useState(draft !== undefined)
+  const [isRestored, setIsRestored] = useState(kept !== undefined)
   const [isDebt, setIsDebt] = useState(false)
 
   function startOver() {
     forgetDraft()
-    written.current = emptyValues
-    setDraft(undefined)
+    written.current = start ?? emptyValues
+    setDraft(start)
     setVersion(version + 1)
     setIsRestored(false)
   }
@@ -116,6 +124,10 @@ export function NewMovement({ userId }: { userId: string }) {
           ? 'Gasto guardado'
           : 'Ingreso guardado',
     })
+    if (start) {
+      navigate(-1)
+      return
+    }
     // Si es de otro mes, muestra ese: si no, parecería que no se guardó.
     const month = monthOf(movement.date)
     navigate(month === monthOf(today()) ? '/' : `/?mes=${month}`)
