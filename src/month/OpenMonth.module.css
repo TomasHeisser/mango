@@ -12,6 +12,8 @@
   background: var(--color-surface);
   border: 1px solid var(--color-card-border);
   border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  --color-field: var(--color-bg);
 }
 
 /* En la computadora queda alineada con la primera de las dos columnas. */
