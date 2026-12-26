@@ -52,7 +52,8 @@ Si una cambia, se corrige acá en el mismo pull request.
 | La deuda nace al pagar, nunca con el pendiente | Nadie debe algo que todavía no se pagó | Anotarla al abrir el mes |
 | Las partes empiezan iguales y todas se pueden escribir | Cubre lo común sin elegir antes un modo | Un selector entre partes iguales y a mano |
 | Lo que se le saca a alguien queda en mi parte | Lo que deben los demás no cambia solo | Repartirlo entre todos |
-| Los centavos que sobran quedan en mi parte | A los demás les toca lo mismo | – |
+| Las partes iguales se redondean para arriba a $ 100, y quien pagó pone el resto | Una lista de números redondos se lee de un vistazo, y a los demás les toca lo mismo | Centavos exactos; redondear también el total, que no coincidiría con la plata que salió |
+| Una división hecha antes de redondear conserva sus montos | Corregir la descripción no puede cambiar lo que debe alguien | Volver a calcularla |
 | Alguien puede pagar por 2 o 3 partes | Si cambia el total, la cuenta se ajusta sola | Escribir el monto cada vez |
 | Un fijo propone la división de la última vez que se pagó | Suele ser la misma, y sin configurar nada | Definirla en el fijo |
 | Si alguien ya saldó, el monto y la división no cambian | Movería una cuenta cerrada | Reabrir la cuenta de esa persona |
