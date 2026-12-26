@@ -137,7 +137,6 @@ export function EditMovement({ userId }: { userId: string }) {
             {saved.installments && ` · Cuota ${saved.installment} de ${saved.installments}`}
           </p>
         )}
-        {saved.origin && <p className={styles.origin}>De la planilla: {saved.origin}</p>}
         <button
           type="button"
           className={styles.remove}

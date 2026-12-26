@@ -108,6 +108,19 @@ it('muestra primero la categoría más usada de los últimos tres meses y agrupa
   expect(countUses).toHaveBeenCalledWith('ana', expect.stringMatching(/^20\d\d-\d\d-01$/))
 })
 
+it('al elegir una categoría, las demás se pliegan hasta tocar Cambiar', async () => {
+  await userEvent.click(screen.getByRole('radio', { name: 'Kiosco' }))
+  expect(screen.queryByRole('radio', { name: 'Supermercado' })).toBeNull()
+  const change = screen.getByRole('button', { name: 'Cambiar la categoría, Kiosco' })
+  expect(document.activeElement).toBe(change)
+
+  await userEvent.click(change)
+  expect(document.activeElement).toBe(screen.getByRole('radio', { name: 'Kiosco' }))
+  // Con las flechas se pasa por varias: no se pliega en la primera.
+  await userEvent.keyboard('{ArrowRight}')
+  expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Supermercado' }).checked).toBe(true)
+})
+
 it('permite cambiar tipo, medio, fecha y descripción', async () => {
   await userEvent.click(screen.getByRole('radio', { name: 'Kiosco' }))
   await userEvent.click(screen.getByRole('radio', { name: 'Ingreso' }))
@@ -166,7 +179,7 @@ it('conserva lo escrito al salir y volver, y deja empezar de nuevo', async () =>
   await open()
   const amount = () => screen.getByLabelText<HTMLInputElement>('Monto').value
   expect(amount()).toBe('12.500')
-  expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Kiosco' }).checked).toBe(true)
+  expect(screen.getByRole('button', { name: 'Cambiar la categoría, Kiosco' })).toBeDefined()
 
   await userEvent.click(screen.getByRole('button', { name: 'Empezar de nuevo' }))
   expect(amount()).toBe('')
@@ -211,7 +224,7 @@ it('sugiere la categoría según la descripción, y alcanza con guardar', async 
 it('nunca cambia una categoría ya elegida, tampoco si se tocó la sugerida', async () => {
   await userEvent.click(screen.getByRole('radio', { name: 'Kiosco' }))
   await writeNote('pizza')
-  expect(checked()).toEqual(['Kiosco'])
+  expect(screen.getByRole('button', { name: 'Cambiar la categoría, Kiosco' })).toBeDefined()
 
   cleanup()
   forgetDraft()
@@ -220,7 +233,7 @@ it('nunca cambia una categoría ya elegida, tampoco si se tocó la sugerida', as
   await userEvent.click(screen.getByRole('radio', { name: 'Delivery' }))
   await userEvent.clear(screen.getByLabelText('Descripción (opcional)'))
   await writeNote('ypf')
-  expect(checked()).toEqual(['Delivery'])
+  expect(screen.getByRole('button', { name: 'Cambiar la categoría, Delivery' })).toBeDefined()
   expect(screen.queryByText(/sugerida/)).toBeNull()
 })
 
