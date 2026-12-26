@@ -51,7 +51,12 @@ export function MonthPicker({ selected, shown }: MonthPickerProps) {
     // biome-ignore lint/a11y/noStaticElementInteractions: Escape cierra el calendario desde cualquiera de sus botones.
     <div
       className={styles.picker}
-      onKeyDown={(event) => isChoosing && event.key === 'Escape' && close()}
+      onKeyDown={(event) => {
+        if (!isChoosing || event.key !== 'Escape') return
+        // Cierra solo esto, y no lo que esté abierto al lado.
+        event.preventDefault()
+        close()
+      }}
     >
       <div className={styles.bar}>
         <Arrow to={addMonths(selected, -1)} Icon={IconChevronLeft} />

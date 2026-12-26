@@ -4,6 +4,7 @@ import { Account } from '../auth/Account.tsx'
 import type { Session } from '../auth/session.ts'
 import { fromHere } from '../navigation/BackLink.tsx'
 import { Page } from '../navigation/Page.tsx'
+import { setShortcuts, useShortcutsOn } from '../navigation/shortcuts.ts'
 import { Options } from '../shared/fields.tsx'
 import { setTheme, themeOptions, useTheme } from '../shared/theme.ts'
 import styles from './SettingsPage.module.css'
@@ -19,6 +20,7 @@ const guests = { to: '/ajustes/invitados', name: 'Invitados', details: 'Quiénes
 
 export function SettingsPage({ session, isAdmin }: { session: Session; isAdmin: boolean }) {
   const theme = useTheme()
+  const hasShortcuts = useShortcutsOn()
   return (
     <Page title="Ajustes">
       <nav className={styles.links} aria-label="Ajustes">
@@ -35,6 +37,21 @@ export function SettingsPage({ session, isAdmin }: { session: Session; isAdmin: 
       <section className={styles.section}>
         <h2>Apariencia</h2>
         <Options isJoined legend="Tema" options={themeOptions} value={theme} onChange={setTheme} />
+        <div className={styles.shortcuts}>
+          <Options
+            isJoined
+            legend="Atajos de teclado"
+            options={[
+              ['yes', 'Activados'],
+              ['no', 'Desactivados'],
+            ]}
+            value={hasShortcuts ? 'yes' : 'no'}
+            onChange={(value) => setShortcuts(value === 'yes')}
+          />
+          <p>
+            <kbd>N</kbd> carga un movimiento y <kbd>/</kbd> abre Buscar.
+          </p>
+        </div>
       </section>
       <Account session={session} />
     </Page>

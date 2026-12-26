@@ -62,7 +62,12 @@ export function Panes({ children }: { children: ReactNode }) {
       )}
       {hint && (
         <div className={styles.detail}>
-          <p className={styles.hint}>{hint}</p>
+          <p className={styles.hint}>
+            {hint}
+            <span className={styles.keys}>
+              <kbd>↑</kbd> <kbd>↓</kbd> para recorrerlos y <kbd>Esc</kbd> para cerrar
+            </span>
+          </p>
         </div>
       )}
     </div>

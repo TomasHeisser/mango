@@ -191,6 +191,7 @@
     width: auto;
     height: auto;
     box-shadow: none;
+    gap: var(--space-2);
     margin-bottom: var(--space-3);
     font-weight: var(--weight-medium);
   }
@@ -199,10 +200,28 @@
     position: static;
     width: auto;
     height: auto;
+    overflow: visible;
     clip-path: none;
+  }
+
+  /* La tecla que hace lo mismo. Los lectores la anuncian por su cuenta. */
+  .add[aria-keyshortcuts]::after {
+    margin-left: auto;
+    padding: 0 0.4em;
+    border: 1px solid currentColor;
+    border-radius: 0.375rem;
+    font-size: 0.8em;
+    content: "N" / "";
   }
 
   .settings {
     margin-top: auto;
+  }
+}
+
+/* En una tableta, sin teclado, la letra no dice nada. */
+@media (pointer: coarse) {
+  .add[aria-keyshortcuts]::after {
+    content: none;
   }
 }

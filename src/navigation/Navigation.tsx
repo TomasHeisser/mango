@@ -8,8 +8,8 @@ import {
 } from '@tabler/icons-react'
 import { useState } from 'react'
 import { NavLink, useLocation } from 'react-router'
-import { fromHere } from './BackLink.tsx'
 import styles from './Navigation.module.css'
+import { startNew, useShortcutsOn } from './shortcuts.ts'
 import { resuming, scrollToTop } from './useScroll.ts'
 import { useShrink } from './useShrink.ts'
 
@@ -20,34 +20,29 @@ const sections = [
   { to: '/analisis', label: 'Análisis', Icon: IconChartBar },
 ]
 
-/** En una persona, el + anota con ella. En la lista de Personas, todavía falta elegir con quién. */
-const personIn = (pathname: string) => pathname.match(/^\/personas(?:\/(.+))?$/)
-
 /** Barra inferior en pantallas angostas y menú lateral en las anchas. */
 export function Navigation() {
-  const { pathname, search, state } = useLocation()
+  const location = useLocation()
+  const { pathname, search } = location
   // Análisis vuelve a la vista, el mes y la moneda que se estaban mirando. Mes y Movimientos no: se
   // entra para ver lo de ahora.
   const [analysis, setAnalysis] = useState('')
   const isSmall = useShrink()
   if (pathname === '/analisis' && search !== analysis) setAnalysis(search)
-  const person = personIn(pathname)
+  const { isDebt, state } = startNew(location)
+  const hasShortcuts = useShortcutsOn()
 
   return (
     <nav className={styles.nav} aria-label="Principal" data-small={isSmall || undefined}>
       <span className={styles.brand}>Mango</span>
       <NavLink
         to="/nuevo"
-        // Se carga algo y se sigue con lo que se estaba mirando.
-        state={
-          pathname === '/nuevo'
-            ? state
-            : { ...fromHere, ...(person && { debt: { personId: person[1] ?? '' } }) }
-        }
+        state={state}
         className={`${styles.add} pressable`}
+        aria-keyshortcuts={hasShortcuts ? 'N' : undefined}
       >
         <IconPlus aria-hidden="true" />
-        <span className={styles.addLabel}>{person ? 'Nueva deuda' : 'Nuevo movimiento'}</span>
+        <span className={styles.addLabel}>{isDebt ? 'Nueva deuda' : 'Nuevo movimiento'}</span>
       </NavLink>
       <div className={styles.sections}>
         {sections.map(({ to, label, Icon }) => (
