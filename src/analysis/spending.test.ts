@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import type { Market } from '../market/market.ts'
 import type { Movement } from '../movements/movement.ts'
-import { compareMonth, spendingOf, totalOf } from './spending.ts'
+import { compareMonth, dayToCompare, spendingOf, totalOf } from './spending.ts'
 import { converter, explain } from './units.ts'
 
 const expense = (date: string, cents: number, changes: Partial<Movement> = {}): Movement => ({
@@ -42,6 +42,7 @@ it('compara cada categoría con el mes anterior y con el promedio', () => {
   )
   expect(compareMonth(spending, '2026-12')).toEqual({
     cents: 400_000,
+    compared: 400_000,
     previous: 350_000,
     average: 225_000,
     averaged: 2,
@@ -51,6 +52,39 @@ it('compara cada categoría con el mes anterior y con el promedio', () => {
     ],
   })
   expect(compareMonth(spending, '2026-10')).toMatchObject({ previous: undefined, averaged: 0 })
+})
+
+it('un mes sin terminar se compara hasta el mismo día, y los fijos enteros', () => {
+  const rent = { categoryId: 'alquiler' }
+  const movements = [
+    expense('2026-11-05', 100_000),
+    expense('2026-11-28', 700_000),
+    expense('2026-11-12', 5_000_000, rent),
+    expense('2026-12-03', 150_000),
+    expense('2026-12-04', 6_000_000, rent),
+  ]
+  const soFar = {
+    spending: spendingOf(movements, 'paid', asIs, 10),
+    fixed: new Set(['alquiler']),
+  }
+  expect(compareMonth(spendingOf(movements, 'paid', asIs), '2026-12', soFar)).toEqual({
+    // El total es el del mes, con los fijos.
+    cents: 6_150_000,
+    compared: 150_000,
+    previous: 100_000,
+    average: 100_000,
+    averaged: 1,
+    categories: [
+      { categoryId: 'alquiler', cents: 6_000_000, previous: 5_000_000, average: 5_000_000 },
+      { categoryId: 'super', cents: 150_000, previous: 100_000, average: 100_000 },
+    ],
+  })
+})
+
+it('solo el mes en curso se compara por día, y su último día ya cuenta entero', () => {
+  expect(dayToCompare('2026-12', '2026-12-10')).toBe(10)
+  expect(dayToCompare('2026-11', '2026-12-10')).toBeUndefined()
+  expect(dayToCompare('2027-02', '2027-02-28')).toBeUndefined()
 })
 
 it('por mes de compra cuenta todas las cuotas el día en que se compró', () => {

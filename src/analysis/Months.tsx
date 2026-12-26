@@ -6,39 +6,47 @@ import { useSelectedMonth } from '../month/MonthPicker.tsx'
 import { filtersFor } from '../movements/search.ts'
 import type { SavedMovement } from '../movements/store.ts'
 import { fromHere } from '../navigation/BackLink.tsx'
+import type { SavedRecurring } from '../recurring/recurring.ts'
 import { Amount } from '../shared/Amount.tsx'
-import { addMonths, type Month, monthNameOf, monthOf, today } from '../shared/dates.ts'
+import { addMonths, type Month, monthNameOf, today } from '../shared/dates.ts'
 import { HideButton } from '../shared/HideButton.tsx'
 import ledger from '../shared/ledger.module.css'
 import type { Currency } from '../shared/money.ts'
 import styles from './Analysis.module.css'
 import { Columns } from './Columns.tsx'
 import { Difference } from './Difference.tsx'
-import { type Comparison, compareMonth, spendingOf } from './spending.ts'
+import { type Comparison, compareMonth, dayToCompare, spendingOf } from './spending.ts'
 import { converter, currencyOf } from './units.ts'
 import { useBasis, useUnit } from './useUnit.ts'
 
 type MonthsProps = {
   movements: SavedMovement[]
   categories: Category[]
+  recurring: SavedRecurring[]
   market: Market | undefined
 }
 
 /** En qué cambió lo que se gastó: contra el mes anterior y contra lo habitual. */
-export function Months({ movements, categories, market }: MonthsProps) {
+export function Months({ movements, categories, recurring, market }: MonthsProps) {
   const month = useSelectedMonth()
   const [unit] = useUnit()
   const [basis] = useBasis()
 
-  const spending = spendingOf(movements, basis, converter(unit, market))
-  const comparison = compareMonth(spending, month)
+  const convert = converter(unit, market)
+  const spending = spendingOf(movements, basis, convert)
+  const day = dayToCompare(month, today())
+  const fixed = new Set(
+    recurring.filter(({ kind }) => kind === 'expense').map(({ categoryId }) => categoryId),
+  )
+  const soFar = day ? { spending: spendingOf(movements, basis, convert, day), fixed } : undefined
+  const comparison = compareMonth(spending, month, soFar)
   const currency = currencyOf(unit)
   const isEmpty = comparison.categories.length === 0
 
   return (
     <div className={styles.sections}>
       <div className={ledger.page}>
-        <Total month={month} comparison={comparison} currency={currency} />
+        <Total month={month} day={day} comparison={comparison} currency={currency} />
         <Columns spending={spending} selected={month} currency={currency} />
       </div>
       <div className={ledger.page}>
@@ -47,6 +55,8 @@ export function Months({ movements, categories, market }: MonthsProps) {
         ) : (
           <ByCategory
             month={month}
+            day={day}
+            fixed={fixed}
             comparison={comparison}
             categories={categories}
             currency={currency}
@@ -59,10 +69,16 @@ export function Months({ movements, categories, market }: MonthsProps) {
   )
 }
 
-type TotalProps = { month: Month; comparison: Comparison; currency: Currency }
+type TotalProps = {
+  month: Month
+  /** Hasta qué día se compara, si el mes no terminó. */
+  day: number | undefined
+  comparison: Comparison
+  currency: Currency
+}
 
-function Total({ month, comparison, currency }: TotalProps) {
-  const { cents, previous, average, averaged } = comparison
+function Total({ month, day, comparison, currency }: TotalProps) {
+  const { cents, compared, previous, average, averaged } = comparison
   const last = monthNameOf(previousOf(month))
   return (
     <div className={ledger.figure}>
@@ -75,19 +91,26 @@ function Total({ month, comparison, currency }: TotalProps) {
       </strong>
       {previous !== undefined && average !== undefined && (
         <>
-          <Difference cents={cents - previous} currency={currency} to={`que en ${last}`} />
+          {day && 'En el día a día, '}
+          <Difference
+            cents={compared - previous}
+            currency={currency}
+            to={day ? `que al ${day} de ${last}` : `que en ${last}`}
+          />
           <br />
           {averaged > 1 && (
             <Difference
-              cents={cents - average}
+              cents={compared - average}
               currency={currency}
               to={`que el promedio de los ${averaged} meses anteriores`}
             />
           )}
         </>
       )}
-      {month === monthOf(today()) && (
-        <p className={styles.note}>El mes todavía no terminó: estos números van a cambiar.</p>
+      {day && previous !== undefined && (
+        <p className={styles.note}>
+          Hasta el día {day} de cada mes y sin las categorías de tus fijos.
+        </p>
       )}
     </div>
   )
@@ -95,9 +118,14 @@ function Total({ month, comparison, currency }: TotalProps) {
 
 const previousOf = (month: Month) => addMonths(month, -1)
 
-type ByCategoryProps = TotalProps & { categories: Category[]; isLinked: boolean }
+type ByCategoryProps = TotalProps & {
+  fixed: Set<string>
+  categories: Category[]
+  isLinked: boolean
+}
 
-function ByCategory({ month, comparison, currency, categories, isLinked }: ByCategoryProps) {
+function ByCategory(props: ByCategoryProps) {
+  const { month, day, fixed, comparison, currency, categories, isLinked } = props
   const nameOf = (id: string) => categories.find((one) => one.id === id)?.name ?? 'Sin categoría'
   const last = monthNameOf(previousOf(month))
   return (
@@ -113,7 +141,8 @@ function ByCategory({ month, comparison, currency, categories, isLinked }: ByCat
                 {previous !== undefined && average !== undefined && (
                   <span className={ledger.details}>
                     <span className={styles.past}>
-                      En {last} <Amount cents={previous} currency={currency} />
+                      {day && !fixed.has(categoryId) ? `Al ${day} de` : 'En'} {last}{' '}
+                      <Amount cents={previous} currency={currency} />
                     </span>{' '}
                     <span className={styles.past}>
                       Promedio <Amount cents={average} currency={currency} />
