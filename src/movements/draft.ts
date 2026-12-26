@@ -1,3 +1,4 @@
+import type { Direction } from '../people/PersonForm.tsx'
 import type { SplitValues } from '../people/split.ts'
 import type { Day, Month } from '../shared/dates.ts'
 import type { Kind, Method } from './movement.ts'
@@ -18,7 +19,11 @@ export type FormValues = {
   installments?: number | undefined
   firstMonth?: Month | undefined
   tagIds?: string[] | undefined
+  /** Si se está anotando una deuda, lo que tiene además del monto y la descripción. */
+  debt?: DebtDraft | undefined
 }
+
+export type DebtDraft = { personId?: string; direction?: Direction; date?: Day }
 
 export const emptyValues: FormValues = {
   kind: 'expense',
@@ -32,6 +37,7 @@ export const emptyValues: FormValues = {
 export const withKind = (values: FormValues, kind: Kind): FormValues => ({
   ...values,
   kind,
+  debt: undefined,
   categoryId: '',
   method: values.method === 'credit' ? 'bank' : values.method,
 })

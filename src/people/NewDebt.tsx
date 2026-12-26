@@ -1,5 +1,6 @@
 import { type FormEvent, useId, useState } from 'react'
 import { flushSync } from 'react-dom'
+import type { DebtDraft } from '../movements/draft.ts'
 import { MAX_CENTS, MAX_NOTE } from '../movements/movement.ts'
 import { AddByName } from '../shared/AddByName.tsx'
 import { DateField } from '../shared/DateField.tsx'
@@ -11,30 +12,38 @@ import { SaveBar } from '../shared/SaveBar.tsx'
 import { Tiles } from '../shared/Tiles.tsx'
 import { MAX_PERSON_NAME, type SavedPerson } from './debts.ts'
 import peopleStyles from './NewDebt.module.css'
-import { type DebtValues, type Direction, directions, findNameProblem } from './PersonForm.tsx'
+import { type DebtValues, directions, findNameProblem } from './PersonForm.tsx'
 
 type NewDebtProps = {
   people: SavedPerson[]
   /** Agrega a alguien y responde su id. */
   onAddPerson: (name: string) => string
-  /** Lo que ya se había escrito antes de elegir Deuda, y la persona que se estaba mirando. */
-  start: { amount: string; note: string; personId?: string | undefined }
+  /** Lo que ya se había escrito, y la persona que se estaba mirando. */
+  start: DebtFields
+  /** Avisa cada cambio, para no perderlo si se pasa a otra pantalla. */
+  onChange: (values: DebtFields) => void
   defaultDate: Day
   /** Abre el teclado en el monto. */
   autoFocus: boolean
   onSave: (personId: string, values: DebtValues) => void
 }
 
+/** La fecha está vacía mientras no se la cambie: así un borrador de ayer no se guarda con la de ayer. */
+export type DebtFields = { amount: string; note: string } & DebtDraft
+
 /** Anotar una deuda desde el botón +, sin pasar antes por la persona. */
 export function NewDebt(props: NewDebtProps) {
-  const { people, onAddPerson, start, defaultDate, autoFocus, onSave } = props
-  const [amount, setAmount] = useState(start.amount)
-  const [note, setNote] = useState(start.note)
-  const [personId, setPersonId] = useState(start.personId ?? '')
-  const [direction, setDirection] = useState<Direction>('owed')
-  const [date, setDate] = useState(defaultDate)
+  const { people, onAddPerson, start, onChange, defaultDate, autoFocus, onSave } = props
+  const [values, setValues] = useState(start)
+  const { amount, note, personId = '', direction = 'owed', date = defaultDate } = values
   const [wasSubmitted, setWasSubmitted] = useState(false)
   const id = useId()
+
+  function set(changes: Partial<DebtFields>) {
+    const next = { ...values, ...changes }
+    setValues(next)
+    onChange(next)
+  }
 
   const cents = parseMoney(amount)
   const isValid = cents !== null && cents > 0 && cents <= MAX_CENTS
@@ -58,7 +67,7 @@ export function NewDebt(props: NewDebtProps) {
       <AmountField
         id={`${id}-amount`}
         value={amount}
-        onChange={setAmount}
+        onChange={(amount) => set({ amount })}
         problem={shown.amount}
         autoFocus={autoFocus}
       />
@@ -75,14 +84,14 @@ export function NewDebt(props: NewDebtProps) {
               tone: 'persona',
             }))}
           value={personId}
-          onChange={setPersonId}
+          onChange={(personId) => set({ personId })}
           problem={shown.person}
         />
         <AddByName
           label="Otra persona"
           maxLength={MAX_PERSON_NAME}
           findProblem={(name) => findNameProblem(people, name)}
-          onAdd={(name) => setPersonId(onAddPerson(name))}
+          onAdd={(name) => set({ personId: onAddPerson(name) })}
         />
       </div>
       <Options
@@ -90,17 +99,22 @@ export function NewDebt(props: NewDebtProps) {
         legend="Quién debe"
         options={directions}
         value={direction}
-        onChange={setDirection}
+        onChange={(direction) => set({ direction })}
       />
       <Field
         label="Descripción (opcional)"
         autoComplete="off"
         maxLength={MAX_NOTE}
         value={note}
-        onChange={(event) => setNote(event.target.value)}
+        onChange={(event) => set({ note: event.target.value })}
       />
       <div className={styles.when}>
-        <DateField label="Fecha" value={date} onChange={setDate} problem={shown.date} />
+        <DateField
+          label="Fecha"
+          value={date}
+          onChange={(date) => set({ date })}
+          problem={shown.date}
+        />
       </div>
       <SaveBar />
     </form>
