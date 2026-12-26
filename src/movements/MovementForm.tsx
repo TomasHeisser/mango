@@ -1,13 +1,12 @@
-import { type FormEvent, useId, useState } from 'react'
+import { type FormEvent, type ReactNode, useId, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { CategoryPicker } from '../categories/CategoryPicker.tsx'
 import { type Category, selectable } from '../categories/category.ts'
 import type { SavedPerson } from '../people/debts.ts'
 import { SplitFields } from '../people/SplitFields.tsx'
-import { noSplit, readSplit } from '../people/split.ts'
+import { noSplit, readSplit, type SplitValues } from '../people/split.ts'
 import { DollarField } from '../plans/DollarField.tsx'
 import { isDollarCategory } from '../plans/trade.ts'
-import { Amount } from '../shared/Amount.tsx'
 import { DateField } from '../shared/DateField.tsx'
 import { addMonths, type Day, isDay, type Month, monthOf } from '../shared/dates.ts'
 import styles from '../shared/fields.module.css'
@@ -40,17 +39,24 @@ type MovementFormProps = {
   defaultDate: Day
   /** Un mes cerrado no acepta movimientos. */
   isLocked?: (month: Month) => boolean
-  /** En algo dividido no se cambian el monto, el tipo ni el medio: no coincidirían con las partes. */
-  isShared?: boolean
+  /**
+   * Lo que no se puede cambiar de algo dividido. Si pagó otra persona, el tipo y el medio; si además
+   * las partes ya están firmes, tampoco el monto.
+   */
+  lock?: 'payer' | 'amount' | undefined
+  /** Por qué no se puede cambiar. */
+  hint?: ReactNode
   /** El movimiento que se corrige. Sin esto, el formulario empieza vacío. */
   initial?: Movement
+  /** Cómo está dividido. En ese caso, el monto de `initial` es el total. */
+  initialSplit?: SplitValues | undefined
   /** Lo que había quedado a medio cargar. */
   draft?: FormValues | undefined
   onChange?: (values: FormValues) => void
   /** Abre el teclado en el monto. */
   autoFocus?: boolean
   /** Con quiénes se puede dividir. Sin esto no ofrece dividir ni comprar con crédito. */
-  people?: SavedPerson[]
+  people?: SavedPerson[] | undefined
   onAddPerson?: (name: string) => string
   tags: SavedTag[]
   onAddTag: (name: string) => string
@@ -73,8 +79,10 @@ export function MovementForm({
   history = [],
   defaultDate,
   isLocked,
-  isShared = false,
+  lock,
+  hint,
   initial,
+  initialSplit,
   draft,
   onChange,
   autoFocus = false,
@@ -85,7 +93,7 @@ export function MovementForm({
   onSave,
 }: MovementFormProps) {
   const [values, setValues] = useState<FormValues>(
-    () => draft ?? (initial ? valuesOf(initial) : emptyValues),
+    () => draft ?? (initial ? { ...valuesOf(initial), split: initialSplit } : emptyValues),
   )
   const [wasSubmitted, setWasSubmitted] = useState(false)
   const id = useId()
@@ -125,10 +133,7 @@ export function MovementForm({
     : undefined
   // Un pago con dólares los conserva aunque cambie de categoría.
   const hasDollars =
-    (isDollarCategory(categoryId) || initial?.usd !== undefined) &&
-    !hasCredit &&
-    !isSplit &&
-    !isShared
+    (isDollarCategory(categoryId) || initial?.usd !== undefined) && !hasCredit && !isSplit && !lock
   const dollars = hasDollars ? (values.usd ?? '') : ''
   const usd = dollars.trim() ? parseMoney(dollars) : undefined
   const recurringMonth = initial?.recurringId ? monthOf(initial.date) : undefined
@@ -170,15 +175,11 @@ export function MovementForm({
 
   return (
     <form className={styles.form} onSubmit={submit} noValidate>
-      {isShared ? (
-        <p className={creditStyles.hint}>
-          Tu parte es <Amount cents={initial?.cents ?? 0} />. Para cambiar el monto o la división,
-          borralo y cargalo de nuevo.
-        </p>
-      ) : (
+      {hint && <p className={creditStyles.hint}>{hint}</p>}
+      {lock !== 'amount' && (
         <>
           {/* En uno nuevo se elige en el encabezado de la pantalla. */}
-          {initial && initial.method !== 'credit' && (
+          {initial && !lock && initial.method !== 'credit' && (
             <Options
               isJoined
               legend="Tipo"
@@ -243,12 +244,14 @@ export function MovementForm({
           problem={problems.date}
         />
         {/* El crédito no se cambia después: tiene cuotas y fecha de pago. */}
-        {!isShared && initial?.method !== 'credit' && (
+        {!lock && initial?.method !== 'credit' && (
           <Options
             isJoined
             legend="Medio"
             options={
-              isPurchase ? [...methodOptions, ['credit', methodNames.credit]] : methodOptions
+              isPurchase && !initial
+                ? [...methodOptions, ['credit', methodNames.credit]]
+                : methodOptions
             }
             value={method}
             onChange={(method) => set({ method })}

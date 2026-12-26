@@ -29,7 +29,13 @@ beforeEach(() => {
 })
 
 vi.mock('../data/changes.ts', () => ({ applyChanges: vi.fn(() => Promise.resolve()) }))
-vi.mock('../people/usePeople.ts', () => ({ useDebts: () => debts }))
+vi.mock('../people/usePeople.ts', () => ({
+  useDebts: () => debts,
+  usePeople: () => [
+    { id: 'x', name: 'Beto' },
+    { id: 'y', name: 'Carla' },
+  ],
+}))
 vi.mock('../tags/store.ts', () => ({
   watchTags: (_: string, onChange: (tags: unknown) => void) => {
     onChange([
@@ -189,18 +195,66 @@ it('en un mes cerrado pide confirmar antes de corregir', async () => {
   setLocked('2026-12', true)
 })
 
-it('en algo dividido no se cambia el monto, y borrarlo borra lo que deben', async () => {
+const owed = {
+  id: 'd',
+  personId: 'x',
+  cents: 500_000,
+  date: pizza.date,
+  note: 'Pizza',
+  movementId: 'pizza',
+}
+const sent = () => vi.mocked(applyChanges).mock.lastCall?.[1]
+
+it('un gasto ya cargado se puede dividir, y se puede deshacer', async () => {
+  open('/movimientos/pizza?mes=2026-12', [{ ...pizza, cents: 1_800_000 }])
+  await userEvent.click(screen.getByRole('button', { name: 'Beto' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
+  expect(updateMovement).not.toHaveBeenCalled()
+  expect(sent()).toMatchObject([
+    { in: 'movements', id: 'pizza', data: { cents: 900_000, others: 900_000, createdAt: 2 } },
+    { in: 'debts', data: { personId: 'x', cents: 900_000, note: 'Pizza', movementId: 'pizza' } },
+  ])
+  await userEvent.click(screen.getByRole('button', { name: 'Deshacer' }))
+  expect(sent()).toMatchObject([
+    { in: 'movements', id: 'pizza', data: { cents: 1_800_000 } },
+    { in: 'debts', data: null },
+  ])
+})
+
+it('en uno dividido se ve el total, y se cambian el monto y con quién', async () => {
+  debts = [owed]
+  open('/movimientos/pizza?mes=2026-12', [{ ...pizza, cents: 700_000, others: 500_000 }])
+  expect(screen.getByLabelText<HTMLInputElement>('Monto').value).toBe('12.000')
+  // Las partes no eran iguales: se muestran como estaban.
+  expect(screen.getByLabelText<HTMLInputElement>('Le toca a Beto').value).toBe('5.000')
+  await userEvent.click(screen.getByRole('radio', { name: 'Partes iguales' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Carla' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
+  expect(sent()).toMatchObject([
+    { in: 'movements', id: 'pizza', data: { cents: 400_000, others: 800_000 } },
+    { in: 'debts', id: 'd', data: { personId: 'x', cents: 400_000 } },
+    { in: 'debts', data: { personId: 'y', cents: 400_000 } },
+  ])
+})
+
+it('si pagó otra persona, se corrige mi parte y lo que le debo', async () => {
+  debts = [{ ...owed, cents: -700_000 }]
+  open('/movimientos/pizza?mes=2026-12', [{ ...pizza, cents: 700_000, method: 'other' }])
+  expect(screen.getByText(/Pagó Beto/)).toBeDefined()
+  expect(screen.queryByRole('radio', { name: 'Efectivo' })).toBeNull()
+  const amount = screen.getByLabelText('Monto')
+  await userEvent.clear(amount)
+  await userEvent.type(amount, '8.000')
+  await userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
+  expect(sent()).toMatchObject([
+    { in: 'movements', id: 'pizza', data: { cents: 800_000, method: 'other' } },
+    { in: 'debts', id: 'd', data: { cents: -800_000 } },
+  ])
+})
+
+it('si alguien ya saldó no se cambia el monto, y borrarlo borra lo que deben', async () => {
   const shared = { ...pizza, others: 500_000 }
-  debts = [
-    {
-      id: 'd',
-      personId: 'x',
-      cents: 500_000,
-      date: pizza.date,
-      note: 'Pizza',
-      movementId: 'pizza',
-    },
-  ]
+  debts = [{ ...owed, closedOn: '2026-12-21' }]
   open('/movimientos/pizza?mes=2026-12', [shared])
   expect(screen.queryByLabelText('Monto')).toBeNull()
   await userEvent.type(screen.getByLabelText('Descripción (opcional)'), ' grande')
@@ -210,6 +264,7 @@ it('en algo dividido no se cambia el monto, y borrarlo borra lo que deben', asyn
     { in: 'debts', id: 'd', data: { note: 'Pizza grande' } },
   ])
   cleanup()
+  debts = [owed]
   open('/movimientos/pizza?mes=2026-12', [shared])
   await userEvent.click(screen.getByRole('button', { name: 'Borrar' }))
   await vi.waitFor(() =>
