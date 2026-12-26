@@ -9,6 +9,7 @@ import { fromHere } from '../navigation/BackLink.tsx'
 import type { SavedRecurring } from '../recurring/recurring.ts'
 import { Amount } from '../shared/Amount.tsx'
 import { addMonths, type Month, monthNameOf, today } from '../shared/dates.ts'
+import { Heading } from '../shared/Heading.tsx'
 import { HideButton } from '../shared/HideButton.tsx'
 import ledger from '../shared/ledger.module.css'
 import type { Currency } from '../shared/money.ts'
@@ -80,39 +81,49 @@ type TotalProps = {
 function Total({ month, day, comparison, currency }: TotalProps) {
   const { cents, compared, previous, average, averaged } = comparison
   const last = monthNameOf(previousOf(month))
+  const amount = (value: number) => <Amount cents={value} currency={currency} isPrivate />
+  const rows: [name: string, cents: number][] = []
+  if (previous !== undefined) rows.push([last.charAt(0).toUpperCase() + last.slice(1), previous])
+  if (average !== undefined && averaged > 1) rows.push([`Promedio de ${averaged} meses`, average])
+
   return (
-    <div className={ledger.figure}>
-      <div className={ledger.corner}>
-        <HideButton />
+    <>
+      <div className={ledger.figure}>
+        <div className={ledger.corner}>
+          <HideButton />
+        </div>
+        {day ? `Gastaste hasta el ${day}` : 'Gastaste'}
+        <strong>{amount(cents)}</strong>
       </div>
-      Gastaste
-      <strong>
-        <Amount cents={cents} currency={currency} isPrivate />
-      </strong>
-      {previous !== undefined && average !== undefined && (
-        <>
-          {day && 'En el día a día, '}
-          <Difference
-            cents={compared - previous}
-            currency={currency}
-            to={day ? `que al ${day} de ${last}` : `que en ${last}`}
-          />
-          <br />
-          {averaged > 1 && (
-            <Difference
-              cents={compared - average}
-              currency={currency}
-              to={`que el promedio de los ${averaged} meses anteriores`}
-            />
+      {rows.length > 0 && (
+        <section>
+          <Heading total={day && amount(compared)}>
+            {day ? 'En el día a día' : 'Contra lo habitual'}
+          </Heading>
+          <ul>
+            {rows.map(([name, before]) => (
+              <li key={name} className={ledger.row}>
+                <span className={ledger.name}>
+                  {name}
+                  <span className={ledger.details}>
+                    {amount(before)}
+                    {day && ` al día ${day}`}
+                  </span>
+                </span>
+                <span className={styles.change}>
+                  <Difference cents={compared - before} currency={currency} />
+                </span>
+              </li>
+            ))}
+          </ul>
+          {day && (
+            <p className={styles.note}>
+              Hasta el día {day} de cada mes y sin las categorías de tus fijos.
+            </p>
           )}
-        </>
+        </section>
       )}
-      {day && previous !== undefined && (
-        <p className={styles.note}>
-          Hasta el día {day} de cada mes y sin las categorías de tus fijos.
-        </p>
-      )}
-    </div>
+    </>
   )
 }
 

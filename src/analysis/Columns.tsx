@@ -23,24 +23,34 @@ export function Columns({ spending, selected, currency }: ColumnsProps) {
   return (
     <section>
       <h2>Últimos {SHOWN} meses</h2>
-      <div className={styles.columns}>
-        {totals.map(({ month, cents }) => (
-          <button
-            key={month}
-            type="button"
-            className={styles.column}
-            aria-pressed={month === selected}
-            onClick={() => select(month)}
-          >
-            <span className={styles.plot} aria-hidden="true">
-              <span className={styles.fill} style={{ height: `${(cents / max) * 100}%` }} />
-            </span>
-            <span aria-hidden="true">{monthNameOf(month).charAt(0).toUpperCase()}</span>
-            <span className="visually-hidden">
-              {formatMonth(month)}: <Amount cents={cents} currency={currency} isPrivate />
-            </span>
-          </button>
-        ))}
+      <div className={styles.year}>
+        {/* El número de la columna elegida, para no tener que calcularlo a ojo. */}
+        <p className={styles.chosen}>
+          {formatMonth(selected)}
+          {selected === now && ', hasta hoy'}
+          <strong>
+            <Amount cents={totalOf(spending, selected)} currency={currency} isPrivate />
+          </strong>
+        </p>
+        <div className={styles.columns}>
+          {totals.map(({ month, cents }) => (
+            <button
+              key={month}
+              type="button"
+              className={styles.column}
+              aria-pressed={month === selected}
+              onClick={() => select(month)}
+            >
+              <span className={styles.plot} aria-hidden="true">
+                <span className={styles.fill} style={{ height: `${(cents / max) * 100}%` }} />
+              </span>
+              <span aria-hidden="true">{monthNameOf(month).charAt(0).toUpperCase()}</span>
+              <span className="visually-hidden">
+                {formatMonth(month)}: <Amount cents={cents} currency={currency} isPrivate />
+              </span>
+            </button>
+          ))}
+        </div>
       </div>
     </section>
   )

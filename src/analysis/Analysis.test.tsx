@@ -93,8 +93,10 @@ const spent = [
 
 it('compara el mes con el anterior y con el promedio', async () => {
   open('/analisis', { movements: spent })
-  expect(page()).toContain('$ 4.000En el día a día, $ 1.000 más que al 24 de noviembre')
-  expect(page()).toContain('$ 2.000 más que el promedio de los 2 meses anteriores')
+  expect(page()).toContain('Gastaste hasta el 24$ 4.000En el día a día$ 4.000')
+  expect(page()).toContain('Noviembre$ 3.000 al día 24$ 1.000 más')
+  expect(page()).toContain('Promedio de 2 meses$ 2.000 al día 24$ 2.000 más')
+  expect(page()).toContain('Diciembre de 2026, hasta hoy$ 4.000')
   expect(page()).toContain('Al 24 de noviembre $ 3.000 Promedio $ 2.000')
   expect(screen.queryByText('Contar las compras con crédito')).toBeNull()
 
@@ -108,7 +110,7 @@ it('muestra los montos en dólares, y los conserva al cambiar de mes', async () 
   expect(screen.queryByLabelText('Dólares')).toBeNull()
   await userEvent.click(screen.getByRole('button', { name: 'Cómo mostrar los montos' }))
   await userEvent.click(screen.getByLabelText('Dólares'))
-  expect(page()).toContain('GastasteUS$ 2')
+  expect(page()).toContain('Gastaste hasta el 24US$ 2')
   await userEvent.click(screen.getByRole('link', { name: 'Ir a Noviembre de 2026' }))
   expect(screen.getByLabelText<HTMLInputElement>('Dólares').checked).toBe(true)
 })
