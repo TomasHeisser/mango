@@ -1,0 +1,97 @@
+# Decisiones de uso
+
+Por qué Mango se comporta así, y qué se descartó. Son decisiones que se pueden cambiar sin tocar los datos guardados. Las difíciles de revertir están en [decisiones técnicas](decisiones/), y el detalle de cada caso, en los [casos de uso](casos-de-uso.md).
+
+Si una cambia, se corrige acá en el mismo pull request.
+
+## Cargar
+
+| Decisión | Por qué | Descartado |
+|---|---|---|
+| Al guardar en el teléfono se va al Mes de ese movimiento. Si se llegó desde una pista o una persona, se vuelve ahí | Se ve el efecto enseguida, también si es de otro mes | Quedarse en la carga: en el teléfono casi siempre se anota uno |
+| En la compu la carga queda lista para otro | Ahí se cargan varios seguidos, y el balance está al lado | – |
+| Lo escrito se conserva al cambiar de pantalla, hasta cerrar la app | No perderlo por mirar otra cosa | Guardarlo también al cerrar: aparecería algo viejo |
+| Las categorías más usadas van primero, según los últimos tres meses, y el orden se fija al abrir | Los botones no saltan mientras se elige | Ordenarlas a mano |
+| Una categoría se sugiere solo si más de la mitad de lo parecido coincide | Una sugerencia equivocada cuesta más que ninguna | Sugerir siempre |
+| La sugerida queda marcada y lo dice | Alcanzan monto, descripción y Guardar | Mostrarla sin marcar: un toque más cada vez |
+| El monto permite sumar, pero no restar ni multiplicar | Un ticket con varios montos es lo común | Una calculadora: haría falta un teclado propio |
+| Se aceptan `12,50` y `12.50` | Algunos teclados de iPhone solo tienen punto | – |
+| Monto máximo de 100.000 millones de pesos | Frena un error de tipeo sin molestar | – |
+| Cargar varios en una tabla, solo en pantallas grandes | No entra en un teléfono | Una versión en tarjetas |
+
+## El mes
+
+| Decisión | Por qué | Descartado |
+|---|---|---|
+| El número grande es *Deberías tener* | Es lo que se compara con la plata real | Lo gastado, o el neto |
+| Los saldos se escriben en Mes y se guardan solos | Es lo que se hace al entrar | Una pantalla aparte para el control |
+| Un saldo de otro día dice de cuándo es | Compararlo con los gastos de hoy engaña | Borrarlo |
+| *Falta pagar* y *Falta cobrar*, por separado | Se resuelven en momentos distintos | Una sola lista con signos |
+| Lo vencido va primero y lo dice | Es lo que hay que resolver | Respetar siempre el orden de los fijos |
+| *Listos* queda plegado, con la cantidad | Lo resuelto no necesita lugar | – |
+| Un fijo que no corresponde un mes se omite, no se borra | Borrado, se volvería a ofrecer | – |
+| Cambiar un fijo pregunta si también cambia el pendiente del mes | Podría pisar un monto ya ajustado | Aplicarlo solo |
+| *Cerrar* aparece desde el día 25 | Antes ocupa lugar sin servir | Mostrarlo siempre |
+
+## Diferencias y cierre
+
+| Decisión | Por qué | Descartado |
+|---|---|---|
+| Al cerrar viene elegido anotar la diferencia | Deja la cuenta completa y se puede corregir | Dejarla siempre aparte, que sigue como opción |
+| Si el mes ya terminó, se anota en su último día | Con la fecha de hoy quedaría en el mes siguiente, y en este seguiría faltando | Usar siempre hoy |
+| Va a *Otros gastos* u *Otros ingresos*, con *Diferencia sin identificar* | Se la encuentra si después se recuerda qué era | Una categoría propia |
+| Nunca se anota sola | Esconder una diferencia tiene que ser una decisión | Ajustarla automáticamente |
+| Un mes cerrado se bloquea en la app, y *Corregir* lo levanta | Evita un cambio sin querer | Impedirlo del todo |
+| Un pendiente por más de lo que falta no aparece como pista | No puede ser la explicación | – |
+
+## Personas
+
+| Decisión | Por qué | Descartado |
+|---|---|---|
+| Solo mi parte es un gasto | El resto es plata que vuelve | Anotar el total y después un reintegro |
+| La deuda nace al pagar, nunca con el pendiente | Nadie debe algo que todavía no se pagó | Anotarla al abrir el mes |
+| Las partes empiezan iguales y todas se pueden escribir | Cubre lo común sin elegir antes un modo | Un selector entre partes iguales y a mano |
+| Lo que se le saca a alguien queda en mi parte | Lo que deben los demás no cambia solo | Repartirlo entre todos |
+| Los centavos que sobran quedan en mi parte | A los demás les toca lo mismo | – |
+| Alguien puede pagar por 2 o 3 partes | Si cambia el total, la cuenta se ajusta sola | Escribir el monto cada vez |
+| Un fijo propone la división de la última vez que se pagó | Suele ser la misma, y sin configurar nada | Definirla en el fijo |
+| Si alguien ya saldó, el monto y la división no cambian | Movería una cuenta cerrada | Reabrir la cuenta de esa persona |
+| Lo que salió de un gasto se corrige en el gasto | Las partes siguen coincidiendo | Editar la deuda suelta |
+| Si pagó otra persona, se guarda solo mi parte | Es lo único que me afecta | Guardar también lo que deben los demás |
+| Un pago pregunta si fue por banco o en efectivo | Ayuda a saber de dónde falta plata | – |
+| El mensaje de WhatsApp lo envía la persona | La app no manda nada en su nombre | Enviarlo sola |
+
+## Buscar y analizar
+
+| Decisión | Por qué | Descartado |
+|---|---|---|
+| Buscar empieza con el mes que se miraba | Ya hay una lista para filtrar | Empezar vacío, o con todo el historial |
+| Sin algo que acote no hay resultados | Miles de resultados no responden nada | Exigir siempre dos filtros |
+| Los filtros no quedan en la dirección | Lo buscado no termina en el historial del navegador | Compartir una búsqueda como enlace |
+| El mes en curso se compara hasta el mismo día | Medio mes contra uno entero engaña | – |
+| Esa comparación deja afuera los fijos | Pagar uno antes cambiaría el resultado | – |
+| El promedio usa seis meses | Con más se mezclaría otra época | – |
+| El resumen anual compara solo los meses que están en los dos años | Un año a medias contra uno entero engaña | Completar los que faltan |
+| La plata total no incluye los dólares | El control tampoco los cuenta | Sumarlos a la cotización del día |
+
+## Avisos y errores
+
+| Decisión | Por qué | Descartado |
+|---|---|---|
+| Deshacer en lugar de confirmar, durante 10 segundos | Una pregunta frecuente se acepta sin leer | – |
+| Un aviso común se va a los 5 segundos; un error queda | Que no pase inadvertido | – |
+| Los avisos van arriba | Abajo tapaban Guardar | Una franja propia, que movería la pantalla |
+| *Sin sincronizar* aparece recién al segundo y medio | Con conexión no molesta | Mostrarlo siempre |
+| Salir con cambios sin sincronizar pregunta antes | Se perderían, y no tiene vuelta atrás | Impedir la salida |
+| Ocultar tapa solo los totales, siempre con `••••` | El largo de un número también es una pista | Tapar todos los montos |
+
+## Datos y cuenta
+
+| Decisión | Por qué | Descartado |
+|---|---|---|
+| Lo que se usó se archiva; se borra solo lo que nunca se usó | El historial no pierde su categoría | – |
+| Reemplazar los datos obliga a descargar antes lo actual | Siempre queda vuelta atrás | Solo preguntar |
+| El respaldo diario no se actualiza si falta más de la mitad de los movimientos | Un error no borra la copia que sirve para arreglarlo | Actualizar siempre |
+| El tema, los atajos y ocultar son de cada dispositivo | Dependen de dónde se usa | Sincronizarlos |
+| Quitarle el acceso a alguien no borra sus datos | Se puede volver a invitar | – |
+| Eliminar la cuenta pide dos confirmaciones | Es lo único que no se puede deshacer | – |

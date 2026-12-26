@@ -42,7 +42,7 @@ fix(people): corregir el saldo al borrar un gasto dividido
 ```
 
 - **Tipos:** `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, `ci`.
-- **Áreas:** `app`, `auth`, `ui`, `movements`, `month`, `people`, `plans`, `analytics`, `data`. Es opcional si el cambio es general.
+- **Áreas:** `app`, `auth`, `ui`, `movements`, `month`, `control`, `people`, `plans`, `analytics`, `data`, `backup`. Un cambio general usa `app`.
 - La descripción empieza con un verbo en infinitivo, en minúscula y sin punto final. Título de hasta 72 caracteres.
 - El cuerpo explica el porqué cuando no es evidente.
 
@@ -57,6 +57,8 @@ El código va en inglés. La interfaz, la documentación, los issues y los commi
 
 ## Decisiones
 Una decisión difícil de revertir se documenta en `docs/decisiones/`, con las alternativas y el motivo. Si cambia, se escribe una nueva que reemplaza a la anterior.
+
+Lo que se puede cambiar sin tocar los datos va en `docs/decisiones-de-uso.md`, y ahí se corrige. Un problema de interfaz que también le puede pasar a otra app se suma a `docs/patrones.md`, con la forma de comprobarlo.
 
 ## Versiones
 Al terminar una etapa se publica una versión con sus notas: `v0.1.0` para la etapa 1, `v0.2.0` para la 2 y `v1.0.0` para la 3, que reemplaza la planilla. Desde ahí, cada etapa suma una versión menor (`v1.1.0`) y los arreglos una de corrección (`v1.1.1`).
