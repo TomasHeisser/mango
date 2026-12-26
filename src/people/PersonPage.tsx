@@ -15,10 +15,11 @@ import { useClosings } from '../control/useClosings.ts'
 import { type Change, saving } from '../data/change.ts'
 import { applyChanges } from '../data/changes.ts'
 import { applyWithUndo } from '../data/withUndo.ts'
+import { fromHere } from '../navigation/BackLink.tsx'
 import { Page } from '../navigation/Page.tsx'
 import { Amount } from '../shared/Amount.tsx'
 import buttons from '../shared/buttons.module.css'
-import { today } from '../shared/dates.ts'
+import { monthOf, today } from '../shared/dates.ts'
 import { Empty } from '../shared/Empty.tsx'
 import styles from '../shared/ledger.module.css'
 import { showNotice, warnRejected } from '../shared/notices.ts'
@@ -224,9 +225,14 @@ function Account(props: AccountProps) {
                   />
                 ) : debt.movementId ? (
                   // Se corrige desde el gasto: acá quedaría distinto de su división.
-                  <div className={styles.row}>
-                    <DebtRow debt={debt} />
-                  </div>
+                  <Link
+                    to={`/movimientos/${debt.movementId}?mes=${monthOf(debt.date)}`}
+                    // Al guardar se vuelve acá.
+                    state={{ ...fromHere, isResult: true }}
+                    className={`${styles.row} pressable-row`}
+                  >
+                    <DebtRow debt={debt} canEdit />
+                  </Link>
                 ) : (
                   <button type="button" className={styles.row} onClick={() => setEditing(debt.id)}>
                     <DebtRow debt={debt} canEdit />

@@ -192,7 +192,11 @@ it('una deuda con fecha de un mes cerrado también corrige el cierre', async () 
 
 it('corrige y borra una anotación, pero no la que salió de un gasto', async () => {
   open('/personas/ana', [pizza, { ...pizza, id: 'bar', note: 'Bar', movementId: 'x' }])
+  // Lleva al gasto: acá quedaría distinta de su división.
   expect(screen.queryByRole('button', { name: /Bar/ })).toBeNull()
+  expect(screen.getByRole('link', { name: /Bar/ }).getAttribute('href')).toBe(
+    '/movimientos/x?mes=2026-12',
+  )
   await click(/Pizza/)
   await click('Borrar')
   expect(lastChanges()).toEqual([{ in: 'debts', id: 'pizza', data: null }])
