@@ -519,6 +519,18 @@ describe('deuda', () => {
     ])
   })
 
+  it('avisa si recuperó algo, y deja empezar de nuevo con la misma persona', async () => {
+    keepDraft('ana', { ...emptyValues, amount: '500', note: 'Entradas' })
+    await openFrom({ cameFromApp: true, debt: { personId: 'ana' } })
+    const written = (name: string) => screen.getByLabelText<HTMLInputElement>(name).value
+    expect(written('Monto')).toBe('500')
+    await userEvent.click(screen.getByRole('button', { name: 'Empezar de nuevo' }))
+    expect(written('Monto')).toBe('')
+    expect(written('Descripción (opcional)')).toBe('')
+    expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Ana' }).checked).toBe(true)
+    expect(screen.queryByText(/Recuperamos/)).toBeNull()
+  })
+
   it('al volver a Ingreso conserva el monto', async () => {
     await userEvent.keyboard('4500')
     await click('Deuda')
