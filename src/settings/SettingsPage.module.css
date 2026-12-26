@@ -24,6 +24,11 @@
   outline-offset: -2px;
 }
 
+.link svg {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+}
+
 .details {
   display: block;
   color: var(--color-text-muted);

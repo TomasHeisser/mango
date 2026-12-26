@@ -20,10 +20,10 @@ Estilo minimalista, cercano a iOS: mucho aire, números protagonistas y un solo 
 
 - **iPhone:** barra inferior con las cuatro secciones y el botón **+** al centro, al alcance del pulgar.
 - **iPhone horizontal:** también barra inferior, porque el menú lateral necesita alto.
-- **Mac y Windows:** menú lateral, tabla editable y atajos de teclado. En Mes, los pendientes van en una segunda columna.
+- **Mac y Windows:** menú lateral, tabla editable y atajos de teclado. En Mes, a la izquierda van el balance y los pendientes, y a la derecha el detalle.
 - **Pantallas internas:** tienen Volver arriba a la izquierda, que regresa a donde se estaba, a la misma altura de la lista, y el menú marca su sección.
 - **Listas de Ajustes:** cada fila se abre con todas sus acciones. Ordenar los fijos es un modo aparte.
-- **Mes** incluye una tarjeta con las cuotas, las deudas largas y los dólares ahorrados (CU-16, 17, 19 y 20). Al tocarla se abre el detalle.
+- **Mes** empieza por el balance y los pendientes, que es lo que se mira todos los días. Al final, *Tus cuentas* reúne el control, el cierre y lo que dura más de un mes: cuotas, deudas largas y dólares ahorrados (CU-16, 17, 19 y 20).
 - **Ajustes** reúne fijos, categorías, etiquetas, datos y cuenta. Invitados aparece solo para quien administra.
 - **Análisis** se divide en tres vistas: Meses, Evolución y Año.
 - **Etiquetas:** cada una muestra cuánto suma y en qué. También se ponen a varios movimientos juntos, desde Buscar.
@@ -50,8 +50,9 @@ Tres pasos como máximo, con la opción de saltear los que no son imprescindible
 
 | Elemento | Definición |
 |---|---|
-| **Color** | Neutros y acento mango. En claro, `#B45309` para textos y enlaces; `#FFB020` para rellenos con texto oscuro. En oscuro, `#FFB020`. Todos los valores están en `src/styles/tokens.css` |
-| **Tipografía** | La del sistema, con cifras del mismo ancho para que las columnas alineen |
+| **Color** | Neutros y acento mango. En claro, `#A94D08` para textos y enlaces; `#FFB020` para rellenos con texto oscuro. En oscuro, `#FFB020`. Todos los valores están en `src/styles/tokens.css` |
+| **Tarjetas** | Cada sección va en una tarjeta amplia y sin borde, que se distingue por el fondo. El borde aparece si el dispositivo pide más contraste |
+| **Tipografía** | La del sistema, con cifras del mismo ancho para que las columnas alineen. Cuatro tamaños de monto: el principal de la pantalla, los totales, los de una lista y los de apoyo. Todas las secciones llevan el mismo título |
 | **Montos** | Formato argentino: `$ 12.500`. Los centavos se muestran solo si existen |
 | **Modo claro y oscuro** | Sigue al dispositivo |
 | **Botones** | Salen de `src/shared/buttons.module.css`. Hay una sola acción principal por pantalla o tarjeta |
