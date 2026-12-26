@@ -80,7 +80,7 @@
     inset 0 1px 0 light-dark(transparent, rgb(255 255 255 / 5%));
 
   /* Lo que ocupa la barra de abajo. */
-  --size-bar: calc(min(3rem, 14vw) + var(--space-2));
+  --size-bar: calc(min(3.125rem, 14vw) + var(--space-2));
   /* Cuánto se separa del borde. En iPhone baja hasta la mitad de la zona del gesto de inicio. */
   --gap-bar: max(var(--space-3), env(safe-area-inset-bottom) - var(--space-3));
 

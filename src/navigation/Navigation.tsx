@@ -20,6 +20,9 @@ const sections = [
   { to: '/analisis', label: 'Análisis', Icon: IconChartBar },
 ]
 
+/** En una persona, el + anota con ella. En la lista de Personas, todavía falta elegir con quién. */
+const personIn = (pathname: string) => pathname.match(/^\/personas(?:\/(.+))?$/)
+
 /** Barra inferior en pantallas angostas y menú lateral en las anchas. */
 export function Navigation() {
   const { pathname, search, state } = useLocation()
@@ -28,6 +31,7 @@ export function Navigation() {
   const [analysis, setAnalysis] = useState('')
   const isSmall = useShrink()
   if (pathname === '/analisis' && search !== analysis) setAnalysis(search)
+  const person = personIn(pathname)
 
   return (
     <nav className={styles.nav} aria-label="Principal" data-small={isSmall || undefined}>
@@ -35,26 +39,32 @@ export function Navigation() {
       <NavLink
         to="/nuevo"
         // Se carga algo y se sigue con lo que se estaba mirando.
-        state={pathname === '/nuevo' ? state : fromHere}
+        state={
+          pathname === '/nuevo'
+            ? state
+            : { ...fromHere, ...(person && { debt: { personId: person[1] ?? '' } }) }
+        }
         className={`${styles.add} pressable`}
       >
         <IconPlus aria-hidden="true" />
-        <span className={styles.addLabel}>Nuevo movimiento</span>
+        <span className={styles.addLabel}>{person ? 'Nueva deuda' : 'Nuevo movimiento'}</span>
       </NavLink>
-      {sections.map(({ to, label, Icon }) => (
-        // Las pantallas internas marcan su sección. Mes es `/`, que si no coincidiría con todas.
-        <NavLink
-          key={to}
-          to={to === '/analisis' ? { pathname: to, search: analysis } : to}
-          state={to === '/analisis' ? resuming : undefined}
-          end={to === '/'}
-          className={`${styles.link} pressable`}
-          onClick={() => pathname === to && scrollToTop()}
-        >
-          <Icon aria-hidden="true" />
-          <span className={styles.label}>{label}</span>
-        </NavLink>
-      ))}
+      <div className={styles.sections}>
+        {sections.map(({ to, label, Icon }) => (
+          // Las pantallas internas marcan su sección. Mes es `/`, que si no coincidiría con todas.
+          <NavLink
+            key={to}
+            to={to === '/analisis' ? { pathname: to, search: analysis } : to}
+            state={to === '/analisis' ? resuming : undefined}
+            end={to === '/'}
+            className={`${styles.link} pressable`}
+            onClick={() => pathname === to && scrollToTop()}
+          >
+            <Icon aria-hidden="true" />
+            <span className={styles.label}>{label}</span>
+          </NavLink>
+        ))}
+      </div>
       <NavLink to="/ajustes" className={`${styles.link} ${styles.settings} pressable`}>
         <IconSettings aria-hidden="true" />
         Ajustes
