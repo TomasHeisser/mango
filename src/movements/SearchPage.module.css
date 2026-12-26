@@ -34,9 +34,14 @@
   composes: plain from "../shared/buttons.module.css";
 }
 
-.tag {
+.together {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.change {
   composes: outlined from "../shared/buttons.module.css";
-  justify-self: start;
 }
 
 .totals p {

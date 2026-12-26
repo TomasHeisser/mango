@@ -16,3 +16,14 @@ export function taggingChanges(movements: SavedMovement[], tagId: string) {
   }
   return { changes, before }
 }
+
+/** Lo mismo, al pasar varios a otra categoría. */
+export function movingChanges(movements: SavedMovement[], categoryId: string) {
+  const moved = movements.filter((movement) => movement.categoryId !== categoryId)
+  return {
+    changes: new Map<string, MovementChange>(moved.map(({ id }) => [id, { categoryId }])),
+    before: new Map<string, MovementChange>(
+      moved.map((movement) => [movement.id, { categoryId: movement.categoryId }]),
+    ),
+  }
+}
