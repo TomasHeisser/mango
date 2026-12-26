@@ -5,12 +5,16 @@ import { BrowserRouter } from 'react-router'
 import './styles/tokens.css'
 import './styles/base.css'
 import { App } from './App.tsx'
+import { applyTheme } from './shared/theme.ts'
 
 const root = document.getElementById('root')
 
 if (!root) {
   throw new Error('No se encontró el elemento #root en index.html')
 }
+
+// Antes de dibujar nada, para que no se vea primero con los otros colores.
+applyTheme()
 
 // Safari en iPhone solo aplica `:active` si la página escucha los toques.
 document.addEventListener('touchstart', () => {}, { passive: true })
