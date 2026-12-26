@@ -20,6 +20,14 @@ export type FormValues = {
   tagIds?: string[] | undefined
 }
 
+export const emptyValues: FormValues = {
+  kind: 'expense',
+  amount: '',
+  categoryId: '',
+  note: '',
+  method: 'bank',
+}
+
 // Vive en memoria: alcanza para ir a mirar algo y volver, y no deja montos escritos en el equipo.
 let draft: { userId: string; values: FormValues } | undefined
 
