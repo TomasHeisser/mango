@@ -5,6 +5,7 @@ import { useCategories } from '../categories/useCategories.ts'
 import { MonthPicker, useSelectedMonth } from '../month/MonthPicker.tsx'
 import { fromHere } from '../navigation/BackLink.tsx'
 import { Page } from '../navigation/Page.tsx'
+import buttons from '../shared/buttons.module.css'
 import { type Day, formatDay } from '../shared/dates.ts'
 import { type SavedTag, tagNames } from '../tags/tags.ts'
 import { useOptionalTags } from '../tags/useTags.ts'
@@ -23,12 +24,20 @@ export function MovementsPage({ userId }: { userId: string }) {
   const tags = useOptionalTags(userId)
 
   return (
-    <Page title="Movimientos">
-      <Link to="/movimientos/buscar" state={fromHere} className={`${styles.search} pressable-row`}>
-        <IconSearch aria-hidden="true" size={20} />
-        Buscar en todos los meses
-      </Link>
-      <MonthPicker selected={selected} shown={month} />
+    <Page
+      title="Movimientos"
+      lead={<MonthPicker selected={selected} shown={month} />}
+      actions={
+        <Link
+          to="/movimientos/buscar"
+          state={fromHere}
+          className={`${buttons.icon} pressable`}
+          aria-label="Buscar en todos los meses"
+        >
+          <IconSearch aria-hidden="true" />
+        </Link>
+      }
+    >
       {Array.isArray(movements) && movements.length > 0 && Array.isArray(categories) ? (
         <Days movements={movements} categories={categories} tags={tags} />
       ) : (

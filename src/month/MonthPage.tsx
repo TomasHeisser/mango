@@ -33,8 +33,7 @@ export function MonthPage({ userId }: { userId: string }) {
   const summary = summarize(list ?? [])
 
   return (
-    <Page title="Mes">
-      <MonthPicker selected={selected} shown={month} />
+    <Page title="Mes" lead={<MonthPicker selected={selected} shown={month} />}>
       {list && Array.isArray(recurring) && locks && !locks.isLocked(month) && (
         <OpenMonth userId={userId} month={month} movements={list} recurring={recurring} />
       )}
