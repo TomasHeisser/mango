@@ -50,6 +50,7 @@ Pasar plata de efectivo a banco no cambia el total real, así que no se registra
 2. Elijo la categoría. Las más usadas aparecen primero.
 3. Guardo. La descripción es opcional.
 
+- En el monto se pueden sumar varios, como `4.500+1.200`, con el botón **+** o el teclado. Se ve el resultado y se guarda solo el total.
 - Al elegir la categoría, las demás se pliegan y queda **Cambiar**.
 - En lugar de Gasto o Ingreso se puede elegir **Deuda** (CU-12), con el monto y la descripción que ya se habían escrito.
 - La fecha viene con el día de hoy, el tipo es gasto y el medio es banco. Los tres se pueden cambiar antes de guardar y también después.
@@ -121,7 +122,7 @@ Cada fijo tiene nombre, tipo, categoría, monto inicial, medio, frecuencia y mes
 - Mientras el mes anterior siga abierto, el nuevo muestra su saldo inicial como **provisorio**. Sus movimientos no alteran los totales ni la diferencia del mes anterior.
 
 ### CU-07 Confirmar un pendiente
-Confirmo, y si el monto cambió lo toco para corregirlo: el teclado no se abre solo. Recién ahí suma. También puedo omitirlo solo por ese mes, y las dos cosas se pueden deshacer.
+Confirmo, y si el monto cambió lo toco para corregirlo: el teclado no se abre solo. Recién ahí suma. También puedo omitirlo solo por ese mes, y las dos cosas se pueden deshacer. La fila se va de a poco, pero el cambio ya está guardado.
 
 - Se guarda con la fecha de hoy. Si hoy es de otro mes, conserva la suya: lo de enero que pago el 31 de diciembre queda en enero.
 
@@ -231,6 +232,8 @@ Total de gastos, ingresos, neto y gasto por categoría.
 
 ### CU-22 Comparar meses
 Variación de cada categoría contra el mes anterior y contra el promedio de los seis anteriores.
+
+El mes en curso se compara hasta el mismo día de los otros, para no medir medio mes contra uno entero. El total deja afuera las categorías de los fijos, porque pagar uno unos días antes cambiaría el resultado. En la lista, esas categorías se comparan con el mes entero.
 
 Por defecto usa el mes de pago, que es el que coincide con el control. La vista por mes de compra muestra cuánto consumí realmente en cada mes, por ejemplo en el supermercado.
 
