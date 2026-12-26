@@ -6,22 +6,33 @@ import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { toSheets } from '../backup/write.ts'
 import { starterCategories } from '../categories/category.ts'
+import { useCategories } from '../categories/useCategories.ts'
+import { Notice } from '../shared/Notice.tsx'
 import { toSerial } from '../shared/serial.ts'
 import { type Cell, readWorkbook } from '../xlsx/read.ts'
 import type { OutSheet } from '../xlsx/write.ts'
 import { BadFile } from '../xlsx/zip.ts'
 import { DataPage } from './DataPage.tsx'
 import { downloadBackup } from './download.ts'
-import { importClosings, readMovementIds, replaceMovements, restoreBackup } from './store.ts'
+import {
+  correctCategories,
+  createCategories,
+  importClosings,
+  readMovementCategories,
+  replaceMovements,
+  restoreBackup,
+} from './store.ts'
 
-vi.mock('../categories/useCategories.ts', () => ({ useCategories: () => starterCategories }))
+vi.mock('../categories/useCategories.ts', () => ({ useCategories: vi.fn() }))
 vi.mock('../xlsx/read.ts', async (original) => ({
   ...(await original<object>()),
   readWorkbook: vi.fn(),
 }))
 vi.mock('./store.ts', () => ({
+  correctCategories: vi.fn(async () => {}),
+  createCategories: vi.fn(async () => {}),
   importClosings: vi.fn(),
-  readMovementIds: vi.fn(),
+  readMovementCategories: vi.fn(),
   replaceMovements: vi.fn(),
   restoreBackup: vi.fn(),
 }))
@@ -68,7 +79,8 @@ async function open(sheets = history()) {
 }
 
 beforeEach(() => {
-  vi.mocked(readMovementIds).mockResolvedValue([])
+  vi.mocked(useCategories).mockReturnValue(starterCategories)
+  vi.mocked(readMovementCategories).mockResolvedValue(new Map())
   vi.mocked(replaceMovements).mockReset().mockResolvedValue()
   vi.mocked(restoreBackup).mockReset().mockResolvedValue()
   vi.mocked(downloadBackup).mockReset().mockResolvedValue(true)
@@ -96,8 +108,15 @@ it('muestra qué se importa, pide las categorías que faltan y recién ahí guar
 })
 
 it('avisa qué se reemplaza y qué no se toca', async () => {
-  vi.mocked(readMovementIds).mockResolvedValue(['planilla-1', 'planilla-2', 'propio'])
+  vi.mocked(readMovementCategories).mockResolvedValue(
+    new Map([
+      ['planilla-1', 'luz'],
+      ['planilla-2', 'luz'],
+      ['propio', 'luz'],
+    ]),
+  )
   await open()
+  await userEvent.click(await screen.findByRole('button', { name: 'Ver qué se reemplaza' }))
   expect(await screen.findByText(/Se reemplazan 2 movimientos/)).toBeDefined()
   expect(screen.getByText(/1 movimiento cargado en Mango: no se toca/)).toBeDefined()
 
@@ -109,6 +128,39 @@ it('avisa qué se reemplaza y qué no se toca', async () => {
   expect(replace.disabled).toBe(true)
   await userEvent.click(screen.getByRole('button', { name: 'Descargar lo actual' }))
   expect(replace.disabled).toBe(false)
+})
+
+it('con lo ya importado, corrige solo las categorías elegidas y se puede deshacer', async () => {
+  const everything = starterCategories.filter(({ id }) => id !== 'articulos-deportivos')
+  vi.mocked(useCategories).mockReturnValue(everything)
+  vi.mocked(readMovementCategories).mockResolvedValue(
+    new Map([
+      ['planilla-2027-01-2', 'luz'],
+      ['planilla-2027-01-3', 'padel'],
+      ['planilla-2027-01-4', 'padel'],
+      ['propio', 'padel'],
+    ]),
+  )
+  const equivalences: Cell[][] = [
+    ['Antes', 'Si la descripción dice', 'Ahora'],
+    ['Compra', undefined, 'Artículos deportivos'],
+  ]
+  await open([...history(), { name: 'Equivalencias', rows: equivalences }])
+
+  await userEvent.click(await screen.findByRole('checkbox', { name: /goma/ }))
+  expect(screen.getAllByText(/Pádel → Artículos deportivos/)).toHaveLength(2)
+  await userEvent.click(screen.getByRole('button', { name: 'Corregir 1 categoría' }))
+  expect(vi.mocked(createCategories).mock.lastCall?.[1]).toMatchObject([
+    { id: 'articulos-deportivos', group: 'compras' },
+  ])
+  const chosen = new Map([['planilla-2027-01-3', 'articulos-deportivos']])
+  expect(correctCategories).toHaveBeenLastCalledWith('ana', chosen)
+  expect(replaceMovements).not.toHaveBeenCalled()
+
+  render(<Notice />)
+  await userEvent.click(screen.getByRole('button', { name: 'Deshacer' }))
+  const before = new Map([['planilla-2027-01-3', 'padel']])
+  expect(correctCategories).toHaveBeenLastCalledWith('ana', before)
 })
 
 it('si los totales no coinciden, no deja importar', async () => {
@@ -132,21 +184,21 @@ it('explica si el archivo no sirve o si falta conexión', async () => {
   expect(await screen.findByText('El archivo está dañado. Elegí un archivo .xlsx.')).toBeDefined()
 
   vi.mocked(readWorkbook).mockResolvedValue(history())
-  vi.mocked(readMovementIds).mockRejectedValue(new Error('sin conexión'))
+  vi.mocked(readMovementCategories).mockRejectedValue(new Error('sin conexión'))
   await userEvent.upload(input, new File(['y'], 'otra.xlsx'))
   expect(await screen.findByText(/hace falta conexión/)).toBeDefined()
 })
 
 it('restaura un respaldo solo después de descargar lo actual', async () => {
-  vi.mocked(readMovementIds).mockResolvedValue(['propio'])
+  vi.mocked(readMovementCategories).mockResolvedValue(new Map([['propio', 'luz']]))
   await open(backup())
-  expect(await screen.findByText(/Tiene 0 movimientos, 46 categorías y 0 fijos/)).toBeDefined()
+  expect(await screen.findByText(/Tiene 0 movimientos, 47 categorías y 0 fijos/)).toBeDefined()
   await userEvent.click(screen.getByRole('button', { name: 'Reemplazar todo' }))
   expect(restoreBackup).not.toHaveBeenCalled()
 
   await userEvent.click(screen.getByRole('button', { name: 'Descargar lo actual' }))
   await userEvent.click(screen.getByRole('button', { name: 'Reemplazar todo' }))
-  expect(vi.mocked(restoreBackup).mock.calls[0]?.[1].categories).toHaveLength(46)
+  expect(vi.mocked(restoreBackup).mock.calls[0]?.[1].categories).toHaveLength(47)
 })
 
 it('si no hay nada cargado, restaura directo', async () => {

@@ -2,7 +2,14 @@ import { type ChangeEvent, useState } from 'react'
 import type { Backup } from '../backup/backup.ts'
 import { isBackup, readBackup } from '../backup/read.ts'
 import { useCategories } from '../categories/useCategories.ts'
-import { type History, readHistory } from '../import/history.ts'
+import { CorrectCategories } from '../import/CorrectCategories.tsx'
+import {
+  findCorrections,
+  findMissing,
+  type History,
+  isImported,
+  readHistory,
+} from '../import/history.ts'
 import { ImportHistory } from '../import/ImportHistory.tsx'
 import { Page } from '../navigation/Page.tsx'
 import { count } from '../shared/text.ts'
@@ -11,12 +18,12 @@ import { BadFile } from '../xlsx/zip.ts'
 import styles from './DataPage.module.css'
 import { DownloadButton } from './DownloadButton.tsx'
 import { RestoreBackup } from './RestoreBackup.tsx'
-import { readMovementIds } from './store.ts'
+import { readMovementCategories } from './store.ts'
 
 type Reading =
   | { step: 'waiting'; problem?: string }
   | { step: 'reading' }
-  | { step: 'history'; history: History; savedIds: string[] }
+  | { step: 'history'; history: History; saved: Map<string, string>; replacesAll: boolean }
   | { step: 'backup'; backup: Backup; current: number }
   | { step: 'errors'; errors: string[] }
 
@@ -36,14 +43,19 @@ export function DataPage({ userId }: { userId: string }) {
         const { backup, errors } = readBackup(sheets)
         if (errors.length > 0) setReading({ step: 'errors', errors })
         else {
-          const current = (await readMovementIds(userId)).length
+          const current = (await readMovementCategories(userId)).size
           setReading({ step: 'backup', backup, current })
         }
         return
       }
       const history = readHistory(sheets)
       if (history.errors.length > 0) setReading({ step: 'errors', errors: history.errors })
-      else setReading({ step: 'history', history, savedIds: await readMovementIds(userId) })
+      else {
+        const saved = await readMovementCategories(userId)
+        // Si ya hay algo importado, primero se ofrece lo que no pisa nada.
+        const replacesAll = ![...saved.keys()].some(isImported)
+        setReading({ step: 'history', history, saved, replacesAll })
+      }
     } catch (error) {
       const problem =
         error instanceof BadFile
@@ -59,12 +71,24 @@ export function DataPage({ userId }: { userId: string }) {
   if (categories === 'error') {
     content = <p>No pudimos leer tus categorías. Cerrá Mango y volvé a abrirlo.</p>
   } else if (categories && reading.step === 'history') {
-    content = (
+    const { history, saved } = reading
+    const missing = findMissing(categories, history.equivalences)
+    const available = [...categories, ...missing]
+    content = !reading.replacesAll ? (
+      <CorrectCategories
+        userId={userId}
+        corrections={findCorrections(history, available, saved)}
+        missing={missing}
+        onReplaceAll={() => setReading({ ...reading, replacesAll: true })}
+        onCancel={cancel}
+      />
+    ) : (
       <ImportHistory
         userId={userId}
-        categories={categories}
-        history={reading.history}
-        savedIds={reading.savedIds}
+        categories={available}
+        missing={missing}
+        history={history}
+        savedIds={[...saved.keys()]}
         onCancel={cancel}
       />
     )

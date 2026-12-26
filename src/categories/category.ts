@@ -75,6 +75,8 @@ const starters: Record<Group, [id: string, name: string][]> = {
   compras: [
     ['ropa', 'Ropa'],
     ['tecnologia', 'Tecnología'],
+    // Lo que se compra para entrenar. Lo que se paga por jugar va en cada deporte.
+    ['articulos-deportivos', 'Artículos deportivos'],
     ['compras-varias', 'Compras varias'],
   ],
   ocio: [

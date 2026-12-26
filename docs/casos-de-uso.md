@@ -279,7 +279,8 @@ Se importa un archivo `.xlsx` descargado de la planilla histórica. La app nunca
 - Si un mes ya se cerró en Mango, vale ese cierre.
 - Las personas y sus saldos iniciales se cargan a mano.
 - La copia puede traer una hoja *Equivalencias* con la categoría nueva de cada una, también según la descripción. Lo que no figure se elige en la vista previa.
-- Se puede repetir con una copia más nueva. Reemplaza solo lo importado antes, previa confirmación y después de descargar un respaldo. Lo cargado en Mango no se toca.
+- Si ya hay algo importado y se elige otra copia, primero ofrece corregir solo las categorías: muestra cuáles cambian, se puede deshacer, y los montos, las fechas y lo pagado quedan como están en Mango.
+- Aparte, se puede importar todo de nuevo. Reemplaza solo lo importado antes, previa confirmación y después de descargar un respaldo. Lo cargado en Mango no se toca.
 
 ### CU-26 Respaldo automático en Drive
 Una vez por día se actualiza una planilla de respaldo, sobrescribiendo la anterior. Además se guarda una copia por mes, para poder volver atrás si un error llega al respaldo. Usa el formato de CU-27.

@@ -63,6 +63,12 @@
   overflow-wrap: anywhere;
 }
 
+.page .corrections {
+  gap: 0;
+  padding: 0;
+  list-style: none;
+}
+
 .details {
   display: block;
   color: var(--color-text-muted);

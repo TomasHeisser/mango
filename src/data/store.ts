@@ -8,6 +8,7 @@ import {
   writeBatch,
 } from 'firebase/firestore'
 import type { Backup } from '../backup/backup.ts'
+import type { Category } from '../categories/category.ts'
 import type { SavedClosing } from '../control/closing.ts'
 import { db } from '../firebase.ts'
 import type { Movement } from '../movements/movement.ts'
@@ -17,9 +18,10 @@ export type StoredMovement = Movement & { id: string; createdAt: number }
 /** Firestore no acepta más cambios juntos. */
 const MAX_BATCH = 500
 
-/** Los ids de los movimientos, según el servidor. Sin conexión falla. */
-export async function readMovementIds(userId: string): Promise<string[]> {
-  return (await readAll(userId, 'movements')).map(({ id }) => id)
+/** La categoría de cada movimiento, según el servidor. Sin conexión falla. */
+export async function readMovementCategories(userId: string): Promise<Map<string, string>> {
+  const saved = await readAll(userId, 'movements')
+  return new Map(saved.map((one) => [one.id, one.get('categoryId')]))
 }
 
 async function readAll(userId: string, name: keyof Backup): Promise<QueryDocumentSnapshot[]> {
@@ -91,6 +93,31 @@ export async function replaceMovements(
     })),
     isReplaced,
   )
+}
+
+/** Agrega categorías con su id. Van antes que los movimientos que las usan. */
+export async function createCategories(userId: string, categories: Category[]): Promise<void> {
+  await commitAll(
+    categories.map(({ id, ...data }) => ({
+      ref: doc(db, 'users', userId, 'categories', id),
+      data,
+    })),
+  )
+}
+
+/**
+ * Cambia solo la categoría: el monto, la fecha y si ya se pagó quedan como están en Mango. Si se
+ * corta la conexión puede quedar una parte sin cambiar, y se puede repetir.
+ */
+export async function correctCategories(userId: string, chosen: Map<string, string>) {
+  const changes = [...chosen]
+  for (let from = 0; from < changes.length; from += MAX_BATCH) {
+    const batch = writeBatch(db)
+    for (const [id, categoryId] of changes.slice(from, from + MAX_BATCH)) {
+      batch.update(doc(db, 'users', userId, 'movements', id), { categoryId })
+    }
+    await batch.commit()
+  }
 }
 
 /** Trae los cierres de la planilla. El de un mes que ya se cerró en Mango queda como está. */
