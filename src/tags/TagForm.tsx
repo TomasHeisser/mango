@@ -28,7 +28,7 @@ export function TagForm({ tags, initial, onSave, onCancel }: TagFormProps) {
         label="Nombre"
         autoComplete="off"
         maxLength={MAX_TAG_NAME}
-        autoFocus
+        autoFocus={!initial}
         value={name}
         onChange={(event) => setName(event.target.value)}
         problem={wasSubmitted ? problem : undefined}

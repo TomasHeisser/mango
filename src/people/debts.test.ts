@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { type Debt, netByPerson, netOf } from './debts.ts'
+import { byNet, type Debt, netByPerson, netOf } from './debts.ts'
 
 const debt = (cents: number, change: Partial<Debt> = {}): Debt => ({
   personId: 'ana',
@@ -21,4 +21,8 @@ it('el neto junta lo que me deben y lo que debo, sin las listas cerradas', () =>
     ['ana', 700],
     ['beto', -900],
   ])
+})
+
+it('ordena por quién más debe, y deja para el final a quienes les debo', () => {
+  expect([-900, 700, 0, -5_000, 1_200].toSorted(byNet)).toEqual([1_200, 700, 0, -5_000, -900])
 })

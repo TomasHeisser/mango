@@ -42,7 +42,7 @@ export function DebtForm({ defaultDate, initial, onSave, onCancel, onRemove }: D
       <Options legend="Quién debe" options={directions} value={direction} onChange={setDirection} />
       <MoneyField
         label="Monto"
-        autoFocus
+        autoFocus={!initial}
         value={amount}
         onChange={setAmount}
         problem={wasSubmitted && !isValid ? 'Escribí un monto, por ejemplo 12.500' : undefined}
