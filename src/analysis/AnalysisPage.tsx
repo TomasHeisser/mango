@@ -6,6 +6,7 @@ import { useMarket } from '../market/useMarket.ts'
 import { MonthPicker, useSelectedMonth } from '../month/MonthPicker.tsx'
 import { watchAll } from '../movements/store.ts'
 import { Page } from '../navigation/Page.tsx'
+import { useRecurring } from '../recurring/useRecurring.ts'
 import { useWatched } from '../shared/useWatched.ts'
 import styles from './Analysis.module.css'
 import { Evolution } from './Evolution.tsx'
@@ -21,6 +22,7 @@ export function AnalysisPage({ userId }: { userId: string }) {
   const movements = useWatched(watchAll, userId)
   const categories = useCategories(userId)
   const closings = useClosings(userId)
+  const recurring = useRecurring(userId)
   const market = useMarket()
   const [params] = useSearchParams()
   const view = params.get('vista')
@@ -43,7 +45,7 @@ export function AnalysisPage({ userId }: { userId: string }) {
   let content = null
   if (movements === 'error' || categories === 'error' || closings === 'error') {
     content = <p>No pudimos leer tus movimientos. Cerrá Mango y volvé a abrirlo.</p>
-  } else if (movements && categories && closings) {
+  } else if (movements && categories && closings && recurring) {
     if (view === 'anual') lead = <YearPicker movements={movements} />
     content =
       view === 'anual' ? (
@@ -54,7 +56,13 @@ export function AnalysisPage({ userId }: { userId: string }) {
           <Salary userId={userId} movements={movements} categories={categories} market={market} />
         </div>
       ) : (
-        <Months movements={movements} categories={categories} market={market} />
+        <Months
+          movements={movements}
+          categories={categories}
+          // Sin los fijos la comparación es menos justa, pero sirve igual.
+          recurring={recurring === 'error' ? [] : recurring}
+          market={market}
+        />
       )
   }
 

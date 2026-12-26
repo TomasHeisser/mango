@@ -26,6 +26,7 @@ const giving = vi.hoisted(
 vi.mock('../movements/store.ts', () => ({ watchAll: giving(() => data.movements) }))
 vi.mock('../control/store.ts', () => ({ watchClosings: giving(() => data.closings) }))
 vi.mock('../categories/store.ts', () => ({ watchCategories: giving(() => starterCategories) }))
+vi.mock('../recurring/store.ts', () => ({ watchRecurring: giving(() => []) }))
 vi.mock('../market/useMarket.ts', () => ({ useMarket: () => data.market }))
 vi.mock('./store.ts', () => ({
   watchSalary: giving(() => defaultSettings),
@@ -92,9 +93,9 @@ const spent = [
 
 it('compara el mes con el anterior y con el promedio', async () => {
   open('/analisis', { movements: spent })
-  expect(page()).toContain('$ 4.000$ 1.000 más que en noviembre')
+  expect(page()).toContain('$ 4.000En el día a día, $ 1.000 más que al 24 de noviembre')
   expect(page()).toContain('$ 2.000 más que el promedio de los 2 meses anteriores')
-  expect(page()).toContain('En noviembre $ 3.000 Promedio $ 2.000')
+  expect(page()).toContain('Al 24 de noviembre $ 3.000 Promedio $ 2.000')
   expect(screen.queryByText('Contar las compras con crédito')).toBeNull()
 
   await userEvent.click(screen.getByRole('button', { name: /Octubre de 2026/ }))
