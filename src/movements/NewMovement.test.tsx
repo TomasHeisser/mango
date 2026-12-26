@@ -519,6 +519,14 @@ describe('deuda', () => {
     ])
   })
 
+  it('desde la cuenta de dos personas pregunta de cuál es, y vuelve a esa cuenta', async () => {
+    await openFrom({ cameFromApp: true, debt: { personId: '', isTogether: true } })
+    await userEvent.type(screen.getByLabelText('Monto'), '1000')
+    await click('Beto')
+    await save()
+    expect(screen.getByText('Volvió a /personas/ana (POP)')).toBeDefined()
+  })
+
   it('avisa si recuperó algo, y deja empezar de nuevo con la misma persona', async () => {
     keepDraft('ana', { ...emptyValues, amount: '500', note: 'Entradas' })
     await openFrom({ cameFromApp: true, debt: { personId: 'ana' } })

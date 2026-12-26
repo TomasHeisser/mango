@@ -1,5 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import { type Location, useLocation, useNavigate } from 'react-router'
+import { TOGETHER } from '../people/partners.ts'
 import { fromHere } from './BackLink.tsx'
 
 const KEY = 'mango:atajos'
@@ -30,15 +31,16 @@ export function useShortcutsOn(): boolean {
 const personIn = (pathname: string) => pathname.match(/^\/personas(?:\/(.+))?$/)
 
 /** Con qué se abre la carga desde cada pantalla. */
-export function startNew({ pathname, state }: Location) {
+export function startNew({ pathname, search, state }: Location) {
   const person = personIn(pathname)
+  // Con dos personas a la vista falta elegir de cuál es, pero se vuelve a las dos.
+  const isTogether =
+    person?.[1] !== undefined && new URLSearchParams(search).get('ver') === TOGETHER
+  const debt = isTogether ? { personId: '', isTogether } : { personId: person?.[1] ?? '' }
   return {
     isDebt: person !== null,
     // Se carga algo y se sigue con lo que se estaba mirando.
-    state:
-      pathname === '/nuevo'
-        ? state
-        : { ...fromHere, ...(person && { debt: { personId: person[1] ?? '' } }) },
+    state: pathname === '/nuevo' ? state : { ...fromHere, ...(person && { debt }) },
   }
 }
 

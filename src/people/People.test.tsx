@@ -216,6 +216,24 @@ describe('dos que pagan juntas', () => {
     { ...pizza, id: 'bebidas', note: 'Bebidas', cents: 200_000 },
   ]
 
+  it('son una sola fila, que abre la cuenta de las dos', async () => {
+    open('/personas', debts)
+    const row = screen.getByRole('link', { name: /Ana y Beto/ })
+    expect(text(row)).toContain('Te deben$ 8.800')
+    await userEvent.click(row)
+    expect(screen.getByRole('heading', { name: 'Ana y Beto' })).toBeTruthy()
+    // Lo compartido va una sola vez, y lo propio dice de quién es.
+    const rows = within(screen.getAllByRole('list')[0] as HTMLElement).getAllByRole('listitem')
+    expect(rows.map(text)).toEqual([
+      'Bebidas20 dic 2026 · Ana+$ 2.000',
+      'Internet20 dic 2026 · De un gasto · $ 3.400 cada uno+$ 6.800',
+    ])
+
+    await userEvent.click(screen.getByRole('radio', { name: 'Beto' }))
+    expect(screen.getByRole('heading', { name: 'Beto' })).toBeTruthy()
+    expect(text(screen.getByRole('main'))).toContain('Te debe$ 3.400')
+  })
+
   it('un pago por el total cierra las dos listas', async () => {
     open('/personas/ana?ver=juntos', debts)
     await click('Pago')
