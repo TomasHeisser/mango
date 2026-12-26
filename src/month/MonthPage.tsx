@@ -3,7 +3,6 @@ import type { Category } from '../categories/category.ts'
 import { useCategories } from '../categories/useCategories.ts'
 import { balanceOf, type Closing, openingOf } from '../control/closing.ts'
 import { useLocks } from '../control/locks.ts'
-import { MonthControl } from '../control/MonthControl.tsx'
 import { type Control, useControl } from '../control/useControl.ts'
 import { MonthStatus } from '../movements/MonthStatus.tsx'
 import { filtersFor } from '../movements/search.ts'
@@ -11,10 +10,10 @@ import type { SavedMovement } from '../movements/store.ts'
 import { useMonth } from '../movements/useMonth.ts'
 import { fromHere } from '../navigation/BackLink.tsx'
 import { Page } from '../navigation/Page.tsx'
-import { PlansCard } from '../plans/PlansCard.tsx'
 import { useRecurring } from '../recurring/useRecurring.ts'
 import { Amount } from '../shared/Amount.tsx'
-import { type Month, monthOf, today } from '../shared/dates.ts'
+import type { Month } from '../shared/dates.ts'
+import { Accounts } from './Accounts.tsx'
 import styles from './MonthPage.module.css'
 import { MonthPicker, useSelectedMonth } from './MonthPicker.tsx'
 import { OpenMonth } from './OpenMonth.tsx'
@@ -31,6 +30,7 @@ export function MonthPage({ userId }: { userId: string }) {
   // Sin conexión también se puede abrir un mes: si ya estaba abierto, el servidor no lo repite.
   const list: SavedMovement[] | undefined =
     movements === 'offline' ? [] : Array.isArray(movements) ? movements : undefined
+  const summary = summarize(list ?? [])
 
   return (
     <Page title="Mes">
@@ -45,32 +45,31 @@ export function MonthPage({ userId }: { userId: string }) {
       locks &&
       hasSomething(list, month, control) ? (
         <div className={styles.columns}>
-          <div className={styles.main}>
-            <Figures summary={summarize(list)} {...balanceIn(month, control)} />
-            {control !== 'error' && (
-              <MonthControl
-                userId={userId}
-                control={control}
-                locks={locks}
-                month={month}
-                net={summarize(list).net}
-              />
-            )}
-            {month === monthOf(today()) && <PlansCard userId={userId} />}
+          <div className={styles.column}>
+            <Figures summary={summary} {...balanceIn(month, control)} />
             {list.length === 0 && <MonthStatus movements={movements} />}
+            <Pending
+              key={month}
+              userId={userId}
+              movements={list.map((movement) => ({
+                ...movement,
+                // Para reconocerlo en la lista aunque no tenga descripción.
+                note: movement.note || nameOf(categories, movement.categoryId),
+              }))}
+              recurring={Array.isArray(recurring) ? recurring : []}
+              isLocked={locks.isLocked(month)}
+            />
           </div>
-          <Pending
-            key={month}
-            userId={userId}
-            movements={list.map((movement) => ({
-              ...movement,
-              // Para reconocerlo en la lista aunque no tenga descripción.
-              note: movement.note || nameOf(categories, movement.categoryId),
-            }))}
-            recurring={Array.isArray(recurring) ? recurring : []}
-            isLocked={locks.isLocked(month)}
-          />
-          <ByCategory month={month} summary={summarize(list)} categories={categories} />
+          <div className={styles.column}>
+            <ByCategory month={month} summary={summary} categories={categories} />
+            <Accounts
+              userId={userId}
+              control={control}
+              locks={locks}
+              month={month}
+              net={summary.net}
+            />
+          </div>
         </div>
       ) : (
         <MonthStatus movements={categories === 'error' ? 'error' : movements} />
@@ -101,64 +100,43 @@ type FiguresProps = {
 
 function Figures({ summary, opening, closing }: FiguresProps) {
   const { income, expenses, net, toPay, toCollect, estimate } = summary
-  const hasPending = toPay > 0 || toCollect > 0
   const start = opening ?? 0
   return (
     <dl className={styles.figures}>
-      <div className={styles.net}>
+      <div className={styles.balance}>
         <dt>{closing ? 'Cerró con' : opening === undefined ? 'Neto del mes' : 'Deberías tener'}</dt>
         <dd>
           <Amount cents={closing ? balanceOf(closing) : start + net} />
         </dd>
-        {opening !== undefined && (
-          <>
-            <dt className={styles.origin}>Empezaste con</dt>
-            <dd className={styles.origin}>
-              <Amount cents={opening} />
-            </dd>
-            <dt className={styles.origin}>Neto</dt>
-            <dd className={styles.origin}>
-              <Amount cents={net} />
-            </dd>
-          </>
-        )}
-        {hasPending && (
-          <>
-            <dt>Estimado a fin de mes</dt>
-            <dd className={styles.estimate}>
-              <Amount cents={start + estimate} />
-            </dd>
-          </>
-        )}
       </div>
-      <div>
+      {opening !== undefined && (
+        <div className={styles.line}>
+          <dt>Empezaste con</dt>
+          <dd>
+            <Amount cents={opening} />
+          </dd>
+        </div>
+      )}
+      {(toPay > 0 || toCollect > 0) && (
+        <div className={styles.line}>
+          <dt>Estimado a fin de mes</dt>
+          <dd>
+            <Amount cents={start + estimate} />
+          </dd>
+        </div>
+      )}
+      <div className={styles.total}>
         <dt>Ingresos</dt>
         <dd>
           <Amount cents={income} />
         </dd>
       </div>
-      <div>
+      <div className={styles.total}>
         <dt>Gastos</dt>
         <dd>
           <Amount cents={expenses} />
         </dd>
       </div>
-      {toCollect > 0 && (
-        <div>
-          <dt>Falta cobrar</dt>
-          <dd>
-            <Amount cents={toCollect} />
-          </dd>
-        </div>
-      )}
-      {toPay > 0 && (
-        <div>
-          <dt>Falta pagar</dt>
-          <dd>
-            <Amount cents={toPay} />
-          </dd>
-        </div>
-      )}
     </dl>
   )
 }
@@ -169,24 +147,29 @@ const nameOf = (categories: Category[], id: string) =>
 type ByCategoryProps = { month: Month; summary: Summary; categories: Category[] }
 
 function ByCategory({ month, summary, categories }: ByCategoryProps) {
-  const { byCategory, expenses } = summary
+  const { byCategory } = summary
   if (byCategory.length === 0) return null
   return (
     <section>
       <h2>En qué gastaste</h2>
-      <ul className={styles.categories}>
+      <ul className={styles.list}>
         {byCategory.map(({ categoryId, cents }) => (
           <li key={categoryId}>
             <Link
               to="/movimientos/buscar"
               state={{ ...fromHere, filters: filtersFor(month, categoryId) }}
-              className="pressable-row"
+              className={`${styles.category} pressable-row`}
             >
               <span>{nameOf(categories, categoryId)}</span>
-              <span>
+              <span className={styles.amount}>
                 <Amount cents={cents} />
               </span>
-              <progress className={styles.bar} value={cents} max={expenses} aria-hidden="true" />
+              <progress
+                className={styles.bar}
+                value={cents}
+                max={byCategory[0]?.cents}
+                aria-hidden="true"
+              />
             </Link>
           </li>
         ))}
