@@ -49,6 +49,10 @@ export function findTransfer({ cash, bank }: Unexplained): Transfer | undefined 
   return { toCash, rest: { cash: cash - toCash, bank: bank + toCash } }
 }
 
+/** Si se sabe que falta solo del efectivo, lo que se anote ya queda con ese medio. */
+export const methodFor = (rest: Unexplained | undefined): 'cash' | 'bank' =>
+  rest && rest.cash !== 0 && rest.bank === 0 ? 'cash' : 'bank'
+
 /** Algo que se suele anotar. */
 export type Habit = {
   categoryId: string

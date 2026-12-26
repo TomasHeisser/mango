@@ -168,8 +168,10 @@ En la tarjeta del **Mes** escribo cuánto hay en efectivo y en banco. La app sum
 ### CU-09 Cerrar el mes
 1. Hago el control (CU-08).
 2. Para cada pendiente decido si pasa al mes siguiente o se descarta.
-3. Confirmo. La diferencia queda guardada como **sin identificar** y no suma a los gastos.
-4. El mes queda **bloqueado**: sus movimientos y los saldos de efectivo, banco y deuda usados en el control ya no cambian.
+3. Si hay una diferencia, elijo qué hacer con ella:
+   - **Anotarla** como un movimiento más, en *Otros gastos* o en *Otros ingresos*. Es lo que viene elegido. Lleva la fecha de hoy o, si el mes ya terminó, la de su último día: con la de hoy quedaría en el mes siguiente. Se puede corregir después, como cualquier otro.
+   - **Dejarla aparte**: queda guardada como **sin identificar** y no suma a los gastos.
+4. Confirmo. El mes queda **bloqueado**: sus movimientos y los saldos de efectivo, banco y deuda usados en el control ya no cambian.
 5. El saldo real pasa a ser el saldo inicial definitivo del mes siguiente, que deja de ser provisorio.
 
 - Los meses se cierran en orden.

@@ -71,6 +71,7 @@ it('usa el control de hoy, muestra con cuánto empieza el siguiente y cierra', a
   open()
   expect(text()).toContain('Faltan $ 10.000')
   expect(text()).toContain('Enero empieza con $ 90.000')
+  expect(text()).toContain('Queda en Otros gastos, con fecha 31/12/26.')
   // Solo lo pendiente de diciembre: lo de enero sigue como está.
   expect(screen.getAllByRole('radio', { name: 'Pasa a enero' })).toHaveLength(1)
   await userEvent.click(screen.getByRole('radio', { name: 'Se descarta' }))
@@ -82,7 +83,44 @@ it('usa el control de hoy, muestra con cuánto empieza el siguiente y cierra', a
       data: { date: '2027-01-02', cash: 1_000_000, bank: 8_000_000, difference: 0 },
     },
     { id: '2026-12-internet', data: { status: 'skipped' } },
+    // Diciembre ya terminó: la diferencia queda en su último día, y no en enero.
+    {
+      in: 'movements',
+      data: {
+        kind: 'expense',
+        status: 'confirmed',
+        cents: 1_000_000,
+        categoryId: 'otros-gastos',
+        date: '2026-12-31',
+      },
+    },
   ])
+})
+
+it('la diferencia también puede quedar aparte, y si sobra es un ingreso con fecha de hoy', async () => {
+  vi.setSystemTime(new Date(2026, 11, 30))
+  open({ movements: [], check: { date: '2026-12-30', cash: 0, bank: 12_000_000, difference: 0 } })
+  expect(text()).toContain('Queda en Otros ingresos, con fecha de hoy.')
+  await close()
+  expect(vi.mocked(applyChanges).mock.lastCall?.[1].at(-1)).toMatchObject({
+    data: { kind: 'income', cents: 2_000_000, date: '2026-12-30', method: 'bank' },
+  })
+  cleanup()
+
+  open({ movements: [], check: { date: '2026-12-30', cash: 0, bank: 12_000_000, difference: 0 } })
+  await userEvent.click(screen.getByRole('radio', { name: 'Dejarla aparte' }))
+  expect(text()).toContain('sin sumarse a los ingresos')
+  await close()
+  const changes = vi.mocked(applyChanges).mock.lastCall?.[1] ?? []
+  expect(changes.filter((change) => change.in === 'movements')).toEqual([])
+})
+
+it('sin diferencia, o la primera vez, no pregunta nada', () => {
+  open({ movements: [], check: { date: '2027-01-02', cash: 0, bank: 10_000_000, difference: 0 } })
+  expect(text()).not.toContain('Qué hacer con la diferencia')
+  cleanup()
+  open({ closings: [] })
+  expect(text()).not.toContain('Qué hacer con la diferencia')
 })
 
 it('no cierra sin saber cuánto hay', async () => {
