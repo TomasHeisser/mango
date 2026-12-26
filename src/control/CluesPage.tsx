@@ -4,6 +4,7 @@ import { Link, Navigate } from 'react-router'
 import { CategoryBadge } from '../categories/CategoryBadge.tsx'
 import type { Category } from '../categories/category.ts'
 import { useCategories } from '../categories/useCategories.ts'
+import { applyWithUndo } from '../data/withUndo.ts'
 import { startingWith } from '../movements/draft.ts'
 import { MovementRow } from '../movements/MovementRow.tsx'
 import type { SavedMovement } from '../movements/store.ts'
@@ -21,7 +22,7 @@ import { useHiddenAmounts } from '../shared/hiddenAmounts.ts'
 import styles from '../shared/ledger.module.css'
 import { useBalances } from './Balances.tsx'
 import clueStyles from './CluesPage.module.css'
-import type { Account, Matched } from './closing.ts'
+import { type Account, type Matched, openDay } from './closing.ts'
 import {
   extrasFor,
   findTransfer,
@@ -33,6 +34,7 @@ import {
   unexplainedIn,
 } from './clues.ts'
 import { Difference } from './Difference.tsx'
+import { leaveAtZero, leftoverCategory } from './leftover.ts'
 import { type Control, useControl } from './useControl.ts'
 
 const TITLE = 'Qué puede ser'
@@ -123,8 +125,9 @@ function Clues({ userId, control, categories, account }: SearchProps & { account
   const fixed = Array.isArray(recurring) ? recurring.filter(({ paused }) => !paused) : []
   const known = new Set(fixed.map(({ categoryId }) => categoryId))
   const byId = new Map(categories.map((category) => [category.id, category]))
+  const leftover = leftoverCategory(difference, categories)
   const habits = habitsFor(difference, history, movements, month, known).filter(
-    ({ categoryId }) => byId.get(categoryId)?.archived === false,
+    ({ categoryId }) => byId.get(categoryId)?.archived === false && categoryId !== leftover.id,
   )
   const extras = extrasFor(difference, movements)
   const pending = pendingFor(difference, movements, today())
@@ -132,6 +135,12 @@ function Clues({ userId, control, categories, account }: SearchProps & { account
   const debtors = peopleFor(difference, netByPerson(debts)).filter(([id]) => names.has(id))
   // Si se sabe que falta solo del efectivo, lo que se anote ya queda con ese medio.
   const method = rest && rest.cash !== 0 && rest.bank === 0 ? 'cash' : 'bank'
+
+  function leave() {
+    const day = openDay(today(), control.closings)
+    const changes = leaveAtZero(difference, categories, method, day)
+    applyWithUndo(userId, changes, {}, `Anotado en ${leftover.name}`)
+  }
 
   return (
     <>
@@ -228,6 +237,21 @@ function Clues({ userId, control, categories, account }: SearchProps & { account
           ))}
         </Section>
       )}
+      {/* Al final: es para cuando ninguna de las pistas ayudó. */}
+      <Section title="Si no sabés qué es">
+        <li className={styles.row}>
+          <CategoryBadge category={leftover} />
+          <span className={styles.name}>
+            {leftover.name}
+            <span className={styles.details}>
+              Por <Amount cents={Math.abs(difference)} />. Se puede corregir
+            </span>
+          </span>
+          <button type="button" className={`${clueStyles.note} pressable`} onClick={leave}>
+            Dejar en cero
+          </button>
+        </li>
+      </Section>
     </>
   )
 }
