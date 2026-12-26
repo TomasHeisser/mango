@@ -40,7 +40,7 @@
 }
 
 .item {
-  flex: 1;
+  flex: 1 1 7rem;
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -57,6 +57,7 @@
 
 .action {
   composes: plain from "../shared/buttons.module.css";
+  margin-left: auto;
   font-weight: var(--weight-medium);
 }
 

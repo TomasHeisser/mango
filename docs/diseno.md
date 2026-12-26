@@ -63,7 +63,7 @@ Tres pasos como máximo, con la opción de saltear los que no son imprescindible
 - Contraste mínimo de 4,5:1 en textos y de 3:1 en el borde de los campos. Si el dispositivo pide más contraste, aumenta.
 - Zonas táctiles de al menos 44 × 44.
 - Ningún dato depende solo del color: gastos e ingresos llevan signo y texto.
-- Todo se puede usar con teclado y lector de pantalla, y con el texto agrandado al 200 %.
+- Todo se puede usar con teclado y lector de pantalla, y con el texto agrandado al 200 %: si un monto no entra al lado de su nombre, baja de renglón.
 - Al cambiar de pantalla, el foco va al título para que un lector anuncie dónde se está.
 
 ## Estados

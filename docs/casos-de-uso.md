@@ -350,7 +350,7 @@ El orden responde a tres criterios:
 Todo el desarrollo se prueba con una copia de la planilla. Hasta terminar la etapa 3, la original se sigue usando en paralelo y se vuelve a importar una copia nueva cuando haga falta (CU-25).
 
 ## Ideas para después
-Compromisos de los próximos meses, metas de ahorro, recordatorios, listas de deudas compartidas entre dos usuarios, importación de resúmenes bancarios, presupuestos por categoría y widgets.
+Compromisos de los próximos meses, metas de ahorro, recordatorios, deudas compartidas entre dos usuarios (cada uno acepta lo que recibe, así nadie cambia el saldo de otro), importación de resúmenes bancarios, presupuestos por categoría y widgets.
 
 ## Descartado
 - **Conexión directa con bancos o billeteras:** el riesgo de seguridad es desproporcionado para el proyecto.

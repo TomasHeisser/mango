@@ -80,8 +80,8 @@ export function DataPage({ userId }: { userId: string }) {
         <section className={styles.section}>
           <h2>Descargar todo</h2>
           <p className={styles.details}>
-            Un Excel con todos tus movimientos, categorías y fijos. Sirve para restaurar Mango y
-            para seguir a mano si algún día no podés usarla.
+            Un Excel con todo lo que cargaste. Sirve para restaurar Mango, y para seguir a mano si
+            algún día no podés usarlo.
           </p>
           <DownloadButton userId={userId}>Descargar en Excel</DownloadButton>
         </section>
