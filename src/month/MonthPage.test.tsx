@@ -251,12 +251,14 @@ describe('apertura del mes', () => {
     open()
     const items = screen.getAllByRole('listitem').map((item) => item.textContent)
     expect(items.map((item) => item?.replace(/\u00a0/g, ' '))).toEqual([
-      'Internetvenció el 15−$ 19.900Pagar',
-      'Sueldo+$ 19.900Cobrar',
-      'Celularvence el 28−$ 19.900Pagar',
+      'Internetvenció el 15$ 19.900Pagar',
+      'Celularvence el 28$ 19.900Pagar',
+      // Lo que falta cobrar va aparte.
+      'Sueldo$ 19.900Cobrar',
     ])
     expect(text()).toContain('Neto del mes$ 0')
-    expect(text()).toContain('PendientesFalta pagar $ 39.800 · cobrar $ 19.900')
+    expect(text()).toContain('Falta pagar$ 39.800')
+    expect(text()).toContain('Falta cobrar$ 19.900')
     expect(screen.queryByRole('button', { name: /Abrir/ })).toBeNull()
   })
 
@@ -382,7 +384,7 @@ describe('pendientes', () => {
     withData([], [credit, { ...credit, id: 'cena', note: 'Cena', others: 250_000 }])
     open()
     expect(text()).toContain('Resumen de la tarjeta$ 27.500, con $ 2.500 de otros')
-    expect(text()).toContain('CenaCrédito · Cuota 2 de 6 · Dividido−$ 12.500')
+    expect(text()).toContain('CenaCrédito · Cuota 2 de 6 · Dividido$ 12.500')
     await click('Pagar todo')
     const paid = { status: 'confirmed', date: '2026-12-24' }
     expect(updateMovements).toHaveBeenCalledExactlyOnceWith(
