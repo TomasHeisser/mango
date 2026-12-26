@@ -3,7 +3,7 @@ import { starterCategories } from '../categories/category.ts'
 import { type Change, undoing } from '../data/change.ts'
 import type { Debt, SavedDebt } from './debts.ts'
 import { netOf } from './debts.ts'
-import { evenUp, pay } from './settle.ts'
+import { evenUp, pay, payAll } from './settle.ts'
 
 const debt = (id: string, cents: number): SavedDebt => ({
   id,
@@ -37,6 +37,23 @@ it('si debo yo, el pago va en positivo', () => {
   expect(
     debtsIn(pay('ana', [debt('bar', -5_000)], { cents: 2_000, method: 'bank' }, day))[0]?.cents,
   ).toBe(2_000)
+})
+
+it('un pago de dos personas cierra las dos listas, también si a una le debo', () => {
+  const open = [
+    debt('pizza', 5_000),
+    { ...debt('bar', -2_000), personId: 'beto' },
+    { ...debt('a', 700), personId: 'carla' },
+    { ...debt('b', -700), personId: 'carla' },
+  ]
+  const after = debtsIn(payAll(open, 'cash', day))
+  expect(after.every(({ closedOn }) => closedOn === day)).toBe(true)
+  const payments = after.filter(({ note }) => note === 'Pago')
+  expect(payments).toMatchObject([
+    { personId: 'ana', cents: -5_000, method: 'cash' },
+    { personId: 'beto', cents: 2_000, method: 'cash' },
+  ])
+  expect(after).toHaveLength(6)
 })
 
 it.each([
