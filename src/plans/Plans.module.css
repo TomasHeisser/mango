@@ -13,7 +13,7 @@
 /* El nombre y lo que falta en un renglón, y el avance debajo. */
 .plan {
   display: block;
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-3) var(--pad-card);
   border-radius: var(--radius-control);
   color: var(--color-text);
   text-decoration: none;

@@ -5,16 +5,18 @@
 :root {
   color-scheme: light dark;
 
-  --color-bg: light-dark(#faf9f7, #12100e);
-  --color-surface: light-dark(#ffffff, #1e1b18);
+  --color-bg: light-dark(#f3f0eb, #0d0b0a);
+  --color-surface: light-dark(#ffffff, #211d1a);
   --color-text: light-dark(#1c1917, #f5f2ee);
   --color-text-muted: light-dark(#6b645c, #a8a097);
   --color-border: light-dark(#e7e3dd, #332e29);
+  /* Las tarjetas se distinguen por el fondo. El borde aparece si se pide más contraste. */
+  --color-card-border: transparent;
   /* Borde de lo que se completa: es lo único que muestra dónde está el campo. */
   --color-field-border: light-dark(#8a8178, #7a7168);
 
   /* Acento para textos, enlaces e íconos que se pueden tocar. */
-  --color-accent: light-dark(#b45309, #ffb020);
+  --color-accent: light-dark(#a94d08, #ffb020);
   /* Relleno de la acción principal, siempre con --color-on-accent encima. */
   --color-accent-fill: light-dark(#ffb020, #ffb020);
   --color-on-accent: light-dark(#1c1917, #1c1917);
@@ -22,13 +24,19 @@
   --color-accent-soft: light-dark(#fff4e0, #3a2a0c);
   --color-danger: light-dark(#b42318, #ff8a7a);
   /* Lo que se está tocando, o tiene el mouse encima. */
-  --color-pressed: light-dark(#f5f3ef, #2a2622);
+  --color-pressed: light-dark(#f5f3ef, #2d2824);
   --color-accent-fill-pressed: light-dark(#f7a30c, #ffc04d);
 
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --text-sm: 0.8125rem;
   --text-md: 1rem;
+  /* Los montos de una lista. */
+  --text-figure: 1.0625rem;
+  /* El título de cada sección. */
+  --text-section: 1.125rem;
   --text-lg: 1.25rem;
+  /* Los totales que acompañan al número principal. */
+  --text-total: 1.375rem;
   --text-title: min(1.5rem, 8vw);
   --text-amount: 2.5rem;
   --weight-regular: 400;
@@ -38,10 +46,14 @@
   --space-2: 0.5rem;
   --space-3: 0.75rem;
   --space-4: 1rem;
+  --space-5: 1.25rem;
   --space-6: 1.5rem;
   --space-8: 2rem;
 
   --radius-control: 0.875rem;
+  --radius-card: 1.25rem;
+  /* El aire a los costados dentro de una tarjeta. */
+  --pad-card: 1.125rem;
   /* Tamaño mínimo de lo que se toca con el dedo: 44 px. Con letra grande crece hasta donde entra. */
   --size-touch: min(2.75rem, 14vw);
   --size-sidebar: 15rem;
@@ -59,6 +71,7 @@
   :root {
     --color-text-muted: light-dark(#44403c, #d6cfc7);
     --color-border: light-dark(#8a8178, #7a7168);
+    --color-card-border: light-dark(#8a8178, #7a7168);
     --color-field-border: light-dark(#44403c, #d6cfc7);
     --color-accent: light-dark(#8a3c04, #ffc04d);
   }
