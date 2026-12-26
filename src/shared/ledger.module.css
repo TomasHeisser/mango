@@ -1,5 +1,7 @@
 .page {
   display: grid;
+  /* Con la letra muy grande, un nombre o un monto largos no ensanchan la pantalla. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
   max-width: 32rem;
 }

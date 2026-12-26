@@ -217,6 +217,8 @@ Se elige si fue por **Banco**, que es lo habitual, o en **Efectivo**. No cambia 
 
 No es un gasto ni un ingreso.
 
+Si es de dos personas que pagan juntas (CU-15), el total cierra las dos listas con un solo pago. Uno por menos pregunta de quién se descuenta.
+
 ### CU-14 Quedar a mano
 Cierra la lista aunque el saldo no sea cero, para diferencias chicas o deudas que no se van a cobrar.
 
@@ -228,6 +230,13 @@ La diferencia se registra sola en la categoría **Ajustes**: como gasto si me de
 - El mensaje tiene una línea por anotación, `25/12 8.000 bebidas`, los pagos restando y el total. Incluye solo la lista de esa persona.
 - Cuando el saldo se cancela, la lista desaparece de la vista principal y queda guardada en el historial de la persona, con la fecha de cierre.
 - La próxima anotación con esa persona empieza una lista nueva.
+
+**Dos personas que pagan juntas**, por ejemplo una pareja, conservan cada una su cuenta: pueden compartir unos gastos y deber además cosas propias. Se elige al editar a una, en *Paga junto con*, y vale para las dos.
+
+- En Personas son una sola fila, con la suma. Al abrirla se ven **Juntos** o la cuenta de cada una.
+- En *Juntos*, lo compartido va una sola vez, `6.800 internet (3.400 cada uno)`, y lo propio dice de quién es.
+- **WhatsApp** y **Copiar** arman un solo mensaje. Si las dos tienen número guardado, se elige a quién mandarlo.
+- Al dividir un gasto se elige a las dos, cada una con su parte. Marcar 2 partes sirve para quien paga por otra persona que no está en Mango.
 
 ## Planes de pago
 

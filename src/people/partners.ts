@@ -5,6 +5,23 @@ import type { Person, SavedPerson } from './debts.ts'
 export const partnerOf = ({ id, partnerId }: SavedPerson, people: SavedPerson[]) =>
   people.find((one) => one.id === partnerId && one.partnerId === id)
 
+/** En `?ver=`: la cuenta de las dos. */
+export const TOGETHER = 'juntos'
+
+/** Siempre en el mismo orden, se haya entrado por la que se haya entrado. */
+export const byName = (a: SavedPerson, b: SavedPerson) => a.name.localeCompare(b.name, 'es')
+
+/** Las cuentas que se muestran en la lista: las dos que pagan juntas son una sola. Por nombre. */
+export function accountsOf(people: SavedPerson[]): SavedPerson[][] {
+  const seen = new Set<string>()
+  return people.toSorted(byName).flatMap((person) => {
+    if (seen.has(person.id)) return []
+    const partner = partnerOf(person, people)
+    if (partner) seen.add(partner.id)
+    return [partner ? [person, partner] : [person]]
+  })
+}
+
 /**
  * Corrige a una persona, o la borra si no hay `next`. También corrige a con quién pasa a pagar y a
  * quienes quedan sin su pareja, así siempre se apuntan de a dos.

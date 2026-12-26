@@ -6,7 +6,7 @@ import {
   type TablerIcon,
 } from '@tabler/icons-react'
 import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import type { Category } from '../categories/category.ts'
 import { useCategories } from '../categories/useCategories.ts'
 import { adjustClosings, openDay, type SavedClosing } from '../control/closing.ts'
@@ -20,19 +20,22 @@ import { Amount } from '../shared/Amount.tsx'
 import buttons from '../shared/buttons.module.css'
 import { monthOf, today } from '../shared/dates.ts'
 import { Empty } from '../shared/Empty.tsx'
+import { Options } from '../shared/fields.tsx'
 import styles from '../shared/ledger.module.css'
 import { showNotice, warnRejected } from '../shared/notices.ts'
 import { copyText } from '../shared/share.ts'
+import { listed } from '../shared/text.ts'
 import { DebtForm } from './DebtForm.tsx'
 import { DebtRow, History } from './DebtRow.tsx'
-import { netOf, type Person, type SavedDebt, type SavedPerson } from './debts.ts'
+import { netByPerson, netOf, type Person, type SavedDebt, type SavedPerson } from './debts.ts'
 import { phoneOf, toMessage, whatsappLink } from './message.ts'
 import { NetFigure } from './NetFigure.tsx'
 import { PaymentForm } from './PaymentForm.tsx'
 import { type DebtValues, PersonForm } from './PersonForm.tsx'
 import pageStyles from './PersonPage.module.css'
-import { evenUp, type Payment, pay } from './settle.ts'
-import { byDate } from './together.ts'
+import { byName, partnerOf, savePerson, TOGETHER } from './partners.ts'
+import { evenUp, type Payment, pay, payAll } from './settle.ts'
+import { linesOf } from './together.ts'
 import { useDebts, usePeople } from './usePeople.ts'
 
 export function PersonPage({ userId }: { userId: string }) {
@@ -42,7 +45,12 @@ export function PersonPage({ userId }: { userId: string }) {
   const closings = useClosings(userId)
   const categories = useCategories(userId)
   const [isEditing, setIsEditing] = useState(false)
+  const [params] = useSearchParams()
   const person = Array.isArray(people) ? people.find((one) => one.id === id) : undefined
+  const partner = person && Array.isArray(people) ? partnerOf(person, people) : undefined
+  const isTogether = partner !== undefined && params.get('ver') === TOGETHER
+  const pair = person && partner ? [person, partner].toSorted(byName) : []
+  const shown = isTogether ? pair : person ? [person] : []
 
   let content = null
   if ([people, debts, closings, categories].includes('error')) {
@@ -62,13 +70,16 @@ export function PersonPage({ userId }: { userId: string }) {
   ) {
     content = (
       <Account
+        // Al pasar de una cuenta a otra no queda abierto lo que se estaba haciendo.
+        key={shown.map((one) => one.id).join()}
         userId={userId}
         person={person}
+        shown={shown}
         people={people}
-        debts={debts.filter(({ personId }) => personId === id)}
+        debts={debts.filter(({ personId }) => shown.some((one) => one.id === personId))}
         closings={closings}
         categories={categories}
-        isEditing={isEditing}
+        isEditing={isEditing && !isTogether}
         onDone={() => setIsEditing(false)}
       />
     )
@@ -76,14 +87,15 @@ export function PersonPage({ userId }: { userId: string }) {
 
   return (
     <Page
-      title={person?.name ?? 'Persona'}
+      title={person ? listed(shown.map(({ name }) => name)) : 'Persona'}
       back="/personas"
       actions={
-        person && (
+        person &&
+        !isTogether && (
           <button
             type="button"
             className={`${buttons.icon} pressable`}
-            aria-label="Editar nombre y WhatsApp"
+            aria-label="Editar persona"
             aria-expanded={isEditing}
             onClick={() => setIsEditing(!isEditing)}
           >
@@ -92,14 +104,43 @@ export function PersonPage({ userId }: { userId: string }) {
         )
       }
     >
+      {person && partner && <Accounts pair={pair} value={isTogether ? TOGETHER : person.id} />}
       {content}
     </Page>
+  )
+}
+
+/** De qué cuenta se ve la lista: la de cada una, o la de las dos. */
+function Accounts({ pair, value }: { pair: SavedPerson[]; value: string }) {
+  const navigate = useNavigate()
+  const { state } = useLocation()
+  return (
+    <div className={pageStyles.accounts}>
+      <Options
+        isJoined
+        legend={<span className="visually-hidden">Cuenta</span>}
+        options={[
+          [TOGETHER, 'Juntos'],
+          ...pair.map(({ id, name }): [string, string] => [id, name]),
+        ]}
+        value={value}
+        onChange={(next) =>
+          navigate(next === TOGETHER ? `?ver=${TOGETHER}` : `/personas/${next}`, {
+            // Es la misma pantalla: Volver sigue llevando a la anterior.
+            replace: true,
+            state,
+          })
+        }
+      />
+    </div>
   )
 }
 
 type AccountProps = {
   userId: string
   person: SavedPerson
+  /** De quiénes es la lista: de esa persona, o de las dos que pagan juntas. */
+  shown: SavedPerson[]
   people: SavedPerson[]
   debts: SavedDebt[]
   closings: SavedClosing[]
@@ -110,13 +151,15 @@ type AccountProps = {
 }
 
 function Account(props: AccountProps) {
-  const { userId, person, people, debts, closings, categories, isEditing, onDone } = props
+  const { userId, person, shown, people, debts, closings, categories, isEditing, onDone } = props
+  const isTogether = shown.length > 1
   /** Qué formulario está abierto, o el id de la anotación que se corrige. */
   const [editing, setEditing] = useState<string>()
   const navigate = useNavigate()
   const close = () => setEditing(undefined)
 
-  const open = debts.filter(({ closedOn }) => !closedOn).toSorted(byDate)
+  const open = debts.filter(({ closedOn }) => !closedOn)
+  const lines = linesOf(shown, open)
   const net = netOf(open)
   const day = openDay(today(), closings)
 
@@ -125,18 +168,18 @@ function Account(props: AccountProps) {
     close()
   }
 
-  function savePayment(payment: Payment) {
-    const isTotal = payment.cents === Math.abs(net)
-    apply(
-      pay(person.id, open, payment, day),
-      isTotal ? 'Lista cerrada. Quedó en el historial.' : 'Pago anotado',
-    )
+  const closed = 'Lista cerrada. Quedó en el historial.'
+
+  function savePayment(payment: Payment, personId: string) {
+    if (payment.cents === Math.abs(net)) return apply(payAll(open, payment.method, day), closed)
+    const own = open.filter((debt) => debt.personId === personId)
+    apply(pay(personId, own, payment, day), 'Pago anotado')
   }
 
   /** Corrige una anotación, o la borra. Si es de un mes cerrado, también corrige los cierres. */
   function changeDebt(old: SavedDebt, next: DebtValues | undefined, text: string) {
-    const { method } = old
-    const debt = next && { ...next, personId: person.id, ...(method && { method }) }
+    const { method, personId } = old
+    const debt = next && { ...next, personId, ...(method && { method }) }
     const moved = [{ ...old, cents: -old.cents }, ...(debt ? [debt] : [])]
     apply(
       [
@@ -148,17 +191,17 @@ function Account(props: AccountProps) {
   }
 
   function edit(data: Person) {
-    applyChanges(userId, [{ in: 'people', id: person.id, data }]).catch(warnRejected)
+    applyChanges(userId, savePerson(person.id, data, people)).catch(warnRejected)
     showNotice({ text: 'Cambios guardados' })
     onDone()
   }
 
   function remove() {
-    apply([{ in: 'people', id: person.id, data: null }], `${person.name}: persona borrada`)
+    apply(savePerson(person.id, null, people), `${person.name}: persona borrada`)
     navigate('/personas')
   }
 
-  const message = toMessage([person], open)
+  const message = toMessage(shown, open)
 
   return (
     <div className={styles.page}>
@@ -172,13 +215,20 @@ function Account(props: AccountProps) {
           onRemove={debts.length === 0 ? remove : undefined}
         />
       )}
-      <NetFigure cents={net} labels={['Te debe', 'Le debés', 'Están a mano']}>
+      <NetFigure
+        cents={net}
+        labels={
+          isTogether
+            ? ['Te deben', 'Les debés', 'Están a mano']
+            : ['Te debe', 'Le debés', 'Están a mano']
+        }
+      >
         {/* Una deuda se anota con el + de la barra, que ya abre con esta persona. */}
         {open.length > 0 && (
           <div className={pageStyles.actions}>
             {net !== 0 && <Round Icon={IconCash} label="Pago" onClick={() => setEditing('pay')} />}
             <a
-              href={whatsappLink(phoneOf([person]), message)}
+              href={whatsappLink(phoneOf(shown), message)}
               target="_blank"
               rel="noreferrer"
               className={`${pageStyles.round} pressable`}
@@ -197,13 +247,22 @@ function Account(props: AccountProps) {
         )}
       </NetFigure>
 
-      {editing === 'pay' && <PaymentForm net={net} onSave={savePayment} onCancel={close} />}
+      {editing === 'pay' && (
+        <PaymentForm
+          net={net}
+          isTogether={isTogether}
+          // Un pago por menos es de una de ellas, entre las que deben.
+          people={shown.filter(({ id }) => (netByPerson(open).get(id) ?? 0) * net > 0)}
+          onSave={savePayment}
+          onCancel={close}
+        />
+      )}
       {open.length === 0 && <Empty>No hay nada pendiente entre ustedes.</Empty>}
       {open.length > 0 && (
         <section>
           <h2>Detalle</h2>
           <ul>
-            {open.toReversed().map((debt) => (
+            {lines.toReversed().map((debt) => (
               <li key={debt.id}>
                 {debt.id === editing ? (
                   <DebtForm
@@ -233,7 +292,7 @@ function Account(props: AccountProps) {
         </section>
       )}
 
-      {open.length > 0 && (
+      {open.length > 0 && !isTogether && (
         <div className={pageStyles.even}>
           <button
             type="button"
@@ -254,8 +313,21 @@ function Account(props: AccountProps) {
           </p>
         </div>
       )}
+      {open.length > 0 && isTogether && net === 0 && (
+        <div className={pageStyles.even}>
+          <button
+            type="button"
+            className={styles.outlined}
+            onClick={() => apply(payAll(open, 'bank', day), closed)}
+          >
+            Cerrar lista
+          </button>
+          <p>Lo que debe una persona cancela lo de la otra.</p>
+        </div>
+      )}
 
-      <History debts={debts} />
+      {/* El de cada una está en su cuenta. */}
+      {!isTogether && <History debts={debts} />}
     </div>
   )
 }
