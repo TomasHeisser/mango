@@ -21,7 +21,13 @@ beforeEach(() => {
 })
 
 vi.mock('../data/changes.ts', () => ({ applyChanges: vi.fn(() => Promise.resolve()) }))
-vi.mock('../people/usePeople.ts', () => ({ useDebts: () => debts }))
+vi.mock('../people/usePeople.ts', () => ({
+  useDebts: () => debts,
+  usePeople: () => [
+    { id: 'x', name: 'Beto' },
+    { id: 'y', name: 'Carla' },
+  ],
+}))
 vi.mock('../tags/store.ts', () => ({
   watchTags: (_: string, onChange: (tags: unknown) => void) => {
     onChange([

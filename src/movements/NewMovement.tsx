@@ -3,11 +3,11 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { useCategories } from '../categories/useCategories.ts'
 import { useLocks } from '../control/locks.ts'
-import { newId } from '../data/change.ts'
 import { applyChanges } from '../data/changes.ts'
 import { fromHere } from '../navigation/BackLink.tsx'
 import { Page } from '../navigation/Page.tsx'
 import { usePane } from '../navigation/pane.ts'
+import { addPerson } from '../people/addPerson.ts'
 import { NewDebt } from '../people/NewDebt.tsx'
 import type { DebtValues } from '../people/PersonForm.tsx'
 import { addDebt } from '../people/settle.ts'
@@ -102,12 +102,6 @@ export function NewMovement({ userId }: { userId: string }) {
     navigate(`/personas/${personId}`)
   }
 
-  function addPerson(name: string) {
-    const id = newId()
-    applyChanges(userId, [{ in: 'people', id, data: { name } }]).catch(warnRejected)
-    return id
-  }
-
   function save(movement: Movement, purchase: Omit<Purchase, 'movement'>) {
     forgetDraft()
     const { shares, credit } = purchase
@@ -188,7 +182,7 @@ export function NewMovement({ userId }: { userId: string }) {
             {isDebt ? (
               <NewDebt
                 people={Array.isArray(people) ? people : []}
-                onAddPerson={addPerson}
+                onAddPerson={(name) => addPerson(userId, name)}
                 start={{ ...written.current, personId: state?.debt?.personId }}
                 defaultDate={locks.openDay}
                 autoFocus={state?.debt !== undefined && version === 0}
@@ -208,7 +202,7 @@ export function NewMovement({ userId }: { userId: string }) {
                 autoFocus={version === focused}
                 // Si no se pudieron leer, se puede cargar igual sin dividir.
                 people={Array.isArray(people) ? people : []}
-                onAddPerson={addPerson}
+                onAddPerson={(name) => addPerson(userId, name)}
                 tags={tags}
                 onAddTag={(name) => addTag(userId, name)}
                 onSave={save}

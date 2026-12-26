@@ -5,15 +5,24 @@ import { applyChanges } from '../data/changes.ts'
 import { applyWithUndo } from '../data/withUndo.ts'
 import { useSelectedMonth } from '../month/MonthPicker.tsx'
 import { Page } from '../navigation/Page.tsx'
-import type { SavedDebt } from '../people/debts.ts'
-import { useDebts } from '../people/usePeople.ts'
+import { addPerson } from '../people/addPerson.ts'
+import type { SavedDebt, SavedPerson } from '../people/debts.ts'
+import { useDebts, usePeople } from '../people/usePeople.ts'
+import { Amount } from '../shared/Amount.tsx'
 import { type Day, formatMonth, formatShortDay, monthOf } from '../shared/dates.ts'
 import { showNotice, warnRejected } from '../shared/notices.ts'
 import { addTag, useOptionalTags } from '../tags/useTags.ts'
 import styles from './EditMovement.module.css'
 import { MovementForm } from './MovementForm.tsx'
-import type { Movement } from './movement.ts'
-import { editShared, isShared, removePurchase } from './purchase.ts'
+import {
+  divideAgain,
+  divisionOf,
+  editShared,
+  isShared,
+  type Purchase,
+  removePurchase,
+  splitOf,
+} from './purchase.ts'
 import {
   deleteMovement,
   findInstallments,
@@ -30,6 +39,7 @@ export function EditMovement({ userId }: { userId: string }) {
   const categories = useCategories(userId)
   const locks = useLocks(userId)
   const debts = useDebts(userId)
+  const people = usePeople(userId)
   const tags = useOptionalTags(userId)
   const navigate = useNavigate()
   const { state } = useLocation()
@@ -40,21 +50,29 @@ export function EditMovement({ userId }: { userId: string }) {
     else navigate(`/movimientos?mes=${monthOf(date)}`)
   }
 
-  function save(saved: SavedMovement, movement: Movement, categoryName: string) {
-    const change =
-      Array.isArray(debts) && isShared(saved, debts)
-        ? applyChanges(
-            userId,
-            editShared(saved, movement, categoryName, debts, locks?.closings ?? []),
-          )
-        : // Lo que se vació se borra.
-          updateMovement(userId, saved.id, {
-            ...movement,
-            usd: movement.usd,
-            tagIds: movement.tagIds,
-          })
-    change.catch(warnRejected)
-    showNotice({ text: 'Cambios guardados' })
+  function save(saved: SavedMovement, debts: SavedDebt[], purchase: Purchase) {
+    const { movement, categoryName } = purchase
+    const closings = locks?.closings ?? []
+    const division = divisionOf(saved, debts)
+    const wasShared = isShared(saved, debts)
+    if (division === 'fixed') {
+      const changes = editShared(saved, movement, categoryName, debts, closings)
+      applyChanges(userId, changes).catch(warnRejected)
+      showNotice({ text: 'Cambios guardados' })
+    } else if (division === 'mine' || wasShared || purchase.shares) {
+      // Si pagó otra persona, el monto que se corrige es mi parte.
+      const payerId = debts.find(({ movementId }) => movementId === saved.id)?.personId
+      const shares =
+        division === 'mine' ? { mine: movement.cents, others: [], payerId } : purchase.shares
+      const changes = divideAgain(saved, { ...purchase, shares }, debts, closings)
+      // Cambia lo que deben otras personas: conviene poder volver atrás.
+      applyWithUndo(userId, changes, { movements: [saved], debts, closings }, 'Cambios guardados')
+    } else {
+      // Lo que se vació se borra.
+      const { usd, tagIds } = movement
+      updateMovement(userId, saved.id, { ...movement, usd, tagIds }).catch(warnRejected)
+      showNotice({ text: 'Cambios guardados' })
+    }
     leave(movement.date)
   }
 
@@ -125,11 +143,11 @@ export function EditMovement({ userId }: { userId: string }) {
           categories={categories}
           defaultDate={saved.date}
           isLocked={locks.isLocked}
-          initial={saved}
-          isShared={isShared(saved, debts)}
+          {...divisionProps(saved, debts, Array.isArray(people) ? people : [])}
+          onAddPerson={(name) => addPerson(userId, name)}
           tags={tags}
           onAddTag={(name) => addTag(userId, name)}
-          onSave={(movement, { categoryName }) => save(saved, movement, categoryName)}
+          onSave={(movement, rest) => save(saved, debts, { ...rest, movement })}
         />
         {saved.purchasedOn && (
           <p className={styles.origin}>
@@ -161,4 +179,32 @@ export function EditMovement({ userId }: { userId: string }) {
       {content}
     </Page>
   )
+}
+
+/** Qué se ve y qué se puede cambiar, según cómo esté dividido. */
+function divisionProps(saved: SavedMovement, debts: SavedDebt[], people: SavedPerson[]) {
+  const division = divisionOf(saved, debts)
+  if (division === 'free') {
+    const { others: _, ...movement } = saved
+    const { total, split } = splitOf(saved, debts)
+    return { initial: { ...movement, cents: total }, initialSplit: split, people }
+  }
+  if (division === 'mine') {
+    const payer = debts.find(({ movementId }) => movementId === saved.id)?.personId
+    const name = people.find(({ id }) => id === payer)?.name ?? 'otra persona'
+    const hint = `Pagó ${name}. El monto es solo tu parte, que es lo que le debés.`
+    return { initial: saved, lock: 'payer' as const, hint }
+  }
+  if (division === 'fixed') {
+    const hint = (
+      <>
+        Tu parte es <Amount cents={saved.cents} />.{' '}
+        {saved.method === 'credit'
+          ? 'Para cambiar el monto o la división, borralo y cargalo de nuevo.'
+          : 'Alguien ya saldó la suya, así que el monto y la división no cambian.'}
+      </>
+    )
+    return { initial: saved, lock: 'amount' as const, hint }
+  }
+  return { initial: saved }
 }

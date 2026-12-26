@@ -180,7 +180,11 @@ La excepción es una deuda olvidada, por ejemplo un gasto compartido que no anot
 ### CU-11 Dividir un gasto
 Elijo con quiénes lo comparto y quién pagó. Se divide en partes iguales o con montos a mano. Solo mi parte cuenta como gasto y el resto va al saldo de cada persona.
 
-Para cambiar el monto o la división se borra y se carga de nuevo: así las partes siempre coinciden con lo que se anotó en cada persona. La descripción, la categoría y la fecha se pueden corregir.
+Se puede dividir al cargarlo o después, al corregirlo. En uno ya dividido se ven el total y las partes, y se pueden cambiar: Mango corrige lo que se anotó en cada persona, y se puede deshacer.
+
+- Si pagó otra persona, se corrige solo mi parte, que es lo que le debo: el total no se guarda.
+- Si alguien ya saldó su parte, o si es una compra con crédito, el monto y la división no cambian. La descripción, la categoría y la fecha, sí.
+- Un pendiente se divide después de pagarlo: hasta entonces nadie me debe nada.
 
 ### CU-12 Anotar una deuda sin gasto
 Para préstamos u otros casos: persona, monto, quién le debe a quién y una descripción. No crea ningún movimiento.
