@@ -224,6 +224,7 @@ function Extremes({ summary, currency }: Pick<TotalProps, 'summary' | 'currency'
           {details && <span className={ledger.details}>{details}</span>}
         </span>
         <NetAmount cents={byMonth.get(month) ?? 0} currency={currency} isPrivate />
+        <IconChevronRight aria-hidden="true" size={20} />
       </Link>
     </li>
   )
@@ -298,6 +299,7 @@ function ByCategory({ year, summary, currency, byId }: ByCategoryProps) {
         <strong>
           <Amount cents={cents} currency={currency} />
         </strong>
+        <IconChevronRight aria-hidden="true" size={20} />
       </Link>
     </li>
   ))

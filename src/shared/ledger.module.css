@@ -110,6 +110,18 @@ button.row {
   color: var(--color-text-muted);
 }
 
+/* La flecha tiene su lugar a la derecha: con la letra muy grande caería sola a otro renglón. */
+.row:has(> svg:last-child) {
+  position: relative;
+  padding-right: calc(var(--pad-card) + 20px + var(--space-3));
+}
+
+.row > svg:last-child {
+  position: absolute;
+  top: calc(50% - 10px);
+  right: var(--pad-card);
+}
+
 .name {
   flex: 1 1 6rem;
   min-width: 0;
