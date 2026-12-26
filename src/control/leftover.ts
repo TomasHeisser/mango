@@ -1,7 +1,7 @@
 import { type Category, starterCategories } from '../categories/category.ts'
 import { type Change, newId } from '../data/change.ts'
 import type { Method, Movement } from '../movements/movement.ts'
-import type { Day } from '../shared/dates.ts'
+import { type Day, dayIn, type Month, monthOf } from '../shared/dates.ts'
 
 /** Con esta descripción se lo encuentra después, si uno se acuerda de qué era. */
 export const LEFTOVER_NOTE = 'Diferencia sin identificar'
@@ -12,6 +12,15 @@ export function leftoverCategory(difference: number, categories: Category[]): Ca
   const isThis = (category: Category) => category.id === id
   // Están desde el principio, pero se pueden borrar si nunca se usaron.
   return categories.find(isThis) ?? (starterCategories.find(isThis) as Category)
+}
+
+/**
+ * Con qué fecha se anota la diferencia de un mes: hoy o, si ya terminó, su último día. Con la de hoy
+ * quedaría en el mes siguiente, y en este la plata seguiría faltando.
+ */
+export function leftoverDay(month: Month, now: Day): Day {
+  if (monthOf(now) === month) return now
+  return dayIn(month, monthOf(now) > month ? 31 : 1)
 }
 
 /** Anota la diferencia como un movimiento más, así la cuenta queda en cero. */

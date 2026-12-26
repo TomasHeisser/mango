@@ -1,29 +1,48 @@
 import { type FormEvent, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useNavigate } from 'react-router'
+import type { Category } from '../categories/category.ts'
 import { useCategories } from '../categories/useCategories.ts'
 import { applyWithUndo } from '../data/withUndo.ts'
 import { Page } from '../navigation/Page.tsx'
 import { Amount } from '../shared/Amount.tsx'
-import { addMonths, formatMonth, monthNameOf, monthOf, today } from '../shared/dates.ts'
+import {
+  addMonths,
+  formatMonth,
+  formatNearDay,
+  monthNameOf,
+  monthOf,
+  today,
+} from '../shared/dates.ts'
 import { focusFirstProblem, Options } from '../shared/fields.tsx'
 import { Balances, forgetBalances, useBalances } from './Balances.tsx'
 import styles from './Control.module.css'
 import { closeChanges } from './closeChanges.ts'
+import { findTransfer, methodFor, unexplainedIn } from './clues.ts'
+import { leaveAtZero, leftoverCategory, leftoverDay } from './leftover.ts'
 import { setLocked } from './locks.ts'
 import { type Control, useControl } from './useControl.ts'
 
 export function ClosePage({ userId }: { userId: string }) {
   const control = useControl(userId)
+  const categories = useCategories(userId)
 
   let content = null
   if (control === 'error') {
     content = <p>No pudimos leer tus cuentas. Cerrá Mango y volvé a abrirlo.</p>
   } else if (control && control.month > monthOf(today())) {
     content = <p>{formatMonth(control.month)} todavía no empezó: no hay nada para cerrar.</p>
-  } else if (control) {
+  } else if (control && categories) {
     // Al cerrarlo, el mes pasa a ser el siguiente: con otra clave empieza de cero.
-    content = <CloseForm key={control.month} userId={userId} control={control} />
+    content = (
+      <CloseForm
+        key={control.month}
+        userId={userId}
+        control={control}
+        // Sin poder leerlas se cierra igual, y la diferencia queda aparte.
+        categories={categories === 'error' ? undefined : categories}
+      />
+    )
   }
   return (
     <Page
@@ -37,10 +56,16 @@ export function ClosePage({ userId }: { userId: string }) {
 
 type Destiny = 'move' | 'drop'
 
-function CloseForm({ userId, control }: { userId: string; control: Control }) {
+type CloseFormProps = {
+  userId: string
+  control: Control
+  categories: Category[] | undefined
+}
+
+function CloseForm({ userId, control, categories }: CloseFormProps) {
   const { month, movements, closings, check } = control
   const balances = useBalances(control)
-  const categories = useCategories(userId)
+  const [isNoted, setIsNoted] = useState(true)
   const [wasSubmitted, setWasSubmitted] = useState(false)
   const [dropped, setDropped] = useState<ReadonlySet<string>>(new Set())
   const navigate = useNavigate()
@@ -50,9 +75,20 @@ function CloseForm({ userId, control }: { userId: string; control: Control }) {
     .filter(({ status, date }) => status === 'pending' && monthOf(date) <= month)
     .toSorted((a, b) => a.date.localeCompare(b.date))
   const nameOf = ({ note, categoryId }: (typeof pending)[number]) =>
-    note ||
-    (Array.isArray(categories) && categories.find(({ id }) => id === categoryId)?.name) ||
-    'Sin descripción'
+    note || categories?.find(({ id }) => id === categoryId)?.name || 'Sin descripción'
+
+  const { account, isFirst } = balances
+  // La primera vez no hay con qué comparar.
+  const difference = account && !isFirst && categories ? account.difference : 0
+  const day = leftoverDay(month, today())
+
+  /** Lo que falta o sobra, anotado como un movimiento más. */
+  function noteDifference() {
+    if (!account || !categories || difference === 0 || !isNoted) return []
+    const unexplained = unexplainedIn(control, account)
+    const rest = (unexplained && findTransfer(unexplained)?.rest) ?? unexplained
+    return leaveAtZero(difference, categories, methodFor(rest), day)
+  }
 
   function choose(id: string, destiny: Destiny) {
     const others = [...dropped].filter((one) => one !== id)
@@ -63,10 +99,10 @@ function CloseForm({ userId, control }: { userId: string; control: Control }) {
     event.preventDefault()
     const form = event.currentTarget
     flushSync(() => setWasSubmitted(true))
-    if (!balances.account) return focusFirstProblem(form)
+    if (!account) return focusFirstProblem(form)
     applyWithUndo(
       userId,
-      closeChanges(month, balances.account.closing, pending, dropped),
+      [...closeChanges(month, account.closing, pending, dropped), ...noteDifference()],
       { closings, movements, control: check ? [{ ...check, id: 'last' }] : [] },
       `${formatMonth(month)} quedó cerrado`,
     )
@@ -78,6 +114,26 @@ function CloseForm({ userId, control }: { userId: string; control: Control }) {
   return (
     <form className={styles.page} onSubmit={submit} noValidate>
       <Balances balances={balances} wasSubmitted={wasSubmitted} />
+
+      {difference !== 0 && categories && (
+        <div>
+          <Options<'note' | 'aside'>
+            legend="Qué hacer con la diferencia"
+            options={[
+              ['note', difference < 0 ? 'Anotar como gasto' : 'Anotar como ingreso'],
+              ['aside', 'Dejarla aparte'],
+            ]}
+            value={isNoted ? 'note' : 'aside'}
+            onChange={(choice) => setIsNoted(choice === 'note')}
+            isJoined
+          />
+          <p className={styles.hint}>
+            {isNoted
+              ? `Queda en ${leftoverCategory(difference, categories).name}, con fecha ${day === today() ? 'de hoy' : formatNearDay(day)}.`
+              : `Queda guardada en el cierre, sin sumarse a los ${difference < 0 ? 'gastos' : 'ingresos'}.`}
+          </p>
+        </div>
+      )}
 
       {pending.length > 0 && (
         <section className={styles.pending}>
@@ -101,11 +157,11 @@ function CloseForm({ userId, control }: { userId: string; control: Control }) {
         </section>
       )}
 
-      {balances.account && (
+      {account && (
         <p>
           {formatMonth(next).split(' ')[0]} empieza con{' '}
           <strong>
-            <Amount cents={balances.account.real} />
+            <Amount cents={account.real} />
           </strong>
           .
         </p>

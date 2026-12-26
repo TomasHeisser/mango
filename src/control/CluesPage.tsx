@@ -22,19 +22,20 @@ import { useHiddenAmounts } from '../shared/hiddenAmounts.ts'
 import styles from '../shared/ledger.module.css'
 import { useBalances } from './Balances.tsx'
 import clueStyles from './CluesPage.module.css'
-import { type Account, type Matched, openDay } from './closing.ts'
+import type { Account, Matched } from './closing.ts'
 import {
   extrasFor,
   findTransfer,
   type Habit,
   habitsFor,
+  methodFor,
   pendingFor,
   peopleFor,
   type Unexplained,
   unexplainedIn,
 } from './clues.ts'
 import { Difference } from './Difference.tsx'
-import { leaveAtZero, leftoverCategory } from './leftover.ts'
+import { leaveAtZero, leftoverCategory, leftoverDay } from './leftover.ts'
 import { type Control, useControl } from './useControl.ts'
 
 const TITLE = 'Qué puede ser'
@@ -133,11 +134,10 @@ function Clues({ userId, control, categories, account }: SearchProps & { account
   const pending = pendingFor(difference, movements, today())
   const names = new Map(Array.isArray(people) ? people.map(({ id, name }) => [id, name]) : [])
   const debtors = peopleFor(difference, netByPerson(debts)).filter(([id]) => names.has(id))
-  // Si se sabe que falta solo del efectivo, lo que se anote ya queda con ese medio.
-  const method = rest && rest.cash !== 0 && rest.bank === 0 ? 'cash' : 'bank'
+  const method = methodFor(rest)
 
   function leave() {
-    const day = openDay(today(), control.closings)
+    const day = leftoverDay(month, today())
     const changes = leaveAtZero(difference, categories, method, day)
     applyWithUndo(userId, changes, {}, `Anotado en ${leftover.name}`)
   }
