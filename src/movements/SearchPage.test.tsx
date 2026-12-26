@@ -112,11 +112,14 @@ it('no muestra nada hasta que algo acote la búsqueda', async () => {
   expect(screen.queryByText(/^Escribí qué buscás/)).toBeNull()
 })
 
-it('muestra su fecha, y suma los pendientes aparte', async () => {
+it('muestra el día, y suma los pendientes aparte', async () => {
   await open()
   await showAll()
   expect(results()).toHaveLength(4)
-  expect(results()[0]).toMatch(/^Pizza−\$\s18\.000.*2026 · Delivery$/)
+  expect(results()[0]).toMatch(/^Pizza−\$\s18\.000Delivery$/)
+  expect(screen.getAllByRole('heading', { level: 3 })[0]?.textContent).toBe(
+    'Domingo, 20 de diciembre',
+  )
   expect(status()).toMatch(/4 resultados · Gastos \$\s21\.200 · Ingresos \$\s18\.000/)
   expect(status()).toMatch(/Falta pagar \$\s5\.000/)
 })
@@ -260,4 +263,11 @@ it('no etiqueta más de los que se pueden guardar juntos', async () => {
   await showAll()
   await click('Etiquetar')
   expect(screen.getByText(/hasta 500 juntos/)).toBeDefined()
+})
+
+it('los resultados se separan por mes', async () => {
+  await open()
+  await showAll()
+  const months = screen.getAllByRole('heading', { level: 2 }).map(({ textContent }) => textContent)
+  expect(months).toEqual(['Diciembre de 2026', 'Marzo de 2024'])
 })

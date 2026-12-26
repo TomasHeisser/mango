@@ -5,11 +5,10 @@ import { useCategories } from '../categories/useCategories.ts'
 import { Page } from '../navigation/Page.tsx'
 import { Amount } from '../shared/Amount.tsx'
 import { today } from '../shared/dates.ts'
-import { type SavedTag, tagNames } from '../tags/tags.ts'
+import type { SavedTag } from '../tags/tags.ts'
 import { useOptionalTags } from '../tags/useTags.ts'
 import { type Change, ChangeResults } from './ChangeResults.tsx'
-import { MovementRow } from './MovementRow.tsx'
-import listStyles from './MovementsPage.module.css'
+import { Days } from './Days.tsx'
 import { SearchFilters } from './SearchFilters.tsx'
 import styles from './SearchPage.module.css'
 import { type Filters, isNarrowed, noFilters, search, totalsOf } from './search.ts'
@@ -172,25 +171,19 @@ function Results({
         />
       )}
       {found.length > 0 && !changing && (
-        <div className={listStyles.days}>
-          <ul>
-            {found.slice(0, visible).map((movement) => (
-              <li key={movement.id}>
-                <MovementRow
-                  movement={movement}
-                  category={categories.find(({ id }) => id === movement.categoryId)}
-                  tags={tagNames(tags, movement.tagIds)}
-                  isResult
-                />
-              </li>
-            ))}
-          </ul>
+        <>
+          <Days
+            movements={found.slice(0, visible)}
+            categories={categories}
+            tags={tags}
+            areResults
+          />
           {found.length > visible && (
             <button type="button" className={styles.more} onClick={onMore}>
               Mostrar más
             </button>
           )}
-        </div>
+        </>
       )}
     </>
   )

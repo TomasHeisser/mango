@@ -76,6 +76,16 @@ export function formatDay(day: Day): string {
   return capitalize(dayName.format(new Date(`${day}T00:00:00Z`)))
 }
 
+const weekday = new Intl.DateTimeFormat('es-AR', { weekday: 'short', timeZone: 'UTC' })
+
+/** `hoy`, `ayer` o `mié`. */
+export function weekdayOf(day: Day, now: Day = today()): string {
+  if (day === now) return 'hoy'
+  const date = new Date(`${day}T00:00:00Z`)
+  if (new Date(`${now}T00:00:00Z`).getTime() - date.getTime() === 86_400_000) return 'ayer'
+  return weekday.format(date).replace('.', '')
+}
+
 /** `Hoy` o `20/12`. El año aparece si no es el actual. */
 export function formatNearDay(day: Day, now: Day = today()): string {
   if (day === now) return 'Hoy'
