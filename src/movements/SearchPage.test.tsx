@@ -94,8 +94,27 @@ const results = () => screen.queryAllByRole('listitem').map(({ textContent }) =>
 const status = () => screen.getAllByRole('status').at(-1)?.textContent
 const textBox = () => screen.getByLabelText<HTMLInputElement>('Descripción, categoría o etiqueta')
 
-it('muestra todo con su fecha, y suma los pendientes aparte', async () => {
+/** Lo mínimo para ver resultados, sin dejar ninguno afuera. */
+const showAll = () => userEvent.type(screen.getByLabelText('Monto desde'), '1')
+
+it('no muestra nada hasta que algo acote la búsqueda', async () => {
   await open()
+  expect(results()).toHaveLength(0)
+  expect(screen.queryByText(/resultados/)).toBeNull()
+  // Gastos y Banco siguen siendo casi todo.
+  await click('Gastos')
+  await click('Banco')
+  await userEvent.type(textBox(), 'p')
+  expect(results()).toHaveLength(0)
+  expect(screen.getByText(/^Escribí qué buscás/)).toBeDefined()
+  await userEvent.type(textBox(), 'i')
+  expect(results()).toEqual([expect.stringContaining('Pizza')])
+  expect(screen.queryByText(/^Escribí qué buscás/)).toBeNull()
+})
+
+it('muestra su fecha, y suma los pendientes aparte', async () => {
+  await open()
+  await showAll()
   expect(results()).toHaveLength(4)
   expect(results()[0]).toMatch(/^Pizza−\$\s18\.000.*2026 · Delivery$/)
   expect(status()).toMatch(/4 resultados · Gastos \$\s21\.200 · Ingresos \$\s18\.000/)
@@ -144,6 +163,7 @@ it('al corregir un resultado vuelve a la misma búsqueda, y al entrar de nuevo e
 
 it('muestra de a 50, y dice si no hay nada o si puede faltar algo', async () => {
   await open(Array.from({ length: 60 }, (_, id) => ({ ...pizza, id: String(id) })))
+  await showAll()
   expect(results()).toHaveLength(50)
   await click('Mostrar más')
   expect(results()).toHaveLength(60)
@@ -151,6 +171,7 @@ it('muestra de a 50, y dice si no hay nada o si puede faltar algo', async () => 
   expect(status()).toBe('No hay movimientos con esa búsqueda.')
   cleanup()
   await open([], false)
+  await showAll()
   expect(status()).toContain('Con conexión puede haber más')
 })
 
@@ -181,7 +202,9 @@ it('al llegar desde una categoría de Mes muestra solo sus gastos de ese mes', a
 
 it('busca por etiqueta, escribiendo o eligiéndola', async () => {
   await open([{ ...pizza, tagIds: ['viaje'] }, ...all.slice(1)])
+  await userEvent.type(textBox(), 'pizza')
   expect(results()[0]).toContain('Delivery · Viaje')
+  await userEvent.clear(textBox())
   await userEvent.type(textBox(), 'viaje')
   expect(results()).toHaveLength(1)
   await userEvent.clear(textBox())
@@ -192,6 +215,7 @@ it('busca por etiqueta, escribiendo o eligiéndola', async () => {
 
 it('etiqueta varios resultados juntos, sin los que se desmarcan, y se puede deshacer', async () => {
   await open([{ ...pizza, tagIds: ['otra'] }, ...all.slice(1)])
+  await showAll()
   await click('Gastos')
   await click('Etiquetar')
   await userEvent.click(screen.getByRole('checkbox', { name: /Luz/ }))
@@ -215,6 +239,7 @@ it('etiqueta varios resultados juntos, sin los que se desmarcan, y se puede desh
 
 it('pasa varios resultados a otra categoría, y se puede deshacer', async () => {
   await open()
+  await showAll()
   await click('Cambiar categoría')
   // Hay gastos e ingresos: no comparten categorías.
   expect(screen.getByText(/Elegí primero Gastos o Ingresos/)).toBeDefined()
@@ -232,6 +257,7 @@ it('pasa varios resultados a otra categoría, y se puede deshacer', async () => 
 
 it('no etiqueta más de los que se pueden guardar juntos', async () => {
   await open(Array.from({ length: 501 }, (_, id) => ({ ...pizza, id: String(id) })))
+  await showAll()
   await click('Etiquetar')
   expect(screen.getByText(/hasta 500 juntos/)).toBeDefined()
 })

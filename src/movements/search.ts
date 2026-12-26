@@ -51,6 +51,23 @@ export function filtersFor(month: Month, categoryId: string): Filters {
   return { ...noFilters, categoryId, status: 'confirmed', period: 'custom', from, to }
 }
 
+/**
+ * Si hay algo que acote la búsqueda. El tipo, el medio y los confirmados dejan casi todo: solos no
+ * responden ninguna pregunta.
+ */
+export function isNarrowed(filters: Filters): boolean {
+  const { text, period, from, to, categoryId, tagId, status, min, max } = filters
+  return Boolean(
+    plain(text).trim().length > 1 ||
+      (period === 'custom' ? from || to : period !== 'all') ||
+      categoryId ||
+      tagId ||
+      status === 'pending' ||
+      parseMoney(min) ||
+      parseMoney(max),
+  )
+}
+
 function rangeOf({ period, from, to }: Filters, thisMonth: Month): [from: Day, to: Day] {
   const wholeMonth = (month: Month): [Day, Day] => [`${month}-01`, `${month}-31`]
   const year = Number(thisMonth.slice(0, 4))

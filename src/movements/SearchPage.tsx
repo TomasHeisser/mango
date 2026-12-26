@@ -12,7 +12,7 @@ import { MovementRow } from './MovementRow.tsx'
 import listStyles from './MovementsPage.module.css'
 import { SearchFilters } from './SearchFilters.tsx'
 import styles from './SearchPage.module.css'
-import { type Filters, noFilters, search, totalsOf } from './search.ts'
+import { type Filters, isNarrowed, noFilters, search, totalsOf } from './search.ts'
 import { type SavedMovement, watchAll } from './store.ts'
 
 const PAGE = 50
@@ -66,7 +66,12 @@ export function SearchPage({ userId }: { userId: string }) {
               filters={filters}
               onChange={change}
             />
-            {result && (
+            {!isNarrowed(filters) && (
+              <p className={styles.start}>
+                Escribí qué buscás, o elegí una categoría, un período o un monto en Más filtros.
+              </p>
+            )}
+            {result && isNarrowed(filters) && (
               <Results
                 {...result}
                 userId={userId}
