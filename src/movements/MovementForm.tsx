@@ -17,10 +17,9 @@ import { TagFields } from '../tags/TagFields.tsx'
 import type { SavedTag } from '../tags/tags.ts'
 import creditStyles from './CreditFields.module.css'
 import { CreditFields } from './CreditFields.tsx'
-import { emptyValues, type FormValues } from './draft.ts'
+import { emptyValues, type FormValues, withKind } from './draft.ts'
 import {
   findProblems,
-  type Kind,
   kindOptions,
   MAX_NOTE,
   type Movement,
@@ -38,8 +37,6 @@ type MovementFormProps = {
   /** Movimientos anteriores, para sugerir a partir de la descripción. */
   history?: Past[]
   defaultDate: Day
-  /** Ofrece anotar una deuda, que tiene su propio formulario. */
-  onDebt?: () => void
   /** Un mes cerrado no acepta movimientos. */
   isLocked?: (month: Month) => boolean
   /** En algo dividido no se cambian el monto, el tipo ni el medio: no coincidirían con las partes. */
@@ -72,7 +69,6 @@ export function MovementForm({
   uses,
   history = [],
   defaultDate,
-  onDebt,
   isLocked,
   isShared = false,
   initial,
@@ -176,22 +172,13 @@ export function MovementForm({
         </p>
       ) : (
         <>
-          {initial?.method !== 'credit' && (
-            <Options<Kind | 'debt'>
+          {/* En uno nuevo se elige en el encabezado de la pantalla. */}
+          {initial && initial.method !== 'credit' && (
+            <Options
               legend="Tipo"
-              options={onDebt ? [...kindOptions, ['debt', 'Deuda']] : kindOptions}
+              options={kindOptions}
               value={kind}
-              onChange={(next) => {
-                if (next === 'debt') onDebt?.()
-                // Las categorías de gastos y de ingresos son distintas.
-                else if (next !== kind) {
-                  set({
-                    kind: next,
-                    categoryId: '',
-                    method: method === 'credit' ? 'bank' : method,
-                  })
-                }
-              }}
+              onChange={(next) => next !== kind && set(withKind(values, next))}
             />
           )}
 

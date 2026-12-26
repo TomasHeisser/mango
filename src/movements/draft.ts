@@ -28,6 +28,14 @@ export const emptyValues: FormValues = {
   method: 'bank',
 }
 
+/** Lo mismo con otro tipo. Las categorías de gastos y de ingresos son distintas. */
+export const withKind = (values: FormValues, kind: Kind): FormValues => ({
+  ...values,
+  kind,
+  categoryId: '',
+  method: values.method === 'credit' ? 'bank' : values.method,
+})
+
 // Vive en memoria: alcanza para ir a mirar algo y volver, y no deja montos escritos en el equipo.
 let draft: { userId: string; values: FormValues } | undefined
 

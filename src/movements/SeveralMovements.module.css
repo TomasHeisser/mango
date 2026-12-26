@@ -76,15 +76,14 @@
   composes: outlined from "../shared/buttons.module.css";
 }
 
-/* En el teléfono no entra una tabla: ahí se carga de a uno. */
-.link {
-  display: none;
+.several {
+  composes: icon from "../shared/buttons.module.css";
 }
 
-@media (width >= 48rem) and (height >= 30rem) {
-  .link {
-    display: inline-block;
-    margin-bottom: var(--space-4);
+/* En el teléfono no entra una tabla: ahí se carga de a uno. */
+@media (width < 48rem) or (height < 30rem) {
+  .several {
+    display: none;
   }
 }
 

@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { IconTable } from '@tabler/icons-react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useCategories } from '../categories/useCategories.ts'
 import { useLocks } from '../control/locks.ts'
@@ -11,11 +12,19 @@ import type { DebtValues } from '../people/PersonForm.tsx'
 import { addDebt } from '../people/settle.ts'
 import { usePeople } from '../people/usePeople.ts'
 import { addMonths, monthNameOf, monthOf, today } from '../shared/dates.ts'
+import { Options } from '../shared/fields.tsx'
 import { showNotice, warnRejected } from '../shared/notices.ts'
 import { addTag, useOptionalTags } from '../tags/useTags.ts'
-import { emptyValues, forgetDraft, keepDraft, readDraft } from './draft.ts'
+import {
+  emptyValues,
+  type FormValues,
+  forgetDraft,
+  keepDraft,
+  readDraft,
+  withKind,
+} from './draft.ts'
 import { MovementForm } from './MovementForm.tsx'
-import type { Kind, Movement } from './movement.ts'
+import { type Kind, kindOptions, type Movement } from './movement.ts'
 import { type Purchase, purchaseChanges } from './purchase.ts'
 import styles from './SeveralMovements.module.css'
 import { addMovement, countUses } from './store.ts'
@@ -44,21 +53,33 @@ export function NewMovement({ userId }: { userId: string }) {
   const tags = useOptionalTags(userId)
   const navigate = useNavigate()
   const [draft, setDraft] = useState(() => readDraft(userId))
+  // Lo último que se escribió, para seguir con eso al cambiar de tipo.
+  const written = useRef(draft ?? emptyValues)
+  /** Cambia cuando el formulario tiene que volver a empezar con otros datos. */
+  const [version, setVersion] = useState(0)
   const [isRestored, setIsRestored] = useState(draft !== undefined)
   const [isDebt, setIsDebt] = useState(false)
 
   function startOver() {
     forgetDraft()
+    written.current = emptyValues
     setDraft(undefined)
+    setVersion(version + 1)
     setIsRestored(false)
   }
 
-  /** De una deuda a un gasto o un ingreso, con lo que ya se había escrito de él. */
-  function leaveDebt(kind: Kind) {
-    const values = { ...(readDraft(userId) ?? emptyValues), kind, categoryId: '' }
+  function keep(values: FormValues) {
+    written.current = values
     keepDraft(userId, values)
+  }
+
+  function changeKind(next: Kind | 'debt') {
+    setIsDebt(next === 'debt')
+    if (next === 'debt') return
+    const values = withKind(written.current, next)
+    keep(values)
     setDraft(values)
-    setIsDebt(false)
+    setVersion(version + 1)
   }
 
   function saveDebt(personId: string, values: DebtValues) {
@@ -101,10 +122,29 @@ export function NewMovement({ userId }: { userId: string }) {
   }
 
   return (
-    <Page title="Nuevo movimiento" back="/">
-      <Link to="/nuevo/varios" state={fromHere} className={styles.link}>
-        Cargar varios en una tabla
-      </Link>
+    <Page
+      title="Nuevo movimiento"
+      back="/"
+      lead={
+        <Options<Kind | 'debt'>
+          legend={<span className="visually-hidden">Tipo</span>}
+          options={[...kindOptions, ['debt', 'Deuda']]}
+          value={isDebt ? 'debt' : (draft?.kind ?? 'expense')}
+          onChange={changeKind}
+        />
+      }
+      actions={
+        <Link
+          to="/nuevo/varios"
+          state={fromHere}
+          className={`${styles.several} pressable`}
+          aria-label="Cargar varios en una tabla"
+          title="Cargar varios en una tabla"
+        >
+          <IconTable aria-hidden="true" />
+        </Link>
+      }
+    >
       {categories === 'error' ? (
         <p>No pudimos leer tus categorías. Cerrá Mango y volvé a abrirlo.</p>
       ) : (
@@ -124,27 +164,25 @@ export function NewMovement({ userId }: { userId: string }) {
               <NewDebt
                 people={Array.isArray(people) ? people : []}
                 onAddPerson={addPerson}
-                start={readDraft(userId) ?? emptyValues}
+                start={written.current}
                 defaultDate={locks.openDay}
-                onKind={leaveDebt}
                 onSave={saveDebt}
               />
             ) : (
               <MovementForm
-                key={draft ? 'draft' : 'empty'}
+                key={version}
                 categories={categories}
                 uses={uses}
                 history={history}
                 defaultDate={locks.openDay}
                 isLocked={locks.isLocked}
                 draft={draft}
-                onChange={(values) => keepDraft(userId, values)}
+                onChange={keep}
                 // Si no se pudieron leer, se puede cargar igual sin dividir.
                 people={Array.isArray(people) ? people : []}
                 onAddPerson={addPerson}
                 tags={tags}
                 onAddTag={(name) => addTag(userId, name)}
-                onDebt={() => setIsDebt(true)}
                 onSave={save}
               />
             )}
