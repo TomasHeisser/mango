@@ -9,6 +9,8 @@
 }
 
 .name {
+  /* Con la letra muy grande el nombre ocupa dos renglones, y las flechas siguen a sus costados. */
+  max-width: calc(100% - 108px);
   min-width: 0;
   margin: 0;
   font-size: var(--text-lg);
@@ -34,6 +36,7 @@
 
 .arrow {
   composes: icon from "../shared/buttons.module.css";
+  width: 44px;
 }
 
 .calendar {

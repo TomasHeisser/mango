@@ -1,5 +1,7 @@
 import { IconChevronLeft, IconChevronRight } from '@tabler/icons-react'
+import type { ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
+import { CategoryBadge } from '../categories/CategoryBadge.tsx'
 import type { Category } from '../categories/category.ts'
 import type { Market } from '../market/market.ts'
 import pickerStyles from '../month/MonthPicker.module.css'
@@ -48,8 +50,7 @@ export function YearView({ movements, categories, market }: YearViewProps) {
 
   const { year } = pick(flows)
   const summary = summarize(year, flows, now)
-  const names = new Map(categories.map(({ id, name }) => [id, name]))
-  const nameOf = (id: string) => names.get(id) ?? 'Sin categoría'
+  const byId = new Map(categories.map((category) => [category.id, category]))
 
   return (
     <div className={styles.sections}>
@@ -61,9 +62,9 @@ export function YearView({ movements, categories, market }: YearViewProps) {
         <Extremes summary={summary} currency={currency} />
       </div>
       <div className={ledger.page}>
-        <ByCategory year={year} summary={summary} currency={currency} nameOf={nameOf} />
+        <ByCategory year={year} summary={summary} currency={currency} byId={byId} />
         {summary.comparison && (
-          <Changes comparison={summary.comparison} currency={currency} nameOf={nameOf} />
+          <Changes comparison={summary.comparison} currency={currency} byId={byId} />
         )}
       </div>
     </div>
@@ -259,10 +260,23 @@ const NetAmount = ({ cents, currency, isPrivate = false }: NetAmountProps) => (
   />
 )
 
-type NameOf = (categoryId: string) => string
-type ByCategoryProps = { year: Year; summary: YearSummary; currency: Currency; nameOf: NameOf }
+type ById = Map<string, Category>
 
-function ByCategory({ year, summary, currency, nameOf }: ByCategoryProps) {
+function Name({ category, children }: { category: Category | undefined; children: ReactNode }) {
+  return (
+    <>
+      <CategoryBadge category={category} />
+      <span className={ledger.name}>
+        {category?.name ?? 'Sin categoría'}
+        <span className={ledger.details}>{children}</span>
+      </span>
+    </>
+  )
+}
+
+type ByCategoryProps = { year: Year; summary: YearSummary; currency: Currency; byId: ById }
+
+function ByCategory({ year, summary, currency, byId }: ByCategoryProps) {
   const { categories, expenses } = summary
   if (categories.length === 0) return <p className={styles.note}>No hay gastos en este año.</p>
 
@@ -280,10 +294,7 @@ function ByCategory({ year, summary, currency, nameOf }: ByCategoryProps) {
         state={{ ...fromHere, filters: { ...filters, categoryId } }}
         className={`${ledger.row} pressable-row`}
       >
-        <span className={ledger.name}>
-          {nameOf(categoryId)}
-          <span className={ledger.details}>{shareOf(cents, expenses)}</span>
-        </span>
+        <Name category={byId.get(categoryId)}>{shareOf(cents, expenses)}</Name>
         <strong>
           <Amount cents={cents} currency={currency} />
         </strong>
@@ -312,9 +323,9 @@ function shareOf(cents: number, total: number): string {
   return share < 1 ? 'Menos del 1 % de los gastos' : `${share} % de los gastos`
 }
 
-type ChangesProps = { comparison: Comparison; currency: Currency; nameOf: NameOf }
+type ChangesProps = { comparison: Comparison; currency: Currency; byId: ById }
 
-function Changes({ comparison, currency, nameOf }: ChangesProps) {
+function Changes({ comparison, currency, byId }: ChangesProps) {
   const { changes } = comparison
   const up = changes.filter(({ cents, previous }) => cents > previous).slice(0, SHOWN_CHANGES)
   const down = changes
@@ -330,13 +341,10 @@ function Changes({ comparison, currency, nameOf }: ChangesProps) {
           <ul>
             {list.map(({ categoryId, cents, previous }) => (
               <li key={categoryId} className={ledger.row}>
-                <span className={ledger.name}>
-                  {nameOf(categoryId)}
-                  <span className={ledger.details}>
-                    De <Amount cents={previous} currency={currency} /> a{' '}
-                    <Amount cents={cents} currency={currency} />
-                  </span>
-                </span>
+                <Name category={byId.get(categoryId)}>
+                  De <Amount cents={previous} currency={currency} /> a{' '}
+                  <Amount cents={cents} currency={currency} />
+                </Name>
                 <NetAmount cents={cents - previous} currency={currency} />
               </li>
             ))}

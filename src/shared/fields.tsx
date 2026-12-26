@@ -145,7 +145,7 @@ export function AmountField({ id, value, onChange, problem, autoFocus }: AmountF
 
 type OptionsProps<Value extends string> = {
   legend: ReactNode
-  options: [Value, string][]
+  options: [Value, ReactNode][]
   value: Value | ''
   onChange: (value: Value) => void
   /** Para que varios grupos de botones funcionen como una sola elección. */

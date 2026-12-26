@@ -83,8 +83,9 @@ it('muestra el total y separa a quienes están al día', () => {
     within(list as HTMLElement)
       .getAllByRole('link')
       .map(text)
-  expect(names(pending)).toEqual(['AnaTe debe$ 5.000', 'BetoLe debés$ 1.000'])
-  expect(names(settled)).toEqual(['Carla'])
+  // La primera letra es la del círculo.
+  expect(names(pending)).toEqual(['AAnaTe debe$ 5.000', 'BBetoLe debés$ 1.000'])
+  expect(names(settled)).toEqual(['CCarla'])
 })
 
 it('agrega a alguien con su número y su primera deuda', async () => {

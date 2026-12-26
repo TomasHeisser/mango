@@ -173,7 +173,7 @@ function Results({
               <li key={movement.id}>
                 <MovementRow
                   movement={movement}
-                  category={names.get(movement.categoryId)}
+                  category={categories.find(({ id }) => id === movement.categoryId)}
                   tags={tagNames(tags, movement.tagIds)}
                   isResult
                 />

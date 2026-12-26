@@ -1,5 +1,7 @@
 import { IconPencil, IconX } from '@tabler/icons-react'
-import { type FormEvent, useId, useState } from 'react'
+import { type FormEvent, type ReactNode, useId, useState } from 'react'
+import { CategoryBadge } from '../categories/CategoryBadge.tsx'
+import type { Category } from '../categories/category.ts'
 import { type Movement, purchaseDetails } from '../movements/movement.ts'
 import { type SavedMovement, updateMovement, updateMovements } from '../movements/store.ts'
 import { confirmationDate, dueDate, type SavedRecurring } from '../recurring/recurring.ts'
@@ -7,6 +9,7 @@ import { updateRecurring } from '../recurring/store.ts'
 import { Amount } from '../shared/Amount.tsx'
 import { Disclosure } from '../shared/Disclosure.tsx'
 import { type Day, monthOf, today } from '../shared/dates.ts'
+import { Empty } from '../shared/Empty.tsx'
 import fields from '../shared/fields.module.css'
 import { Problem } from '../shared/fields.tsx'
 import { MoneyInput } from '../shared/MoneyInput.tsx'
@@ -18,15 +21,20 @@ import { summarize } from './summary.ts'
 type PendingProps = {
   userId: string
   movements: SavedMovement[]
+  categories: Category[]
   recurring: SavedRecurring[]
   /** En un mes cerrado se ve lo que se resolvió, sin cambiarlo. */
   isLocked: boolean
 }
 
 /** Lo previsto para el mes y lo que ya se resolvió, en el orden definido en Fijos. */
-export function Pending({ userId, movements, recurring, isLocked }: PendingProps) {
+export function Pending(props: PendingProps) {
+  const { userId, movements, categories, recurring, isLocked } = props
   const [editingId, setEditingId] = useState<string>()
 
+  const badge = ({ categoryId }: SavedMovement) => (
+    <CategoryBadge category={categories.find(({ id }) => id === categoryId)} />
+  )
   const sourceOf = ({ recurringId }: SavedMovement) =>
     recurring.find(({ id }) => id === recurringId)
   const position = (movement: SavedMovement) => {
@@ -109,6 +117,7 @@ export function Pending({ userId, movements, recurring, isLocked }: PendingProps
                   {movement.id === editingId ? (
                     <Confirmation
                       movement={movement}
+                      badge={badge(movement)}
                       due={due}
                       onConfirm={(cents) => confirm(movement, cents)}
                       onSkip={() => change(movement, { status: 'skipped' }, 'omitido en este mes')}
@@ -116,6 +125,7 @@ export function Pending({ userId, movements, recurring, isLocked }: PendingProps
                     />
                   ) : (
                     <>
+                      {badge(movement)}
                       <Item movement={movement} due={due} />
                       <div className={styles.end}>
                         <Money movement={movement} />
@@ -133,11 +143,15 @@ export function Pending({ userId, movements, recurring, isLocked }: PendingProps
           </ul>
         </section>
       )}
+      {pending.length === 0 && !isLocked && (
+        <Empty>Todo al día: no queda nada por pagar ni cobrar.</Empty>
+      )}
       {done.length > 0 && (
         <Disclosure summary={<h2>Listos ({done.length})</h2>} isQuiet>
           <ul className={styles.list}>
             {done.map((movement) => (
               <li key={movement.id}>
+                {badge(movement)}
                 <Item movement={movement} />
                 <div className={styles.end}>
                   {movement.status !== 'skipped' && <Money movement={movement} />}
@@ -256,6 +270,7 @@ function Action({ movement, onClick, children }: ActionProps) {
 
 type ConfirmationProps = {
   movement: SavedMovement
+  badge: ReactNode
   due: Day | undefined
   onConfirm: (cents: number) => void
   onSkip: () => void
@@ -263,7 +278,8 @@ type ConfirmationProps = {
 }
 
 /** Casi siempre alcanza con confirmar. El teclado se abre solo si se toca el monto para cambiarlo. */
-function Confirmation({ movement, due, onConfirm, onSkip, onCancel }: ConfirmationProps) {
+function Confirmation(props: ConfirmationProps) {
+  const { movement, badge, due, onConfirm, onSkip, onCancel } = props
   const [amount, setAmount] = useState(moneyToText(movement.cents))
   const [isEditing, setIsEditing] = useState(false)
   const [problem, setProblem] = useState('')
@@ -279,6 +295,7 @@ function Confirmation({ movement, due, onConfirm, onSkip, onCancel }: Confirmati
   return (
     <form className={styles.confirmation} onSubmit={submit} noValidate>
       <div className={styles.line}>
+        {badge}
         <Item movement={movement} due={due} />
         {isEditing ? (
           <MoneyInput

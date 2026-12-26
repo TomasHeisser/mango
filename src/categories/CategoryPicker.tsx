@@ -1,10 +1,12 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
 import type { Kind } from '../movements/movement.ts'
 import { Disclosure } from '../shared/Disclosure.tsx'
 import fields from '../shared/fields.module.css'
 import { Options } from '../shared/fields.tsx'
+import { CategoryBadge } from './CategoryBadge.tsx'
 import styles from './CategoryPicker.module.css'
 import { type Category, groups, mostUsed, selectable } from './category.ts'
+import { iconOf } from './icons.ts'
 
 type CategoryPickerProps = {
   categories: Category[]
@@ -24,7 +26,16 @@ const ENOUGH_FREQUENT = 4
 const FEW = 8
 
 const toOptions = (categories: Category[]) =>
-  categories.map(({ id, name }): [string, string] => [id, name])
+  categories.map((category): [string, ReactNode] => {
+    const Icon = iconOf(category)
+    return [
+      category.id,
+      <span key={category.id} className={styles.option}>
+        <Icon aria-hidden="true" size={18} />
+        {category.name}
+      </span>,
+    ]
+  })
 
 /** Primero las más usadas; las demás, agrupadas y plegadas para que el formulario quede corto. */
 export function CategoryPicker(props: CategoryPickerProps) {
@@ -70,7 +81,8 @@ export function CategoryPicker(props: CategoryPickerProps) {
       <div className={styles.picker}>
         <span className={fields.label}>Categoría</span>
         <div className={styles.chosen}>
-          <span>{chosen.name}</span>
+          <CategoryBadge category={chosen} />
+          <span className={styles.name}>{chosen.name}</span>
           <button
             ref={change}
             type="button"

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
+import { CategoryBadge } from '../categories/CategoryBadge.tsx'
 import type { Category } from '../categories/category.ts'
 import { useCategories } from '../categories/useCategories.ts'
 import { balanceOf, type Closing, openingOf } from '../control/closing.ts'
@@ -63,6 +64,7 @@ export function MonthPage({ userId }: { userId: string }) {
                 // Para reconocerlo en la lista aunque no tenga descripción.
                 note: movement.note || nameOf(categories, movement.categoryId),
               }))}
+              categories={categories}
               recurring={Array.isArray(recurring) ? recurring : []}
               isLocked={locks.isLocked(month)}
             />
@@ -183,6 +185,7 @@ function ByCategory({ month, summary, categories }: ByCategoryProps) {
               state={{ ...fromHere, filters: filtersFor(month, categoryId) }}
               className={`${styles.category} pressable-row`}
             >
+              <CategoryBadge category={categories.find(({ id }) => id === categoryId)} />
               <span>{nameOf(categories, categoryId)}</span>
               <span className={styles.amount}>
                 <Amount cents={cents} />

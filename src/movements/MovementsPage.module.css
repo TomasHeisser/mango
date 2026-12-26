@@ -1,5 +1,6 @@
 .days {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
   max-width: 32rem;
 }
@@ -32,15 +33,22 @@
 
 .row {
   display: flex;
-  /* Con la letra muy grande el monto baja de renglón, en lugar de partir la descripción. */
-  flex-wrap: wrap;
-  align-content: center;
-  align-items: flex-start;
-  column-gap: var(--space-3);
+  align-items: center;
+  gap: 12px;
   min-height: 3.75rem;
   padding: var(--space-2) var(--pad-card);
   color: var(--color-text);
   text-decoration: none;
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  /* Con la letra muy grande el monto baja de renglón, en lugar de partir la descripción. */
+  flex-wrap: wrap;
+  align-items: flex-start;
+  column-gap: var(--space-3);
+  min-width: 0;
 }
 
 .row:focus-visible {
