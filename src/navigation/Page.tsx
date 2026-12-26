@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router'
 import { useUnsynced } from '../shared/unsynced.ts'
 import { BackLink, fromHere } from './BackLink.tsx'
 import styles from './Page.module.css'
+import { usePane } from './pane.ts'
 import { useScroll } from './useScroll.ts'
 
 type PageProps = {
@@ -29,11 +30,13 @@ type PageProps = {
 let lastPath: string | undefined
 
 /** Al cambiar de pantalla, el foco va al título: así un lector anuncia dónde se está. */
-function useFocusOnTitle() {
+function useFocusOnTitle(isDetail: boolean) {
   const { pathname } = useLocation()
   const title = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => {
+    // Al lado de su lista, el foco se queda en la fila: desde ahí se pasa a la siguiente.
+    if (isDetail) return
     const isChange = lastPath !== undefined && lastPath !== pathname
     lastPath = pathname
     // Si la pantalla ya puso el foco en un campo, se queda ahí.
@@ -41,14 +44,16 @@ function useFocusOnTitle() {
     if (isChange && !main?.contains(document.activeElement)) {
       title.current?.focus({ preventScroll: true })
     }
-  }, [pathname])
+  }, [pathname, isDetail])
 
   return title
 }
 
 /** Estructura común de cada pantalla: título, botones, sincronización y contenido. */
 export function Page({ title, back, lead, isTask = false, actions, children }: PageProps) {
-  const heading = useFocusOnTitle()
+  const { place } = usePane()
+  const isDetail = place === 'detail'
+  const heading = useFocusOnTitle(isDetail)
   useScroll()
   const { pathname, state } = useLocation()
   const cameFromApp = Boolean(state?.cameFromApp)
@@ -56,13 +61,25 @@ export function Page({ title, back, lead, isTask = false, actions, children }: P
   const isUnsynced = useUnsynced()
 
   useEffect(() => {
+    const before = document.title
     document.title = `${title} · Mango`
-  }, [title])
+    // Al cerrar el detalle, la lista ya estaba y no vuelve a poner su nombre.
+    return () => {
+      if (isDetail) document.title = before
+    }
+  }, [title, isDetail])
+
+  const Root = isDetail ? 'section' : 'main'
 
   return (
-    <main className={styles.main} data-task={isTask || undefined}>
+    <Root
+      className={styles.main}
+      aria-label={isDetail ? title : undefined}
+      data-pane={place}
+      data-task={isTask || undefined}
+    >
       <header className={styles.header}>
-        {(back || cameFromApp) && <BackLink to={back ?? '/'} isClose={isTask} />}
+        {(back || cameFromApp) && <BackLink to={back ?? '/'} isClose={isTask || isDetail} />}
         <h1 ref={heading} tabIndex={-1} className={lead ? 'visually-hidden' : undefined}>
           {title}
         </h1>
@@ -80,13 +97,13 @@ export function Page({ title, back, lead, isTask = false, actions, children }: P
           <IconSettings aria-hidden="true" />
         </Link>
       )}
-      {isUnsynced && (
+      {isUnsynced && !isDetail && (
         <p className={styles.unsynced}>
           <IconCloudOff aria-hidden="true" size={20} />
           Hay cambios sin sincronizar. Se envían solos al volver la conexión.
         </p>
       )}
       {children}
-    </main>
+    </Root>
   )
 }

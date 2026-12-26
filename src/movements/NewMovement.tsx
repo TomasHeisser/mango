@@ -7,6 +7,7 @@ import { newId } from '../data/change.ts'
 import { applyChanges } from '../data/changes.ts'
 import { fromHere } from '../navigation/BackLink.tsx'
 import { Page } from '../navigation/Page.tsx'
+import { usePane } from '../navigation/pane.ts'
 import { NewDebt } from '../people/NewDebt.tsx'
 import type { DebtValues } from '../people/PersonForm.tsx'
 import { addDebt } from '../people/settle.ts'
@@ -65,6 +66,9 @@ export function NewMovement({ userId }: { userId: string }) {
   const written = useRef(draft ?? emptyValues)
   /** Cambia cuando el formulario tiene que volver a empezar con otros datos. */
   const [version, setVersion] = useState(0)
+  /** En cuál de esas veces se escribe directo en el monto. */
+  const [focused, setFocused] = useState(0)
+  const isBeside = usePane().place === 'detail'
   const [isRestored, setIsRestored] = useState(kept !== undefined)
   // Desde Personas, lo que se anota casi siempre es una deuda.
   const [isDebt, setIsDebt] = useState(state?.debt !== undefined)
@@ -127,6 +131,12 @@ export function NewMovement({ userId }: { userId: string }) {
     })
     if (start) {
       navigate(-1)
+      return
+    }
+    if (isBeside) {
+      // En la computadora sigue lista para el próximo, con lo que se miraba al lado.
+      startOver()
+      setFocused(version + 1)
       return
     }
     // Si es de otro mes, muestra ese: si no, parecería que no se guardó.
@@ -195,7 +205,7 @@ export function NewMovement({ userId }: { userId: string }) {
                 draft={draft}
                 onChange={keep}
                 // Al cambiar de tipo no: el teclado taparía lo que se acaba de elegir.
-                autoFocus={version === 0}
+                autoFocus={version === focused}
                 // Si no se pudieron leer, se puede cargar igual sin dividir.
                 people={Array.isArray(people) ? people : []}
                 onAddPerson={addPerson}

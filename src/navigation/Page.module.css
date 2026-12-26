@@ -119,13 +119,25 @@
   }
 
   .main {
+    --pad-page: var(--space-8);
+    --size-header: calc(var(--size-touch) + var(--space-5));
     margin-left: var(--size-sidebar);
-    padding: 0 var(--space-8) var(--space-6);
+    padding: 0 var(--pad-page) var(--space-6);
+  }
+
+  /* Al lado de otra, el lugar lo reparte quien las contiene. */
+  .main[data-pane] {
+    --pad-page: var(--space-5);
+    margin-left: 0;
+  }
+
+  .main[data-pane="detail"] {
+    max-width: 36rem;
   }
 
   .header {
-    margin: 0 calc(-1 * var(--space-8));
-    padding: var(--space-5) var(--space-8) var(--space-4);
+    margin: 0 calc(-1 * var(--pad-page));
+    padding: var(--space-5) var(--pad-page) var(--space-4);
   }
 
   .settings {

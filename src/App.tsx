@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Link, Route, Routes } from 'react-router'
+import { Link, Route } from 'react-router'
 import { AnalysisPage } from './analysis/AnalysisPage.tsx'
 import { useAccess } from './auth/access.ts'
 import { DeleteAccountPage } from './auth/DeleteAccountPage.tsx'
@@ -19,6 +19,7 @@ import { SearchPage } from './movements/SearchPage.tsx'
 import { SeveralMovements } from './movements/SeveralMovements.tsx'
 import { Navigation } from './navigation/Navigation.tsx'
 import { Page } from './navigation/Page.tsx'
+import { Panes } from './navigation/Panes.tsx'
 import { PeoplePage } from './people/PeoplePage.tsx'
 import { PersonPage } from './people/PersonPage.tsx'
 import { DollarsPage } from './plans/DollarsPage.tsx'
@@ -77,7 +78,7 @@ function Sections({ session, isAdmin }: { session: Session; isAdmin: boolean }) 
   return (
     <>
       <Navigation />
-      <Routes>
+      <Panes>
         <Route path="/" element={<MonthPage userId={session.userId} />} />
         <Route path="/cerrar" element={<ClosePage userId={session.userId} />} />
         <Route path="/diferencia" element={<CluesPage userId={session.userId} />} />
@@ -115,7 +116,7 @@ function Sections({ session, isAdmin }: { session: Session; isAdmin: boolean }) 
             </Page>
           }
         />
-      </Routes>
+      </Panes>
     </>
   )
 }

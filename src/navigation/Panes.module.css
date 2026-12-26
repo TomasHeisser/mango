@@ -1,0 +1,26 @@
+.split {
+  display: grid;
+  grid-template-columns: clamp(24rem, 34vw, 27rem) minmax(0, 1fr);
+  margin-left: var(--size-sidebar);
+}
+
+/* La lista se desplaza con la página, y el detalle por su cuenta: ninguno mueve al otro. */
+.detail {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-left: 1px solid var(--color-border);
+}
+
+.hint {
+  display: grid;
+  place-content: center;
+  gap: var(--space-2);
+  height: 100%;
+  padding: var(--space-6);
+  color: var(--color-text-muted);
+  text-align: center;
+}

@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useState } from 'react'
-import { useLocation, useNavigationType } from 'react-router'
+import { useLocation } from 'react-router'
 import type { Category } from '../categories/category.ts'
 import { useCategories } from '../categories/useCategories.ts'
 import { Page } from '../navigation/Page.tsx'
@@ -20,7 +20,7 @@ const PAGE = 50
 
 // La última búsqueda, para encontrarla igual al volver de corregir un resultado. Queda solo en
 // memoria: en la dirección, lo que se busca terminaría en el historial del navegador.
-let lastFilters: Filters | undefined
+let last: { visit: string; filters: Filters } | undefined
 
 type Result = { movements: SavedMovement[]; fromServer: boolean }
 
@@ -28,10 +28,11 @@ export function SearchPage({ userId }: { userId: string }) {
   const categories = useCategories(userId)
   const tags = useOptionalTags(userId)
   const [result, setResult] = useState<Result | 'error'>()
-  const isBack = useNavigationType() === 'POP'
   // Al tocar una categoría en Mes se llega con la búsqueda ya armada.
-  const given: Filters = useLocation().state?.filters ?? noFilters
-  const [filters, setFilters] = useState((isBack && lastFilters) || given)
+  const { key: visit, state } = useLocation()
+  const [filters, setFilters] = useState<Filters>(
+    last?.visit === visit ? last.filters : (state?.filters ?? noFilters),
+  )
   const [visible, setVisible] = useState(PAGE)
 
   function change(next: Filters) {
@@ -41,11 +42,11 @@ export function SearchPage({ userId }: { userId: string }) {
   }
 
   useEffect(() => {
-    lastFilters = filters
-  }, [filters])
+    last = { visit, filters }
+  }, [visit, filters])
 
   // Se anota al terminar, y no con cada letra.
-  useEffect(() => () => rememberSearch(lastFilters?.text ?? ''), [])
+  useEffect(() => () => rememberSearch(last?.filters.text ?? ''), [])
 
   useEffect(
     () =>
