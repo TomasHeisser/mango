@@ -36,14 +36,21 @@
   list-style: none;
 }
 
+/* En una etiqueta, el título queda a la misma distancia que en el resto de las listas. */
+.days > h2 + ul {
+  margin-top: calc(-1 * var(--space-4));
+}
+
 .days li + li {
   border-top: 1px solid var(--color-border);
 }
 
 .row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
+  /* Con la letra muy grande el monto baja de renglón, en lugar de partir la descripción. */
+  flex-wrap: wrap;
   align-content: center;
+  align-items: flex-start;
   column-gap: var(--space-3);
   min-height: 3.5rem;
   padding: var(--space-2) var(--space-4);
@@ -56,15 +63,18 @@
 }
 
 .name {
+  flex: 1 1 6rem;
+  min-width: 0;
   overflow-wrap: anywhere;
 }
 
 .amount {
+  margin-left: auto;
   font-weight: var(--weight-medium);
 }
 
 .details {
-  grid-column: 1 / -1;
+  width: 100%;
   color: var(--color-text-muted);
   font-size: var(--text-sm);
 }
