@@ -70,7 +70,8 @@ it('compara mientras se escribe, con las personas ya sumadas, y se guarda solo',
   render(view())
   write('Efectivo', '5000')
   act(() => vi.advanceTimersByTime(1000))
-  expect(text()).toContain('Escribí cuánto tenés')
+  // Con uno solo todavía no se puede comparar.
+  expect(text()).not.toMatch(/Falta|Sobra|Coincide/)
   expect(applyChanges).not.toHaveBeenCalled()
 
   write('Banco y billeteras', '64000')

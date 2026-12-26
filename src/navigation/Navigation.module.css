@@ -66,6 +66,11 @@
   .settings.link {
     display: none;
   }
+
+  /* El teclado la correría hasta el medio de la pantalla. */
+  :global(:root[data-keyboard]) .nav {
+    display: none;
+  }
 }
 
 @media (width >= 48rem) and (height >= 30rem) {

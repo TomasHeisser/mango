@@ -78,22 +78,21 @@ export function LiveBalances({ userId, control }: { userId: string; control: Con
         <MoneyField label="Banco y billeteras" placeholder="$ 0" {...input(balances.bank)} />
       </div>
       <div aria-live="polite">
-        {!account ? (
-          <p className={styles.hint}>Escribí cuánto tenés, o 0, para ver si falta plata.</p>
-        ) : isFirst ? (
-          <p className={styles.hint}>
-            Al cerrar el mes, lo que tengas va a ser el punto de partida.
-          </p>
-        ) : (
-          <p className={styles.result}>
-            {account.difference === 0 ? (
-              <IconCircleCheck aria-hidden="true" size={20} />
-            ) : (
-              <IconAlertCircle aria-hidden="true" size={20} />
-            )}
-            <Difference cents={account.difference} />
-          </p>
-        )}
+        {account &&
+          (isFirst ? (
+            <p className={styles.hint}>
+              Al cerrar el mes, lo que tengas va a ser el punto de partida.
+            </p>
+          ) : (
+            <p className={styles.result}>
+              {account.difference === 0 ? (
+                <IconCircleCheck aria-hidden="true" size={20} />
+              ) : (
+                <IconAlertCircle aria-hidden="true" size={20} />
+              )}
+              <Difference cents={account.difference} />
+            </p>
+          ))}
       </div>
       {/* Con un saldo de otro día la diferencia puede engañar: conviene saber de cuándo es. */}
       {account && date && date < today() && (
