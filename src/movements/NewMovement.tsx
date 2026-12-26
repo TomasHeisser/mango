@@ -107,7 +107,8 @@ export function NewMovement({ userId }: { userId: string }) {
     const closings = locks?.closings ?? []
     applyWithUndo(userId, addDebt(personId, values, closings), { closings }, 'Deuda anotada')
     // Desde esa persona, se sigue con lo que se estaba mirando.
-    if (state?.cameFromApp && state.debt?.personId === personId) navigate(-1)
+    const { cameFromApp, debt } = state ?? {}
+    if (cameFromApp && (debt?.isTogether || debt?.personId === personId)) navigate(-1)
     else navigate(`/personas/${personId}`)
   }
 

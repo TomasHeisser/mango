@@ -7,7 +7,7 @@ import { type Change, newId } from '../data/change.ts'
 import { applyChanges } from '../data/changes.ts'
 import { fromHere } from '../navigation/BackLink.tsx'
 import { Page } from '../navigation/Page.tsx'
-import { useRow } from '../navigation/pane.ts'
+import { usePane, useRow } from '../navigation/pane.ts'
 import { Amount } from '../shared/Amount.tsx'
 import { Badge } from '../shared/Badge.tsx'
 import buttons from '../shared/buttons.module.css'
@@ -15,10 +15,12 @@ import { today } from '../shared/dates.ts'
 import { Empty } from '../shared/Empty.tsx'
 import styles from '../shared/ledger.module.css'
 import { showNotice, warnRejected } from '../shared/notices.ts'
+import { listed } from '../shared/text.ts'
 import { byNet, netByPerson, type Person, type SavedPerson } from './debts.ts'
 import { NetFigure } from './NetFigure.tsx'
 import pageStyles from './PeoplePage.module.css'
 import { type DebtValues, PersonForm } from './PersonForm.tsx'
+import { accountsOf, TOGETHER } from './partners.ts'
 import { firstDebt } from './settle.ts'
 import { useDebts, usePeople } from './usePeople.ts'
 
@@ -40,10 +42,13 @@ export function PeoplePage({ userId }: { userId: string }) {
 
   const nets = netByPerson(debts)
   const total = [...nets.values()].reduce((sum, cents) => sum + cents, 0)
-  const netOfPerson = ({ id }: SavedPerson) => nets.get(id) ?? 0
-  const sorted = people.toSorted(
-    (a, b) => byNet(netOfPerson(a), netOfPerson(b)) || a.name.localeCompare(b.name, 'es'),
-  )
+  const accounts = accountsOf(people)
+    .map((account) => ({
+      account,
+      net: account.reduce((sum, { id }) => sum + (nets.get(id) ?? 0), 0),
+      isOpen: account.some(({ id }) => nets.has(id)),
+    }))
+    .toSorted((a, b) => byNet(a.net, b.net))
   // Quien recién empieza anota lo que ya le debían: propone una fecha anterior a su punto de partida.
   const { date: defaultDate } = previousDebt(0, today(), closings)
   function add(person: Person, debt: DebtValues | undefined, closings: SavedClosing[]) {
@@ -85,7 +90,7 @@ export function PeoplePage({ userId }: { userId: string }) {
             cents={total}
             labels={['En total te deben', 'En total debés', 'En total, están a mano']}
           >
-            <Sides nets={[...nets.values()]} />
+            <Sides nets={accounts.map(({ net }) => net)} />
           </NetFigure>
         )}
         {people.length === 0 && !isAdding && (
@@ -95,8 +100,8 @@ export function PeoplePage({ userId }: { userId: string }) {
           </Empty>
         )}
         {people.length > 0 && nets.size === 0 && <Empty>Estás a mano con todos.</Empty>}
-        <People title="Con deudas" people={sorted.filter(({ id }) => nets.has(id))} nets={nets} />
-        <People title="A mano" people={sorted.filter(({ id }) => !nets.has(id))} nets={nets} />
+        <Accounts title="Con deudas" accounts={accounts.filter(({ isOpen }) => isOpen)} />
+        <Accounts title="A mano" accounts={accounts.filter(({ isOpen }) => !isOpen)} />
       </div>
     </Page>
   )
@@ -132,17 +137,18 @@ function Sides({ nets }: { nets: number[] }) {
   )
 }
 
-type PeopleProps = { title: string; people: SavedPerson[]; nets: Map<string, number> }
+/** Una persona, o dos que pagan juntas. */
+type Account = { account: SavedPerson[]; net: number }
 
-function People({ title, people, nets }: PeopleProps) {
-  if (people.length === 0) return null
+function Accounts({ title, accounts }: { title: string; accounts: Account[] }) {
+  if (accounts.length === 0) return null
   return (
     <section>
       <h2>{title}</h2>
       <ul>
-        {people.map((person) => (
-          <li key={person.id}>
-            <PersonRow person={person} net={nets.get(person.id) ?? 0} />
+        {accounts.map((one) => (
+          <li key={one.account[0]?.id}>
+            <AccountRow {...one} />
           </li>
         ))}
       </ul>
@@ -150,19 +156,27 @@ function People({ title, people, nets }: PeopleProps) {
   )
 }
 
-function PersonRow({ person: { id, name }, net }: { person: SavedPerson; net: number }) {
+function AccountRow({ account, net }: Account) {
+  const { openPath } = usePane()
+  const isTogether = account.length > 1
+  const paths = account.map(({ id }) => `/personas/${id}`)
+  // Al lado puede estar abierta la cuenta de cualquiera de las dos.
+  const path = paths.find((one) => one === openPath) ?? paths[0] ?? ''
+  const owes = isTogether ? ['Te deben', 'Les debés'] : ['Te debe', 'Le debés']
   return (
     <Link
-      {...useRow(`/personas/${id}`)}
-      to={`/personas/${id}`}
+      {...useRow(path)}
+      to={isTogether ? `${path}?ver=${TOGETHER}` : path}
       state={fromHere}
       className={`${styles.row} pressable-row`}
     >
-      <Badge tone="persona">{name.charAt(0).toUpperCase()}</Badge>
-      <span className={styles.name}>{name}</span>
+      <Badge tone="persona">
+        {account.map(({ name }) => name.charAt(0).toUpperCase()).join('')}
+      </Badge>
+      <span className={styles.name}>{listed(account.map(({ name }) => name))}</span>
       {net !== 0 && (
         <span className={styles.net}>
-          {net > 0 ? 'Te debe' : 'Le debés'}
+          {net > 0 ? owes[0] : owes[1]}
           <strong>
             <Amount cents={Math.abs(net)} />
           </strong>
