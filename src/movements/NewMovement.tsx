@@ -11,7 +11,7 @@ import { addPerson } from '../people/addPerson.ts'
 import { NewDebt } from '../people/NewDebt.tsx'
 import type { DebtValues } from '../people/PersonForm.tsx'
 import { addDebt } from '../people/settle.ts'
-import { usePeople } from '../people/usePeople.ts'
+import { useDebts, usePeople } from '../people/usePeople.ts'
 import { addMonths, monthNameOf, monthOf, today } from '../shared/dates.ts'
 import { Options } from '../shared/fields.tsx'
 import { showNotice, warnRejected } from '../shared/notices.ts'
@@ -30,6 +30,10 @@ import { type Purchase, purchaseChanges } from './purchase.ts'
 import styles from './SeveralMovements.module.css'
 import { addMovement, countUses } from './store.ts'
 import { useHistory } from './useHistory.ts'
+import { useLastGroup } from './useLastGroup.ts'
+
+/** Siempre la misma, para no volver a buscar el último grupo. */
+const NONE: never[] = []
 
 /** Las categorías que se usaron en los últimos tres meses, contando el actual. */
 function useRecentUses(userId: string) {
@@ -51,6 +55,8 @@ export function NewMovement({ userId }: { userId: string }) {
   const history = useHistory(userId)
   const locks = useLocks(userId)
   const people = usePeople(userId)
+  const debts = useDebts(userId)
+  const lastGroup = useLastGroup(userId, Array.isArray(debts) ? debts : NONE)
   const tags = useOptionalTags(userId)
   const navigate = useNavigate()
   const { state } = useLocation()
@@ -203,6 +209,7 @@ export function NewMovement({ userId }: { userId: string }) {
                 // Si no se pudieron leer, se puede cargar igual sin dividir.
                 people={Array.isArray(people) ? people : []}
                 onAddPerson={(name) => addPerson(userId, name)}
+                lastGroup={lastGroup}
                 tags={tags}
                 onAddTag={(name) => addTag(userId, name)}
                 onSave={save}

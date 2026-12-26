@@ -58,6 +58,8 @@ type MovementFormProps = {
   /** Con quiénes se puede dividir. Sin esto no ofrece dividir ni comprar con crédito. */
   people?: SavedPerson[] | undefined
   onAddPerson?: (name: string) => string
+  /** El último grupo con el que se dividió algo. */
+  lastGroup?: SplitValues | undefined
   tags: SavedTag[]
   onAddTag: (name: string) => string
   onSave: (movement: Movement, purchase: Omit<Purchase, 'movement'>) => void
@@ -88,6 +90,7 @@ export function MovementForm({
   autoFocus = false,
   people,
   onAddPerson,
+  lastGroup,
   tags,
   onAddTag,
   onSave,
@@ -277,6 +280,7 @@ export function MovementForm({
           value={splitValues}
           onChange={(split) => set({ split })}
           canOthersPay={!hasCredit}
+          lastGroup={lastGroup}
           problem={problems.split}
         />
       )}

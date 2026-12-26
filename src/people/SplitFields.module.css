@@ -61,6 +61,26 @@ details[open] > summary .brief {
   font-weight: var(--weight-medium);
 }
 
+.again {
+  composes: plain from "../shared/buttons.module.css";
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-neutral);
+  text-align: left;
+  --pressed: var(--color-neutral-pressed);
+}
+
+.again svg {
+  flex-shrink: 0;
+  color: var(--color-icon);
+}
+
+.again .details {
+  font-weight: var(--weight-regular);
+}
+
 .even {
   composes: plain from "../shared/buttons.module.css";
   justify-self: start;

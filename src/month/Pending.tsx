@@ -14,6 +14,7 @@ import {
   unpay,
 } from '../movements/purchase.ts'
 import { type SavedMovement, updateMovement, updateMovements } from '../movements/store.ts'
+import { useLastGroup } from '../movements/useLastGroup.ts'
 import { useUsualSplits } from '../movements/useUsualSplits.ts'
 import { addPerson } from '../people/addPerson.ts'
 import type { SavedDebt, SavedPerson } from '../people/debts.ts'
@@ -55,6 +56,7 @@ type PendingProps = {
 export function Pending(props: PendingProps) {
   const { userId, month, movements, categories, recurring, debts, closings, isLocked } = props
   const people = usePeople(userId)
+  const lastGroup = useLastGroup(userId, debts)
   const usualSplitOf = useUsualSplits(userId, month, recurring, debts)
   const [editingId, setEditingId] = useState<string>()
   // Lo que se acaba de resolver, mientras su fila se va.
@@ -219,6 +221,7 @@ export function Pending(props: PendingProps) {
                         badge={badge(movement)}
                         due={due}
                         split={splitFor(movement)}
+                        lastGroup={lastGroup}
                         people={canDivide(movement) && Array.isArray(people) ? people : undefined}
                         onAddPerson={(name) => addPerson(userId, name)}
                         onConfirm={(cents, shares) => confirm(movement, cents, shares)}
@@ -376,6 +379,8 @@ type ConfirmationProps = {
   due: Day | undefined
   /** Cómo se dividió la última vez. */
   split: SplitValues | undefined
+  /** El último grupo con el que se dividió algo. */
+  lastGroup: SplitValues | undefined
   /** Con quiénes se puede dividir. Sin esto, no se divide. */
   people: SavedPerson[] | undefined
   onAddPerson: (name: string) => string
@@ -443,6 +448,7 @@ function Confirmation(props: ConfirmationProps) {
           onChange={setChangedSplit}
           canOthersPay
           startsOpen={false}
+          lastGroup={props.lastGroup}
         />
       )}
       <Problem id={`${id}-problem`}>{problem}</Problem>

@@ -1,5 +1,5 @@
 import type { SavedDebt } from '../people/debts.ts'
-import { type SplitValues, splitFrom } from '../people/split.ts'
+import { noSplit, type SplitValues, splitFrom } from '../people/split.ts'
 import { pendingId, type SavedRecurring } from '../recurring/recurring.ts'
 import { addMonths, type Month } from '../shared/dates.ts'
 import { splitOf } from './purchase.ts'
@@ -47,4 +47,25 @@ export async function usualSplit(
   }
   const saved = await find(lastId)
   return saved ? splitOf(saved, debts).split : guessSplit(source, month, debts)
+}
+
+/** El último gasto que se dividió con más de una persona. */
+export function lastGroupId(debts: SavedDebt[]): string | undefined {
+  const people = new Map<string, { count: number; last: string }>()
+  for (const { movementId, cents, date, id } of debts) {
+    if (!movementId || cents <= 0) continue
+    const count = (people.get(movementId)?.count ?? 0) + 1
+    // El id sigue el orden de carga: desempata lo que es del mismo día.
+    people.set(movementId, { count, last: `${date} ${id}` })
+  }
+  return [...people]
+    .filter(([, { count }]) => count > 1)
+    .toSorted(([, a], [, b]) => a.last.localeCompare(b.last))
+    .at(-1)?.[0]
+}
+
+/** Las mismas personas para otro gasto. Los montos a mano eran de ese total, y no se repiten. */
+export function sameGroup(saved: SavedMovement, debts: SavedDebt[]): SplitValues {
+  const { split } = splitOf(saved, debts)
+  return { ...noSplit, personIds: split.personIds, parts: split.parts }
 }

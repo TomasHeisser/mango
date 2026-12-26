@@ -7,21 +7,28 @@ import { starterCategories } from '../categories/category.ts'
 import { watchCategories } from '../categories/store.ts'
 import { applyChanges } from '../data/changes.ts'
 import { PaneContext } from '../navigation/pane.ts'
+import type { SavedDebt } from '../people/debts.ts'
 import { today } from '../shared/dates.ts'
 import { Notice } from '../shared/Notice.tsx'
 import { closeNotice } from '../shared/notices.ts'
 import { emptyValues, forgetDraft, keepDraft } from './draft.ts'
 import { NewMovement } from './NewMovement.tsx'
-import { addMovement, countUses, downloadHistory, readHistory } from './store.ts'
+import { addMovement, countUses, downloadHistory, findMovement, readHistory } from './store.ts'
 
 /** Los meses cerrados. */
 let closings: { id: string }[] = []
+let debts: SavedDebt[] = []
 beforeEach(() => {
   closings = []
+  debts = []
 })
 
 vi.mock('../data/changes.ts', () => ({ applyChanges: vi.fn(() => Promise.resolve()) }))
 vi.mock('../people/store.ts', () => ({
+  watchDebts: (_: string, onChange: (debts: unknown) => void) => {
+    onChange(debts)
+    return () => {}
+  },
   watchPeople: (_: string, onChange: (people: unknown) => void) => {
     onChange([
       { id: 'ana', name: 'Ana' },
@@ -44,6 +51,7 @@ vi.mock('./store.ts', () => ({
   addMovement: vi.fn(() => Promise.resolve()),
   countUses: vi.fn(() => Promise.resolve(new Map([['kiosco', 3]]))),
   downloadHistory: vi.fn(() => Promise.resolve(false)),
+  findMovement: vi.fn(() => Promise.resolve(undefined)),
   readHistory: vi.fn(() =>
     Promise.resolve([
       { kind: 'expense', categoryId: 'nafta', note: 'ypf ruta' },
@@ -333,6 +341,25 @@ describe('dividir y comprar con crédito', () => {
     expect(text()).toContain('Tu parteCuenta como gasto$ 10.500')
     await click('button', 'Volver a partes iguales')
     expect([amount('Ana').value, amount('Beto').value]).toEqual(['10.000', '10.000'])
+  })
+
+  it('repite el último grupo con un toque, también por cuántos paga cada persona', async () => {
+    cleanup()
+    const owed = { id: '1', date: '2026-12-20', note: 'Limpieza', movementId: 'limpieza' }
+    debts = [
+      { ...owed, personId: 'ana', cents: 2_000 },
+      { ...owed, id: '2', personId: 'beto', cents: 1_000 },
+    ]
+    vi.mocked(findMovement).mockResolvedValueOnce({
+      cents: 1_000,
+      others: 3_000,
+      id: 'limpieza',
+    } as never)
+    await open()
+    await userEvent.click(screen.getByText('Dividir con alguien'))
+    await userEvent.click(await screen.findByRole('button', { name: /^Como la última vez/ }))
+    expect(screen.getByLabelText<HTMLInputElement>('Le toca a Ana').value).toBe('15.000')
+    expect(screen.queryByRole('button', { name: /^Como la última vez/ })).toBeNull()
   })
 
   it('a mano y si pagó otra persona, y no deja guardar partes imposibles', async () => {

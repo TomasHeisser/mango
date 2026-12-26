@@ -189,6 +189,7 @@ Empieza en partes iguales, con el monto de cada uno a la vista:
 
 - Se puede cambiar el de cualquiera. La diferencia queda en mi parte, así lo que deben los demás no cambia solo.
 - Si alguien paga por más de uno, por ejemplo una pareja, se le marcan 2 o 3 partes. Al cambiar el total, la cuenta se ajusta sola.
+- *Como la última vez* repite el último grupo con un toque, sin elegir a cada persona. No repite los montos escritos a mano, porque eran de otro total.
 
 Se puede dividir al cargarlo o después, al corregirlo. En uno ya dividido se ven el total y las partes, y se pueden cambiar: Mango corrige lo que se anotó en cada persona, y se puede deshacer.
 

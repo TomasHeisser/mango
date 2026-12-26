@@ -1,3 +1,4 @@
+import { IconRepeat } from '@tabler/icons-react'
 import { useState } from 'react'
 import { AddByName } from '../shared/AddByName.tsx'
 import { Amount } from '../shared/Amount.tsx'
@@ -24,6 +25,8 @@ type SplitFieldsProps = {
   onChange: (value: SplitValues) => void
   /** Con crédito siempre pago yo: es mi tarjeta. */
   canOthersPay: boolean
+  /** El último grupo, para repetirlo con un toque. */
+  lastGroup?: SplitValues | undefined
   /** Si ya hay alguien elegido, empieza desplegado. */
   startsOpen?: boolean
   problem?: string | undefined
@@ -40,6 +43,7 @@ export function SplitFields({
   value,
   onChange,
   canOthersPay,
+  lastGroup,
   startsOpen: canStartOpen = true,
   problem,
 }: SplitFieldsProps) {
@@ -64,6 +68,8 @@ export function SplitFields({
     set({ personIds: next, ...(isByHand && { amounts: { ...amounts, [id]: half } }) })
   }
 
+  // Quien ya no está en Personas no se repite.
+  const usual = people.filter(({ id }) => lastGroup?.personIds.includes(id))
   const isEven = !isByHand && personIds.every((id) => (parts[id] ?? 1) === 1)
   return (
     <Disclosure
@@ -82,6 +88,19 @@ export function SplitFields({
       }
     >
       <div className={styles.split}>
+        {lastGroup && chosen.length === 0 && usual.length > 1 && (
+          <button
+            type="button"
+            className={styles.again}
+            onClick={() => onChange({ ...lastGroup, personIds: usual.map(({ id }) => id) })}
+          >
+            <IconRepeat aria-hidden="true" size={20} />
+            <span>
+              Como la última vez
+              <span className={styles.details}>{listed(usual.map(({ name }) => name))}</span>
+            </span>
+          </button>
+        )}
         <div className={chips.chips}>
           {people.map(({ id, name }) => (
             <button

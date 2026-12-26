@@ -1,7 +1,7 @@
 import { expect, it, vi } from 'vitest'
 import type { SavedDebt } from '../people/debts.ts'
 import type { SavedRecurring } from '../recurring/recurring.ts'
-import { guessSplit, usualSplit } from './pastSplit.ts'
+import { guessSplit, lastGroupId, sameGroup, usualSplit } from './pastSplit.ts'
 import type { SavedMovement } from './store.ts'
 
 const internet = { id: 'internet', cents: 3_000, every: 1 } as SavedRecurring
@@ -51,4 +51,15 @@ it('si la última vez no se dividió, no propone nada', async () => {
   // Si se omitió, o si esa vez pagó otra persona, vale la anterior.
   expect((await ask({ status: 'skipped' }))?.personIds).toEqual(['ana', 'beto'])
   expect((await ask({ method: 'other' }))?.personIds).toEqual(['ana', 'beto'])
+})
+
+it('repite el último grupo, sin los montos que eran de otro total', () => {
+  expect(lastGroupId([])).toBeUndefined()
+  // El de diciembre es de una sola persona: alcanza con elegirla.
+  expect(lastGroupId(debts)).toBe('2026-10-internet')
+
+  const saved = { ...paid, id: '2026-10-internet', others: 2_000 }
+  const group = { personIds: ['ana', 'beto'], isByHand: false, amounts: {}, payerId: '' }
+  expect(sameGroup(saved, debts)).toEqual({ ...group, parts: { ana: 1, beto: 1 } })
+  expect(sameGroup({ ...saved, cents: 50 }, debts)).toEqual({ ...group, parts: undefined })
 })
