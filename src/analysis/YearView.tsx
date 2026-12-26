@@ -16,7 +16,14 @@ import styles from './Analysis.module.css'
 import { Difference } from './Difference.tsx'
 import { converter, currencyOf, explain, type Unit, unitOptions } from './units.ts'
 import { useParam, useUnit } from './useUnit.ts'
-import { type Comparison, flowsOf, summarize, type Year, type YearSummary } from './year.ts'
+import {
+  type Comparison,
+  type Flows,
+  flowsOf,
+  summarize,
+  type Year,
+  type YearSummary,
+} from './year.ts'
 
 /** Cuántas categorías se ven de entrada, y cuántas de las que más cambiaron. */
 const SHOWN = 8
@@ -32,7 +39,7 @@ type YearViewProps = {
 export function YearView({ movements, categories, market }: YearViewProps) {
   const now = monthOf(today())
   const [unit, setUnit] = useUnit()
-  const [chosen] = useParam('anio')
+  const pick = useYearIn()
   const currency = currencyOf(unit)
   const note = explain(unit, market)
   const flows = flowsOf(movements, converter(unit, market), now)
@@ -40,42 +47,51 @@ export function YearView({ movements, categories, market }: YearViewProps) {
     return <p className={styles.note}>Acá vas a ver cada año completo, a medida que cargues.</p>
   }
 
-  const [first, last] = [flows.first.slice(0, 4), flows.last.slice(0, 4)]
-  const year = chosen && chosen >= first && chosen <= last ? chosen : last
+  const { year } = pick(flows)
   const summary = summarize(year, flows, now)
   const names = new Map(categories.map(({ id, name }) => [id, name]))
   const nameOf = (id: string) => names.get(id) ?? 'Sin categoría'
 
   return (
-    <>
-      <YearPicker year={year} first={first} last={last} />
-      <div className={styles.sections}>
-        <div className={ledger.page}>
-          <div className={styles.controls}>
-            <Options legend="Mostrar en" options={unitOptions} value={unit} onChange={setUnit} />
-            {note && <p className={styles.note}>{note}</p>}
-          </div>
-          <Total year={year} summary={summary} currency={currency} now={now} />
-          {summary.comparison && (
-            <Against year={year} comparison={summary.comparison} unit={unit} now={now} />
-          )}
-          <Extremes summary={summary} currency={currency} />
+    <div className={styles.sections}>
+      <div className={ledger.page}>
+        <div className={styles.controls}>
+          <Options legend="Mostrar en" options={unitOptions} value={unit} onChange={setUnit} />
+          {note && <p className={styles.note}>{note}</p>}
         </div>
-        <div className={ledger.page}>
-          <ByCategory year={year} summary={summary} currency={currency} nameOf={nameOf} />
-          {summary.comparison && (
-            <Changes comparison={summary.comparison} currency={currency} nameOf={nameOf} />
-          )}
-        </div>
+        <Total year={year} summary={summary} currency={currency} now={now} />
+        {summary.comparison && (
+          <Against year={year} comparison={summary.comparison} unit={unit} now={now} />
+        )}
+        <Extremes summary={summary} currency={currency} />
       </div>
-    </>
+      <div className={ledger.page}>
+        <ByCategory year={year} summary={summary} currency={currency} nameOf={nameOf} />
+        {summary.comparison && (
+          <Changes comparison={summary.comparison} currency={currency} nameOf={nameOf} />
+        )}
+      </div>
+    </div>
   )
 }
 
-type YearPickerProps = { year: Year; first: Year; last: Year }
+/** El año elegido, si tiene datos, o el último. */
+function useYearIn() {
+  const [chosen] = useParam('anio')
+  return (flows: Flows) => {
+    const [first, last] = [flows.first.slice(0, 4), flows.last.slice(0, 4)]
+    return { first, last, year: chosen && chosen >= first && chosen <= last ? chosen : last }
+  }
+}
 
-function YearPicker({ year, first, last }: YearPickerProps) {
+/** Va en el encabezado. */
+export function YearPicker({ movements }: { movements: SavedMovement[] }) {
   const [params] = useSearchParams()
+  const pick = useYearIn()
+  // Qué años hay no depende de cómo se vean los montos.
+  const flows = flowsOf(movements, (cents) => cents, monthOf(today()))
+  if (!flows) return null
+  const { year, first, last } = pick(flows)
 
   function arrow(by: -1 | 1) {
     const next = String(Number(year) + by)
@@ -98,7 +114,9 @@ function YearPicker({ year, first, last }: YearPickerProps) {
   return (
     <div className={pickerStyles.picker}>
       {arrow(-1)}
-      <h2 aria-live="polite">{year}</h2>
+      <h2 className={pickerStyles.name} aria-live="polite">
+        {year}
+      </h2>
       {arrow(1)}
     </div>
   )

@@ -138,7 +138,7 @@ const text = () => screen.getByRole('main').textContent?.replace(/\u00a0/g, ' ')
 
 it('empieza en el mes actual y, si está vacío, invita a cargar', () => {
   open()
-  expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Diciembre de 2026')
+  expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Diciembre 2026')
   expect(screen.getByRole('link', { name: 'Cargar uno' }).getAttribute('href')).toBe('/nuevo')
 })
 
@@ -158,12 +158,12 @@ it('al cambiar de mes sigue mostrando el anterior, con su nombre, hasta tener el
     return () => {}
   })
   await userEvent.click(screen.getByRole('link', { name: 'Ir a Diciembre de 2026' }))
-  expect(screen.getByRole('heading', { level: 2, name: /de 2026/ }).textContent).toBe(
-    'Noviembre de 2026',
+  expect(screen.getByRole('heading', { level: 2, name: / 2026$/ }).textContent).toBe(
+    'Noviembre 2026',
   )
   expect(text()).toContain('Salidas$ 12.500')
   act(answer)
-  expect(text()).toContain('Diciembre de 2026')
+  expect(text()).toContain('Diciembre 2026')
   expect(text()).toContain('Salidas$ 8.000')
 })
 
@@ -172,13 +172,13 @@ it('si el mes nuevo tarda, no deja los datos del anterior', async () => {
   vi.mocked(watchMonth).mockReturnValue(() => {})
   await userEvent.click(screen.getByRole('link', { name: 'Ir a Diciembre de 2026' }))
   await screen.findByText('Buscando tus movimientos…')
-  expect(text()).toContain('Diciembre de 2026')
+  expect(text()).toContain('Diciembre 2026')
   expect(text()).not.toContain('Salidas')
 })
 
 it('ignora un mes mal escrito en la dirección', () => {
   open('/?mes=2026-99')
-  expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Diciembre de 2026')
+  expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Diciembre 2026')
 })
 
 it('sin conexión no afirma que el mes está vacío', () => {

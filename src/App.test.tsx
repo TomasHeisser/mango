@@ -146,7 +146,7 @@ describe('pantallas internas', () => {
     renderAt('/movimientos?mes=2026-03')
     await userEvent.click(screen.getByRole('link', { name: /Buscar/ }))
     await userEvent.click(screen.getByRole('link', { name: 'Volver' }))
-    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Marzo de 2026')
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Marzo 2026')
   })
 })
 

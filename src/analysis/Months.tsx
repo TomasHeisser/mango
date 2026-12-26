@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import type { Category } from '../categories/category.ts'
 import type { Market } from '../market/market.ts'
-import { MonthPicker, useSelectedMonth } from '../month/MonthPicker.tsx'
+import { useSelectedMonth } from '../month/MonthPicker.tsx'
 import { filtersFor } from '../movements/search.ts'
 import type { SavedMovement } from '../movements/store.ts'
 import { fromHere } from '../navigation/BackLink.tsx'
@@ -43,41 +43,38 @@ export function Months({ movements, categories, market }: MonthsProps) {
   const isEmpty = comparison.categories.length === 0
 
   return (
-    <>
-      <MonthPicker selected={month} shown={month} />
-      <div className={styles.sections}>
-        <div className={ledger.page}>
-          <div className={styles.controls}>
-            <Options legend="Mostrar en" options={unitOptions} value={unit} onChange={setUnit} />
-            {note && <p className={styles.note}>{note}</p>}
-            {hasCredit && (
-              <Options
-                legend="Contar las compras con crédito"
-                options={basisOptions}
-                value={basis}
-                onChange={setBy}
-              />
-            )}
-          </div>
-          <Total month={month} comparison={comparison} currency={currency} />
-          <Columns spending={spending} selected={month} currency={currency} />
-        </div>
-        <div className={ledger.page}>
-          {isEmpty ? (
-            <p className={styles.note}>No hay gastos en este mes ni en el anterior.</p>
-          ) : (
-            <ByCategory
-              month={month}
-              comparison={comparison}
-              categories={categories}
-              currency={currency}
-              // La búsqueda filtra por la fecha en que se paga.
-              isLinked={basis === 'paid'}
+    <div className={styles.sections}>
+      <div className={ledger.page}>
+        <div className={styles.controls}>
+          <Options legend="Mostrar en" options={unitOptions} value={unit} onChange={setUnit} />
+          {note && <p className={styles.note}>{note}</p>}
+          {hasCredit && (
+            <Options
+              legend="Contar las compras con crédito"
+              options={basisOptions}
+              value={basis}
+              onChange={setBy}
             />
           )}
         </div>
+        <Total month={month} comparison={comparison} currency={currency} />
+        <Columns spending={spending} selected={month} currency={currency} />
       </div>
-    </>
+      <div className={ledger.page}>
+        {isEmpty ? (
+          <p className={styles.note}>No hay gastos en este mes ni en el anterior.</p>
+        ) : (
+          <ByCategory
+            month={month}
+            comparison={comparison}
+            categories={categories}
+            currency={currency}
+            // La búsqueda filtra por la fecha en que se paga.
+            isLinked={basis === 'paid'}
+          />
+        )}
+      </div>
+    </div>
   )
 }
 

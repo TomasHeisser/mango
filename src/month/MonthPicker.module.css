@@ -1,33 +1,87 @@
+/* Sus partes se acomodan en el encabezado de la pantalla, y el calendario ocupa el renglón de abajo. */
 .picker {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  max-width: 32rem;
-  margin-bottom: var(--space-4);
+  display: contents;
 }
 
-/* El mes es lo que da sentido a todo lo demás: es el título de la pantalla. */
-.picker h2 {
-  font-size: var(--text-title);
-  letter-spacing: -0.02em;
-  text-align: center;
-  overflow-wrap: anywhere;
+/* El dibujo de la primera flecha queda alineado con el contenido. */
+.picker > :first-child {
+  margin-left: calc(-1 * var(--space-3));
+}
+
+.name {
+  min-width: 0;
+  margin: 0;
+  font-size: var(--text-lg);
+  letter-spacing: -0.01em;
+}
+
+.toggle {
+  composes: plain from "../shared/buttons.module.css";
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-1);
+  color: var(--color-text);
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+}
+
+.toggle svg {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
 }
 
 .arrow {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: var(--size-touch);
-  height: var(--size-touch);
-  border-radius: var(--radius-control);
+  composes: icon from "../shared/buttons.module.css";
 }
 
-/* Con lugar de sobra, las flechas quedan cerca del nombre y no se mueven al cambiar de mes. */
-@media (width >= 64rem) {
-  .picker {
-    max-width: 22rem;
-    margin-left: calc(-1 * var(--space-3));
-  }
+.calendar {
+  order: 1;
+  flex-basis: 100%;
+  max-width: 32rem;
+  margin-top: var(--space-2);
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius-card);
+}
+
+.calendar[hidden] {
+  display: none;
+}
+
+.year {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.year strong {
+  font-weight: var(--weight-medium);
+}
+
+.months {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(4rem, 22%), 1fr));
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.month {
+  display: grid;
+  place-items: center;
+  min-height: var(--size-touch);
+  border-radius: var(--radius-control);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.month[aria-current] {
+  --pressed: var(--color-accent-soft);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-weight: var(--weight-medium);
 }

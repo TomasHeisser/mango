@@ -9,6 +9,8 @@
 
 .header {
   display: flex;
+  /* El calendario del mes va en un segundo renglón. */
+  flex-wrap: wrap;
   align-items: center;
   min-height: var(--size-touch);
   margin-bottom: var(--space-4);
@@ -23,6 +25,12 @@
 /* Recibe el foco solo para que se anuncie: no es algo que se pueda usar. */
 .header h1:focus {
   outline: 0;
+}
+
+/* El dibujo del último botón queda alineado con el contenido. */
+.actions {
+  display: flex;
+  margin: 0 calc(-1 * var(--space-3)) 0 auto;
 }
 
 .action {

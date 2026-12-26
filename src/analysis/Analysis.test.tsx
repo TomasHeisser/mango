@@ -93,7 +93,7 @@ it('compara el mes con el anterior y con el promedio', async () => {
   expect(screen.queryByText('Contar las compras con crédito')).toBeNull()
 
   await userEvent.click(screen.getByRole('button', { name: /Octubre de 2026/ }))
-  expect(screen.getByRole('heading', { name: 'Octubre de 2026' })).toBeDefined()
+  expect(screen.getByRole('heading', { name: 'Octubre 2026' })).toBeDefined()
   expect(page()).not.toContain('más que')
 })
 
