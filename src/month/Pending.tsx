@@ -12,12 +12,12 @@ import { type Day, monthOf, today } from '../shared/dates.ts'
 import { Empty } from '../shared/Empty.tsx'
 import fields from '../shared/fields.module.css'
 import { Problem } from '../shared/fields.tsx'
+import { Heading } from '../shared/Heading.tsx'
 import { MoneyInput } from '../shared/MoneyInput.tsx'
 import { formatMoney, moneyToText, parseMoney } from '../shared/money.ts'
 import { showNotice, warnRejected } from '../shared/notices.ts'
 import { canLeave, Leaving } from './Leaving.tsx'
 import styles from './Pending.module.css'
-import { summarize } from './summary.ts'
 
 type Leaver = { movement: SavedMovement; isDone: boolean }
 
@@ -117,61 +117,68 @@ export function Pending(props: PendingProps) {
   if (rows.length === 0 && done.length === 0) return null
   return (
     <div className={styles.pending}>
-      {rows.length > 0 && (
-        <section>
-          <h2>Pendientes</h2>
-          <Missing movements={pending} />
-          {card.length > 1 && !isLocked && <Card purchases={card} onPay={payCard} />}
+      {kindsOf(rows).map((kind) => (
+        <section key={kind}>
+          <Heading total={<Amount cents={sumOf(pending.filter((one) => one.kind === kind))} />}>
+            {kind === 'expense' ? 'Falta pagar' : 'Falta cobrar'}
+          </Heading>
+          {kind === 'expense' && card.length > 1 && !isLocked && (
+            <Card purchases={card} onPay={payCard} />
+          )}
           <ul className={styles.list}>
-            {rows.map((movement) => {
-              const due = sourceOf(movement)?.day ? movement.date : undefined
-              const leaver = leavers.find((one) => one.movement === movement)
-              if (leaver) {
-                return (
-                  <Leaving
-                    key={`${movement.id}-leaving`}
-                    isDone={leaver.isDone}
-                    onGone={() => setLeaving((all) => all.filter((one) => one !== leaver))}
-                  >
-                    {!leaver.isDone && badge(movement)}
-                    <Item movement={movement} />
-                    <div className={styles.end}>
-                      <Money movement={movement} />
-                    </div>
-                  </Leaving>
-                )
-              }
-              return (
-                <li key={movement.id}>
-                  {movement.id === editingId ? (
-                    <Confirmation
-                      movement={movement}
-                      badge={badge(movement)}
-                      due={due}
-                      onConfirm={(cents) => confirm(movement, cents)}
-                      onSkip={() => change(movement, { status: 'skipped' }, 'omitido en este mes')}
-                      onCancel={() => setEditingId(undefined)}
-                    />
-                  ) : (
-                    <>
-                      {badge(movement)}
-                      <Item movement={movement} due={due} />
+            {rows
+              .filter((movement) => movement.kind === kind)
+              .map((movement) => {
+                const due = sourceOf(movement)?.day ? movement.date : undefined
+                const leaver = leavers.find((one) => one.movement === movement)
+                if (leaver) {
+                  return (
+                    <Leaving
+                      key={`${movement.id}-leaving`}
+                      isDone={leaver.isDone}
+                      onGone={() => setLeaving((all) => all.filter((one) => one !== leaver))}
+                    >
+                      {!leaver.isDone && badge(movement)}
+                      <Item movement={movement} />
                       <div className={styles.end}>
                         <Money movement={movement} />
-                        {!isLocked && (
-                          <Action movement={movement} onClick={() => setEditingId(movement.id)}>
-                            {movement.kind === 'expense' ? 'Pagar' : 'Cobrar'}
-                          </Action>
-                        )}
                       </div>
-                    </>
-                  )}
-                </li>
-              )
-            })}
+                    </Leaving>
+                  )
+                }
+                return (
+                  <li key={movement.id}>
+                    {movement.id === editingId ? (
+                      <Confirmation
+                        movement={movement}
+                        badge={badge(movement)}
+                        due={due}
+                        onConfirm={(cents) => confirm(movement, cents)}
+                        onSkip={() =>
+                          change(movement, { status: 'skipped' }, 'omitido en este mes')
+                        }
+                        onCancel={() => setEditingId(undefined)}
+                      />
+                    ) : (
+                      <>
+                        {badge(movement)}
+                        <Item movement={movement} due={due} />
+                        <div className={styles.end}>
+                          <Money movement={movement} />
+                          {!isLocked && (
+                            <Action movement={movement} onClick={() => setEditingId(movement.id)}>
+                              {movement.kind === 'expense' ? 'Pagar' : 'Cobrar'}
+                            </Action>
+                          )}
+                        </div>
+                      </>
+                    )}
+                  </li>
+                )
+              })}
           </ul>
         </section>
-      )}
+      ))}
       {rows.length === 0 && !isLocked && (
         <Empty>Todo al día: no queda nada por pagar ni cobrar.</Empty>
       )}
@@ -183,7 +190,7 @@ export function Pending(props: PendingProps) {
                 {badge(movement)}
                 <Item movement={movement} />
                 <div className={styles.end}>
-                  {movement.status !== 'skipped' && <Money movement={movement} />}
+                  {movement.status !== 'skipped' && <Money movement={movement} hasSign />}
                   {!isLocked && (
                     <Action movement={movement} onClick={() => undo(movement)}>
                       Deshacer
@@ -199,25 +206,11 @@ export function Pending(props: PendingProps) {
   )
 }
 
-/** Cuánto falta en total, para organizarse. */
-function Missing({ movements }: { movements: SavedMovement[] }) {
-  const { toPay, toCollect } = summarize(movements)
-  return (
-    <p className={styles.details}>
-      {toPay > 0 && (
-        <>
-          Falta pagar <Amount cents={toPay} />
-        </>
-      )}
-      {toPay > 0 && toCollect > 0 && ' · '}
-      {toCollect > 0 && (
-        <>
-          {toPay > 0 ? 'cobrar' : 'Falta cobrar'} <Amount cents={toCollect} />
-        </>
-      )}
-    </p>
-  )
-}
+/** Lo que falta pagar va antes que lo que falta cobrar: es lo que tiene fecha. */
+const kindsOf = (movements: SavedMovement[]) =>
+  (['expense', 'income'] as const).filter((kind) => movements.some((one) => one.kind === kind))
+
+const sumOf = (movements: SavedMovement[]) => sum(movements.map(({ cents }) => cents))
 
 const sum = (amounts: number[]) => amounts.reduce((total, cents) => total + cents, 0)
 
@@ -274,10 +267,13 @@ function Item({ movement, due }: { movement: SavedMovement; due?: Day | undefine
   )
 }
 
-function Money({ movement: { kind, cents } }: { movement: SavedMovement }) {
+type MoneyProps = { movement: SavedMovement; hasSign?: boolean }
+
+/** El signo va solo donde se mezclan gastos e ingresos. */
+function Money({ movement: { kind, cents }, hasSign = false }: MoneyProps) {
   return (
     <span className={styles.amount}>
-      <Amount cents={cents} sign={kind === 'expense' ? '−' : '+'} />
+      <Amount cents={cents} {...(hasSign && { sign: kind === 'expense' ? '−' : '+' })} />
     </span>
   )
 }
