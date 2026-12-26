@@ -14,6 +14,7 @@ import { MovementsPage } from './MovementsPage.tsx'
 import {
   deleteMovement,
   findInstallments,
+  findMovement,
   restoreMovement,
   type SavedMovement,
   updateMovement,
@@ -51,6 +52,7 @@ vi.mock('./store.ts', () => ({
   updateMovement: vi.fn(() => Promise.resolve()),
   deleteMovement: vi.fn(() => Promise.resolve()),
   findInstallments: vi.fn(),
+  findMovement: vi.fn(() => Promise.resolve(undefined)),
   restoreMovement: vi.fn(() => Promise.resolve()),
 }))
 vi.mock('../categories/store.ts', () => ({
@@ -181,9 +183,15 @@ it('un fijo se omite en lugar de borrarse, y deja de verse en la lista', async (
   expect(updateMovement).toHaveBeenLastCalledWith('ana', 'internet', { status: 'confirmed' })
 })
 
-it('avisa si el movimiento ya no está, por ejemplo porque se borró en otro dispositivo', () => {
+it('avisa si el movimiento ya no está, por ejemplo porque se borró en otro dispositivo', async () => {
   open('/movimientos/otro?mes=2026-12')
-  expect(screen.getByText(/ya no está/)).toBeDefined()
+  expect(await screen.findByText(/ya no está/)).toBeDefined()
+})
+
+it('si es de otro mes, lo encuentra igual', async () => {
+  vi.mocked(findMovement).mockResolvedValueOnce({ ...pizza, date: '2027-01-01' })
+  open('/movimientos/pizza?mes=2026-11', [])
+  await vi.waitFor(() => expect(vi.mocked(watchMonth).mock.lastCall?.[1]).toBe('2027-01'))
 })
 
 it('en un mes cerrado pide confirmar antes de corregir', async () => {

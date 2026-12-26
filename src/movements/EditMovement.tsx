@@ -1,4 +1,5 @@
-import { Link, useLocation, useNavigate, useParams } from 'react-router'
+import { useEffect, useState } from 'react'
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router'
 import { useCategories } from '../categories/useCategories.ts'
 import { setLocked, useLocks } from '../control/locks.ts'
 import { applyChanges } from '../data/changes.ts'
@@ -9,7 +10,7 @@ import { addPerson } from '../people/addPerson.ts'
 import type { SavedDebt, SavedPerson } from '../people/debts.ts'
 import { useDebts, usePeople } from '../people/usePeople.ts'
 import { Amount } from '../shared/Amount.tsx'
-import { type Day, formatMonth, formatShortDay, monthOf } from '../shared/dates.ts'
+import { type Day, formatMonth, formatShortDay, type Month, monthOf } from '../shared/dates.ts'
 import { showNotice, warnRejected } from '../shared/notices.ts'
 import { addTag, useOptionalTags } from '../tags/useTags.ts'
 import styles from './EditMovement.module.css'
@@ -26,6 +27,7 @@ import {
 import {
   deleteMovement,
   findInstallments,
+  findMovement,
   restoreMovement,
   type SavedMovement,
   updateMovement,
@@ -126,9 +128,7 @@ export function EditMovement({ userId }: { userId: string }) {
       movements === 'offline' ? undefined : movements.find((movement) => movement.id === id)
     const isWhole = saved && (saved.purchaseId !== undefined || isShared(saved, debts))
     content = !saved ? (
-      <p>
-        Este movimiento ya no está. <Link to="/movimientos">Ver los movimientos</Link>
-      </p>
+      <Elsewhere key={id} userId={userId} id={id ?? ''} month={month} />
     ) : locks.isLocked(month) ? (
       <div className={styles.locked}>
         <p>{formatMonth(month)} está cerrado, para no cambiarlo sin querer.</p>
@@ -178,6 +178,35 @@ export function EditMovement({ userId }: { userId: string }) {
     <Page title="Editar movimiento" back={`/movimientos?mes=${month}`}>
       {content}
     </Page>
+  )
+}
+
+/**
+ * Busca en los demás meses uno que no está en el que dice la dirección: una compra con crédito está en
+ * el mes en que se paga, y la deuda que se anotó con ella, en el de la compra.
+ */
+function Elsewhere({ userId, id, month }: { userId: string; id: string; month: Month }) {
+  const { state } = useLocation()
+  const [found, setFound] = useState<Month | 'none'>()
+
+  useEffect(() => {
+    let isCurrent = true
+    const show = (saved?: SavedMovement) =>
+      isCurrent && setFound(saved && monthOf(saved.date) !== month ? monthOf(saved.date) : 'none')
+    findMovement(userId, id).then(show, () => show())
+    return () => {
+      isCurrent = false
+    }
+  }, [userId, id, month])
+
+  if (!found) return null
+  if (found !== 'none') {
+    return <Navigate to={`/movimientos/${id}?mes=${found}`} replace state={state} />
+  }
+  return (
+    <p>
+      Este movimiento ya no está. <Link to="/movimientos">Ver los movimientos</Link>
+    </p>
   )
 }
 

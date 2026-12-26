@@ -3,6 +3,7 @@ import {
   deleteDoc,
   deleteField,
   doc,
+  getDoc,
   getDocs,
   getDocsFromCache,
   getDocsFromServer,
@@ -135,6 +136,12 @@ export async function findPending(userId: string, recurringId: string): Promise<
     ),
   )
   return docs.map(toSaved)
+}
+
+/** Un movimiento por su id, sin saber de qué mes es. */
+export async function findMovement(userId: string, id: string) {
+  const saved = await getDoc(doc(movementsOf(userId), id))
+  return saved.exists() ? toSaved(saved) : undefined
 }
 
 /** Todas las cuotas de una compra. */

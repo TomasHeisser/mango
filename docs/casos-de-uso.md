@@ -185,6 +185,7 @@ Se puede dividir al cargarlo o después, al corregirlo. En uno ya dividido se ve
 - Si pagó otra persona, se corrige solo mi parte, que es lo que le debo: el total no se guarda.
 - Si alguien ya saldó su parte, o si es una compra con crédito, el monto y la división no cambian. La descripción, la categoría y la fecha, sí.
 - Un pendiente se divide después de pagarlo: hasta entonces nadie me debe nada.
+- En la cuenta de cada persona, tocar algo que salió de un gasto lleva a ese gasto, y al guardar se vuelve a la persona.
 
 ### CU-12 Anotar una deuda sin gasto
 Para préstamos u otros casos: persona, monto, quién le debe a quién y una descripción. No crea ningún movimiento.
