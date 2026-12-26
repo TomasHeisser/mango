@@ -40,6 +40,8 @@ const pairs: [text: string, background: string][] = [
   ['text-muted', 'pressed'],
   ['accent', 'pressed'],
   ['danger', 'pressed'],
+  // El fondo de las pestañas de Análisis.
+  ['text-muted', 'border'],
 ]
 
 describe.each<Mode>(['claro', 'oscuro'])('contraste en modo %s', (mode) => {
