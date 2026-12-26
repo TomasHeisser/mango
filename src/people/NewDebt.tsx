@@ -51,18 +51,11 @@ export function NewDebt(props: NewDebtProps) {
 
   return (
     <form className={styles.form} onSubmit={submit} noValidate>
-      <AmountField
-        id={`${id}-amount`}
-        value={amount}
-        onChange={setAmount}
-        problem={shown.amount}
-        autoFocus
-      />
+      <AmountField id={`${id}-amount`} value={amount} onChange={setAmount} problem={shown.amount} />
       <Field
-        label="Descripción"
+        label="Descripción (opcional)"
         autoComplete="off"
         maxLength={MAX_NOTE}
-        placeholder="Regalos, entradas…"
         value={note}
         onChange={(event) => setNote(event.target.value)}
       />

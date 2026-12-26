@@ -48,10 +48,9 @@ export function DebtForm({ defaultDate, initial, onSave, onCancel, onRemove }: D
         problem={wasSubmitted && !isValid ? 'Escribí un monto, por ejemplo 12.500' : undefined}
       />
       <Field
-        label="Descripción"
+        label="Descripción (opcional)"
         autoComplete="off"
         maxLength={MAX_NOTE}
-        placeholder="Regalos, entradas…"
         value={note}
         onChange={(event) => setNote(event.target.value)}
       />

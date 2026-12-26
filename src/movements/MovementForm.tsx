@@ -46,6 +46,8 @@ type MovementFormProps = {
   /** Lo que había quedado a medio cargar. */
   draft?: FormValues | undefined
   onChange?: (values: FormValues) => void
+  /** Abre el teclado en el monto. */
+  autoFocus?: boolean
   /** Con quiénes se puede dividir. Sin esto no ofrece dividir ni comprar con crédito. */
   people?: SavedPerson[]
   onAddPerson?: (name: string) => string
@@ -74,6 +76,7 @@ export function MovementForm({
   initial,
   draft,
   onChange,
+  autoFocus = false,
   people,
   onAddPerson,
   tags,
@@ -187,7 +190,7 @@ export function MovementForm({
             value={amount}
             onChange={(amount) => set({ amount })}
             problem={problems.cents}
-            autoFocus={!initial}
+            autoFocus={autoFocus}
           />
         </>
       )}
