@@ -2,16 +2,21 @@
   position: fixed;
   /* Por encima del contenido que se desplaza. */
   z-index: 1;
-  inset: auto 0 0;
+  /* Flota: el contenido pasa por detrás. En iPhone deja libre la barra de inicio. */
+  inset: auto max(var(--space-3), env(safe-area-inset-right)) var(--gap-bar)
+    max(var(--space-3), env(safe-area-inset-left));
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   align-items: center;
-  padding: var(--space-2) max(var(--space-1), env(safe-area-inset-right)) var(--space-2)
-    max(var(--space-1), env(safe-area-inset-left));
-  /* Deja libre la barra de inicio del iPhone. */
-  padding-bottom: calc(var(--space-2) + env(safe-area-inset-bottom));
-  background: var(--color-surface);
-  border-top: 1px solid var(--color-border);
+  max-width: 30rem;
+  height: var(--size-bar);
+  margin: 0 auto;
+  padding: 0 var(--space-1);
+  background: var(--color-glass);
+  border-radius: 999px;
+  box-shadow: var(--shadow-glass);
+  -webkit-backdrop-filter: var(--filter-glass);
+  backdrop-filter: var(--filter-glass);
 }
 
 .link {
@@ -19,15 +24,18 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: var(--size-touch);
-  color: var(--color-text-muted);
+  min-height: calc(var(--size-bar) - var(--space-2));
+  /* El gris de los textos secundarios no alcanza sobre algo que cambia por detrás. */
+  color: var(--color-text);
   /* Con la letra muy grande, los nombres se pisarían: crecen hasta donde entran. */
   font-size: min(0.6875rem, 3.2vw);
   text-decoration: none;
-  border-radius: var(--radius-control);
+  border-radius: 999px;
 }
 
 .link[aria-current="page"] {
+  --pressed: var(--color-accent-soft);
+  background: var(--color-accent-soft);
   color: var(--color-accent);
   font-weight: var(--weight-medium);
 }
@@ -39,8 +47,8 @@
   justify-self: center;
   display: grid;
   place-items: center;
-  width: 3rem;
-  height: 3rem;
+  width: min(3rem, 14vw);
+  height: min(3rem, 14vw);
   border-radius: 50%;
   background: var(--color-accent-fill);
   color: var(--color-on-accent);
@@ -77,13 +85,20 @@
   .nav {
     inset: 0 auto 0 0;
     width: var(--size-sidebar);
+    max-width: none;
+    height: auto;
+    margin: 0;
     display: flex;
     flex-direction: column;
     align-items: stretch;
     gap: var(--space-1);
     padding: var(--space-6) var(--space-3);
-    border-top: 0;
+    background: var(--color-surface);
     border-right: 1px solid var(--color-border);
+    border-radius: 0;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 
   .brand {
@@ -104,9 +119,8 @@
     font-size: var(--text-md);
   }
 
-  .link[aria-current="page"] {
-    background: var(--color-accent-soft);
-    --pressed: var(--color-accent-soft);
+  .link {
+    color: var(--color-text-muted);
   }
 
   .add {

@@ -199,8 +199,8 @@
 .saveBar {
   position: sticky;
   z-index: 1;
-  /* Justo encima de la barra inferior: 4rem y su borde. */
-  bottom: calc(4rem + 1px + env(safe-area-inset-bottom));
+  /* Justo encima de la barra inferior. */
+  bottom: calc(var(--size-bar) + var(--gap-bar));
   padding-bottom: var(--space-3);
   background: var(--color-bg);
 }
@@ -221,7 +221,21 @@
   min-height: 3rem;
 }
 
+/* La barra flota: sin esto se vería contenido suelto debajo del botón. */
+.saveBar::after {
+  position: absolute;
+  inset: 100% 0 auto;
+  height: calc(var(--size-bar) + var(--gap-bar));
+  background: var(--color-bg);
+  content: "";
+  pointer-events: none;
+}
+
 @media (width >= 48rem) and (height >= 30rem) {
+  .saveBar::after {
+    content: none;
+  }
+
   .saveBar {
     bottom: 0;
     padding-bottom: var(--space-6);
@@ -233,9 +247,19 @@
   position: static;
 }
 
+:global(:root[data-keyboard]) .saveBar::before,
+:global(:root[data-keyboard]) .saveBar::after {
+  content: none;
+}
+
 /* En un teléfono horizontal taparía lo que se está completando. */
 @media (height < 30rem) {
   .saveBar {
     position: static;
+  }
+
+  .saveBar::before,
+  .saveBar::after {
+    content: none;
   }
 }

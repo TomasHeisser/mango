@@ -57,8 +57,19 @@
   /* Tamaño mínimo de lo que se toca con el dedo: 44 px. Con letra grande crece hasta donde entra. */
   --size-touch: min(2.75rem, 14vw);
   --size-sidebar: 15rem;
-  /* Solo para lo que flota sobre el contenido. */
-  --shadow-floating: 0 0.25rem 1rem light-dark(rgb(28 25 23 / 14%), rgb(0 0 0 / 50%));
+  /* Lo que ocupa la barra de abajo. */
+  --size-bar: calc(min(3rem, 14vw) + var(--space-2));
+  /* Cuánto se separa del borde. En iPhone baja hasta la mitad de la zona del gesto de inicio. */
+  --gap-bar: max(var(--space-3), env(safe-area-inset-bottom) - var(--space-3));
+
+  /* Lo que flota y deja ver un 22 % de lo que pasa por detrás. Más transparente no se leería bien. */
+  --color-glass: light-dark(#ffffffc7, #3a342fc7);
+  --filter-glass: blur(20px) saturate(180%);
+  /* Un filo de luz arriba, una línea apenas marcada y la sombra de lo que flota. */
+  --shadow-glass:
+    inset 0 1px 0 light-dark(rgb(255 255 255 / 80%), rgb(255 255 255 / 12%)),
+    0 0 0 0.5px light-dark(rgb(28 25 23 / 8%), rgb(0 0 0 / 40%)), var(--shadow-floating);
+  --shadow-floating: 0 0.25rem 1.5rem light-dark(rgb(28 25 23 / 14%), rgb(0 0 0 / 50%));
 
   /* Toda animación usa esta duración, así se puede anular en un solo lugar. */
   --duration-short: 150ms;
@@ -82,6 +93,15 @@
     --color-card-border: light-dark(#8a8178, #7a7168);
     --color-field-border: light-dark(#44403c, #d6cfc7);
     --color-accent: light-dark(#8a3c04, #ffc04d);
+  }
+}
+
+/* Sin transparencias, o con más contraste, lo que flota es sólido y lleva borde. */
+@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+  :root {
+    --color-glass: var(--color-surface);
+    --filter-glass: none;
+    --shadow-glass: 0 0 0 1px var(--color-field-border);
   }
 }
 
