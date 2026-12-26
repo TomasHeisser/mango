@@ -8,6 +8,7 @@ import { fromHere } from '../navigation/BackLink.tsx'
 import { Amount } from '../shared/Amount.tsx'
 import { addMonths, type Month, monthNameOf, monthOf, today } from '../shared/dates.ts'
 import { Options } from '../shared/fields.tsx'
+import { HideButton } from '../shared/HideButton.tsx'
 import ledger from '../shared/ledger.module.css'
 import type { Currency } from '../shared/money.ts'
 import styles from './Analysis.module.css'
@@ -85,9 +86,12 @@ function Total({ month, comparison, currency }: TotalProps) {
   const last = monthNameOf(previousOf(month))
   return (
     <div className={ledger.figure}>
+      <div className={ledger.corner}>
+        <HideButton />
+      </div>
       Gastaste
       <strong>
-        <Amount cents={cents} currency={currency} />
+        <Amount cents={cents} currency={currency} isPrivate />
       </strong>
       {previous !== undefined && average !== undefined && (
         <>

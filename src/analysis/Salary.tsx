@@ -110,12 +110,13 @@ function Result({ point, since }: { point: SalaryPoint; since: SalaryPoint }) {
       <strong>{isSame ? 'Empató' : `${variation > 0 ? 'Ganó' : 'Perdió'} ${amount}`}</strong>
       {month === since.month ? (
         <>
-          Es el mes de referencia: cobraste <Amount cents={cents} />
+          Es el mes de referencia: cobraste <Amount cents={cents} isPrivate />
         </>
       ) : (
         <>
-          Cobraste <Amount cents={cents} />. Para comprar lo mismo que en{' '}
-          {formatMonth(since.month).toLowerCase()} hacían falta <Amount cents={reference} />.
+          Cobraste <Amount cents={cents} isPrivate />. Para comprar lo mismo que en{' '}
+          {formatMonth(since.month).toLowerCase()} hacían falta{' '}
+          <Amount cents={reference} isPrivate />.
         </>
       )}
       {isProvisional && (

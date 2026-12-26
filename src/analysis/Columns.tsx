@@ -37,7 +37,7 @@ export function Columns({ spending, selected, currency }: ColumnsProps) {
             </span>
             <span aria-hidden="true">{monthNameOf(month).charAt(0).toUpperCase()}</span>
             <span className="visually-hidden">
-              {formatMonth(month)}: <Amount cents={cents} currency={currency} />
+              {formatMonth(month)}: <Amount cents={cents} currency={currency} isPrivate />
             </span>
           </button>
         ))}

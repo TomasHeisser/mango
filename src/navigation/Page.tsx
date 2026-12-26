@@ -1,7 +1,6 @@
-import { IconCloudOff, IconEye, IconEyeOff, IconSettings } from '@tabler/icons-react'
+import { IconCloudOff, IconSettings } from '@tabler/icons-react'
 import { type ReactNode, useEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router'
-import { toggleHiddenAmounts, useHiddenAmounts } from '../shared/hiddenAmounts.ts'
 import { useUnsynced } from '../shared/unsynced.ts'
 import { BackLink } from './BackLink.tsx'
 import styles from './Page.module.css'
@@ -44,7 +43,6 @@ export function Page({ title, back, lead, actions, children }: PageProps) {
   const heading = useFocusOnTitle()
   useScroll()
   const { pathname } = useLocation()
-  const isHidden = useHiddenAmounts()
   const isUnsynced = useUnsynced()
 
   useEffect(() => {
@@ -61,14 +59,6 @@ export function Page({ title, back, lead, actions, children }: PageProps) {
         {lead}
         <div className={styles.actions}>
           {actions}
-          <button
-            type="button"
-            className={styles.action}
-            aria-label={isHidden ? 'Mostrar montos' : 'Ocultar montos'}
-            onClick={toggleHiddenAmounts}
-          >
-            {isHidden ? <IconEyeOff aria-hidden="true" /> : <IconEye aria-hidden="true" />}
-          </button>
           {/* En la computadora está en el menú. En el teléfono, solo en el inicio. */}
           {pathname === '/' && (
             <Link
