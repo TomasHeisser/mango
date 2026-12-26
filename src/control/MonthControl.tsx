@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { applyWithUndo } from '../data/withUndo.ts'
-import { fromHere } from '../navigation/BackLink.tsx'
+import { LinkRow } from '../navigation/LinkRow.tsx'
 import {
   type Day,
   dayIn,
@@ -11,7 +11,7 @@ import {
   today,
 } from '../shared/dates.ts'
 import styles from './Control.module.css'
-import { differenceOf, lastClosing } from './closing.ts'
+import { type Check, differenceOf, lastClosing } from './closing.ts'
 import { Difference } from './Difference.tsx'
 import { type Locks, setLocked } from './locks.ts'
 import type { Control } from './useControl.ts'
@@ -28,44 +28,34 @@ type MonthControlProps = {
   net: number
 }
 
-/** El control del mes: hacerlo si está abierto, o cómo cerró. */
+/** Hacer el control del mes abierto y, sobre el final, cerrarlo. */
+export function OpenControl({ month, check }: { month: Month; check: Check | null }) {
+  return (
+    <>
+      <LinkRow to="/control" name="Controlar">
+        {check ? formatShortDay(check.date) : '¿Coincide con lo que tenés?'}
+        {check && check.difference !== null && (
+          <>
+            {': '}
+            <Difference cents={check.difference} />
+          </>
+        )}
+      </LinkRow>
+      {canClose(month, today()) && <LinkRow to="/cerrar" name={`Cerrar ${monthNameOf(month)}`} />}
+    </>
+  )
+}
+
+/** Cómo cerró un mes anterior al abierto, o qué falta para que el saldo de uno posterior sea firme. */
 export function MonthControl({ userId, control, locks, month, net }: MonthControlProps) {
-  const { check } = control
   if (month < control.month) {
     return <Closed userId={userId} control={control} locks={locks} month={month} net={net} />
   }
-  if (month > control.month) {
-    return (
-      <p className={styles.hint}>
-        El saldo es provisorio hasta cerrar{' '}
-        <Link to={`/?mes=${control.month}`}>{monthNameOf(control.month)}</Link>.
-      </p>
-    )
-  }
   return (
-    <section className={styles.card}>
-      <div>
-        <h2>Control</h2>
-        <p className={styles.hint}>
-          {!check && 'Compará lo que tenés con lo que anotaste.'}
-          {check && formatShortDay(check.date)}
-          {check && check.difference !== null && (
-            <>
-              {': '}
-              <Difference cents={check.difference} />
-            </>
-          )}
-        </p>
-      </div>
-      <Link to="/control" state={fromHere} className={`${styles.outlined} pressable`}>
-        Controlar
-      </Link>
-      {canClose(month, today()) && (
-        <Link to="/cerrar" state={fromHere} className={`${styles.outlined} pressable`}>
-          Cerrar {monthNameOf(month)}
-        </Link>
-      )}
-    </section>
+    <p className={styles.hint}>
+      El saldo es provisorio hasta cerrar{' '}
+      <Link to={`/?mes=${control.month}`}>{monthNameOf(control.month)}</Link>.
+    </p>
   )
 }
 

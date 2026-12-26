@@ -1,11 +1,11 @@
 .pending {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-5);
   align-content: start;
 }
 
 .list {
-  margin: var(--space-2) 0 0;
+  margin: var(--space-3) 0 0;
   padding: 0;
   background: var(--color-surface);
   border: 1px solid var(--color-card-border);
@@ -18,8 +18,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  min-height: 3.75rem;
-  padding: var(--space-2) var(--space-4);
+  min-height: 4rem;
+  padding: var(--space-2) var(--pad-card);
 }
 
 .list li + li {
@@ -32,8 +32,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  margin-top: var(--space-2);
-  padding: var(--space-2) var(--space-4);
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--pad-card);
   background: var(--color-surface);
   border: 1px solid var(--color-card-border);
   border-radius: var(--radius-card);
@@ -49,6 +49,12 @@
   display: block;
   color: var(--color-text-muted);
   font-size: var(--text-sm);
+}
+
+.amount {
+  color: var(--color-text);
+  font-size: var(--text-figure);
+  font-weight: var(--weight-medium);
 }
 
 .late {

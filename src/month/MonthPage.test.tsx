@@ -238,9 +238,10 @@ describe('apertura del mes', () => {
       'Internet−$ 19.900 · venció el 15Pagar',
       'Sueldo+$ 19.900Cobrar',
       'Celular−$ 19.900 · vence el 28Pagar',
+      'Controlar¿Coincide con lo que tenés?',
     ])
     expect(text()).toContain('Neto del mes$ 0')
-    expect(text()).toContain('Falta cobrar$ 19.900Falta pagar$ 39.800')
+    expect(text()).toContain('PendientesFalta pagar $ 39.800 · cobrar $ 19.900')
     expect(screen.queryByRole('button', { name: /Abrir/ })).toBeNull()
   })
 
@@ -378,7 +379,7 @@ describe('la cuenta central', () => {
     withControl([november], [december])
     open()
     expect(text()).toContain('Estimado a fin de mes$ 67.600')
-    expect(text()).toContain('Deberías tener$ 87.500Empezaste con$ 100.000Neto-$ 12.500')
+    expect(text()).toContain('Deberías tener$ 87.500Empezaste con$ 100.000')
   })
 
   it('muestra el último control y lleva a hacer otro', () => {
@@ -391,7 +392,7 @@ describe('la cuenta central', () => {
     })
     open()
     expect(text()).toContain('20 dic 2026: Faltan $ 500')
-    expect(screen.getByRole('link', { name: 'Controlar' }).getAttribute('href')).toBe('/control')
+    expect(screen.getByRole('link', { name: /^Controlar/ }).getAttribute('href')).toBe('/control')
   })
 
   it('si falta cerrar el mes anterior, avisa que el saldo es provisorio', () => {
@@ -400,14 +401,14 @@ describe('la cuenta central', () => {
     open('/?mes=2027-01')
     expect(text()).toContain('Empezaste con$ 87.500')
     expect(text()).toContain('El saldo es provisorio hasta cerrar diciembre')
-    expect(screen.queryByRole('link', { name: 'Controlar' })).toBeNull()
+    expect(screen.queryByRole('link', { name: /^Controlar/ })).toBeNull()
   })
 
   it('ofrece cerrar el mes recién sobre el final', () => {
     withControl([november], [])
     open()
     // Aunque no tenga movimientos, se puede controlar.
-    expect(screen.getByRole('link', { name: 'Controlar' })).toBeDefined()
+    expect(screen.getByRole('link', { name: /^Controlar/ })).toBeDefined()
     expect(screen.queryByRole('link', { name: 'Cerrar diciembre' })).toBeNull()
     cleanup()
     vi.setSystemTime(new Date(2026, 11, 25))
@@ -420,7 +421,7 @@ describe('la cuenta central', () => {
     withData([internet], [paid])
     withControl([november], [])
     open('/?mes=2026-11')
-    expect(text()).toContain('Cerró con$ 100.000Empezaste con$ 0Neto-$ 19.900')
+    expect(text()).toContain('Cerró con$ 100.000Empezaste con$ 0')
     expect(text()).toContain('Sin identificar: Sobran $ 119.900')
     expect(screen.queryByRole('button', { name: 'Deshacer Internet' })).toBeNull()
 

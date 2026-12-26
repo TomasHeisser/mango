@@ -12,6 +12,7 @@ import { MoneyInput } from '../shared/MoneyInput.tsx'
 import { moneyToText, parseMoney } from '../shared/money.ts'
 import { showNotice, warnRejected } from '../shared/notices.ts'
 import styles from './Pending.module.css'
+import { summarize } from './summary.ts'
 
 type PendingProps = {
   userId: string
@@ -97,6 +98,7 @@ export function Pending({ userId, movements, recurring, isLocked }: PendingProps
       {pending.length > 0 && (
         <section>
           <h2>Pendientes</h2>
+          <Missing movements={pending} />
           {card.length > 1 && !isLocked && <Card purchases={card} onPay={payCard} />}
           <ul className={styles.list}>
             {pending.map((movement) => (
@@ -146,6 +148,26 @@ export function Pending({ userId, movements, recurring, isLocked }: PendingProps
   )
 }
 
+/** Cuánto falta en total, para organizarse. */
+function Missing({ movements }: { movements: SavedMovement[] }) {
+  const { toPay, toCollect } = summarize(movements)
+  return (
+    <p className={styles.details}>
+      {toPay > 0 && (
+        <>
+          Falta pagar <Amount cents={toPay} />
+        </>
+      )}
+      {toPay > 0 && toCollect > 0 && ' · '}
+      {toCollect > 0 && (
+        <>
+          {toPay > 0 ? 'cobrar' : 'Falta cobrar'} <Amount cents={toCollect} />
+        </>
+      )}
+    </p>
+  )
+}
+
 const sum = (amounts: number[]) => amounts.reduce((total, cents) => total + cents, 0)
 
 /** Todas las compras con crédito que se pagan este mes. */
@@ -191,7 +213,9 @@ function Item({ movement, due }: { movement: SavedMovement; due?: Day | undefine
         {status === 'skipped' ? (
           'Omitido en este mes'
         ) : (
-          <Amount cents={cents} sign={kind === 'expense' ? '−' : '+'} />
+          <strong className={styles.amount}>
+            <Amount cents={cents} sign={kind === 'expense' ? '−' : '+'} />
+          </strong>
         )}
         {extra && ` · ${extra}`}
         {due && ' · '}
