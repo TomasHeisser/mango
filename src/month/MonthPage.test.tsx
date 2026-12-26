@@ -207,11 +207,10 @@ it('explica qué hacer si no se pueden leer los datos', () => {
 })
 
 describe('apertura del mes', () => {
-  it('sin fijos, explica cómo agregarlos', () => {
+  it('sin fijos no ocupa lugar', () => {
     open()
-    expect(screen.getByRole('link', { name: 'Agregá tus fijos' })).toBeDefined()
+    expect(text()).not.toContain('fijos')
   })
-
   it.each([true, false])('copia los fijos que corresponden (con conexión: %s)', async (online) => {
     withData([pay, internet, { ...internet, id: 'c', start: '2027-01' }], [], online)
     open()
@@ -235,9 +234,9 @@ describe('apertura del mes', () => {
     open()
     const items = screen.getAllByRole('listitem').map((item) => item.textContent)
     expect(items.map((item) => item?.replace(/\u00a0/g, ' '))).toEqual([
-      'Internet−$ 19.900 · venció el 15Pagar',
+      'Internetvenció el 15−$ 19.900Pagar',
       'Sueldo+$ 19.900Cobrar',
-      'Celular−$ 19.900 · vence el 28Pagar',
+      'Celularvence el 28−$ 19.900Pagar',
       'Controlar¿Coincide con lo que tenés?',
     ])
     expect(text()).toContain('Neto del mes$ 0')
@@ -264,6 +263,9 @@ describe('pendientes', () => {
     withData([internet], [pending(internet)])
     open()
     await click('Pagar Internet')
+    // El teclado se abre solo al tocar el monto.
+    expect(screen.queryByRole('textbox', { name: /monto real/ })).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: /^Cambiar el monto/ }))
     expect(amount().value).toBe('19.900')
     // El monto queda seleccionado: lo que se escribe lo reemplaza.
     await userEvent.keyboard('21.500{Enter}')
@@ -289,6 +291,7 @@ describe('pendientes', () => {
     withData([internet], [pending(internet)])
     open()
     await click('Pagar Internet')
+    await userEvent.click(screen.getByRole('button', { name: /^Cambiar el monto/ }))
     await userEvent.clear(amount())
     if (value) await userEvent.type(amount(), value)
     await click('Confirmar')
@@ -329,7 +332,7 @@ describe('pendientes', () => {
     withData([], [credit, { ...credit, id: 'cena', note: 'Cena', others: 250_000 }])
     open()
     expect(text()).toContain('Resumen de la tarjeta$ 27.500, con $ 2.500 de otros')
-    expect(text()).toContain('Cena−$ 12.500 · Crédito · Cuota 2 de 6 · Dividido')
+    expect(text()).toContain('CenaCrédito · Cuota 2 de 6 · Dividido−$ 12.500')
     await click('Pagar todo')
     const paid = { status: 'confirmed', date: '2026-12-24' }
     expect(updateMovements).toHaveBeenCalledExactlyOnceWith(
