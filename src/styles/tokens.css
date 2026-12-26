@@ -80,10 +80,13 @@
     0 0 0 0.5px light-dark(rgb(28 25 23 / 8%), rgb(0 0 0 / 40%)), var(--shadow-floating);
   --shadow-floating: 0 0.25rem 1.5rem light-dark(rgb(28 25 23 / 14%), rgb(0 0 0 / 50%));
 
-  /* Toda animación usa esta duración, así se puede anular en un solo lugar. */
+  /* La respuesta al tocar. Se anula en un solo lugar. */
   --duration-short: 150ms;
   /* Arranca rápido y frena de a poco: la respuesta se nota enseguida. */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  /* Lo que cambia de tamaño o de lugar sin irse: como las barras y paneles del iPhone. */
+  --duration-move: 260ms;
+  --ease-move: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 :root[data-theme="light"] {
