@@ -193,7 +193,7 @@ it('busca por etiqueta, escribiendo o eligiéndola', async () => {
 it('etiqueta varios resultados juntos, sin los que se desmarcan, y se puede deshacer', async () => {
   await open([{ ...pizza, tagIds: ['otra'] }, ...all.slice(1)])
   await click('Gastos')
-  await click('Etiquetar estos')
+  await click('Etiquetar')
   await userEvent.click(screen.getByRole('checkbox', { name: /Luz/ }))
   await click('Etiquetar 2 movimientos')
   expect(screen.getByText('Elegí una etiqueta')).toBeDefined()
@@ -213,8 +213,25 @@ it('etiqueta varios resultados juntos, sin los que se desmarcan, y se puede desh
   ])
 })
 
+it('pasa varios resultados a otra categoría, y se puede deshacer', async () => {
+  await open()
+  await click('Cambiar categoría')
+  // Hay gastos e ingresos: no comparten categorías.
+  expect(screen.getByText(/Elegí primero Gastos o Ingresos/)).toBeDefined()
+  await click('Cancelar')
+  await click('Gastos')
+  await click('Cambiar categoría')
+  await userEvent.click(screen.getByRole('checkbox', { name: /Luz/ }))
+  await userEvent.selectOptions(screen.getByLabelText('A qué categoría'), 'Salidas')
+  await click('Cambiar 2 movimientos')
+  const sent = () => Object.fromEntries(vi.mocked(updateMovements).mock.lastCall?.[1] ?? [])
+  expect(sent()).toMatchObject({ pizza: { categoryId: 'salidas' } })
+  await click('Deshacer')
+  expect(sent()).toMatchObject({ pizza: { categoryId: pizza.categoryId } })
+})
+
 it('no etiqueta más de los que se pueden guardar juntos', async () => {
   await open(Array.from({ length: 501 }, (_, id) => ({ ...pizza, id: String(id) })))
-  await click('Etiquetar estos')
+  await click('Etiquetar')
   expect(screen.getByText(/hasta 500 juntos/)).toBeDefined()
 })

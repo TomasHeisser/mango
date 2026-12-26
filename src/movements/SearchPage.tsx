@@ -7,13 +7,13 @@ import { Amount } from '../shared/Amount.tsx'
 import { today } from '../shared/dates.ts'
 import { type SavedTag, tagNames } from '../tags/tags.ts'
 import { useOptionalTags } from '../tags/useTags.ts'
+import { type Change, ChangeResults } from './ChangeResults.tsx'
 import { MovementRow } from './MovementRow.tsx'
 import listStyles from './MovementsPage.module.css'
 import { SearchFilters } from './SearchFilters.tsx'
 import styles from './SearchPage.module.css'
 import { type Filters, noFilters, search, totalsOf } from './search.ts'
 import { type SavedMovement, watchAll } from './store.ts'
-import { TagResults } from './TagResults.tsx'
 
 const PAGE = 50
 
@@ -104,7 +104,7 @@ function Results({
   visible,
   onMore,
 }: ResultsProps) {
-  const [isTagging, setIsTagging] = useState(false)
+  const [changing, setChanging] = useState<Change>()
   const names = new Map(categories.map(({ id, name }) => [id, name]))
   const found = search(movements, filters, names, tags, today())
   const { expenses, income, toPay, toCollect } = totalsOf(found)
@@ -146,21 +146,27 @@ function Results({
           </p>
         )}
       </div>
-      {found.length > 0 && !isTagging && (
-        <button type="button" className={styles.tag} onClick={() => setIsTagging(true)}>
-          Etiquetar estos
-        </button>
+      {found.length > 0 && !changing && (
+        <div className={styles.together}>
+          <button type="button" className={styles.change} onClick={() => setChanging('tag')}>
+            Etiquetar
+          </button>
+          <button type="button" className={styles.change} onClick={() => setChanging('category')}>
+            Cambiar categoría
+          </button>
+        </div>
       )}
-      {found.length > 0 && isTagging && (
-        <TagResults
+      {found.length > 0 && changing && (
+        <ChangeResults
           userId={userId}
+          what={changing}
           movements={found}
-          names={names}
+          categories={categories}
           tags={tags}
-          onClose={() => setIsTagging(false)}
+          onClose={() => setChanging(undefined)}
         />
       )}
-      {found.length > 0 && !isTagging && (
+      {found.length > 0 && !changing && (
         <div className={listStyles.days}>
           <ul>
             {found.slice(0, visible).map((movement) => (
