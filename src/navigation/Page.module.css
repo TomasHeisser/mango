@@ -47,6 +47,16 @@
   margin-left: auto;
 }
 
+/* Detrás de la barra de abajo también se desvanece, así sus nombres no compiten con el contenido. */
+.main::after {
+  position: fixed;
+  inset: auto 0 0;
+  height: calc(var(--size-bar) + var(--gap-bar) + var(--space-5));
+  background: linear-gradient(transparent, var(--color-bg) 85%);
+  content: "";
+  pointer-events: none;
+}
+
 /* Los botones flotan, como la barra de abajo. */
 .back,
 .settings,
@@ -98,7 +108,16 @@
   flex-shrink: 0;
 }
 
+/* El teclado la oculta, y en la computadora el menú va al costado. */
+:global(:root[data-keyboard]) .main::after {
+  content: none;
+}
+
 @media (width >= 48rem) and (height >= 30rem) {
+  .main::after {
+    content: none;
+  }
+
   .main {
     margin-left: var(--size-sidebar);
     padding: 0 var(--space-8) var(--space-6);

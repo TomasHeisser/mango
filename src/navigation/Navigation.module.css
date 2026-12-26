@@ -5,13 +5,21 @@
   /* Flota: el contenido pasa por detrás. En iPhone deja libre la barra de inicio. */
   inset: auto max(var(--space-3), env(safe-area-inset-right)) var(--gap-bar)
     max(var(--space-3), env(safe-area-inset-left));
-  display: grid;
-  /* Movimientos es el nombre más largo: con partes iguales, su marca quedaría apretada. */
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) auto minmax(0, 1.25fr) minmax(0, 1fr);
-  align-items: center;
+  display: flex;
+  gap: var(--space-2);
   max-width: 30rem;
   height: var(--size-bar);
   margin: 0 auto;
+}
+
+/* Las secciones van juntas. Cargar es una acción, así que queda aparte. */
+.sections {
+  display: grid;
+  flex: 1;
+  /* Movimientos es el nombre más largo: con partes iguales, su marca quedaría apretada. */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center;
+  min-width: 0;
   padding: 0 var(--space-1);
   background: var(--color-glass);
   border-radius: 999px;
@@ -41,16 +49,22 @@
   font-weight: var(--weight-medium);
 }
 
+/* Se nota cuál es también sin distinguir los colores. */
+.link[aria-current="page"] svg {
+  fill: currentColor;
+  fill-opacity: 0.25;
+  stroke-width: 2.25;
+}
+
 .add {
-  /* En el código va primero, como en el menú lateral. Acá se ubica al centro. */
-  grid-column: 3;
-  grid-row: 1;
-  justify-self: center;
-  margin: 0 var(--space-2);
+  /* En el código va primero, como en el menú lateral. Acá, a la derecha: es donde llega el pulgar. */
+  order: 1;
   display: grid;
+  flex: none;
   place-items: center;
-  width: min(3rem, 14vw);
-  height: min(3rem, 14vw);
+  width: var(--size-bar);
+  height: var(--size-bar);
+  box-shadow: var(--shadow-floating);
   border-radius: 50%;
   background: var(--color-accent-fill);
   color: var(--color-on-accent);
@@ -142,10 +156,10 @@
     padding: var(--space-6) var(--space-3);
     background: var(--color-surface);
     border-right: 1px solid var(--color-border);
-    border-radius: 0;
-    box-shadow: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
+  }
+
+  .sections {
+    display: contents;
   }
 
   .brand {
@@ -171,10 +185,11 @@
   }
 
   .add {
-    justify-self: stretch;
+    order: 0;
     align-items: center;
     width: auto;
     height: auto;
+    box-shadow: none;
     margin-bottom: var(--space-3);
     font-weight: var(--weight-medium);
   }

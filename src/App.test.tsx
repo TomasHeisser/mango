@@ -157,7 +157,8 @@ describe('Volver a donde se estaba', () => {
   it('desde el botón + regresa a la sección anterior', async () => {
     const nav = renderAt('/personas')
     expect(back()).toBeNull()
-    await userEvent.click(nav.getByRole('link', { name: 'Nuevo movimiento' }))
+    // Ahí lo que se anota es una deuda.
+    await userEvent.click(nav.getByRole('link', { name: 'Nueva deuda' }))
     // Tocarlo de nuevo no cambia a dónde se vuelve.
     await userEvent.click(nav.getByRole('link', { name: 'Nuevo movimiento' }))
     await userEvent.click(screen.getByRole('link', { name: 'Volver' }))

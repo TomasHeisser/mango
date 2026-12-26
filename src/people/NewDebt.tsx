@@ -15,18 +15,20 @@ type NewDebtProps = {
   people: SavedPerson[]
   /** Agrega a alguien y responde su id. */
   onAddPerson: (name: string) => string
-  /** Lo que ya se había escrito antes de elegir Deuda. */
-  start: { amount: string; note: string }
+  /** Lo que ya se había escrito antes de elegir Deuda, y la persona que se estaba mirando. */
+  start: { amount: string; note: string; personId?: string | undefined }
   defaultDate: Day
+  /** Abre el teclado en el monto. */
+  autoFocus: boolean
   onSave: (personId: string, values: DebtValues) => void
 }
 
 /** Anotar una deuda desde el botón +, sin pasar antes por la persona. */
 export function NewDebt(props: NewDebtProps) {
-  const { people, onAddPerson, start, defaultDate, onSave } = props
+  const { people, onAddPerson, start, defaultDate, autoFocus, onSave } = props
   const [amount, setAmount] = useState(start.amount)
   const [note, setNote] = useState(start.note)
-  const [personId, setPersonId] = useState('')
+  const [personId, setPersonId] = useState(start.personId ?? '')
   const [direction, setDirection] = useState<Direction>('owed')
   const [date, setDate] = useState(defaultDate)
   const [wasSubmitted, setWasSubmitted] = useState(false)
@@ -51,7 +53,13 @@ export function NewDebt(props: NewDebtProps) {
 
   return (
     <form className={styles.form} onSubmit={submit} noValidate>
-      <AmountField id={`${id}-amount`} value={amount} onChange={setAmount} problem={shown.amount} />
+      <AmountField
+        id={`${id}-amount`}
+        value={amount}
+        onChange={setAmount}
+        problem={shown.amount}
+        autoFocus={autoFocus}
+      />
       <Field
         label="Descripción (opcional)"
         autoComplete="off"

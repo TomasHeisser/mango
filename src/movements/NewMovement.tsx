@@ -66,7 +66,8 @@ export function NewMovement({ userId }: { userId: string }) {
   /** Cambia cuando el formulario tiene que volver a empezar con otros datos. */
   const [version, setVersion] = useState(0)
   const [isRestored, setIsRestored] = useState(kept !== undefined)
-  const [isDebt, setIsDebt] = useState(false)
+  // Desde Personas, lo que se anota casi siempre es una deuda.
+  const [isDebt, setIsDebt] = useState(state?.debt !== undefined)
 
   function startOver() {
     forgetDraft()
@@ -176,8 +177,9 @@ export function NewMovement({ userId }: { userId: string }) {
               <NewDebt
                 people={Array.isArray(people) ? people : []}
                 onAddPerson={addPerson}
-                start={written.current}
+                start={{ ...written.current, personId: state?.debt?.personId }}
                 defaultDate={locks.openDay}
+                autoFocus={state?.debt !== undefined && version === 0}
                 onSave={saveDebt}
               />
             ) : (
