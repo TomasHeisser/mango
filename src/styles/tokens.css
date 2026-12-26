@@ -1,6 +1,6 @@
 /*
  * Única fuente de colores, tamaños y espacios.
- * light-dark(claro, oscuro) elige el valor según el modo del dispositivo.
+ * light-dark(claro, oscuro) elige el valor según el modo del dispositivo, o el que se eligió en Ajustes.
  */
 :root {
   color-scheme: light dark;
@@ -64,6 +64,14 @@
   --duration-short: 150ms;
   /* Arranca rápido y frena de a poco: la respuesta se nota enseguida. */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 /* Quien pide más contraste en su dispositivo ve los textos secundarios y los bordes más marcados. */

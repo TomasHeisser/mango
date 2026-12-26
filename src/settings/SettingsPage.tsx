@@ -4,6 +4,8 @@ import { Account } from '../auth/Account.tsx'
 import type { Session } from '../auth/session.ts'
 import { fromHere } from '../navigation/BackLink.tsx'
 import { Page } from '../navigation/Page.tsx'
+import { Options } from '../shared/fields.tsx'
+import { setTheme, themeOptions, useTheme } from '../shared/theme.ts'
 import styles from './SettingsPage.module.css'
 
 const sections = [
@@ -16,6 +18,7 @@ const sections = [
 const guests = { to: '/ajustes/invitados', name: 'Invitados', details: 'Quiénes pueden usar Mango' }
 
 export function SettingsPage({ session, isAdmin }: { session: Session; isAdmin: boolean }) {
+  const theme = useTheme()
   return (
     <Page title="Ajustes">
       <nav className={styles.links} aria-label="Ajustes">
@@ -29,6 +32,10 @@ export function SettingsPage({ session, isAdmin }: { session: Session; isAdmin: 
           </Link>
         ))}
       </nav>
+      <section className={styles.section}>
+        <h2>Apariencia</h2>
+        <Options legend="Tema" options={themeOptions} value={theme} onChange={setTheme} />
+      </section>
       <Account session={session} />
     </Page>
   )
