@@ -6,9 +6,7 @@ import { Field, focusFirstProblem, MoneyField, Options } from '../shared/fields.
 import styles from '../shared/ledger.module.css'
 import { moneyToText, parseMoney } from '../shared/money.ts'
 import type { SavedDebt } from './debts.ts'
-import { type Direction, directions } from './PersonForm.tsx'
-
-export type DebtValues = { cents: number; date: Day; note: string }
+import { type DebtValues, type Direction, directions } from './PersonForm.tsx'
 
 type DebtFormProps = {
   defaultDate: Day
@@ -50,9 +48,10 @@ export function DebtForm({ defaultDate, initial, onSave, onCancel, onRemove }: D
         problem={wasSubmitted && !isValid ? 'Escribí un monto, por ejemplo 12.500' : undefined}
       />
       <Field
-        label="Descripción (opcional)"
+        label="Descripción"
         autoComplete="off"
         maxLength={MAX_NOTE}
+        placeholder="Regalos, entradas…"
         value={note}
         onChange={(event) => setNote(event.target.value)}
       />

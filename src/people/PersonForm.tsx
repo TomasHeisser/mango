@@ -1,10 +1,13 @@
 import { type FormEvent, useState } from 'react'
 import { flushSync } from 'react-dom'
+import { MAX_CENTS, MAX_NOTE } from '../movements/movement.ts'
+import { type Day, isDay } from '../shared/dates.ts'
 import { Field, focusFirstProblem, MoneyField, Options } from '../shared/fields.tsx'
 import styles from '../shared/ledger.module.css'
 import { parseMoney } from '../shared/money.ts'
 import { plain } from '../shared/text.ts'
-import { MAX_PERSON_NAME, type SavedPerson } from './debts.ts'
+import { MAX_PERSON_NAME, type Person, type SavedPerson } from './debts.ts'
+import { formatPhone, readPhone } from './phone.ts'
 
 export type Direction = 'owed' | 'owing'
 export const directions: [Direction, string][] = [
@@ -12,13 +15,18 @@ export const directions: [Direction, string][] = [
   ['owing', 'Le debo'],
 ]
 
+/** Una anotación nueva. El monto es positivo si me debe. */
+export type DebtValues = { cents: number; date: Day; note: string }
+
 type PersonFormProps = {
   people: SavedPerson[]
-  /** A quien se le cambia el nombre. Sin esto, es alguien nuevo. */
+  /** A quien se corrige. Sin esto, es alguien nuevo. */
   initial?: SavedPerson
-  /** `cents` es el saldo que ya había, con su signo, o cero. */
-  onSave: (name: string, cents: number) => void
+  /** Para la primera deuda, que se puede anotar al agregar a alguien. */
+  defaultDate?: Day
+  onSave: (person: Person, debt: DebtValues | undefined) => void
   onCancel: () => void
+  onRemove?: (() => void) | undefined
 }
 
 export function findNameProblem(people: SavedPerson[], name: string, id?: string) {
@@ -27,22 +35,39 @@ export function findNameProblem(people: SavedPerson[], name: string, id?: string
   return isTaken ? 'Ya hay una persona con ese nombre' : undefined
 }
 
-export function PersonForm({ people, initial, onSave, onCancel }: PersonFormProps) {
+export function PersonForm(props: PersonFormProps) {
+  const { people, initial, defaultDate = '', onSave, onCancel, onRemove } = props
   const [name, setName] = useState(initial?.name ?? '')
+  const [phoneText, setPhoneText] = useState(initial?.phone ? formatPhone(initial.phone) : '')
   const [direction, setDirection] = useState<Direction>('owed')
   const [amount, setAmount] = useState('')
+  const [note, setNote] = useState('')
+  const [date, setDate] = useState(defaultDate)
   const [wasSubmitted, setWasSubmitted] = useState(false)
 
+  const phone = readPhone(phoneText)
   const cents = amount.trim() ? parseMoney(amount) : 0
-  const nameProblem = findNameProblem(people, name, initial?.id)
-  const amountProblem = cents === null ? 'Escribí un monto, por ejemplo 12.500' : undefined
+  const problems = {
+    name: findNameProblem(people, name, initial?.id),
+    phone:
+      phoneText.trim() && !phone
+        ? 'Escribilo con el código de área, por ejemplo 11 5555-1234'
+        : undefined,
+    amount:
+      cents === null || cents > MAX_CENTS ? 'Escribí un monto, por ejemplo 12.500' : undefined,
+    date: cents && !isDay(date) ? 'Elegí una fecha' : undefined,
+  }
+  const shown: Partial<typeof problems> = wasSubmitted ? problems : {}
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = event.currentTarget
     flushSync(() => setWasSubmitted(true))
-    if (nameProblem || cents === null) focusFirstProblem(form)
-    else onSave(name.trim(), direction === 'owed' ? cents : -cents)
+    if (Object.values(problems).some(Boolean)) return focusFirstProblem(form)
+    onSave(
+      { name: name.trim(), ...(phone && { phone }) },
+      cents ? { cents: direction === 'owed' ? cents : -cents, date, note: note.trim() } : undefined,
+    )
   }
 
   return (
@@ -54,21 +79,41 @@ export function PersonForm({ people, initial, onSave, onCancel }: PersonFormProp
         autoFocus
         value={name}
         onChange={(event) => setName(event.target.value)}
-        problem={wasSubmitted ? nameProblem : undefined}
+        problem={shown.name}
+      />
+      <Field
+        label="WhatsApp (opcional)"
+        type="tel"
+        autoComplete="off"
+        maxLength={30}
+        placeholder="11 5555-1234"
+        value={phoneText}
+        onChange={(event) => setPhoneText(event.target.value)}
+        problem={shown.phone}
       />
       {!initial && (
         <>
           <Options
-            legend="Si ya tienen una cuenta pendiente"
+            legend="Primera deuda (opcional)"
             options={directions}
             value={direction}
             onChange={setDirection}
           />
-          <MoneyField
-            label="Cuánto (opcional)"
-            value={amount}
-            onChange={setAmount}
-            problem={wasSubmitted ? amountProblem : undefined}
+          <MoneyField label="Monto" value={amount} onChange={setAmount} problem={shown.amount} />
+          <Field
+            label="Descripción"
+            autoComplete="off"
+            maxLength={MAX_NOTE}
+            placeholder="Regalos, entradas…"
+            value={note}
+            onChange={(event) => setNote(event.target.value)}
+          />
+          <Field
+            label="Fecha"
+            type="date"
+            value={date}
+            onChange={(event) => setDate(event.target.value)}
+            problem={shown.date}
           />
         </>
       )}
@@ -79,6 +124,15 @@ export function PersonForm({ people, initial, onSave, onCancel }: PersonFormProp
         <button type="button" className={styles.action} onClick={onCancel}>
           Cancelar
         </button>
+        {onRemove && (
+          <button
+            type="button"
+            className={`${styles.action} ${styles.last} ${styles.danger}`}
+            onClick={onRemove}
+          >
+            Borrar persona
+          </button>
+        )}
       </div>
     </form>
   )

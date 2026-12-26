@@ -1,5 +1,4 @@
-import { type Day, formatShortDay } from '../shared/dates.ts'
-import { formatMoney } from '../shared/money.ts'
+import type { Day } from '../shared/dates.ts'
 import type { Phone } from './phone.ts'
 
 export type Person = { name: string; phone?: Phone }
@@ -35,22 +34,4 @@ export function netByPerson(debts: Debt[]): Map<string, number> {
     nets.set(personId, (nets.get(personId) ?? 0) + cents)
   }
   return nets
-}
-
-/**
- * La lista abierta de una persona como texto, para mandársela. Está escrita para quien la recibe:
- * incluye solo lo suyo, y lo que ya pagó figura restando.
- */
-export function toMessage(debts: Debt[]): string {
-  const open = debts.filter(isOpen).toSorted((a, b) => a.date.localeCompare(b.date))
-  const net = netOf(open)
-  // Si soy yo quien debe, los signos se dan vuelta para que el total quede en positivo.
-  const sign = net < 0 ? -1 : 1
-  const lines = open.map(
-    ({ date, note, cents }) =>
-      `• ${formatShortDay(date)}: ${note || 'Sin descripción'}, ${formatMoney(cents * sign)}`,
-  )
-  const total =
-    net === 0 ? 'Estamos a mano.' : `${net > 0 ? 'Me debés' : 'Te debo'} ${formatMoney(net * sign)}`
-  return [...lines, '', total].join('\n')
 }

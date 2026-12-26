@@ -1,9 +1,9 @@
-import { IconChevronRight } from '@tabler/icons-react'
+import { IconChevronRight, IconUserPlus } from '@tabler/icons-react'
 import { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { previousDebt, type SavedClosing } from '../control/closing.ts'
 import { useClosings } from '../control/useClosings.ts'
-import { type Change, newId, saving } from '../data/change.ts'
+import { type Change, newId } from '../data/change.ts'
 import { applyChanges } from '../data/changes.ts'
 import { fromHere } from '../navigation/BackLink.tsx'
 import { Page } from '../navigation/Page.tsx'
@@ -11,15 +11,17 @@ import { Amount } from '../shared/Amount.tsx'
 import { today } from '../shared/dates.ts'
 import styles from '../shared/ledger.module.css'
 import { showNotice, warnRejected } from '../shared/notices.ts'
-import { netByPerson, type SavedPerson } from './debts.ts'
+import { netByPerson, type Person, type SavedPerson } from './debts.ts'
 import { NetFigure } from './NetFigure.tsx'
-import { PersonForm } from './PersonForm.tsx'
+import { type DebtValues, PersonForm } from './PersonForm.tsx'
+import { firstDebt } from './settle.ts'
 import { useDebts, usePeople } from './usePeople.ts'
 
 export function PeoplePage({ userId }: { userId: string }) {
   const people = usePeople(userId)
   const debts = useDebts(userId)
   const closings = useClosings(userId)
+  const navigate = useNavigate()
   const [isAdding, setIsAdding] = useState(false)
 
   if (people === 'error' || debts === 'error' || closings === 'error') {
@@ -34,18 +36,16 @@ export function PeoplePage({ userId }: { userId: string }) {
   const nets = netByPerson(debts)
   const total = [...nets.values()].reduce((sum, cents) => sum + cents, 0)
   const sorted = people.toSorted((a, b) => a.name.localeCompare(b.name, 'es'))
-  function add(name: string, cents: number, closings: SavedClosing[]) {
+  // Quien recién empieza anota lo que ya le debían: propone una fecha anterior a su punto de partida.
+  const { date: defaultDate } = previousDebt(0, today(), closings)
+  function add(person: Person, debt: DebtValues | undefined, closings: SavedClosing[]) {
     const id = newId()
-    const changes: Change[] = [{ in: 'people', id, data: { name } }]
-    if (cents !== 0) {
-      const { date, closing } = previousDebt(cents, today(), closings)
-      const data = { personId: id, cents, date, note: 'Saldo anterior' }
-      changes.push({ in: 'debts', id: newId(), data })
-      if (closing) changes.push(saving('closings', closing))
-    }
+    const changes: Change[] = [{ in: 'people', id, data: person }]
+    if (debt) changes.push(...firstDebt(id, debt, today(), closings))
     applyChanges(userId, changes).catch(warnRejected)
-    showNotice({ text: `${name}: persona agregada` })
-    setIsAdding(false)
+    showNotice({ text: `${person.name}: persona agregada` })
+    // Ahí se siguen anotando las demás.
+    navigate(`/personas/${id}`, { state: fromHere })
   }
 
   return (
@@ -63,19 +63,21 @@ export function PeoplePage({ userId }: { userId: string }) {
             que tengan hoy: el total entra solo en el control del mes.
           </p>
         )}
+        <People title="Con deudas" people={sorted.filter(({ id }) => nets.has(id))} nets={nets} />
+        <People title="A mano" people={sorted.filter(({ id }) => !nets.has(id))} nets={nets} />
         {isAdding ? (
           <PersonForm
             people={people}
-            onSave={(name, cents) => add(name, cents, closings)}
+            defaultDate={defaultDate}
+            onSave={(person, debt) => add(person, debt, closings)}
             onCancel={() => setIsAdding(false)}
           />
         ) : (
           <button type="button" className={styles.add} onClick={() => setIsAdding(true)}>
+            <IconUserPlus aria-hidden="true" size={20} />
             Agregar persona
           </button>
         )}
-        <People title="Con deudas" people={sorted.filter(({ id }) => nets.has(id))} nets={nets} />
-        <People title="A mano" people={sorted.filter(({ id }) => !nets.has(id))} nets={nets} />
       </div>
     </Page>
   )

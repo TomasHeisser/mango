@@ -153,6 +153,10 @@ button.row {
 
 .add {
   composes: outlined from "./buttons.module.css";
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
   min-height: 3rem;
   color: var(--color-accent);
   font-weight: var(--weight-medium);
