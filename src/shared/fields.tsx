@@ -127,6 +127,10 @@ type AmountFieldProps = {
   autoFocus?: boolean
 }
 
+/** Cuánto ocupa el monto con su signo, en veces el tamaño de la letra. Un punto mide menos que un número. */
+const widthOf = (text: string) =>
+  [...text].reduce((sum, letter) => sum + (/[.,]/.test(letter) ? 0.3 : 0.64), 0.8)
+
 /** El monto principal de una pantalla. También suma: `4.500+1.200`. */
 export function AmountField({ id, value, onChange, problem, autoFocus }: AmountFieldProps) {
   const total = isSum(value) ? parseMoney(value) : null
@@ -141,15 +145,16 @@ export function AmountField({ id, value, onChange, problem, autoFocus }: AmountF
 
   return (
     <div className={styles.main}>
-      {/* Un número tan grande con su signo se entiende sin el nombre a la vista. */}
-      <label className="visually-hidden" htmlFor={id}>
-        Monto
-      </label>
       <div
         className={styles.amount}
-        style={{ '--length': value.length + 1 } as CSSProperties}
+        style={{ '--width': widthOf(value || '0') } as CSSProperties}
         data-empty={!value || undefined}
       >
+        {/* Un número tan grande con su signo se entiende sin el nombre a la vista. Ocupa todo el
+            renglón, así tocar en cualquier parte lleva al monto. */}
+        <label className={styles.whole} htmlFor={id}>
+          <span className="visually-hidden">Monto</span>
+        </label>
         <span aria-hidden="true">$</span>
         {/* El campo mide lo que su texto, así el conjunto queda al centro. */}
         <span className={styles.number} data-text={value || '0'}>

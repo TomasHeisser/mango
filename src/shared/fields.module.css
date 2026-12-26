@@ -30,8 +30,13 @@
   gap: 0.08em;
   /* Deja lugar al botón de sumar de los dos lados, así no se corre del centro. */
   padding: 0 calc(var(--size-touch) + var(--space-1));
-  /* Se achica antes que cortarse, también con la letra muy grande. */
-  font-size: clamp(1.125rem, 130cqi / var(--length), 3.5rem);
+  /* Se achica antes que cortarse: lo que queda entre los dos costados, repartido entre sus números. */
+  font-size: clamp(
+    0.625rem,
+    (100cqi - 2 * (var(--size-touch) + var(--space-1))) /
+    var(--width),
+    3.5rem
+  );
   font-weight: var(--weight-strong);
   /* Siempre igual, así lo de abajo no se mueve al achicarse. */
   line-height: 4.375rem;
@@ -39,11 +44,20 @@
   cursor: text;
 }
 
-.amount[data-empty] > span:first-child {
+/* También un poco por fuera: es lo primero que se toca. */
+.whole {
+  position: absolute;
+  inset: calc(-1 * var(--space-2)) 0;
+  cursor: text;
+}
+
+.amount[data-empty] > [aria-hidden] {
   color: var(--color-text-muted);
 }
 
 .number {
+  /* Por encima, para poder elegir dónde va el cursor. */
+  position: relative;
   display: inline-grid;
   min-width: 0;
 }
@@ -87,7 +101,7 @@
 }
 
 .number input[aria-invalid="true"],
-.amount:has([aria-invalid="true"]) > span:first-child {
+.amount:has([aria-invalid="true"]) > [aria-hidden] {
   color: var(--color-danger);
 }
 

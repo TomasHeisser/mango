@@ -55,8 +55,12 @@
 
 .name {
   max-width: 100%;
-  hyphens: auto;
   overflow-wrap: anywhere;
+}
+
+/* Solo entonces: si no, "Otros ingresos" se partiría en lugar de bajar de renglón. */
+.name[data-long] {
+  hyphens: auto;
 }
 
 /* La elegida lleva un anillo separado del círculo: se nota también sin distinguir los colores. */

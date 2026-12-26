@@ -24,6 +24,9 @@ type TilesProps = {
   children?: ReactNode
 }
 
+/** Una palabra que puede no entrar en su columna. */
+const hasLongWord = (name: string) => name.split(' ').some((word) => word.length > 11)
+
 /** Una grilla para elegir uno. Cada cosa se reconoce por su lugar, su dibujo y su color. */
 export function Tiles(props: TilesProps) {
   const { legend, tiles, value, onChange, name, problem, children } = props
@@ -46,7 +49,9 @@ export function Tiles(props: TilesProps) {
             <span className={styles.icon} aria-hidden="true">
               {tile.icon}
             </span>
-            <span className={styles.name}>{tile.name}</span>
+            <span className={styles.name} data-long={hasLongWord(tile.name) || undefined}>
+              {tile.name}
+            </span>
           </label>
         ))}
         {children}
