@@ -1,7 +1,9 @@
 import { adjustClosings, type SavedClosing } from '../control/closing.ts'
 import { type Change, newId, saving } from '../data/change.ts'
 import type { Debt, SavedDebt } from '../people/debts.ts'
+import { type SplitValues, splitEvenly } from '../people/split.ts'
 import { addMonths, type Month } from '../shared/dates.ts'
+import { moneyToText } from '../shared/money.ts'
 import type { Movement } from './movement.ts'
 import type { SavedMovement } from './store.ts'
 
@@ -24,6 +26,13 @@ export type Purchase = {
 }
 
 const sum = (amounts: number[]) => amounts.reduce((total, cents) => total + cents, 0)
+
+/** Lo que se anota en cada persona. */
+function owedIn(shares: Shares | undefined): Shares['others'] {
+  if (!shares) return []
+  // A los demás les debe quien pagó: conmigo no tienen nada.
+  return shares.payerId ? [{ personId: shares.payerId, cents: -shares.mine }] : shares.others
+}
 
 /** Una cuota. Los centavos que sobran van en la primera. */
 const partOf = (total: number, count: number, index: number) =>
@@ -62,11 +71,7 @@ export function purchaseChanges(
     return { in: 'movements', id: index === 0 ? id : newId(), data }
   })
 
-  const owed = isPaidByOther
-    ? // A los demás les debe quien pagó: conmigo no tienen nada.
-      [{ personId: shares.payerId as string, cents: -mine }]
-    : (shares?.others ?? [])
-  const debts = owed.map(
+  const debts = owedIn(shares).map(
     (one): Debt => ({
       ...one,
       date,
@@ -92,7 +97,91 @@ export const isShared = (saved: SavedMovement, debts: SavedDebt[]) =>
   saved.others !== undefined || debtsOf(saved, debts).length > 0
 
 /**
- * Corregir algo dividido: las anotaciones de los demás siguen con la misma fecha y descripción. Las
+ * Qué se puede cambiar de la división de algo ya cargado: `free`, todo, también dividirlo por primera
+ * vez; `mine`, solo mi parte, porque pagó otra persona y el total no se guarda; `fixed`, nada, porque
+ * es una compra con crédito o alguien ya saldó su parte. Sin nada de eso, no se divide.
+ */
+export type Division = 'free' | 'mine' | 'fixed' | undefined
+
+export function divisionOf(saved: SavedMovement, debts: SavedDebt[]): Division {
+  const owed = debtsOf(saved, debts)
+  const isOpen = owed.every(({ closedOn }) => !closedOn)
+  if (isOpen && saved.method === 'other' && owed.length === 1 && owed[0]?.cents === -saved.cents) {
+    return 'mine'
+  }
+  const isComplete = isOpen && sum(owed.map(({ cents }) => cents)) === (saved.others ?? 0)
+  const isPaid = saved.status === 'confirmed' && ['bank', 'cash'].includes(saved.method)
+  if (isPaid && isComplete && !saved.purchaseId && !saved.planId) return 'free'
+  return isShared(saved, debts) ? 'fixed' : undefined
+}
+
+/** El total de un gasto dividido y sus partes, como se completaron. */
+export function splitOf(saved: SavedMovement, debts: SavedDebt[]) {
+  const owed = debtsOf(saved, debts)
+  const total = saved.cents + (saved.others ?? 0)
+  const even = splitEvenly(total, owed.length)
+  const split: SplitValues = {
+    personIds: owed.map(({ personId }) => personId),
+    isByHand: owed.some(({ cents }, index) => cents !== even.others[index]),
+    amounts: Object.fromEntries(owed.map(({ personId, cents }) => [personId, moneyToText(cents)])),
+    payerId: '',
+  }
+  return { total, split }
+}
+
+/**
+ * Dividir algo que ya estaba cargado, o volver a dividirlo. Las anotaciones de quienes siguen se
+ * corrigen, las de quienes ya no están se borran, y sin `shares` vuelve a ser todo mío.
+ *
+ * @param next cómo queda, con el total como monto.
+ */
+export function divideAgain(
+  saved: SavedMovement,
+  { movement: next, shares, categoryName }: Purchase,
+  debts: SavedDebt[],
+  closings: SavedClosing[],
+): Change[] {
+  const { others: _, tagIds: __, usd: ___, ...kept } = saved
+  const others = shares && !shares.payerId ? sum(shares.others.map(({ cents }) => cents)) : 0
+  const movement = {
+    ...kept,
+    ...next,
+    cents: shares ? shares.mine : next.cents,
+    ...(shares?.payerId && { method: 'other' as const }),
+    ...(others > 0 && { others }),
+  }
+  const before = debtsOf(saved, debts)
+  const after = owedIn(shares).map(
+    ({ personId, cents }): SavedDebt => ({
+      id: before.find((debt) => debt.personId === personId)?.id ?? newId(),
+      personId,
+      cents,
+      date: movement.date,
+      note: movement.note || categoryName,
+      movementId: saved.id,
+    }),
+  )
+  const removed = before.filter(({ id }) => !after.some((debt) => debt.id === id))
+  return [
+    saving('movements', movement),
+    ...after.map((debt) => saving('debts', debt)),
+    ...removed.map(({ id }): Change => ({ in: 'debts', id, data: null })),
+    ...adjustClosings(closings, movedBetween(before, after)).map((one) => saving('closings', one)),
+  ]
+}
+
+/** Lo que cambió entre unas anotaciones y otras. Lo que quedó igual no mueve ningún cierre. */
+function movedBetween(before: SavedDebt[], after: SavedDebt[]) {
+  const isIn = (debts: SavedDebt[], { id, cents, date }: SavedDebt) =>
+    debts.some((one) => one.id === id && one.cents === cents && one.date === date)
+  return [
+    ...before.filter((debt) => !isIn(after, debt)).map(negated),
+    ...after.filter((debt) => !isIn(before, debt)),
+  ]
+}
+
+/**
+ * Corregir algo dividido sin tocar sus partes: las anotaciones de los demás siguen con la misma fecha y descripción. Las
  * etiquetas quedan como en `next`: si no trae ninguna, es que se quitaron.
  */
 export function editShared(
@@ -112,7 +201,7 @@ export function editShared(
     // Con crédito, la fecha del movimiento es la del pago y la deuda es del día de la compra.
     date: isCredit ? debt.date : movement.date,
   }))
-  const moved = isCredit ? [] : [...before.map(negated), ...after]
+  const moved = isCredit ? [] : movedBetween(before, after)
   return [
     saving('movements', movement),
     ...after.map((debt) => saving('debts', debt)),
