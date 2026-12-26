@@ -1,4 +1,4 @@
-import { IconAlertCircle, IconCircleCheck } from '@tabler/icons-react'
+import { IconAlertCircle, IconChevronRight, IconCircleCheck } from '@tabler/icons-react'
 import { type FocusEvent, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { applyChanges } from '../data/changes.ts'
@@ -89,11 +89,18 @@ export function LiveBalances({ userId, control }: { userId: string; control: Con
           ) : (
             <p className={styles.result}>
               {account.difference === 0 ? (
-                <IconCircleCheck aria-hidden="true" size={20} />
+                <>
+                  <IconCircleCheck aria-hidden="true" size={20} />
+                  <Difference cents={0} />
+                </>
               ) : (
-                <IconAlertCircle aria-hidden="true" size={20} />
+                <Link to="/diferencia" state={fromHere} className={`${styles.search} pressable`}>
+                  <IconAlertCircle aria-hidden="true" size={20} />
+                  <Difference cents={account.difference} />
+                  <span className={styles.ask}>Qué puede ser</span>
+                  <IconChevronRight aria-hidden="true" size={20} />
+                </Link>
               )}
-              <Difference cents={account.difference} />
             </p>
           ))}
       </div>
