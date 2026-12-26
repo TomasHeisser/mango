@@ -188,8 +188,10 @@ service cloud.firestore {
 
       match /people/{id} {
         allow read, delete: if isOwner();
-        allow create, update: if isOwner() && request.resource.data.keys().hasOnly(['name'])
-          && isText(request.resource.data.name, 1, 40);
+        allow create, update: if isOwner() && request.resource.data.keys().hasOnly(['name', 'phone'])
+          && isText(request.resource.data.name, 1, 40)
+          && (!('phone' in request.resource.data)
+            || request.resource.data.phone.matches('^[0-9]{8,15}$'));
       }
 
       // Lo que me debe una persona, en positivo, o lo que le debo, en negativo.
