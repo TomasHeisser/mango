@@ -143,20 +143,23 @@ function PlanList({ plans, all }: { plans: SavedPlan[]; all: Plans }) {
             <Link
               to={`/planes/${plan.id}`}
               state={fromHere}
-              className={`${planStyles.plan} pressable-row`}
+              className={`${styles.row} pressable-row`}
             >
-              <span className={planStyles.top}>
-                <span>{plan.name}</span>
-                {paid < plan.total && (
-                  <span>
-                    Falta{' '}
-                    <strong>
-                      <Amount cents={plan.total - paid} currency={plan.currency} />
-                    </strong>
-                  </span>
-                )}
+              <span className={planStyles.plan}>
+                <span className={planStyles.top}>
+                  <span>{plan.name}</span>
+                  {paid < plan.total && (
+                    <span>
+                      Falta{' '}
+                      <strong>
+                        <Amount cents={plan.total - paid} currency={plan.currency} />
+                      </strong>
+                    </span>
+                  )}
+                </span>
+                <PlanProgress plan={plan} paid={paid} />
               </span>
-              <PlanProgress plan={plan} paid={paid} />
+              <IconChevronRight aria-hidden="true" size={20} />
             </Link>
           </li>
         )

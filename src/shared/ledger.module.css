@@ -8,6 +8,11 @@
   margin: 0 0 var(--space-3);
 }
 
+/* Con `:where` cuenta menos que los tamaños propios de cada caso. */
+.page :where(strong) {
+  font-weight: var(--weight-medium);
+}
+
 .page ul {
   margin: 0;
   padding: 0;
@@ -37,26 +42,33 @@
   left: calc(var(--pad-card) + 36px + var(--space-3));
 }
 
-.page strong {
-  font-weight: var(--weight-medium);
-}
-
+/* El número que responde la pregunta de la pantalla va sin tarjeta, como el balance del mes. */
 .figure {
   position: relative;
   container-type: inline-size;
+  padding: 0 0.15em;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* Con un gráfico debajo, la tarjeta los mantiene juntos. */
+.boxed {
   padding: var(--space-5) var(--pad-card);
   background: var(--color-surface);
   border: 1px solid var(--color-card-border);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
   --color-field: var(--color-bg);
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
 }
 
 /* El ojo, en la esquina de la tarjeta. */
 .corner {
   position: absolute;
+  top: calc(-1 * var(--space-3));
+  right: 0;
+}
+
+.boxed .corner {
   top: var(--space-2);
   right: var(--space-2);
 }
@@ -65,9 +77,10 @@
   display: block;
   color: var(--color-text);
   /* Se achica antes que cortarse en dos renglones. */
-  font-size: min(var(--text-amount), 12cqi);
-  line-height: 1.25;
-  letter-spacing: -0.02em;
+  font-size: min(3.25rem, 12cqi);
+  font-weight: var(--weight-strong);
+  line-height: 1.2;
+  letter-spacing: -0.035em;
 }
 
 .row {

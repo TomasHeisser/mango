@@ -16,6 +16,7 @@ import styles from '../shared/ledger.module.css'
 import { showNotice, warnRejected } from '../shared/notices.ts'
 import { byNet, netByPerson, type Person, type SavedPerson } from './debts.ts'
 import { NetFigure } from './NetFigure.tsx'
+import pageStyles from './PeoplePage.module.css'
 import { type DebtValues, PersonForm } from './PersonForm.tsx'
 import { firstDebt } from './settle.ts'
 import { useDebts, usePeople } from './usePeople.ts'
@@ -82,7 +83,9 @@ export function PeoplePage({ userId }: { userId: string }) {
           <NetFigure
             cents={total}
             labels={['En total te deben', 'En total debés', 'En total, están a mano']}
-          />
+          >
+            <Sides nets={[...nets.values()]} />
+          </NetFigure>
         )}
         {people.length === 0 && !isAdding && (
           <Empty>
@@ -95,6 +98,36 @@ export function PeoplePage({ userId }: { userId: string }) {
         <People title="A mano" people={sorted.filter(({ id }) => !nets.has(id))} nets={nets} />
       </div>
     </Page>
+  )
+}
+
+/** Lo que te deben contra lo que debés. Si es todo de un lado, ya lo dice el total. */
+function Sides({ nets }: { nets: number[] }) {
+  const sum = (some: number[]) => some.reduce((total, cents) => total + Math.abs(cents), 0)
+  const owed = sum(nets.filter((cents) => cents > 0))
+  const owing = sum(nets.filter((cents) => cents < 0))
+  if (owed === 0 || owing === 0) return null
+  return (
+    <div className={pageStyles.sides}>
+      <div className={pageStyles.bar} aria-hidden="true">
+        <span style={{ flexGrow: owed }} />
+        <span style={{ flexGrow: owing }} />
+      </div>
+      <dl>
+        <div>
+          <dt>Te deben</dt>
+          <dd>
+            <Amount cents={owed} />
+          </dd>
+        </div>
+        <div>
+          <dt>Debés</dt>
+          <dd>
+            <Amount cents={owing} />
+          </dd>
+        </div>
+      </dl>
+    </div>
   )
 }
 

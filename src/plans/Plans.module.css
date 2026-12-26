@@ -12,15 +12,9 @@
 
 /* El nombre y lo que falta en un renglón, y el avance debajo. */
 .plan {
-  display: block;
-  padding: var(--space-3) var(--pad-card);
-  border-radius: var(--radius-control);
-  color: var(--color-text);
-  text-decoration: none;
-}
-
-.plan:focus-visible {
-  outline-offset: -2px;
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-1) 0;
 }
 
 .top {

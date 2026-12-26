@@ -43,7 +43,7 @@ export function Evolution({ closings, market }: EvolutionProps) {
       {at && (
         <section className={styles.section}>
           <h2>Ahorro por mes</h2>
-          <div className={ledger.figure}>
+          <div className={`${ledger.figure} ${ledger.boxed}`}>
             <div className={ledger.corner}>
               <HideButton />
             </div>
