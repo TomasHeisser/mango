@@ -26,6 +26,14 @@ export type Category = {
   archived: boolean
 }
 
+/** Los siete grupos de gastos del resumen: lo de los vehículos se suma a Transporte. */
+export type Family = Exclude<Group, 'moto' | 'auto'>
+/** De qué color es un dibujo. */
+export type Tone = Family | 'persona'
+
+export const familyOf = (group: Group): Family =>
+  group === 'moto' || group === 'auto' ? 'transporte' : group
+
 /** El mismo límite está en firestore.rules. */
 export const MAX_CATEGORY_NAME = 40
 

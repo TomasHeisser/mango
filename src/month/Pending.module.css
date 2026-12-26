@@ -40,7 +40,7 @@
 
 .check {
   flex-shrink: 0;
-  color: var(--color-accent);
+  color: var(--color-good);
 }
 
 /* Todas las compras de la tarjeta, arriba de cada una. */

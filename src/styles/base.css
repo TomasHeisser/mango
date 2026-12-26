@@ -56,7 +56,7 @@ h1 {
 
 @layer reset {
   a {
-    color: var(--color-accent);
+    color: var(--color-text);
   }
 
   button,

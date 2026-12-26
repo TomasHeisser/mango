@@ -23,7 +23,6 @@
   display: grid;
   place-items: center;
   min-height: 3rem;
-  color: var(--color-accent);
   font-weight: var(--weight-medium);
 }
 
@@ -59,7 +58,6 @@
 .download {
   composes: outlined from "../shared/buttons.module.css";
   min-height: 3rem;
-  color: var(--color-accent);
   font-weight: var(--weight-medium);
 }
 

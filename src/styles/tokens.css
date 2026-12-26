@@ -5,29 +5,42 @@
 :root {
   color-scheme: light dark;
 
-  --color-bg: light-dark(#f3f0eb, #0d0b0a);
-  --color-surface: light-dark(#ffffff, #211d1a);
-  --color-text: light-dark(#1c1917, #f5f2ee);
-  --color-text-muted: light-dark(#6b645c, #a8a097);
-  --color-border: light-dark(#e7e3dd, #332e29);
+  --color-bg: light-dark(#edf0f6, #05080e);
+  --color-surface: light-dark(#ffffff, #0e141f);
+  --color-text: light-dark(#151b26, #eef2f8);
+  --color-text-muted: light-dark(#545d6c, #97a3b6);
+  --color-border: light-dark(#e0e4ec, #1c2534);
   /* Las tarjetas se distinguen por el fondo. El borde aparece si se pide más contraste. */
   --color-card-border: transparent;
   /* Líneas de un campo, o de un gráfico, que tienen que distinguirse bien. */
-  --color-field-border: light-dark(#8a8178, #7a7168);
+  --color-field-border: light-dark(#7b889e, #73829d);
   /* El fondo de un campo suelto. Dentro de una tarjeta es el de la pantalla, para que se distinga. */
   --color-field: var(--color-surface);
   --color-field-edge: transparent;
 
-  /* Acento para textos, enlaces e íconos que se pueden tocar. */
+  /* Lo que se puede tocar sin ser la acción principal, y los dibujos que no son de una categoría. */
+  --color-neutral: light-dark(#e6eaf2, #1a2334);
+  --color-neutral-pressed: light-dark(#d8deea, #253149);
+  --color-icon: light-dark(#48546a, #b9c4d6);
+  /* Lo que mide una proporción, y lo que no está elegido en un gráfico. */
+  --color-bar: light-dark(#7b889e, #73829d);
+  --color-bar-quiet: light-dark(#c3cbd9, #33405a);
+  /* Un selector: el fondo que lo contiene y lo elegido. */
+  --color-track: light-dark(#dde2eb, #111927);
+  --color-chosen: light-dark(#ffffff, #2b374d);
+
+  /* El mango va en la acción principal y en lo elegido. En más lugares, nada resaltaría. */
   --color-accent: light-dark(#a94d08, #ffb020);
   /* Relleno de la acción principal, siempre con --color-on-accent encima. */
   --color-accent-fill: light-dark(#ffb020, #ffb020);
   --color-on-accent: light-dark(#1c1917, #1c1917);
   /* Fondo suave de un elemento seleccionado. */
-  --color-accent-soft: light-dark(#fff4e0, #3a2a0c);
-  --color-danger: light-dark(#b42318, #ff8a7a);
+  --color-accent-soft: light-dark(#fff1da, #1f293b);
+  --color-danger: light-dark(#b3261e, #ff9b91);
+  /* Lo que entra y lo que coincide. Siempre acompaña a un signo o a una palabra. */
+  --color-good: light-dark(#0f6633, #8ddfa6);
   /* Lo que se está tocando, o tiene el mouse encima. */
-  --color-pressed: light-dark(#f5f3ef, #2d2824);
+  --color-pressed: light-dark(#eff2f8, #1a2334);
   --color-accent-fill-pressed: light-dark(#f7a30c, #ffc04d);
 
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -62,8 +75,8 @@
   --size-sidebar: 15rem;
   /* Apenas separa una tarjeta del fondo. En oscuro una sombra no se ve, y la reemplaza un filo de luz. */
   --shadow-card:
-    0 1px 2px light-dark(rgb(28 25 23 / 5%), transparent),
-    0 0.5rem 1.5rem light-dark(rgb(28 25 23 / 6%), transparent),
+    0 1px 2px light-dark(rgb(21 27 38 / 5%), transparent),
+    0 0.5rem 1.5rem light-dark(rgb(21 27 38 / 6%), transparent),
     inset 0 1px 0 light-dark(transparent, rgb(255 255 255 / 5%));
 
   /* Lo que ocupa la barra de abajo. */
@@ -71,14 +84,14 @@
   /* Cuánto se separa del borde. En iPhone baja hasta la mitad de la zona del gesto de inicio. */
   --gap-bar: max(var(--space-3), env(safe-area-inset-bottom) - var(--space-3));
 
-  /* Lo que flota y deja ver un 22 % de lo que pasa por detrás. Más transparente no se leería bien. */
-  --color-glass: light-dark(#ffffffc7, #3a342fc7);
+  /* Lo que flota y deja ver un 20 % de lo que pasa por detrás. Más transparente no se leería bien. */
+  --color-glass: light-dark(#ffffffcc, #1a2334cc);
   --filter-glass: blur(20px) saturate(180%);
   /* Un filo de luz arriba, una línea apenas marcada y la sombra de lo que flota. */
   --shadow-glass:
     inset 0 1px 0 light-dark(rgb(255 255 255 / 80%), rgb(255 255 255 / 12%)),
-    0 0 0 0.5px light-dark(rgb(28 25 23 / 8%), rgb(0 0 0 / 40%)), var(--shadow-floating);
-  --shadow-floating: 0 0.25rem 1.5rem light-dark(rgb(28 25 23 / 14%), rgb(0 0 0 / 50%));
+    0 0 0 0.5px light-dark(rgb(21 27 38 / 8%), rgb(0 0 0 / 40%)), var(--shadow-floating);
+  --shadow-floating: 0 0.25rem 1.5rem light-dark(rgb(21 27 38 / 14%), rgb(0 0 0 / 50%));
 
   /* La respuesta al tocar. Se anula en un solo lugar. */
   --duration-short: 150ms;
@@ -87,6 +100,49 @@
   /* Lo que cambia de tamaño o de lugar sin irse: como las barras y paneles del iPhone. */
   --duration-move: 260ms;
   --ease-move: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/*
+ * El color de cada grupo de categorías. Cambia solo el tono: con el mismo brillo e intensidad, ninguno
+ * resalta más que otro.
+ */
+[data-tone] {
+  --tone-ink: light-dark(oklch(0.47 0.1 var(--hue)), oklch(0.82 0.095 var(--hue)));
+  --tone-soft: light-dark(oklch(0.945 0.028 var(--hue)), oklch(0.255 0.042 var(--hue)));
+  --tone-fill: light-dark(oklch(0.62 0.125 var(--hue)), oklch(0.74 0.115 var(--hue)));
+}
+
+[data-tone="comida"] {
+  --hue: 45;
+}
+
+[data-tone="ocio"] {
+  --hue: 95;
+}
+
+[data-tone="otros"],
+[data-tone="ingresos"] {
+  --hue: 150;
+}
+
+[data-tone="transporte"] {
+  --hue: 190;
+}
+
+[data-tone="casa"] {
+  --hue: 255;
+}
+
+[data-tone="persona"] {
+  --hue: 280;
+}
+
+[data-tone="personal"] {
+  --hue: 305;
+}
+
+[data-tone="compras"] {
+  --hue: 355;
 }
 
 :root[data-theme="light"] {
@@ -100,10 +156,10 @@
 /* Quien pide más contraste en su dispositivo ve los textos secundarios y los bordes más marcados. */
 @media (prefers-contrast: more) {
   :root {
-    --color-text-muted: light-dark(#44403c, #d6cfc7);
-    --color-border: light-dark(#8a8178, #7a7168);
-    --color-card-border: light-dark(#8a8178, #7a7168);
-    --color-field-border: light-dark(#44403c, #d6cfc7);
+    --color-text-muted: light-dark(#363e4c, #c9d2e0);
+    --color-border: light-dark(#7b889e, #73829d);
+    --color-card-border: light-dark(#7b889e, #73829d);
+    --color-field-border: light-dark(#363e4c, #c9d2e0);
     --color-field-edge: var(--color-field-border);
     --color-accent: light-dark(#8a3c04, #ffc04d);
   }

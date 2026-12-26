@@ -115,7 +115,7 @@ function People({ title, people, nets }: PeopleProps) {
                 state={fromHere}
                 className={`${styles.row} pressable-row`}
               >
-                <Badge>{name.charAt(0).toUpperCase()}</Badge>
+                <Badge tone="persona">{name.charAt(0).toUpperCase()}</Badge>
                 <span className={styles.name}>{name}</span>
                 {net !== 0 && (
                   <span className={styles.net}>

@@ -10,6 +10,38 @@ function readColor(name: string, mode: Mode): string {
   return color
 }
 
+/** El color de un grupo, que en tokens.css depende solo de su tono. */
+function readTone(name: string, hue: number, mode: Mode): string {
+  const color = String.raw`oklch\(([\d.]+) ([\d.]+) var\(--hue\)\)`
+  const match = css.match(new RegExp(`--tone-${name}: light-dark\\(${color}, ${color}\\)`))
+  const [lightness, chroma] = (mode === 'claro' ? match?.slice(1, 3) : match?.slice(3, 5)) ?? []
+  if (!lightness || !chroma) throw new Error(`Falta el color de grupo ${name} en tokens.css`)
+  return fromOklch(Number(lightness), Number(chroma), hue)
+}
+
+function fromOklch(lightness: number, chroma: number, hue: number): string {
+  const angle = (hue * Math.PI) / 180
+  const [a, b] = [chroma * Math.cos(angle), chroma * Math.sin(angle)]
+  const l = (lightness + 0.3963377774 * a + 0.2158037573 * b) ** 3
+  const m = (lightness - 0.1055613458 * a - 0.0638541728 * b) ** 3
+  const s = (lightness - 0.0894841775 * a - 1.291485548 * b) ** 3
+  const channels = [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+  ]
+  const toHex = (channel: number) => {
+    const value = Math.min(1, Math.max(0, channel))
+    const light = value <= 0.0031308 ? value * 12.92 : 1.055 * value ** (1 / 2.4) - 0.055
+    return Math.round(light * 255)
+      .toString(16)
+      .padStart(2, '0')
+  }
+  return `#${channels.map(toHex).join('')}`
+}
+
+const hues = [...css.matchAll(/--hue: (\d+)/g)].map((match) => Number(match[1]))
+
 /** Luminancia relativa según WCAG 2.2. */
 function luminance(hex: string): number {
   const [r = 0, g = 0, b = 0] = [1, 3, 5].map((start) => {
@@ -54,8 +86,15 @@ const pairs: [text: string, background: string][] = [
   ['text-muted', 'pressed'],
   ['accent', 'pressed'],
   ['danger', 'pressed'],
-  // El fondo de las pestañas de Análisis.
-  ['text-muted', 'border'],
+  ['good', 'bg'],
+  ['good', 'surface'],
+  ['good', 'pressed'],
+  ['text', 'neutral'],
+  ['text', 'neutral-pressed'],
+  ['icon', 'neutral'],
+  // Un selector.
+  ['text-muted', 'track'],
+  ['text', 'chosen'],
 ]
 
 describe.each<Mode>(['claro', 'oscuro'])('contraste en modo %s', (mode) => {
@@ -71,6 +110,21 @@ describe.each<Mode>(['claro', 'oscuro'])('contraste en modo %s', (mode) => {
       expect(contrast(readColor('text', mode), bar)).toBeGreaterThanOrEqual(4.5)
     },
   )
+
+  it('hay un color por cada grupo y uno para las personas', () => {
+    expect(new Set(hues).size).toBe(8)
+  })
+
+  it.each(hues)('el dibujo de tono %i se distingue de su círculo y de una tarjeta', (hue) => {
+    const ink = readTone('ink', hue, mode)
+    expect(contrast(ink, readTone('soft', hue, mode))).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(ink, readColor('surface', mode))).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it.each(hues)('la barra de tono %i llega a 3:1 sobre una tarjeta', (hue) => {
+    const fill = readTone('fill', hue, mode)
+    expect(contrast(fill, readColor('surface', mode))).toBeGreaterThanOrEqual(3)
+  })
 
   it.each(['bg', 'surface'])('el borde de los campos sobre %s llega a 3:1', (background) => {
     const border = readColor('field-border', mode)

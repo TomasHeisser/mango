@@ -54,7 +54,7 @@
   composes: icon from "./buttons.module.css";
   flex-shrink: 0;
   align-self: center;
-  color: var(--color-accent);
+  color: var(--color-icon);
 }
 
 .plus:disabled {

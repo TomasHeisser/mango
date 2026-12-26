@@ -39,7 +39,7 @@ export function MovementRow({ movement, category, tags = [], isResult = false }:
       <CategoryBadge category={category} />
       <span className={styles.content}>
         <span className={styles.name}>{note || name}</span>
-        <span className={styles.amount}>
+        <span className={styles.amount} data-kind={kind}>
           <Amount cents={cents} sign={kind === 'expense' ? '−' : '+'} />
         </span>
         {details.length > 0 && <span className={styles.details}>{details.join(' · ')}</span>}
