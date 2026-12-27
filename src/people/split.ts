@@ -35,12 +35,13 @@ function giveOut(total: number, parts: number[], each: number, payer?: number): 
 }
 
 /**
- * Reparte un total entre varias personas, sin mí. Es la misma cuenta que un gasto dividido, y quien
- * pone el resto es la última: la suma no puede pasarse de la plata que se prestó.
+ * Cuánto le toca a cada una si un total se reparte entre varias personas, sin mí. A todas lo mismo,
+ * redondeado para arriba: la suma puede pasarse un poco del total. Si es muy chico, al peso.
  */
-export function shareOut(total: number, count: number): number[] {
-  const { mine, others } = splitEvenly(total, Array(count - 1).fill(1))
-  return [...others, mine]
+export function shareOut(total: number, count: number): number {
+  const exact = total / count
+  const step = exact < STEP ? 1_00 : STEP
+  return Math.ceil(exact / step) * step
 }
 
 /** Por cuántos paga cada persona, si lo que le toca a cada una sale de dividir así. */

@@ -92,12 +92,12 @@ it('si pagó otra persona, tengo que tener una parte', () => {
 })
 
 describe('shareOut', () => {
-  it('reparte todo sin mí, y la última persona pone el resto', () => {
-    expect(shareOut(10_000_00, 3)).toEqual([3_400_00, 3_400_00, 3_200_00])
-    expect(shareOut(10_000_00, 2)).toEqual([5_000_00, 5_000_00])
+  it('a todas les toca lo mismo, redondeado para arriba', () => {
+    expect(shareOut(10_000_00, 2)).toBe(5_000_00)
+    expect(shareOut(10_000_00, 3)).toBe(3_400_00)
   })
 
-  it('un total muy chico va sin redondear', () => {
-    expect(shareOut(100_00, 3)).toEqual([33_33, 33_33, 33_34])
+  it('un total muy chico se redondea al peso', () => {
+    expect(shareOut(100_00, 3)).toBe(34_00)
   })
 })
