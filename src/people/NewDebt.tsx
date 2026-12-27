@@ -119,13 +119,21 @@ export function NewDebt(props: NewDebtProps) {
         problem={shown.amount}
         autoFocus={autoFocus}
       />
-      <Options
-        isJoined
-        legend="Quién debe"
-        options={isMany ? manyDirections : directions}
-        value={direction}
-        onChange={(direction) => set({ direction })}
-      />
+      <div className={styles.when}>
+        <Options
+          isJoined
+          legend="Quién debe"
+          options={isMany ? manyDirections : directions}
+          value={direction}
+          onChange={(direction) => set({ direction })}
+        />
+        <DateField
+          label="Fecha"
+          value={date}
+          onChange={(date) => set({ date })}
+          problem={shown.date}
+        />
+      </div>
       <Field
         label="Descripción (opcional)"
         autoComplete="off"
@@ -171,14 +179,6 @@ export function NewDebt(props: NewDebtProps) {
             {isValid && <p className={peopleStyles.result}>{describe(each, chosen)}</p>}
           </div>
         )}
-      </div>
-      <div className={styles.when}>
-        <DateField
-          label="Fecha"
-          value={date}
-          onChange={(date) => set({ date })}
-          problem={shown.date}
-        />
       </div>
       <AddByName
         label="Otra persona"
