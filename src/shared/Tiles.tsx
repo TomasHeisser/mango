@@ -12,6 +12,9 @@ export type Tile = {
   tone?: Tone | undefined
 }
 
+/** Dos filas de cuatro. Si no entran todas, el último lugar es para verlas. */
+export const PLACES = 8
+
 type TilesProps = {
   legend: ReactNode
   tiles: Tile[]

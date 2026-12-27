@@ -9,6 +9,7 @@ import { fromHere } from '../navigation/BackLink.tsx'
 import { Page } from '../navigation/Page.tsx'
 import { usePane } from '../navigation/pane.ts'
 import { addPerson } from '../people/addPerson.ts'
+import { countDebts } from '../people/frequent.ts'
 import { NewDebt } from '../people/NewDebt.tsx'
 import type { DebtValues } from '../people/PersonForm.tsx'
 import { addDebt } from '../people/settle.ts'
@@ -36,15 +37,16 @@ import { useLastGroup } from './useLastGroup.ts'
 /** Siempre la misma, para no volver a buscar el último grupo. */
 const NONE: never[] = []
 
-/** Las categorías que se usaron en los últimos tres meses, contando el actual. */
+/** Desde cuándo se mira qué es lo habitual: los últimos tres meses, contando el actual. */
+const recent = () => `${addMonths(monthOf(today()), -2)}-01`
+
+/** Las categorías que se usaron en ese tiempo. */
 function useRecentUses(userId: string) {
   const [uses, setUses] = useState<Map<string, number>>()
 
   // Se calcula una sola vez al abrir: los botones no cambian de lugar mientras se está por tocar uno.
   useEffect(() => {
-    countUses(userId, `${addMonths(monthOf(today()), -2)}-01`).then(setUses, () =>
-      setUses(new Map()),
-    )
+    countUses(userId, recent()).then(setUses, () => setUses(new Map()))
   }, [userId])
 
   return uses
@@ -197,18 +199,22 @@ export function NewMovement({ userId }: { userId: string }) {
               </p>
             )}
             {isDebt ? (
-              <NewDebt
-                key={version}
-                people={Array.isArray(people) ? people : []}
-                onAddPerson={(name) => addPerson(userId, name)}
-                start={startOfDebt()}
-                onChange={({ amount, note, ...debt }) =>
-                  keep({ ...written.current, amount, note, debt })
-                }
-                defaultDate={locks.openDay}
-                autoFocus={state?.debt !== undefined && version === 0}
-                onSave={saveDebt}
-              />
+              // Sin las deudas todavía no se sabe a quiénes mostrar primero.
+              debts && (
+                <NewDebt
+                  key={version}
+                  people={Array.isArray(people) ? people : []}
+                  uses={countDebts(Array.isArray(debts) ? debts : NONE, recent())}
+                  onAddPerson={(name) => addPerson(userId, name)}
+                  start={startOfDebt()}
+                  onChange={({ amount, note, ...debt }) =>
+                    keep({ ...written.current, amount, note, debt })
+                  }
+                  defaultDate={locks.openDay}
+                  autoFocus={state?.debt !== undefined && version === 0}
+                  onSave={saveDebt}
+                />
+              )
             ) : (
               <MovementForm
                 key={version}
