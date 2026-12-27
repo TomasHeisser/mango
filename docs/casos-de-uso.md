@@ -205,6 +205,8 @@ Se puede dividir al cargarlo o después, al corregirlo. En uno ya dividido se ve
 ### CU-12 Anotar una deuda sin gasto
 Para préstamos u otros casos: persona, monto, quién le debe a quién y una descripción. No crea ningún movimiento.
 
+Los círculos muestran primero a las personas con las que más se anotó en los últimos tres meses. Si son más de ocho, *Más* muestra las demás.
+
 Se anota desde el botón **+**, que en la pantalla de una persona ya viene con ella elegida, o al agregar a alguien: ahí la primera deuda es opcional. Se puede deshacer.
 
 Las personas se ordenan por cuánto me deben, de mayor a menor. Al final van aquellas a las que les debo yo.

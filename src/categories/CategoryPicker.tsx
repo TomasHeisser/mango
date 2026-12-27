@@ -1,7 +1,7 @@
 import { IconLayoutGrid, IconX } from '@tabler/icons-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import type { Kind } from '../movements/movement.ts'
-import { type Tile, TileButton, Tiles } from '../shared/Tiles.tsx'
+import { PLACES, type Tile, TileButton, Tiles } from '../shared/Tiles.tsx'
 import styles from './CategoryPicker.module.css'
 import { type Category, familyOf, groups, mostUsed, selectable } from './category.ts'
 import { iconOf } from './icons.ts'
@@ -15,9 +15,6 @@ type CategoryPickerProps = {
   uses?: Map<string, number>
   problem?: string
 }
-
-/** Dos filas de cuatro. Si no entran todas, el último lugar es para verlas. */
-const PLACES = 8
 
 const toTile = (category: Category): Tile => {
   const Icon = iconOf(category)
