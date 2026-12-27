@@ -44,7 +44,7 @@ Se abre con el teclado numérico listo. Al pasar entre Gasto, Ingreso y Deuda, o
 
 El monto muestra los puntos de miles mientras se escribe, para que un cero de más salte a la vista. Lo escrito se conserva si se pasa a otra pantalla. Al volver lo dice, y *Empezar de nuevo* lo borra, también en una deuda. Si falta algo, el error aparece junto a ese dato y la pantalla va hasta ahí.
 
-En **Deuda**, el orden es monto, quién debe, descripción y personas, en dos filas de círculos con las más frecuentes. Agregar a alguien y la fecha van al final, porque casi nunca se tocan.
+En **Deuda**, el orden es monto, quién debe, descripción y personas, en dos filas de círculos con las más frecuentes. Con más de una persona elegida aparece si el monto es para cada una o entre todas, con el resultado escrito debajo. Agregar a alguien y la fecha van al final, porque casi nunca se tocan.
 
 Fecha y medio comparten un renglón, con sus valores por defecto. La fecha es un botón que dice *Hoy* y abre el calendario. Dividir y etiquetar están plegados, para no frenar la carga habitual.
 

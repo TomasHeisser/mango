@@ -1,8 +1,9 @@
-import { expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
   findSplitProblem,
   readSplit,
   repeating,
+  shareOut,
   splitByHand,
   splitEvenly,
   splitFrom,
@@ -88,4 +89,15 @@ it('si pagó otra persona, tengo que tener una parte', () => {
   expect(readSplit(1_000, { ...values, payerId: '' }).problem).toBeUndefined()
   // Quien pagó tiene que seguir en la lista.
   expect(readSplit(1_000, { ...values, payerId: 'beto' }).shares.payerId).toBeUndefined()
+})
+
+describe('shareOut', () => {
+  it('reparte todo sin mí, y la última persona pone el resto', () => {
+    expect(shareOut(10_000_00, 3)).toEqual([3_400_00, 3_400_00, 3_200_00])
+    expect(shareOut(10_000_00, 2)).toEqual([5_000_00, 5_000_00])
+  })
+
+  it('un total muy chico va sin redondear', () => {
+    expect(shareOut(100_00, 3)).toEqual([33_33, 33_33, 33_34])
+  })
 })

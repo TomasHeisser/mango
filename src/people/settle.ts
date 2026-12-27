@@ -15,13 +15,14 @@ const closing = (open: SavedDebt[], day: Day) =>
   open.map((debt) => saving('debts', { ...debt, closedOn: day }))
 
 /** Anota una deuda. Si tiene fecha de un mes cerrado, también corrige los cierres. */
-export function addDebt(personId: string, values: DebtValues, closings: SavedClosing[]): Change[] {
-  const debt: Debt = { ...values, personId }
-  return [
-    { in: 'debts', id: newId(), data: debt },
-    ...adjustClosings(closings, [debt]).map((one) => saving('closings', one)),
-  ]
-}
+export const addDebt = (personId: string, values: DebtValues, closings: SavedClosing[]) =>
+  addDebts([{ ...values, personId }], closings)
+
+/** Lo mismo con varias a la vez. Los cierres se corrigen por la suma de todas. */
+export const addDebts = (debts: Debt[], closings: SavedClosing[]): Change[] => [
+  ...debts.map((debt): Change => ({ in: 'debts', id: newId(), data: debt })),
+  ...adjustClosings(closings, debts).map((one) => saving('closings', one)),
+]
 
 /**
  * La primera deuda de alguien. Si recién se empieza a usar Mango y es de antes, es parte del punto de
