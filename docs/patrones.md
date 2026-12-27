@@ -71,7 +71,7 @@ Diez minutos, en el teléfono, que encuentran la mayoría:
 
 ### Lo escrito no se pierde, y se puede descartar
 - **Problema:** salir a mirar otra cosa borraba lo que se estaba cargando. Al recuperarlo solo, no había forma de empezar de cero.
-- **Solución:** se conserva hasta cerrar la app. Al volver lo dice en un renglón, con *Empezar de nuevo* al lado, igual en todos los formularios.
+- **Solución:** se conserva hasta cerrar la app. Al volver aparece un símbolo para empezar de nuevo, en el mismo lugar en todos los formularios. No hace falta un texto: lo escrito ya se ve. Como se puede tocar sin querer, se deshace.
 - **Cómo comprobarlo:** dejar cada formulario por la mitad, ir a otra sección y volver.
 
 ### El orden sigue a lo que más se cambia

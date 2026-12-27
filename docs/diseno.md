@@ -42,7 +42,7 @@ Se abre con el teclado numérico listo. Al pasar entre Gasto, Ingreso y Deuda, o
 - **Tocar una categoría** en la grilla. Están las siete más usadas, con su dibujo y su color, y *Todas*.
 - **Escribir la descripción**, y la categoría sugerida queda marcada en la grilla. Debajo de la descripción se dice cuál es, para verlo antes de guardar, y se cambia con un toque.
 
-El monto muestra los puntos de miles mientras se escribe, para que un cero de más salte a la vista. Lo escrito se conserva si se pasa a otra pantalla. Al volver lo dice, y *Empezar de nuevo* lo borra, también en una deuda. Si falta algo, el error aparece junto a ese dato y la pantalla va hasta ahí.
+El monto muestra los puntos de miles mientras se escribe, para que un cero de más salte a la vista. Lo escrito se conserva si se pasa a otra pantalla. Al volver aparece arriba a la derecha el símbolo de *Empezar de nuevo*, que lo borra y se puede deshacer, también en una deuda. Si falta algo, el error aparece junto a ese dato y la pantalla va hasta ahí.
 
 En **Deuda**, el orden es monto, quién debe y la fecha en un mismo renglón, descripción y personas, en dos filas de círculos con las más frecuentes. Con más de una persona elegida aparece si el monto es entre todas o para cada una, con el resultado escrito debajo. Ajustar el de cada una está plegado. Al final va agregar a alguien, que es lo que menos se usa.
 

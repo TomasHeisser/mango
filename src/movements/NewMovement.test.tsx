@@ -235,7 +235,7 @@ it('conserva lo escrito al salir y volver, y deja empezar de nuevo', async () =>
   expect(amount()).toBe('')
   cleanup()
   await open()
-  expect(screen.queryByText(/Recuperamos/)).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Empezar de nuevo' })).toBeNull()
 })
 
 it('después de guardar empieza vacío', async () => {
@@ -609,7 +609,13 @@ describe('deuda', () => {
     expect(written('Monto')).toBe('')
     expect(written('Descripción (opcional)')).toBe('')
     expect(screen.getByRole<HTMLInputElement>('checkbox', { name: 'Ana' }).checked).toBe(true)
-    expect(screen.queryByText(/Recuperamos/)).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Empezar de nuevo' })).toBeNull()
+
+    // Se pudo haber tocado sin querer.
+    await userEvent.click(screen.getByRole('button', { name: 'Deshacer' }))
+    expect(written('Monto')).toBe('500')
+    expect(written('Descripción (opcional)')).toBe('Entradas')
+    expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Deuda' }).checked).toBe(true)
   })
 
   it('conserva lo escrito al salir y volver, pero la persona que se mira va primero', async () => {
@@ -626,7 +632,7 @@ describe('deuda', () => {
     expect(['Deuda', 'Beto', 'Le debo'].map(isChosen)).toEqual([true, true, true])
     expect(screen.getByLabelText<HTMLInputElement>('Monto').value).toBe('700')
     expect(screen.getByDisplayValue('Entradas')).toBeDefined()
-    expect(screen.getByText(/Recuperamos/)).toBeDefined()
+    expect(screen.getByRole('button', { name: 'Empezar de nuevo' })).toBeDefined()
 
     await openFrom({ cameFromApp: true, debt: { personId: 'ana' } })
     expect(['Ana', 'Beto'].map(isChosen)).toEqual([true, false])
@@ -644,7 +650,7 @@ describe('deuda', () => {
     await click('Ingreso')
     expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Ingreso' }).checked).toBe(true)
     expect(screen.getByLabelText<HTMLInputElement>('Monto').value).toBe('4.500')
-    expect(screen.queryByText(/Recuperamos/)).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Empezar de nuevo' })).toBeNull()
   })
 })
 
