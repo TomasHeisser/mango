@@ -527,6 +527,7 @@ describe('deuda', () => {
     expect(screen.queryByText('El monto es')).toBeNull()
     await pick('Beto')
     expect(screen.getByRole('radio', { name: 'Me deben' })).toBeDefined()
+    await click('Para cada una')
     expect(screen.getByText(/1\.000 cada una, .*2\.000 en total/)).toBeDefined()
     const date = screen.getByLabelText('Fecha')
     await userEvent.clear(date)
@@ -548,16 +549,47 @@ describe('deuda', () => {
     ])
   })
 
-  it('el monto se puede repartir entre todas, sin pasarse del total', async () => {
+  const saved = () =>
+    (vi.mocked(applyChanges).mock.lastCall?.[1] ?? []).map(({ data }) => (data as SavedDebt).cents)
+
+  it('el monto se reparte entre todas por igual, y se puede ajustar el de cada una', async () => {
     await click('Deuda')
     await userEvent.type(screen.getByLabelText('Monto'), '1050')
     await pick('Ana')
     await pick('Beto')
-    await click('Entre todas')
+    expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Entre todas' }).checked).toBe(true)
+    expect(screen.getByText(/600 cada una, .*1\.200 en total/)).toBeDefined()
+
+    await userEvent.click(screen.getByText('Ajustar el monto de cada una'))
+    const own = screen.getByLabelText<HTMLInputElement>('Le toca a Beto')
+    expect(own.value).toBe('600')
+    await userEvent.clear(own)
+    await save()
+    expect(screen.getByText('Escribí cuánto le toca a cada persona')).toBeDefined()
+    expect(applyChanges).not.toHaveBeenCalled()
+
+    await userEvent.type(own, '450')
+    expect(screen.getByText(/Ana .*600 y Beto .*450\. En total, .*1\.050/)).toBeDefined()
     await click('Les debo')
     await save()
-    const [, changes = []] = vi.mocked(applyChanges).mock.lastCall ?? []
-    expect(changes.map(({ data }) => (data as SavedDebt).cents)).toEqual([-60_000, -45_000])
+    expect(saved()).toEqual([-60_000, -45_000])
+  })
+
+  it('cambiar el monto o cómo se reparte descarta los ajustes', async () => {
+    await click('Deuda')
+    await userEvent.type(screen.getByLabelText('Monto'), '1000')
+    await pick('Ana')
+    await pick('Beto')
+    const own = screen.getByLabelText<HTMLInputElement>('Le toca a Beto')
+    await userEvent.clear(own)
+    await userEvent.type(own, '200')
+    await click('Para cada una')
+    expect(own.value).toBe('1.000')
+    await userEvent.clear(own)
+    await userEvent.click(screen.getByRole('button', { name: 'Volver a montos iguales' }))
+    await userEvent.type(screen.getByLabelText('Monto'), '0')
+    await save()
+    expect(saved()).toEqual([1_000_000, 1_000_000])
   })
 
   it('desde la cuenta de dos personas pregunta de cuál es, y vuelve a esa cuenta', async () => {

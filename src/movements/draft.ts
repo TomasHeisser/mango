@@ -26,8 +26,10 @@ export type FormValues = {
 export type DebtDraft = {
   personIds?: string[]
   direction?: Direction
-  /** Con varias personas, si el monto se reparte entre todas. */
+  /** Con varias personas, si el monto se reparte entre todas. Sin esto, sí. */
   isShared?: boolean
+  /** El monto de las personas a las que se les cambió. */
+  amounts?: Record<string, string>
   date?: Day
 }
 
