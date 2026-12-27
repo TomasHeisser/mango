@@ -207,6 +207,8 @@ Para préstamos u otros casos: persona, monto, quién le debe a quién y una des
 
 Los círculos muestran primero a las personas con las que más se anotó en los últimos tres meses. Si son más de ocho, *Más* muestra las demás.
 
+Se pueden elegir varias. Entonces se pregunta si el monto es **para cada una**, que es lo habitual, o **entre todas**: ahí se reparte en partes iguales redondeadas a $ 100, y la última pone el resto, así la suma es la plata que se prestó. A cada una se le anota lo suyo, y deshacer las borra a todas.
+
 Se anota desde el botón **+**, que en la pantalla de una persona ya viene con ella elegida, o al agregar a alguien: ahí la primera deuda es opcional. Se puede deshacer.
 
 Las personas se ordenan por cuánto me deben, de mayor a menor. Al final van aquellas a las que les debo yo.

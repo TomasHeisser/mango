@@ -23,7 +23,13 @@ export type FormValues = {
   debt?: DebtDraft | undefined
 }
 
-export type DebtDraft = { personId?: string; direction?: Direction; date?: Day }
+export type DebtDraft = {
+  personIds?: string[]
+  direction?: Direction
+  /** Con varias personas, si el monto se reparte entre todas. */
+  isShared?: boolean
+  date?: Day
+}
 
 export const emptyValues: FormValues = {
   kind: 'expense',

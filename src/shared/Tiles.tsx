@@ -18,7 +18,9 @@ export const PLACES = 8
 type TilesProps = {
   legend: ReactNode
   tiles: Tile[]
-  value: string
+  /** Con una lista se eligen varias. */
+  value: string | string[]
+  /** Avisa cuál se tocó. */
   onChange: (value: string) => void
   /** El mismo en varias grillas, para que funcionen como una sola elección. */
   name: string
@@ -30,9 +32,11 @@ type TilesProps = {
 /** Una palabra que puede no entrar en su columna. */
 const hasLongWord = (name: string) => name.split(' ').some((word) => word.length > 11)
 
-/** Una grilla para elegir uno. Cada cosa se reconoce por su lugar, su dibujo y su color. */
+/** Una grilla para elegir una o varias. Cada cosa se reconoce por su lugar, su dibujo y su color. */
 export function Tiles(props: TilesProps) {
   const { legend, tiles, value, onChange, name, problem, children } = props
+  const isMany = Array.isArray(value)
+  const isChosen = (one: string) => (isMany ? value.includes(one) : one === value)
   return (
     <fieldset className={styles.tiles} aria-describedby={`${name}-problem`}>
       <legend className={fields.label}>{legend}</legend>
@@ -42,12 +46,12 @@ export function Tiles(props: TilesProps) {
           <label key={tile.value} className={`${styles.tile} pressable`} data-tone={tile.tone}>
             <input
               className={fields.radio}
-              type="radio"
+              type={isMany ? 'checkbox' : 'radio'}
               name={name}
-              checked={tile.value === value}
+              checked={isChosen(tile.value)}
               onChange={() => onChange(tile.value)}
               // Tocar la que ya está marcada la confirma: el navegador no lo avisa como un cambio.
-              onClick={() => tile.value === value && onChange(tile.value)}
+              onClick={() => !isMany && isChosen(tile.value) && onChange(tile.value)}
             />
             <span className={styles.icon} aria-hidden="true">
               {tile.icon}

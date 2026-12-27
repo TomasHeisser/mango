@@ -58,6 +58,8 @@ Si una cambia, se corrige acá en el mismo pull request.
 | Dos que pagan juntas conservan cada una su cuenta, y *Juntos* las suma | Una puede deber cosas que la otra no | Una sola persona con 2 partes, donde no se distingue lo de cada una; una cuenta de grupo |
 | Son una sola fila en Personas y se abren en *Juntos* | Es como se cobra, y la suma de la fila es la que se ve al entrar | Dos filas |
 | Un pago por menos del total pregunta de quién es | Repartirlo solo inventaría un acuerdo entre ellas | Descontarlo de lo más viejo |
+| Una deuda con varias personas es del monto escrito para cada una, y se puede cambiar a *Entre todas* | Con una sola persona ya es así, y el resultado se lee antes de guardar | Repartirlo siempre; preguntarlo aunque haya una sola |
+| Los círculos no cambian de lugar mientras se carga | Se elige por el lugar, y uno que se mueve hace tocar otro | Pasar adelante a la elegida |
 | Un fijo propone la división de la última vez que se pagó | Suele ser la misma, y sin configurar nada | Definirla en el fijo |
 | Si alguien ya saldó, el monto y la división no cambian | Movería una cuenta cerrada | Reabrir la cuenta de esa persona |
 | Lo que salió de un gasto se corrige en el gasto | Las partes siguen coincidiendo | Editar la deuda suelta |

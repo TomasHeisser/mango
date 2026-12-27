@@ -9,10 +9,10 @@ import { fromHere } from '../navigation/BackLink.tsx'
 import { Page } from '../navigation/Page.tsx'
 import { usePane } from '../navigation/pane.ts'
 import { addPerson } from '../people/addPerson.ts'
+import type { Debt } from '../people/debts.ts'
 import { countDebts } from '../people/frequent.ts'
 import { NewDebt } from '../people/NewDebt.tsx'
-import type { DebtValues } from '../people/PersonForm.tsx'
-import { addDebt } from '../people/settle.ts'
+import { addDebts } from '../people/settle.ts'
 import { useDebts, usePeople } from '../people/usePeople.ts'
 import { addMonths, monthNameOf, monthOf, today } from '../shared/dates.ts'
 import { Options } from '../shared/fields.tsx'
@@ -107,18 +107,21 @@ export function NewMovement({ userId }: { userId: string }) {
   function startOfDebt() {
     const { amount, note, debt } = written.current
     // La persona que se está mirando va antes que la de un borrador: es a quien se le quiere anotar.
-    const personId = state?.debt?.personId || debt?.personId
-    return { amount, note, ...debt, ...(personId && { personId }) }
+    const seen: string | undefined = state?.debt?.personId || undefined
+    const isMissing = seen !== undefined && !debt?.personIds?.includes(seen)
+    return { amount, note, ...debt, ...(isMissing && { personIds: [seen] }) }
   }
 
-  function saveDebt(personId: string, values: DebtValues) {
+  function saveDebts(added: Debt[]) {
     forgetDraft()
     const closings = locks?.closings ?? []
-    applyWithUndo(userId, addDebt(personId, values, closings), { closings }, 'Deuda anotada')
-    // Desde esa persona, se sigue con lo que se estaba mirando.
+    const text = added.length > 1 ? `${added.length} deudas anotadas` : 'Deuda anotada'
+    applyWithUndo(userId, addDebts(added, closings), { closings }, text)
+    // Desde una de esas personas, se sigue con lo que se estaba mirando.
     const { cameFromApp, debt } = state ?? {}
-    if (cameFromApp && (debt?.isTogether || debt?.personId === personId)) navigate(-1)
-    else navigate(`/personas/${personId}`)
+    const isBack = debt?.isTogether || added.some(({ personId }) => personId === debt?.personId)
+    if (cameFromApp && isBack) navigate(-1)
+    else navigate(added.length > 1 ? '/personas' : `/personas/${added[0]?.personId}`)
   }
 
   function save(movement: Movement, purchase: Omit<Purchase, 'movement'>) {
@@ -212,7 +215,7 @@ export function NewMovement({ userId }: { userId: string }) {
                   }
                   defaultDate={locks.openDay}
                   autoFocus={state?.debt !== undefined && version === 0}
-                  onSave={saveDebt}
+                  onSave={saveDebts}
                 />
               )
             ) : (

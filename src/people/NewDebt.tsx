@@ -8,13 +8,15 @@ import { DateField } from '../shared/DateField.tsx'
 import { type Day, isDay } from '../shared/dates.ts'
 import styles from '../shared/fields.module.css'
 import { AmountField, Field, focusFirstProblem, Options } from '../shared/fields.tsx'
-import { parseMoney } from '../shared/money.ts'
+import { formatMoney, parseMoney } from '../shared/money.ts'
 import { SaveBar } from '../shared/SaveBar.tsx'
 import { PLACES, TileButton, Tiles } from '../shared/Tiles.tsx'
-import { MAX_PERSON_NAME, type SavedPerson } from './debts.ts'
+import { listed } from '../shared/text.ts'
+import { type Debt, MAX_PERSON_NAME, type SavedPerson } from './debts.ts'
 import { atHand, byUse } from './frequent.ts'
 import peopleStyles from './NewDebt.module.css'
-import { type DebtValues, directions, findNameProblem } from './PersonForm.tsx'
+import { directions, findNameProblem } from './PersonForm.tsx'
+import { shareOut } from './split.ts'
 
 type NewDebtProps = {
   people: SavedPerson[]
@@ -29,17 +31,32 @@ type NewDebtProps = {
   defaultDate: Day
   /** Abre el teclado en el monto. */
   autoFocus: boolean
-  onSave: (personId: string, values: DebtValues) => void
+  onSave: (debts: Debt[]) => void
 }
 
 /** La fecha está vacía mientras no se la cambie: así un borrador de ayer no se guarda con la de ayer. */
 export type DebtFields = { amount: string; note: string } & DebtDraft
 
+const manyDirections: typeof directions = [
+  ['owed', 'Me deben'],
+  ['owing', 'Les debo'],
+]
+
+/** Qué se va a anotar, para verlo antes de guardar. */
+function describe(each: number[], names: string[]): string {
+  const total = each.reduce((sum, cents) => sum + cents, 0)
+  const [first = 0] = each
+  return each.every((cents) => cents === first)
+    ? `${formatMoney(first)} cada una, ${formatMoney(total)} en total`
+    : listed(names.map((name, index) => `${name} ${formatMoney(each[index] ?? 0)}`))
+}
+
 /** Anotar una deuda desde el botón +, sin pasar antes por la persona. */
 export function NewDebt(props: NewDebtProps) {
   const { people, uses, onAddPerson, start, onChange, defaultDate, autoFocus, onSave } = props
   const [values, setValues] = useState(start)
-  const { amount, note, personId = '', direction = 'owed', date = defaultDate } = values
+  const { amount, note, personIds = [], isShared = false } = values
+  const { direction = 'owed', date = defaultDate } = values
   const [wasSubmitted, setWasSubmitted] = useState(false)
   const [isOpen, setIsOpen] = useState(false)
   // Queda como al abrir: los círculos no cambian de lugar mientras se está por tocar uno.
@@ -53,21 +70,44 @@ export function NewDebt(props: NewDebtProps) {
     onChange(next)
   }
 
-  const cents = parseMoney(amount)
-  const isValid = cents !== null && cents > 0 && cents <= MAX_CENTS
+  const toggle = (id: string) =>
+    set({
+      personIds: personIds.includes(id)
+        ? personIds.filter((one) => one !== id)
+        : [...personIds, id],
+    })
+
+  const cents = parseMoney(amount) ?? 0
+  const isMany = personIds.length > 1
+  /** Lo que se le anota a cada persona, en el orden en que se eligieron. */
+  const each =
+    isMany && isShared
+      ? shareOut(cents, personIds.length)
+      : (isMany ? personIds : ['']).map(() => cents)
+  const isValid = cents <= MAX_CENTS && each.every((one) => one > 0)
   const problems = {
     amount: isValid ? undefined : 'Escribí un monto, por ejemplo 12.500',
-    person: personId ? undefined : 'Elegí una persona',
+    person: personIds.length > 0 ? undefined : 'Elegí una persona',
     date: isDay(date) ? undefined : 'Elegí una fecha',
   }
   const shown: Partial<typeof problems> = wasSubmitted ? problems : {}
+
+  const chosen = personIds.map((id) => people.find((one) => one.id === id)?.name ?? '')
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = event.currentTarget
     flushSync(() => setWasSubmitted(true))
     if (!isValid || Object.values(problems).some(Boolean)) return focusFirstProblem(form)
-    onSave(personId, { cents: direction === 'owed' ? cents : -cents, date, note: note.trim() })
+    const sign = direction === 'owed' ? 1 : -1
+    onSave(
+      personIds.map((personId, index) => ({
+        personId,
+        cents: sign * (each[index] ?? 0),
+        date,
+        note: note.trim(),
+      })),
+    )
   }
 
   return (
@@ -82,7 +122,7 @@ export function NewDebt(props: NewDebtProps) {
       <Options
         isJoined
         legend="Quién debe"
-        options={directions}
+        options={isMany ? manyDirections : directions}
         value={direction}
         onChange={(direction) => set({ direction })}
       />
@@ -97,14 +137,14 @@ export function NewDebt(props: NewDebtProps) {
         <Tiles
           legend="Con quién"
           name={`${id}-person`}
-          tiles={(isOpen ? ordered : atHand(ordered, [personId])).map(({ id, name }) => ({
+          tiles={(isOpen ? ordered : atHand(ordered, personIds)).map(({ id, name }) => ({
             value: id,
             name,
             icon: name.charAt(0).toUpperCase(),
             tone: 'persona',
           }))}
-          value={personId}
-          onChange={(personId) => set({ personId })}
+          value={personIds}
+          onChange={toggle}
           problem={shown.person}
         >
           {people.length > PLACES && (
@@ -116,11 +156,26 @@ export function NewDebt(props: NewDebtProps) {
             />
           )}
         </Tiles>
+        {isMany && (
+          <div className={peopleStyles.shares}>
+            <Options
+              isJoined
+              legend="El monto es"
+              options={[
+                ['each', 'Para cada una'],
+                ['shared', 'Entre todas'],
+              ]}
+              value={isShared ? 'shared' : 'each'}
+              onChange={(next) => set({ isShared: next === 'shared' })}
+            />
+            {isValid && <p className={peopleStyles.result}>{describe(each, chosen)}</p>}
+          </div>
+        )}
         <AddByName
           label="Otra persona"
           maxLength={MAX_PERSON_NAME}
           findProblem={(name) => findNameProblem(people, name)}
-          onAdd={(name) => set({ personId: onAddPerson(name) })}
+          onAdd={(name) => set({ personIds: [...personIds, onAddPerson(name)] })}
         />
       </div>
       <div className={styles.when}>

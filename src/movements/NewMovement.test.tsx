@@ -448,6 +448,7 @@ it('se etiqueta con una que ya existe o con una nueva, y las archivadas no se of
 
 describe('deuda', () => {
   const click = (name: string) => userEvent.click(screen.getByRole('radio', { name }))
+  const pick = (name: string) => userEvent.click(screen.getByRole('checkbox', { name }))
 
   it('se anota sin pasar por la persona, con lo que ya se había escrito', async () => {
     await userEvent.keyboard('4500')
@@ -461,7 +462,7 @@ describe('deuda', () => {
     expect(applyChanges).not.toHaveBeenCalled()
 
     await userEvent.type(screen.getByLabelText('Descripción (opcional)'), 'Entradas')
-    await click('Beto')
+    await pick('Beto')
     await click('Le debo')
     await save()
     expect(applyChanges).toHaveBeenCalledExactlyOnceWith('ana', [
@@ -472,6 +473,17 @@ describe('deuda', () => {
     ])
     expect(screen.getByText('Pantalla de la persona')).toBeDefined()
   })
+
+  const closed = {
+    id: '2026-11',
+    opening: 0,
+    cash: 0,
+    bank: 0,
+    people: 0,
+    card: 0,
+    ahead: 0,
+    imported: false,
+  }
 
   const openFrom = async (state: object) => {
     cleanup()
@@ -488,18 +500,7 @@ describe('deuda', () => {
   }
 
   it('desde una persona ya viene elegida, al guardar vuelve a ella y se puede deshacer', async () => {
-    closings = [
-      {
-        id: '2026-11',
-        opening: 0,
-        cash: 0,
-        bank: 0,
-        people: 0,
-        card: 0,
-        ahead: 0,
-        imported: false,
-      },
-    ]
+    closings = [closed]
     await openFrom({ cameFromApp: true, debt: { personId: 'ana' } })
     await userEvent.type(screen.getByLabelText('Monto'), '1000')
     const date = screen.getByLabelText('Fecha')
@@ -519,10 +520,50 @@ describe('deuda', () => {
     ])
   })
 
+  it('se le anota a varias personas a la vez, y se deshace para todas', async () => {
+    closings = [closed]
+    await openFrom({ cameFromApp: true, debt: { personId: 'ana' } })
+    await userEvent.type(screen.getByLabelText('Monto'), '1000')
+    expect(screen.queryByText('El monto es')).toBeNull()
+    await pick('Beto')
+    expect(screen.getByRole('radio', { name: 'Me deben' })).toBeDefined()
+    expect(screen.getByText(/1\.000 cada una, .*2\.000 en total/)).toBeDefined()
+    const date = screen.getByLabelText('Fecha')
+    await userEvent.clear(date)
+    await userEvent.type(date, '2026-11-10')
+    await save()
+    // El cierre se corrige una sola vez, por las dos.
+    expect(vi.mocked(applyChanges).mock.lastCall?.[1]).toMatchObject([
+      { in: 'debts', data: { personId: 'ana', cents: 100_000 } },
+      { in: 'debts', data: { personId: 'beto', cents: 100_000 } },
+      { in: 'closings', id: '2026-11', data: { people: 200_000 } },
+    ])
+    expect(screen.getByText('Volvió a /personas/ana (POP)')).toBeDefined()
+    expect(screen.getByText('2 deudas anotadas')).toBeDefined()
+    await userEvent.click(screen.getByRole('button', { name: 'Deshacer' }))
+    expect(vi.mocked(applyChanges).mock.lastCall?.[1]).toMatchObject([
+      { in: 'debts', data: null },
+      { in: 'debts', data: null },
+      { in: 'closings', data: { people: 0 } },
+    ])
+  })
+
+  it('el monto se puede repartir entre todas, sin pasarse del total', async () => {
+    await click('Deuda')
+    await userEvent.type(screen.getByLabelText('Monto'), '1050')
+    await pick('Ana')
+    await pick('Beto')
+    await click('Entre todas')
+    await click('Les debo')
+    await save()
+    const [, changes = []] = vi.mocked(applyChanges).mock.lastCall ?? []
+    expect(changes.map(({ data }) => (data as SavedDebt).cents)).toEqual([-60_000, -45_000])
+  })
+
   it('desde la cuenta de dos personas pregunta de cuál es, y vuelve a esa cuenta', async () => {
     await openFrom({ cameFromApp: true, debt: { personId: '', isTogether: true } })
     await userEvent.type(screen.getByLabelText('Monto'), '1000')
-    await click('Beto')
+    await pick('Beto')
     await save()
     expect(screen.getByText('Volvió a /personas/ana (POP)')).toBeDefined()
   })
@@ -535,7 +576,7 @@ describe('deuda', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Empezar de nuevo' }))
     expect(written('Monto')).toBe('')
     expect(written('Descripción (opcional)')).toBe('')
-    expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Ana' }).checked).toBe(true)
+    expect(screen.getByRole<HTMLInputElement>('checkbox', { name: 'Ana' }).checked).toBe(true)
     expect(screen.queryByText(/Recuperamos/)).toBeNull()
   })
 
@@ -543,18 +584,20 @@ describe('deuda', () => {
     await click('Deuda')
     await userEvent.type(screen.getByLabelText('Monto'), '700')
     await userEvent.type(screen.getByLabelText('Descripción (opcional)'), 'Entradas')
-    await click('Beto')
+    await pick('Beto')
     await click('Le debo')
     cleanup()
     await open()
-    const isChosen = (name: string) => screen.getByRole<HTMLInputElement>('radio', { name }).checked
+    // El círculo también tiene la inicial.
+    const isChosen = (name: string) =>
+      screen.getByLabelText<HTMLInputElement>(new RegExp(`${name}$`)).checked
     expect(['Deuda', 'Beto', 'Le debo'].map(isChosen)).toEqual([true, true, true])
     expect(screen.getByLabelText<HTMLInputElement>('Monto').value).toBe('700')
     expect(screen.getByDisplayValue('Entradas')).toBeDefined()
     expect(screen.getByText(/Recuperamos/)).toBeDefined()
 
     await openFrom({ cameFromApp: true, debt: { personId: 'ana' } })
-    expect(isChosen('Ana')).toBe(true)
+    expect(['Ana', 'Beto'].map(isChosen)).toEqual([true, false])
     // Como gasto ya no es una deuda.
     await click('Gasto')
     cleanup()
