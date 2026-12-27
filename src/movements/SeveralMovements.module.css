@@ -86,19 +86,3 @@
     display: none;
   }
 }
-
-.draft {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  max-width: 32rem;
-  margin: 0;
-  color: var(--color-text-muted);
-}
-
-/* Sin fondo, su texto termina donde terminan los campos. */
-.startOver {
-  composes: plain from "../shared/buttons.module.css";
-  margin-right: calc(-1 * var(--space-3));
-}

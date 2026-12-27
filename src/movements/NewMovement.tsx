@@ -1,4 +1,4 @@
-import { IconTable } from '@tabler/icons-react'
+import { IconReload, IconTable } from '@tabler/icons-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { useCategories } from '../categories/useCategories.ts'
@@ -14,6 +14,7 @@ import { countDebts } from '../people/frequent.ts'
 import { NewDebt } from '../people/NewDebt.tsx'
 import { addDebts } from '../people/settle.ts'
 import { useDebts, usePeople } from '../people/usePeople.ts'
+import buttons from '../shared/buttons.module.css'
 import { addMonths, monthNameOf, monthOf, today } from '../shared/dates.ts'
 import { Options } from '../shared/fields.tsx'
 import { showNotice } from '../shared/notices.ts'
@@ -88,6 +89,25 @@ export function NewMovement({ userId }: { userId: string }) {
     setDraft(start)
     setVersion(version + 1)
     setIsRestored(false)
+  }
+
+  /** Un símbolo se puede tocar sin querer: lo borrado se recupera. */
+  function discard() {
+    const before = written.current
+    startOver()
+    showNotice({
+      text: 'Se borró lo escrito',
+      action: {
+        label: 'Deshacer',
+        run: () => {
+          keep(before)
+          setDraft(before)
+          setIsDebt(isDebt)
+          setVersion((version) => version + 1)
+          setIsRestored(true)
+        },
+      },
+    })
   }
 
   function keep(values: FormValues) {
@@ -175,15 +195,28 @@ export function NewMovement({ userId }: { userId: string }) {
         />
       }
       actions={
-        <Link
-          to="/nuevo/varios"
-          state={fromHere}
-          className={`${styles.several} pressable`}
-          aria-label="Cargar varios en una tabla"
-          title="Cargar varios en una tabla"
-        >
-          <IconTable aria-hidden="true" />
-        </Link>
+        <>
+          {isRestored && (
+            <button
+              type="button"
+              className={buttons.icon}
+              aria-label="Empezar de nuevo"
+              title="Empezar de nuevo"
+              onClick={discard}
+            >
+              <IconReload aria-hidden="true" />
+            </button>
+          )}
+          <Link
+            to="/nuevo/varios"
+            state={fromHere}
+            className={`${styles.several} pressable`}
+            aria-label="Cargar varios en una tabla"
+            title="Cargar varios en una tabla"
+          >
+            <IconTable aria-hidden="true" />
+          </Link>
+        </>
       }
     >
       {categories === 'error' ? (
@@ -191,56 +224,45 @@ export function NewMovement({ userId }: { userId: string }) {
       ) : (
         categories &&
         uses &&
-        locks && (
-          <>
-            {isRestored && (
-              <p className={styles.draft}>
-                Recuperamos lo escrito
-                <button type="button" className={styles.startOver} onClick={startOver}>
-                  Empezar de nuevo
-                </button>
-              </p>
-            )}
-            {isDebt ? (
-              // Sin las deudas todavía no se sabe a quiénes mostrar primero.
-              debts && (
-                <NewDebt
-                  key={version}
-                  people={Array.isArray(people) ? people : []}
-                  uses={countDebts(Array.isArray(debts) ? debts : NONE, recent())}
-                  onAddPerson={(name) => addPerson(userId, name)}
-                  start={startOfDebt()}
-                  onChange={({ amount, note, ...debt }) =>
-                    keep({ ...written.current, amount, note, debt })
-                  }
-                  defaultDate={locks.openDay}
-                  autoFocus={state?.debt !== undefined && version === 0}
-                  onSave={saveDebts}
-                />
-              )
-            ) : (
-              <MovementForm
-                key={version}
-                categories={categories}
-                uses={uses}
-                history={history}
-                defaultDate={locks.openDay}
-                isLocked={locks.isLocked}
-                draft={draft}
-                onChange={keep}
-                // Al cambiar de tipo no: el teclado taparía lo que se acaba de elegir.
-                autoFocus={version === focused}
-                // Si no se pudieron leer, se puede cargar igual sin dividir.
-                people={Array.isArray(people) ? people : []}
-                onAddPerson={(name) => addPerson(userId, name)}
-                lastGroup={lastGroup}
-                tags={tags}
-                onAddTag={(name) => addTag(userId, name)}
-                onSave={save}
-              />
-            )}
-          </>
-        )
+        locks &&
+        (isDebt ? (
+          // Sin las deudas todavía no se sabe a quiénes mostrar primero.
+          debts && (
+            <NewDebt
+              key={version}
+              people={Array.isArray(people) ? people : []}
+              uses={countDebts(Array.isArray(debts) ? debts : NONE, recent())}
+              onAddPerson={(name) => addPerson(userId, name)}
+              start={startOfDebt()}
+              onChange={({ amount, note, ...debt }) =>
+                keep({ ...written.current, amount, note, debt })
+              }
+              defaultDate={locks.openDay}
+              autoFocus={state?.debt !== undefined && version === 0}
+              onSave={saveDebts}
+            />
+          )
+        ) : (
+          <MovementForm
+            key={version}
+            categories={categories}
+            uses={uses}
+            history={history}
+            defaultDate={locks.openDay}
+            isLocked={locks.isLocked}
+            draft={draft}
+            onChange={keep}
+            // Al cambiar de tipo no: el teclado taparía lo que se acaba de elegir.
+            autoFocus={version === focused}
+            // Si no se pudieron leer, se puede cargar igual sin dividir.
+            people={Array.isArray(people) ? people : []}
+            onAddPerson={(name) => addPerson(userId, name)}
+            lastGroup={lastGroup}
+            tags={tags}
+            onAddTag={(name) => addTag(userId, name)}
+            onSave={save}
+          />
+        ))
       )}
     </Page>
   )
