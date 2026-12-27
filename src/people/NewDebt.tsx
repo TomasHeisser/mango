@@ -171,12 +171,6 @@ export function NewDebt(props: NewDebtProps) {
             {isValid && <p className={peopleStyles.result}>{describe(each, chosen)}</p>}
           </div>
         )}
-        <AddByName
-          label="Otra persona"
-          maxLength={MAX_PERSON_NAME}
-          findProblem={(name) => findNameProblem(people, name)}
-          onAdd={(name) => set({ personIds: [...personIds, onAddPerson(name)] })}
-        />
       </div>
       <div className={styles.when}>
         <DateField
@@ -186,6 +180,12 @@ export function NewDebt(props: NewDebtProps) {
           problem={shown.date}
         />
       </div>
+      <AddByName
+        label="Otra persona"
+        maxLength={MAX_PERSON_NAME}
+        findProblem={(name) => findNameProblem(people, name)}
+        onAdd={(name) => set({ personIds: [...personIds, onAddPerson(name)] })}
+      />
       <SaveBar />
     </form>
   )
