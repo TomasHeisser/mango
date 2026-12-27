@@ -11,6 +11,20 @@ La [guía de diseño](diseno.md) dice cómo es Mango. Acá está lo que no depen
 4. **Arreglar la pieza compartida**, no la pantalla. Si no hay una, crearla es el arreglo.
 5. **No copiar el aspecto.** El azul noche y las tarjetas son de Mango; lo que se traslada es la solución.
 
+## Recorrido corto
+Diez minutos, en el teléfono, que encuentran la mayoría:
+
+1. Hacer la tarea principal contando los toques, y repetirla enseguida.
+2. Guardar con el formulario vacío. Después, con el número más largo y el nombre más largo.
+3. Dejar algo a medio escribir, ir a otra sección y volver.
+4. Bajar en una lista larga, abrir algo, guardar y volver.
+5. Seguir cada enlace entre secciones y buscar cómo se vuelve.
+6. Mantener apretado cada tipo de botón y cada enlace.
+7. Borrar algo, deshacer y comparar todos los totales.
+8. Usarla en modo avión, y después recuperar la conexión.
+9. Letra al 200 %, modo oscuro y teléfono en horizontal.
+10. Mirar capturas de todas las pantallas juntas: qué se toca, qué se repite y qué sobra.
+
 ## Escribir datos
 
 ### El teclado se abre solo cuando conviene
@@ -55,6 +69,36 @@ La [guía de diseño](diseno.md) dice cómo es Mango. Acá está lo que no depen
 - **Solución:** el mensaje aparece junto al campo, y la pantalla y el foco van hasta ahí.
 - **Cómo comprobarlo:** tocar Guardar con el formulario vacío y desplazado hasta el final.
 
+### Lo escrito no se pierde, y se puede descartar
+- **Problema:** salir a mirar otra cosa borraba lo que se estaba cargando. Al recuperarlo solo, no había forma de empezar de cero.
+- **Solución:** se conserva hasta cerrar la app. Al volver lo dice en un renglón, con *Empezar de nuevo* al lado, igual en todos los formularios.
+- **Cómo comprobarlo:** dejar cada formulario por la mitad, ir a otra sección y volver.
+
+### El orden sigue a lo que más se cambia
+- **Problema:** agregar a alguien nuevo, que casi nunca pasa, estaba antes que la fecha.
+- **Solución:** primero lo que se completa siempre, después lo que a veces se corrige, y al final lo excepcional.
+- **Cómo comprobarlo:** anotar qué campos se tocaron en las últimas diez cargas y compararlo con el orden de la pantalla.
+
+### Lo frecuente primero, sin que nada se mueva
+- **Problema:** con muchas opciones, elegir obligaba a buscar.
+- **Solución:** dos filas con las más usadas en los últimos meses, y *Más* en el último lugar. El orden se fija al abrir, y lo elegido siempre queda a la vista.
+- **Cómo comprobarlo:** elegir algo de *Más*, cerrarlo y mirar si se sigue viendo. Nada tiene que cambiar de lugar mientras se está por tocar.
+
+### Lo mismo para varios se hace una vez
+- **Problema:** anotar algo a tres personas, o corregir veinte filas, era repetir la tarea.
+- **Solución:** elegir varios y aplicarlo junto. *Deshacer* también los revierte juntos.
+- **Cómo comprobarlo:** buscar tareas que se repiten cambiando un solo dato.
+
+### Un número ambiguo muestra su resultado
+- **Problema:** con varios elegidos, un monto podía ser para cada uno o entre todos.
+- **Solución:** la pregunta aparece solo cuando hay duda, con lo más común ya elegido y el resultado escrito debajo.
+- **Cómo comprobarlo:** pedirle a otra persona que diga qué se va a guardar, antes de tocar Guardar.
+
+### Una sugerencia tiene que acertar
+- **Problema:** completar sola una opción equivocada cuesta más que no completarla.
+- **Solución:** sugerir solo si la mayoría de los casos parecidos coincide. Queda marcada, dice que es una sugerencia y se cambia con un toque.
+- **Cómo comprobarlo:** contar cuántas de las últimas sugerencias hubo que corregir.
+
 ## Moverse
 
 ### Volver depende de cómo se llegó
@@ -87,6 +131,26 @@ La [guía de diseño](diseno.md) dice cómo es Mango. Acá está lo que no depen
 - **Solución:** empieza con lo que se estaba mirando, como un filtro que se ve y se quita. Si hay resultados afuera, lo dice.
 - **Cómo comprobarlo:** abrir Buscar sin escribir nada. ¿Lo que aparece ayuda?
 
+### Un solo botón para cada cosa
+- **Problema:** la pantalla tenía dos botones **+** que hacían lo mismo.
+- **Solución:** queda uno, siempre en el mismo lugar, y abre lo que corresponde a donde se está.
+- **Cómo comprobarlo:** en una captura, buscar dos controles con el mismo resultado.
+
+### Después de guardar se ve el efecto
+- **Problema:** al guardar se volvía a un lugar donde no se notaba nada.
+- **Solución:** si se llegó desde otra pantalla, vuelve ahí; si no, va a donde aparece lo guardado. En la computadora, donde se cargan varios seguidos, queda lista para el próximo.
+- **Cómo comprobarlo:** guardar algo con fecha de otro mes. ¿Se ve dónde quedó?
+
+### Ir lejos no son doce toques
+- **Problema:** para ver un mes del año pasado había que tocar la flecha una vez por mes.
+- **Solución:** las flechas quedan para lo cercano, y tocar el título abre un calendario.
+- **Cómo comprobarlo:** contar los toques hasta el dato más viejo.
+
+### Un control aparece solo donde hace algo
+- **Problema:** el botón para ocultar los montos estaba también en Ajustes.
+- **Solución:** cada control va en las pantallas donde tiene efecto. Lo que se repite en el encabezado tiene que justificarse en cada una.
+- **Cómo comprobarlo:** recorrer las pantallas y tocar todo lo que se repite. Si no cambia nada, sobra ahí.
+
 ## Responder
 
 ### Deshacer en lugar de "¿estás seguro?"
@@ -103,12 +167,22 @@ La [guía de diseño](diseno.md) dice cómo es Mango. Acá está lo que no depen
 ### La animación no demora nada
 - **Problema:** una fila resuelta desaparecía de golpe y no se entendía cuál era.
 - **Solución:** se guarda en el momento, y la fila se cierra después, ya sin responder. Quien prefiere menos movimiento ve solo el resultado.
-- **Cómo comprobarlo:** resolver tres seguidas rápido. Ninguna tiene que esperar a la anterior.
+- **Cómo comprobarlo:** resolver tres seguidas rápido. Ninguna tiene que esperar a la anterior. Después, cambiar de pantalla a mitad de una: no puede quedar nada duplicado.
 
 ### Todo responde al apoyar el dedo
 - **Problema:** nada cambiaba al tocar, y se tocaba dos veces.
 - **Solución:** los botones se hunden apenas y las filas cambian de fondo, con la forma de cada control.
 - **Cómo comprobarlo:** mantener apretado cada tipo de control. Un botón redondo con un recuadro cuadrado delata que usa el efecto del navegador.
+
+### El resultado cambia mientras se escribe
+- **Problema:** había que guardar para saber si la cuenta daba bien.
+- **Solución:** los datos simples se guardan solos y el resultado se actualiza al lado, en el momento.
+- **Cómo comprobarlo:** cambiar un número y mirar si hay que tocar algo más para ver qué provocó.
+
+### La pantalla no se vacía al cambiar
+- **Problema:** al pasar de mes, todo desaparecía un instante y volvía.
+- **Solución:** se deja lo anterior hasta tener lo nuevo.
+- **Cómo comprobarlo:** pasar rápido entre períodos y buscar parpadeos.
 
 ## Mostrar
 
@@ -138,9 +212,39 @@ La [guía de diseño](diseno.md) dice cómo es Mango. Acá está lo que no depen
 - **Cómo comprobarlo:** anotar cuántas veces por mes se usa cada cosa, y comparar ese orden con el de la pantalla.
 
 ### Contraste medido, no a ojo
-- **Problema:** un color que parecía legible no llegaba al mínimo.
-- **Solución:** una prueba automática lee los colores y falla por debajo de 4,5:1, en claro y en oscuro, también sobre lo translúcido.
+- **Problema:** un color que parecía legible no llegaba al mínimo, y el borde de los campos casi no se veía.
+- **Solución:** una prueba automática lee los colores y falla por debajo de 4,5:1 en los textos y de 3:1 en lo que delimita un control, en claro y en oscuro, también sobre lo translúcido.
 - **Cómo comprobarlo:** medir cada texto con su fondo más desfavorable.
+
+### Lo urgente se distingue y lo resuelto se pliega
+- **Problema:** algo vencido hacía dos semanas se veía igual que lo demás, y lo ya hecho seguía ocupando lugar.
+- **Solución:** lo vencido va primero y dice desde cuándo. Lo resuelto se junta en un renglón con la cantidad.
+- **Cómo comprobarlo:** cargar uno vencido, uno próximo y tres resueltos.
+
+### Lo que está en cero no ocupa lugar
+- **Problema:** había tarjetas y totales que solo decían 0.
+- **Solución:** se muestran cuando hay algo. Si el cero es una buena noticia, se dice con palabras.
+- **Cómo comprobarlo:** mirar la app el primer día del mes.
+
+### Un título nombra lo que hay
+- **Problema:** títulos como "En qué gastaste" ocupaban más y decían menos.
+- **Solución:** un nombre corto, con las palabras de quien la usa, sin hablarle ni sonar a informe: "Gastos por categoría".
+- **Cómo comprobarlo:** leer solo los títulos. Tiene que entenderse qué hay en cada parte.
+
+### Solo se compara lo comparable
+- **Problema:** medio mes contra uno entero parecía un ahorro.
+- **Solución:** se compara hasta el mismo día, o solo los períodos que están completos en los dos lados, y se dice cuáles.
+- **Cómo comprobarlo:** abrir las comparaciones a principio de mes.
+
+### Un dato viejo dice de cuándo es
+- **Problema:** un saldo escrito días atrás parecía el de hoy.
+- **Solución:** se conserva, con su fecha al lado.
+- **Cómo comprobarlo:** volver a la app después de una semana y mirar qué parece actual y no lo es.
+
+### Ocultar es para mirar con gente al lado
+- **Problema:** ocultar todos los montos dejaba la app sin uso.
+- **Solución:** se tapan solo los totales, siempre con la misma cantidad de puntos: el largo también es una pista.
+- **Cómo comprobarlo:** ocultar y hacer la tarea principal. Tiene que poder terminarse.
 
 ## Web instalada en el teléfono
 
@@ -153,6 +257,11 @@ La [guía de diseño](diseno.md) dice cómo es Mango. Acá está lo que no depen
 | El contenido queda debajo de la muesca o del gesto de inicio | `viewport-fit=cover` y `env(safe-area-inset-*)` | Mirar los bordes en un teléfono con muesca, también horizontal |
 | La barra que se achica salta al llegar al final | Pedir un recorrido mínimo y descontar el rebote de los extremos | Llegar al final con impulso |
 | Una versión nueva recarga en medio de una carga | Descargarla sola y activarla cuando la persona toca *Actualizar* | Publicar con un formulario a medio completar |
+| Con letra grande o un nombre largo, la página queda más ancha que el teléfono | `minmax(0, 1fr)` en las grillas, `min-width: 0` en las filas y `overflow-wrap` | Raíz al 200 % en 320 px: `scrollWidth` igual al ancho |
+| En horizontal aparece el menú de computadora y el botón fijo tapa el formulario | Decidir también por la altura, no solo por el ancho | Girar el teléfono en cada formulario |
+| El marco de lo enfocado sale cortado | La tarjeta lo recorta en las puntas: dibujarlo 3 px hacia adentro y con las esquinas redondeadas | Recorrer las listas con Tab |
+| Al cambiar de pantalla, el lector no dice dónde se está | Llevar el foco al título | Navegar con VoiceOver |
+| Salir con cambios sin subir los pierde | Avisar antes de salir. Es de los pocos casos para preguntar | Cargar en modo avión y cerrar la sesión |
 | El teléfono borra lo guardado sin sincronizar | Pedir almacenamiento persistente, y mostrar siempre qué falta sincronizar | Cargar algo en modo avión |
 
 ## Datos que dan confianza
@@ -171,3 +280,23 @@ La [guía de diseño](diseno.md) dice cómo es Mango. Acá está lo que no depen
 - **Problema:** corregir algo viejo podía cambiar un saldo que ya se había dado por bueno.
 - **Solución:** lo cerrado se bloquea, y abrirlo es una acción aparte. Si algo no se puede cambiar, se dice por qué.
 - **Cómo comprobarlo:** editar algo de un período cerrado y mirar los posteriores.
+
+### Una regla nueva no cambia lo viejo
+- **Problema:** al empezar a redondear, corregir una descripción vieja podía cambiar lo que debía alguien.
+- **Solución:** lo ya guardado conserva sus números, y la regla vale para lo nuevo.
+- **Cómo comprobarlo:** después de cambiar un cálculo, abrir y guardar algo anterior sin tocarlo. Nada tiene que moverse.
+
+### Se junta para mostrar, no para guardar
+- **Problema:** dos cuentas que se cobran juntas invitaban a mezclarlas en una.
+- **Solución:** cada una conserva lo suyo, y una vista las suma. Separar después lo mezclado no se puede.
+- **Cómo comprobarlo:** preguntarse si lo que hoy va junto podría separarse mañana.
+
+### Los datos se pueden sacar
+- **Problema:** todo dependía de que la base no fallara.
+- **Solución:** descargar todo en un formato que se entiende sin la app, y restaurarlo. Reemplazar los datos obliga a descargar antes los actuales, y el respaldo automático no pisa uno bueno con uno casi vacío.
+- **Cómo comprobarlo:** descargar, borrar todo en una cuenta de prueba, restaurar y comparar los totales.
+
+### Lo que se comparte sale listo
+- **Problema:** para pasar una lista había que copiarla a mano y darle forma.
+- **Solución:** un botón arma el texto como se escribiría en un mensaje, y otro lo copia. Lo envía la persona, nunca la app sola.
+- **Cómo comprobarlo:** pegarlo en un chat. No tiene que hacer falta corregir nada.
