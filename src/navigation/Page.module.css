@@ -33,6 +33,9 @@
 .header h1 {
   flex: 1;
   min-width: 0;
+  /* Con título o con selector de mes, el encabezado mide lo mismo. */
+  min-height: var(--size-touch);
+  align-content: center;
   overflow-wrap: anywhere;
 }
 
@@ -70,6 +73,7 @@
 }
 
 /* Miden lo mismo con la letra más grande, así el nombre del mes entra entre ellos. */
+.back,
 .settings,
 .actions > * {
   width: 44px;
@@ -88,11 +92,6 @@
   z-index: 1;
   top: calc(var(--space-2) + env(safe-area-inset-top));
   right: max(var(--space-4), env(safe-area-inset-right));
-}
-
-.back {
-  width: 44px;
-  height: 44px;
 }
 
 .unsynced {

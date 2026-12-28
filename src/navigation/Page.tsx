@@ -5,6 +5,7 @@ import { useUnsynced } from '../shared/unsynced.ts'
 import { BackLink, fromHere } from './BackLink.tsx'
 import styles from './Page.module.css'
 import { usePane } from './pane.ts'
+import { useIsDark } from './useIsDark.ts'
 import { useScroll } from './useScroll.ts'
 
 type PageProps = {
@@ -59,6 +60,7 @@ export function Page({ title, back, lead, isTask = false, actions, children }: P
   const cameFromApp = Boolean(state?.cameFromApp)
   const hasSettings = pathname === '/' && !cameFromApp
   const isUnsynced = useUnsynced()
+  const isDark = useIsDark()
 
   useEffect(() => {
     const before = document.title
@@ -78,7 +80,11 @@ export function Page({ title, back, lead, isTask = false, actions, children }: P
       data-pane={place}
       data-task={isTask || undefined}
     >
-      <header className={styles.header}>
+      {/*
+       * En iPhone, instalada, el fondo de la hora copia el color del encabezado una sola vez. Con cada
+       * modo es uno nuevo: si no, queda una franja del color anterior.
+       */}
+      <header key={isDark ? 'dark' : 'light'} className={styles.header}>
         {(back || cameFromApp) && <BackLink to={back ?? '/'} isClose={isTask || isDetail} />}
         <h1 ref={heading} tabIndex={-1} className={lead ? 'visually-hidden' : undefined}>
           {title}

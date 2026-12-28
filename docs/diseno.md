@@ -37,7 +37,7 @@ Cercano a iOS: fondo azul noche, números protagonistas, un color suave por grup
 - **Gráficos:** un solo color para lo elegido y neutro para el resto. Al tocar un mes se lo elige. El valor se lee arriba y no junto al dedo, siempre hay una lista con los mismos números, y ocultar los montos también los oculta ahí.
 
 ## Carga rápida
-Se abre con el teclado numérico listo. Al pasar entre Gasto, Ingreso y Deuda, o al editar algo que ya existe, no se abre solo: taparía lo que se acaba de elegir. Mientras está abierto, la barra de abajo se oculta. Después del monto hay dos caminos, y los dos terminan en Guardar:
+El cursor empieza en el monto. En la computadora ya se puede escribir; en el iPhone, el teclado se abre al tocarlo, porque el sistema no deja abrirlo solo al cambiar de pantalla. Al pasar entre Gasto, Ingreso y Deuda, o al editar algo que ya existe, no se abre solo: taparía lo que se acaba de elegir. Mientras está abierto, la barra de abajo se oculta. Después del monto hay dos caminos, y los dos terminan en Guardar:
 
 - **Tocar una categoría** en la grilla. Están las siete más usadas, con su dibujo y su color, y *Todas*.
 - **Escribir la descripción**, y la categoría sugerida queda marcada en la grilla. Debajo de la descripción se dice cuál es, para verlo antes de guardar, y se cambia con un toque.
