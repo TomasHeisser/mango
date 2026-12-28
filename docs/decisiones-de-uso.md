@@ -61,6 +61,7 @@ Si una cambia, se corrige acá en el mismo pull request.
 | Una deuda con varias personas se reparte entre todas, y se puede cambiar a *Para cada una* | Suele conocerse el total. El resultado se lee antes de guardar | Preguntarlo aunque haya una sola |
 | Al repartirla, a todas les toca lo mismo aunque la suma se pase un poco | Una lista pareja no necesita explicación | Que la última ponga el resto |
 | Cambiar el de una no mueve los demás | Lo que deben los otros no cambia solo | Volver a repartir lo que falta |
+| Dividir y Deuda eligen a las personas con los mismos círculos | Se aprende una vez, y con muchas personas no ocupa media pantalla | Un botón con cada nombre |
 | Los círculos no cambian de lugar mientras se carga | Se elige por el lugar, y uno que se mueve hace tocar otro | Pasar adelante a la elegida |
 | Un fijo propone la división de la última vez que se pagó | Suele ser la misma, y sin configurar nada | Definirla en el fijo |
 | Si alguien ya saldó, el monto y la división no cambian | Movería una cuenta cerrada | Reabrir la cuenta de esa persona |

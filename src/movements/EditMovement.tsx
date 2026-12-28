@@ -149,6 +149,7 @@ export function EditMovement({ userId }: { userId: string }) {
           defaultDate={saved.date}
           isLocked={locks.isLocked}
           {...divisionProps(saved, debts, Array.isArray(people) ? people : [])}
+          debts={debts}
           onAddPerson={(name) => addPerson(userId, name)}
           lastGroup={lastGroup}
           tags={tags}

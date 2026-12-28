@@ -215,7 +215,7 @@ const sent = () => vi.mocked(applyChanges).mock.lastCall?.[1]
 
 it('un gasto ya cargado se puede dividir, y se puede deshacer', async () => {
   open('/movimientos/pizza?mes=2026-12', [{ ...pizza, cents: 1_800_000 }])
-  await userEvent.click(screen.getByRole('button', { name: 'Beto' }))
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Beto' }))
   await userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
   expect(updateMovement).not.toHaveBeenCalled()
   expect(sent()).toMatchObject([
@@ -236,7 +236,7 @@ it('en uno dividido se ve el total, y se cambian el monto y con quién', async (
   // Las partes no eran iguales: se muestran como estaban.
   expect(screen.getByLabelText<HTMLInputElement>('Le toca a Beto').value).toBe('5.000')
   await userEvent.click(screen.getByRole('button', { name: 'Volver a partes iguales' }))
-  await userEvent.click(screen.getByRole('button', { name: 'Carla' }))
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Carla' }))
   await userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
   expect(sent()).toMatchObject([
     { in: 'movements', id: 'pizza', data: { cents: 400_000, others: 800_000 } },

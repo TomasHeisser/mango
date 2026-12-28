@@ -3,20 +3,22 @@ import { useState } from 'react'
 import { AddByName } from '../shared/AddByName.tsx'
 import { Amount } from '../shared/Amount.tsx'
 import { Badge } from '../shared/Badge.tsx'
-import chips from '../shared/chips.module.css'
 import { Disclosure } from '../shared/Disclosure.tsx'
 import fields from '../shared/fields.module.css'
 import { Options, Problem } from '../shared/fields.tsx'
 import { MoneyInput } from '../shared/MoneyInput.tsx'
 import { moneyToText } from '../shared/money.ts'
 import { listed } from '../shared/text.ts'
-import { MAX_PERSON_NAME, type SavedPerson } from './debts.ts'
+import { type Debt, MAX_PERSON_NAME, type SavedPerson } from './debts.ts'
+import { PeoplePicker } from './PeoplePicker.tsx'
 import { findNameProblem } from './PersonForm.tsx'
 import styles from './SplitFields.module.css'
 import { MAX_PARTS, readSplit, type SplitValues, splitEvenly } from './split.ts'
 
 type SplitFieldsProps = {
   people: SavedPerson[]
+  /** Lo ya anotado, para mostrar primero a las habituales. */
+  debts: Debt[] | undefined
   /** Agrega a alguien y responde su id. */
   onAddPerson: (name: string) => string
   /** Lo que salió todo, en centavos. */
@@ -38,6 +40,7 @@ type SplitFieldsProps = {
  */
 export function SplitFields({
   people,
+  debts,
   onAddPerson,
   total,
   value,
@@ -88,24 +91,20 @@ export function SplitFields({
       }
     >
       <div className={styles.split}>
-        <div className={chips.chips}>
-          {people.map(({ id, name }) => (
-            <button
-              key={id}
-              type="button"
-              className={chips.chip}
-              aria-pressed={personIds.includes(id)}
-              onClick={() =>
-                personIds.includes(id)
-                  ? set({ personIds: personIds.filter((one) => one !== id) })
-                  : add(id)
-              }
-            >
-              {name}
-            </button>
-          ))}
-        </div>
-        {/* Debajo de los nombres: se va al elegir a alguien, y arriba los correría justo al tocar el segundo. */}
+        {people.length > 0 && (
+          <PeoplePicker
+            legend={<span className="visually-hidden">Con quién</span>}
+            people={people}
+            debts={debts}
+            value={personIds}
+            onToggle={(id) =>
+              personIds.includes(id)
+                ? set({ personIds: personIds.filter((one) => one !== id) })
+                : add(id)
+            }
+          />
+        )}
+        {/* Debajo de los círculos: se va al elegir a alguien, y arriba los correría justo al tocar el segundo. */}
         {lastGroup && chosen.length === 0 && usual.length > 1 && (
           <button
             type="button"

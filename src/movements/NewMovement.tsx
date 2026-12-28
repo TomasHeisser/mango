@@ -10,12 +10,11 @@ import { Page } from '../navigation/Page.tsx'
 import { usePane } from '../navigation/pane.ts'
 import { addPerson } from '../people/addPerson.ts'
 import type { Debt } from '../people/debts.ts'
-import { countDebts } from '../people/frequent.ts'
 import { NewDebt } from '../people/NewDebt.tsx'
 import { addDebts } from '../people/settle.ts'
 import { useDebts, usePeople } from '../people/usePeople.ts'
 import buttons from '../shared/buttons.module.css'
-import { addMonths, monthNameOf, monthOf, today } from '../shared/dates.ts'
+import { monthNameOf, monthOf, startOfRecent, today } from '../shared/dates.ts'
 import { Options } from '../shared/fields.tsx'
 import { showNotice } from '../shared/notices.ts'
 import { addTag, useOptionalTags } from '../tags/useTags.ts'
@@ -38,16 +37,13 @@ import { useLastGroup } from './useLastGroup.ts'
 /** Siempre la misma, para no volver a buscar el último grupo. */
 const NONE: never[] = []
 
-/** Desde cuándo se mira qué es lo habitual: los últimos tres meses, contando el actual. */
-const recent = () => `${addMonths(monthOf(today()), -2)}-01`
-
-/** Las categorías que se usaron en ese tiempo. */
+/** Las categorías que se usaron en los últimos meses. */
 function useRecentUses(userId: string) {
   const [uses, setUses] = useState<Map<string, number>>()
 
   // Se calcula una sola vez al abrir: los botones no cambian de lugar mientras se está por tocar uno.
   useEffect(() => {
-    countUses(userId, recent()).then(setUses, () => setUses(new Map()))
+    countUses(userId, startOfRecent()).then(setUses, () => setUses(new Map()))
   }, [userId])
 
   return uses
@@ -231,7 +227,7 @@ export function NewMovement({ userId }: { userId: string }) {
             <NewDebt
               key={version}
               people={Array.isArray(people) ? people : []}
-              uses={countDebts(Array.isArray(debts) ? debts : NONE, recent())}
+              debts={Array.isArray(debts) ? debts : NONE}
               onAddPerson={(name) => addPerson(userId, name)}
               start={startOfDebt()}
               onChange={({ amount, note, ...debt }) =>
@@ -256,6 +252,7 @@ export function NewMovement({ userId }: { userId: string }) {
             autoFocus={version === focused}
             // Si no se pudieron leer, se puede cargar igual sin dividir.
             people={Array.isArray(people) ? people : []}
+            debts={Array.isArray(debts) ? debts : undefined}
             onAddPerson={(name) => addPerson(userId, name)}
             lastGroup={lastGroup}
             tags={tags}

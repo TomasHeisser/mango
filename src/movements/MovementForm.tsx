@@ -2,7 +2,7 @@ import { type FormEvent, type ReactNode, useId, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { CategoryPicker } from '../categories/CategoryPicker.tsx'
 import { type Category, selectable } from '../categories/category.ts'
-import type { SavedPerson } from '../people/debts.ts'
+import type { Debt, SavedPerson } from '../people/debts.ts'
 import { SplitFields } from '../people/SplitFields.tsx'
 import { noSplit, readSplit, type SplitValues } from '../people/split.ts'
 import { DollarField } from '../plans/DollarField.tsx'
@@ -57,6 +57,8 @@ type MovementFormProps = {
   autoFocus?: boolean
   /** Con quiénes se puede dividir. Sin esto no ofrece dividir ni comprar con crédito. */
   people?: SavedPerson[] | undefined
+  /** Lo anotado con ellas, para mostrar primero a las habituales. */
+  debts?: Debt[] | undefined
   onAddPerson?: (name: string) => string
   /** El último grupo con el que se dividió algo. */
   lastGroup?: SplitValues | undefined
@@ -89,6 +91,7 @@ export function MovementForm({
   onChange,
   autoFocus = false,
   people,
+  debts,
   onAddPerson,
   lastGroup,
   tags,
@@ -275,6 +278,7 @@ export function MovementForm({
       {isPurchase && onAddPerson && (
         <SplitFields
           people={people}
+          debts={debts}
           onAddPerson={onAddPerson}
           total={cents ?? 0}
           value={splitValues}

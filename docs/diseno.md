@@ -51,6 +51,7 @@ Fecha y medio comparten un renglón, con sus valores por defecto. La fecha es un
 ## Dividir
 Es el mismo panel al cargar, al corregir y al pagar un pendiente. Plegado dice con quiénes y cuánto me toca, así se puede confirmar sin abrirlo.
 
+- **Se elige con los mismos círculos que en Deuda**, con las personas más frecuentes primero.
 - **Todas las partes están a la vista** y se escriben ahí mismo. No hay que elegir antes entre partes iguales o montos: empieza en iguales, y al tocar un monto cambia solo.
 - **Mi parte absorbe la diferencia**, también la del redondeo a $ 100. Se ve en la última fila, y es la única que no se escribe.
 - **Volver a partes iguales** aparece solo si algo cambió.
