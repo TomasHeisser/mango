@@ -110,6 +110,9 @@
 .confirmation {
   flex: 1;
   min-width: 0;
+  /* Al abrirse se ve entera, entre el encabezado y la barra de abajo. */
+  scroll-margin: calc(var(--size-header) + var(--space-2)) 0
+    calc(var(--size-bar) + var(--gap-bar) + var(--space-4));
 }
 
 .line {

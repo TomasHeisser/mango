@@ -353,7 +353,7 @@ describe('pendientes', () => {
       animations.push(animation)
       return animation as unknown as Animation
     })
-    vi.stubGlobal('matchMedia', () => ({ matches: false }))
+    vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: false }))
     // Como la base: avisa el cambio en el momento.
     let send = (_: SavedMovement[]) => {}
     withData([internet])
@@ -464,6 +464,18 @@ describe('pendientes', () => {
       status: 'pending',
       date: '2026-12-15',
     })
+  })
+
+  it('al abrirse queda a la vista, y no detrás de la barra', async () => {
+    const show = vi.spyOn(Element.prototype, 'scrollIntoView')
+    withData([internet], [pending(internet)])
+    open()
+    await click('Pagar Internet')
+    expect(show).toHaveBeenCalledExactlyOnceWith({ block: 'nearest' })
+    expect(show.mock.contexts[0]).toBe(
+      screen.getByRole('button', { name: 'Confirmar' }).closest('form'),
+    )
+    show.mockRestore()
   })
 
   it('se divide al pagarlo: la deuda aparece recién ahí, y el fijo recuerda el total', async () => {

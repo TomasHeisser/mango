@@ -11,3 +11,6 @@ console.error = (...args: unknown[]) => {
   }
   original(...args)
 }
+
+// jsdom no dibuja, así que no tiene a dónde desplazarse.
+if (typeof Element !== 'undefined') Element.prototype.scrollIntoView = () => {}

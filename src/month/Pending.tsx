@@ -1,5 +1,5 @@
 import { IconPencil, IconX } from '@tabler/icons-react'
-import { type FormEvent, type ReactNode, useId, useState } from 'react'
+import { type FormEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react'
 import { CategoryBadge } from '../categories/CategoryBadge.tsx'
 import type { Category } from '../categories/category.ts'
 import type { SavedClosing } from '../control/closing.ts'
@@ -396,8 +396,12 @@ function Confirmation(props: ConfirmationProps) {
   const [isEditing, setIsEditing] = useState(false)
   const [problem, setProblem] = useState('')
   const id = useId()
+  const form = useRef<HTMLFormElement>(null)
   const cents = parseMoney(amount)
   const split = changedSplit ?? props.split ?? noSplit
+
+  // En los de abajo, Confirmar quedaría detrás de la barra.
+  useEffect(() => form.current?.scrollIntoView({ block: 'nearest' }), [])
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -409,7 +413,7 @@ function Confirmation(props: ConfirmationProps) {
   }
 
   return (
-    <form className={styles.confirmation} onSubmit={submit} noValidate>
+    <form ref={form} className={styles.confirmation} onSubmit={submit} noValidate>
       <div className={styles.line}>
         {badge}
         <Item movement={movement} due={due} />
