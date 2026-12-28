@@ -133,6 +133,18 @@
         inset: calc(-1 * var(--space-1));
         content: "";
       }
+
+      /*
+       * Achicada, sus puntas se corren hacia el centro. Se pueden tocar también donde estaban: con el
+       * pulgar se va a ese lugar sin mirar. Es la décima parte del ancho, dividida por la escala.
+       */
+      & .add::before {
+        right: calc(-0.125 * min(30rem, 100vw - 2 * var(--space-3)));
+      }
+
+      & .link:first-child::before {
+        left: calc(-0.125 * min(30rem, 100vw - 2 * var(--space-3)));
+      }
     }
   }
 

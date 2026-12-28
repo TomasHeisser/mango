@@ -88,19 +88,6 @@ export function SplitFields({
       }
     >
       <div className={styles.split}>
-        {lastGroup && chosen.length === 0 && usual.length > 1 && (
-          <button
-            type="button"
-            className={styles.again}
-            onClick={() => onChange({ ...lastGroup, personIds: usual.map(({ id }) => id) })}
-          >
-            <IconRepeat aria-hidden="true" size={20} />
-            <span>
-              Como la última vez
-              <span className={styles.details}>{listed(usual.map(({ name }) => name))}</span>
-            </span>
-          </button>
-        )}
         <div className={chips.chips}>
           {people.map(({ id, name }) => (
             <button
@@ -118,6 +105,20 @@ export function SplitFields({
             </button>
           ))}
         </div>
+        {/* Debajo de los nombres: se va al elegir a alguien, y arriba los correría justo al tocar el segundo. */}
+        {lastGroup && chosen.length === 0 && usual.length > 1 && (
+          <button
+            type="button"
+            className={styles.again}
+            onClick={() => onChange({ ...lastGroup, personIds: usual.map(({ id }) => id) })}
+          >
+            <IconRepeat aria-hidden="true" size={20} />
+            <span>
+              Como la última vez
+              <span className={styles.details}>{listed(usual.map(({ name }) => name))}</span>
+            </span>
+          </button>
+        )}
 
         {chosen.length > 0 && (
           <>

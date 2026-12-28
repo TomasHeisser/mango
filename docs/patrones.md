@@ -57,7 +57,8 @@ Diez minutos, en el teléfono, que encuentran la mayoría:
 ### La zona de toque es más grande que el dibujo
 - **Problema:** un monto grande respondía solo al tocar el 0.
 - **Solución:** toda la fila responde, con 44 × 44 px como mínimo. Se agranda lo que se toca, no lo que se ve.
-- **Cómo comprobarlo:** tocar cerca de cada control, no en el centro.
+- **Si se achica o se corre solo,** lo que se toca llega también hasta donde estaba: el pulgar va a ese lugar sin mirar.
+- **Cómo comprobarlo:** tocar cerca de cada control, no en el centro. En una barra que se achica, tocar donde estaba cada punta.
 
 ### Un número largo se achica antes que cortarse
 - **Problema:** con seis cifras, el monto quedaba cortado por el botón de al lado.
@@ -81,7 +82,7 @@ Diez minutos, en el teléfono, que encuentran la mayoría:
 
 ### Lo frecuente primero, sin que nada se mueva
 - **Problema:** con muchas opciones, elegir obligaba a buscar.
-- **Solución:** dos filas con las más usadas en los últimos meses, y *Más* en el último lugar. El orden se fija al abrir, y lo elegido siempre queda a la vista.
+- **Solución:** dos filas con las más usadas en los últimos meses, y *Más* en el último lugar. El orden se fija al abrir, y lo elegido siempre queda a la vista. Lo que aparece o se va al elegir, debajo de las opciones.
 - **Cómo comprobarlo:** elegir algo de *Más*, cerrarlo y mirar si se sigue viendo. Nada tiene que cambiar de lugar mientras se está por tocar.
 
 ### Lo mismo para varios se hace una vez

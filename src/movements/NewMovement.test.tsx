@@ -362,7 +362,11 @@ describe('dividir y comprar con crédito', () => {
     } as never)
     await open()
     await userEvent.click(screen.getByText('Dividir con alguien'))
-    await userEvent.click(await screen.findByRole('button', { name: /^Como la última vez/ }))
+    const again = await screen.findByRole('button', { name: /^Como la última vez/ })
+    // Se va al elegir a alguien: arriba de los nombres los correría.
+    const last = screen.getByRole('button', { name: 'Beto' })
+    expect(last.compareDocumentPosition(again)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    await userEvent.click(again)
     expect(screen.getByLabelText<HTMLInputElement>('Le toca a Ana').value).toBe('15.000')
     expect(screen.queryByRole('button', { name: /^Como la última vez/ })).toBeNull()
   })
