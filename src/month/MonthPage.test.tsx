@@ -467,7 +467,10 @@ describe('pendientes', () => {
   })
 
   it('al abrirse queda a la vista, y no detrás de la barra', async () => {
-    const show = vi.spyOn(Element.prototype, 'scrollIntoView')
+    // Como en Chrome, donde devuelve una promesa: React no la tiene que tomar como limpieza.
+    const show = vi
+      .spyOn(Element.prototype, 'scrollIntoView')
+      .mockReturnValue(Promise.resolve() as never)
     withData([internet], [pending(internet)])
     open()
     await click('Pagar Internet')
@@ -475,6 +478,8 @@ describe('pendientes', () => {
     expect(show.mock.contexts[0]).toBe(
       screen.getByRole('button', { name: 'Confirmar' }).closest('form'),
     )
+    await click('Cancelar')
+    expect(screen.getByRole('button', { name: 'Pagar Internet' })).toBeDefined()
     show.mockRestore()
   })
 

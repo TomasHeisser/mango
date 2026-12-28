@@ -401,7 +401,10 @@ function Confirmation(props: ConfirmationProps) {
   const split = changedSplit ?? props.split ?? noSplit
 
   // En los de abajo, Confirmar quedaría detrás de la barra.
-  useEffect(() => form.current?.scrollIntoView({ block: 'nearest' }), [])
+  useEffect(() => {
+    // Sin devolverlo: en Chrome es una promesa, y React la tomaría por la limpieza del efecto.
+    form.current?.scrollIntoView({ block: 'nearest' })
+  }, [])
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
