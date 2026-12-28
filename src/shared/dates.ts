@@ -98,3 +98,6 @@ export function formatNearDay(day: Day, now: Day = today()): string {
 export function formatShortDay(day: Day): string {
   return shortDay.format(new Date(`${day}T00:00:00Z`)).replace(/ de /g, ' ')
 }
+
+/** Desde cuándo se mira qué es lo habitual: los últimos tres meses, contando el actual. */
+export const startOfRecent = (): Day => `${addMonths(monthOf(today()), -2)}-01`

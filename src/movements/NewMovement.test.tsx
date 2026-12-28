@@ -316,8 +316,8 @@ describe('dividir y comprar con crédito', () => {
 
   it('divide en partes iguales: solo la mía es un gasto', async () => {
     await userEvent.click(screen.getByText('Dividir con alguien'))
-    await click('button', 'Ana')
-    await click('button', 'Beto')
+    await click('checkbox', 'Ana')
+    await click('checkbox', 'Beto')
     expect(text()).toContain('Dividido con Ana y Beto')
     expect(text()).toContain('Tu parteCuenta como gasto$ 10.000')
     expect(screen.getByLabelText<HTMLInputElement>('Le toca a Ana').value).toBe('10.000')
@@ -330,13 +330,24 @@ describe('dividir y comprar con crédito', () => {
     ])
   })
 
+  it('ofrece primero a las personas con las que más se anota, como en una deuda', async () => {
+    cleanup()
+    debts = [{ id: '1', personId: 'beto', cents: 1_000, date: today(), note: '' }]
+    await open()
+    await userEvent.click(screen.getByText('Dividir con alguien'))
+    const names = screen
+      .getAllByRole<HTMLInputElement>('checkbox')
+      .map((box) => box.labels?.[0]?.textContent)
+    expect(names).toEqual(['BBeto', 'AAna'])
+  })
+
   it('quien paga por dos pone el doble, y se puede cambiar cualquier parte', async () => {
     const amount = (name: string) => screen.getByLabelText<HTMLInputElement>(`Le toca a ${name}`)
     await userEvent.click(screen.getByText('Dividir con alguien'))
-    await click('button', 'Ana')
+    await click('checkbox', 'Ana')
     await click('button', 'Ana: 1 parte. Cambiar')
     expect(amount('Ana').value).toBe('20.000')
-    await click('button', 'Beto')
+    await click('checkbox', 'Beto')
     expect([amount('Ana').value, amount('Beto').value]).toEqual(['15.000', '7.500'])
 
     // Lo que se le saca a alguien queda en mi parte: lo de los demás no cambia.
@@ -363,8 +374,8 @@ describe('dividir y comprar con crédito', () => {
     await open()
     await userEvent.click(screen.getByText('Dividir con alguien'))
     const again = await screen.findByRole('button', { name: /^Como la última vez/ })
-    // Se va al elegir a alguien: arriba de los nombres los correría.
-    const last = screen.getByRole('button', { name: 'Beto' })
+    // Se va al elegir a alguien: arriba de los círculos los correría.
+    const last = screen.getByRole('checkbox', { name: 'Beto' })
     expect(last.compareDocumentPosition(again)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
     await userEvent.click(again)
     expect(screen.getByLabelText<HTMLInputElement>('Le toca a Ana').value).toBe('15.000')
@@ -373,7 +384,7 @@ describe('dividir y comprar con crédito', () => {
 
   it('a mano y si pagó otra persona, y no deja guardar partes imposibles', async () => {
     await userEvent.click(screen.getByText('Dividir con alguien'))
-    await click('button', 'Ana')
+    await click('checkbox', 'Ana')
     await userEvent.click(
       within(screen.getByRole('group', { name: 'Quién pagó' })).getByRole('radio', { name: 'Ana' }),
     )

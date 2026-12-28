@@ -188,6 +188,8 @@ La excepción es una deuda olvidada, por ejemplo un gasto compartido que no anot
 ### CU-11 Dividir un gasto
 Elijo con quiénes lo comparto y quién pagó. Solo mi parte cuenta como gasto y el resto va al saldo de cada persona.
 
+A las personas se las elige igual que en una deuda (CU-12): primero las más frecuentes, y el resto en *Más*.
+
 Empieza en partes iguales, con el monto de cada uno a la vista:
 
 - Se puede cambiar el de cualquiera. La diferencia queda en mi parte, así lo que deben los demás no cambia solo.

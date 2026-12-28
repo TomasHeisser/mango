@@ -221,6 +221,7 @@ export function Pending(props: PendingProps) {
                         split={splitFor(movement)}
                         lastGroup={lastGroup}
                         people={canDivide(movement) && Array.isArray(people) ? people : undefined}
+                        debts={debts}
                         onAddPerson={(name) => addPerson(userId, name)}
                         onConfirm={(cents, shares) => confirm(movement, cents, shares)}
                         onSkip={() =>
@@ -381,6 +382,7 @@ type ConfirmationProps = {
   lastGroup: SplitValues | undefined
   /** Con quiénes se puede dividir. Sin esto, no se divide. */
   people: SavedPerson[] | undefined
+  debts: SavedDebt[]
   onAddPerson: (name: string) => string
   onConfirm: (cents: number, shares?: Shares) => void
   onSkip: () => void
@@ -447,6 +449,7 @@ function Confirmation(props: ConfirmationProps) {
       {people && (
         <SplitFields
           people={people}
+          debts={props.debts}
           onAddPerson={onAddPerson}
           total={cents ?? 0}
           value={split}

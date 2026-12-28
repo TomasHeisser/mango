@@ -173,6 +173,7 @@ Diez minutos, en el teléfono, que encuentran la mayoría:
 ### Lo que se despliega queda a la vista
 - **Problema:** al tocar *Pagar* en una fila de más abajo, *Confirmar* quedaba detrás de la barra fija.
 - **Solución:** desplazar lo justo al abrirlo, con `scrollIntoView({ block: 'nearest' })` y un `scroll-margin` que descuente el encabezado y la barra.
+- **Cuidado en React:** no devolver esa llamada desde `useEffect`. En Chrome es una promesa, React la toma como la limpieza del efecto y la pantalla queda en blanco al cerrar. En Safari no pasa, así que hay que probarlo en los dos.
 - **Cómo comprobarlo:** desplegar la última fila que se ve entera. El botón que sigue tiene que quedar a la vista.
 
 ### Todo responde al apoyar el dedo

@@ -488,9 +488,9 @@ describe('pendientes', () => {
     open()
     await click('Pagar Internet')
     await userEvent.click(screen.getByText('Dividir con alguien'))
-    await click('Ana')
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Ana' }))
     await click('Ana: 1 parte. Cambiar')
-    await click('Beto')
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Beto' }))
     expect(applyChanges).not.toHaveBeenCalled()
     await click('Confirmar')
     expect(updateMovement).not.toHaveBeenCalled()
@@ -522,8 +522,8 @@ describe('pendientes', () => {
     await click('Pagar Internet')
     await vi.waitFor(() => expect(text()).toContain('Tu parte $ 6.000'))
     await userEvent.click(screen.getByText('Dividido con Ana y Beto'))
-    await click('Carla')
-    await click('Beto')
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Carla' }))
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Beto' }))
     await click('Confirmar')
     expect(vi.mocked(applyChanges).mock.lastCall?.[1]).toMatchObject([
       { data: { cents: 600_000, others: 1_800_000 } },

@@ -1,4 +1,3 @@
-import { IconDots, IconX } from '@tabler/icons-react'
 import { type FormEvent, useId, useState } from 'react'
 import { flushSync } from 'react-dom'
 import type { DebtDraft } from '../movements/draft.ts'
@@ -13,19 +12,18 @@ import { AmountField, Field, focusFirstProblem, Options } from '../shared/fields
 import { MoneyInput } from '../shared/MoneyInput.tsx'
 import { formatMoney, moneyToText, parseMoney } from '../shared/money.ts'
 import { SaveBar } from '../shared/SaveBar.tsx'
-import { PLACES, TileButton, Tiles } from '../shared/Tiles.tsx'
 import { listed } from '../shared/text.ts'
 import { type Debt, MAX_PERSON_NAME, type SavedPerson } from './debts.ts'
-import { atHand, byUse } from './frequent.ts'
 import peopleStyles from './NewDebt.module.css'
+import { PeoplePicker } from './PeoplePicker.tsx'
 import { directions, findNameProblem } from './PersonForm.tsx'
 import splitStyles from './SplitFields.module.css'
 import { shareOut } from './split.ts'
 
 type NewDebtProps = {
   people: SavedPerson[]
-  /** Cuántas veces se anotó algo con cada una, para mostrar primero las habituales. */
-  uses: Map<string, number>
+  /** Lo ya anotado, para mostrar primero las habituales. */
+  debts: Debt[]
   /** Agrega a alguien y responde su id. */
   onAddPerson: (name: string) => string
   /** Lo que ya se había escrito, y la persona que se estaba mirando. */
@@ -57,15 +55,11 @@ function describe(each: number[], names: string[]): string {
 
 /** Anotar una deuda desde el botón +, sin pasar antes por la persona. */
 export function NewDebt(props: NewDebtProps) {
-  const { people, uses, onAddPerson, start, onChange, defaultDate, autoFocus, onSave } = props
+  const { people, debts, onAddPerson, start, onChange, defaultDate, autoFocus, onSave } = props
   const [values, setValues] = useState(start)
   const { amount, note, personIds = [], isShared = true, amounts = {} } = values
   const { direction = 'owed', date = defaultDate } = values
   const [wasSubmitted, setWasSubmitted] = useState(false)
-  const [isOpen, setIsOpen] = useState(false)
-  // Queda como al abrir: los círculos no cambian de lugar mientras se está por tocar uno.
-  const [firstUses] = useState(uses)
-  const ordered = byUse(people, firstUses)
   const id = useId()
 
   function set(changes: Partial<DebtFields>) {
@@ -151,28 +145,14 @@ export function NewDebt(props: NewDebtProps) {
         onChange={(event) => set({ note: event.target.value })}
       />
       <div className={peopleStyles.who} data-invalid={Boolean(shown.person)}>
-        <Tiles
+        <PeoplePicker
           legend="Con quién"
-          name={`${id}-person`}
-          tiles={(isOpen ? ordered : atHand(ordered, personIds)).map(({ id, name }) => ({
-            value: id,
-            name,
-            icon: name.charAt(0).toUpperCase(),
-            tone: 'persona',
-          }))}
+          people={people}
+          debts={debts}
           value={personIds}
-          onChange={toggle}
+          onToggle={toggle}
           problem={shown.person}
-        >
-          {people.length > PLACES && (
-            <TileButton
-              name={isOpen ? 'Menos' : 'Más'}
-              icon={isOpen ? <IconX size={25} /> : <IconDots size={25} />}
-              isOpen={isOpen}
-              onClick={() => setIsOpen(!isOpen)}
-            />
-          )}
-        </Tiles>
+        />
         {isMany && (
           <div className={peopleStyles.shares} data-invalid={Boolean(!shown.amount && shown.each)}>
             <Options
