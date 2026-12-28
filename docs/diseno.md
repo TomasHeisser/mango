@@ -19,7 +19,7 @@ Cercano a iOS: fondo azul noche, números protagonistas, un color suave por grup
 | **Análisis** | ¿Cómo cambió con el tiempo? | CU-22 a 24, 37, 38 |
 
 - **iPhone:** barra inferior con las cuatro secciones, y el botón **+** separado a su derecha: cargar es una acción y no una sección. En Personas abre una deuda, y en una persona ya viene elegida: por eso esa pantalla no tiene otro **+**.
-- **Al bajar**, la barra se achica y quedan los dibujos; vuelve al subir o al cambiar de pantalla. Nunca se esconde: las secciones y el **+** siguen a mano. En Mes, Ajustes se va con el contenido porque se usa poco, y el mes elegido queda fijo porque dice de cuándo son los números.
+- **Al bajar**, la barra se achica y quedan los dibujos; vuelve al subir o al cambiar de pantalla. Nunca se esconde: las secciones y el **+** siguen a mano, y las puntas se pueden tocar también donde estaban. En Mes, Ajustes se va con el contenido porque se usa poco, y el mes elegido queda fijo porque dice de cuándo son los números.
 - **iPhone horizontal:** también barra inferior, porque el menú lateral necesita alto.
 - **Mac y Windows:** menú lateral, tabla editable y atajos de teclado. En Mes, a la izquierda van el balance y los pendientes, y a la derecha el detalle.
 - **Lista y detalle:** en una ventana ancha, un movimiento o una persona se abre al lado de su lista. Al cargar, lo que se estaba mirando queda a la izquierda, y al guardar el formulario queda listo para el próximo. Son las mismas direcciones que en el teléfono.
