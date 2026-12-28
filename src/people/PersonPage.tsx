@@ -307,7 +307,7 @@ function Account(props: AccountProps) {
             ) : (
               <>
                 Los <Amount cents={Math.abs(net)} /> pasan a ser un {net > 0 ? 'gasto' : 'ingreso'}{' '}
-                tuyo, en Ajustes.
+                tuyo, en la categoría Ajustes.
               </>
             )}
           </p>

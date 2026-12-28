@@ -91,11 +91,17 @@ export function YearPicker({ movements }: { movements: SavedMovement[] }) {
 
   function arrow(by: -1 | 1) {
     const next = String(Number(year) + by)
-    // El lugar queda igual, para que el nombre no se mueva al llegar al primero o al último.
-    if (next < first || next > last) return <span className={pickerStyles.arrow} />
+    const Icon = by < 0 ? IconChevronLeft : IconChevronRight
+    // Queda apagada, para que el nombre no se mueva al llegar al primero o al último.
+    if (next < first || next > last) {
+      return (
+        <span className={pickerStyles.arrow} data-off>
+          <Icon aria-hidden="true" />
+        </span>
+      )
+    }
     const target = new URLSearchParams(params)
     target.set('anio', next)
-    const Icon = by < 0 ? IconChevronLeft : IconChevronRight
     return (
       <Link
         to={`?${target}`}
@@ -108,7 +114,7 @@ export function YearPicker({ movements }: { movements: SavedMovement[] }) {
   }
 
   return (
-    <div className={pickerStyles.picker}>
+    <div className={pickerStyles.bar}>
       {arrow(-1)}
       <h2 className={pickerStyles.name} aria-live="polite">
         {year}
