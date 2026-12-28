@@ -169,6 +169,11 @@ Diez minutos, en el teléfono, que encuentran la mayoría:
 - **Solución:** se guarda en el momento, y la fila se cierra después, ya sin responder. Quien prefiere menos movimiento ve solo el resultado.
 - **Cómo comprobarlo:** resolver tres seguidas rápido. Ninguna tiene que esperar a la anterior. Después, cambiar de pantalla a mitad de una: no puede quedar nada duplicado.
 
+### Lo que se despliega queda a la vista
+- **Problema:** al tocar *Pagar* en una fila de más abajo, *Confirmar* quedaba detrás de la barra fija.
+- **Solución:** desplazar lo justo al abrirlo, con `scrollIntoView({ block: 'nearest' })` y un `scroll-margin` que descuente el encabezado y la barra.
+- **Cómo comprobarlo:** desplegar la última fila que se ve entera. El botón que sigue tiene que quedar a la vista.
+
 ### Todo responde al apoyar el dedo
 - **Problema:** nada cambiaba al tocar, y se tocaba dos veces.
 - **Solución:** los botones se hunden apenas y las filas cambian de fondo, con la forma de cada control.
