@@ -284,7 +284,7 @@ Es un ingreso en pesos y descuenta del ahorro en dólares.
 ## Análisis
 
 ### CU-21 Resumen del mes
-Total de gastos e ingresos, y gastos por categoría en siete grupos que se abren al tocarlos. Los de Moto y Auto se suman a Transporte solo en este resumen. Al tocar Ingresos o Gastos se ven los movimientos que los suman.
+Total de gastos e ingresos, y gastos por categoría en siete grupos que se abren al tocarlos. Los de Moto y Auto se suman a Transporte solo en este resumen. Al tocar *Entró* o *Salió* se ven los movimientos que los suman.
 
 ### CU-22 Comparar meses
 Variación de cada categoría contra el mes anterior y contra el promedio de los seis anteriores.
