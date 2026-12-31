@@ -22,6 +22,17 @@ Es una guía propia de trabajo, no una certificación.
 | El navegador borra los datos del dispositivo antes de sincronizar | Se le pide que los conserve, y siempre se ve si falta sincronizar |
 | Se pierde o se borra la base | Protección contra borrado y, para los datos de quien administra, [respaldo diario](respaldo-en-drive.md) con 30 días y copias mensuales. Los invitados descargan su copia desde la app. La restauración tiene una prueba |
 
+## Riesgos aceptados
+Mango es para uso personal y algunos amigos invitados. Estos riesgos se conocen y se decidió no sumar más protecciones:
+
+| Riesgo | Por qué se acepta |
+|---|---|
+| Un desconocido gasta a propósito el cupo gratuito | Interrumpe la sincronización hasta el día siguiente, sin cobrar nada ni exponer datos ([decisión 0004](decisiones/0004-repositorio-publico-y-acceso.md)) |
+| Se pierden cambios sin sincronizar si la sesión se anula con la app abierta | Hace falta que se quite la cuenta o su sesión justo cuando hay cambios esperando conexión. Si al abrir la app ya no hay sesión, sí se conservan |
+| Se pierden cambios sin sincronizar de una cuenta si después otra entra y sale en el mismo dispositivo | Hace falta compartirlo. La pantalla de ingreso avisa que conviene entrar con la misma cuenta |
+| El permiso del respaldo sobre Firestore también permite modificar | No se encontró uno de solo lectura. El script no escribe en la base ([permisos](respaldo-en-drive.md#qué-permisos-pide)) |
+| Mandar a la papelera las copias vencidas se comprobó solo con pruebas automáticas | La primera vence después de 30 días con copia. Si algo saliera mal, siguen 30 días más en la papelera |
+
 ## Privacidad
 - Se guarda solo lo necesario para que la app funcione. Sin publicidad, analítica de terceros ni seguimiento.
 - El dólar y la inflación se leen de una fuente pública, sin mandarle ningún dato ([decisión 0008](decisiones/0008-dolar-e-inflacion.md)).
