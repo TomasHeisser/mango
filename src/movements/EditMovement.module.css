@@ -8,7 +8,7 @@
 .remove {
   composes: plain from "../shared/buttons.module.css";
   width: min(100%, 32rem);
-  min-height: 3rem;
+  min-height: max(3rem, var(--size-touch));
   margin-top: var(--space-3);
   color: var(--color-danger);
 }

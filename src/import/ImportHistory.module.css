@@ -82,10 +82,10 @@
 
 .save {
   composes: primary from "../shared/buttons.module.css";
-  min-height: 3rem;
+  min-height: max(3rem, var(--size-touch));
 }
 
 .cancel {
   composes: plain from "../shared/buttons.module.css";
-  min-height: 3rem;
+  min-height: max(3rem, var(--size-touch));
 }

@@ -75,6 +75,13 @@ h1 {
     font: inherit;
     color: inherit;
   }
+
+  /* Con menos de 16 px, el iPhone acerca la pantalla al tocar un campo, y después no vuelve. */
+  input,
+  select,
+  textarea {
+    font-size: max(1em, 16px);
+  }
 }
 
 /* Solo para lectores de pantalla. */

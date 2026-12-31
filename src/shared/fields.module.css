@@ -30,9 +30,12 @@
   gap: 0.08em;
   /* Deja lugar al botón de sumar de los dos lados, así no se corre del centro. */
   padding: 0 calc(var(--size-touch) + var(--space-1));
-  /* Se achica antes que cortarse: lo que queda entre los dos costados, repartido entre sus números. */
+  /*
+   * Se achica antes que cortarse: lo que queda entre los dos costados, repartido entre sus números. En
+   * una suma muy larga se desplaza, y el total se lee completo debajo.
+   */
   font-size: clamp(
-    0.625rem,
+    16px,
     (100cqi - 2 * (var(--size-touch) + var(--space-1))) /
     var(--width),
     3.5rem
@@ -348,7 +351,7 @@
 .save {
   composes: primary from "./buttons.module.css";
   width: 100%;
-  min-height: 3rem;
+  min-height: max(3rem, var(--size-touch));
 }
 
 /* La barra flota: sin esto se vería contenido suelto debajo del botón. */

@@ -85,10 +85,10 @@
 
 .next {
   composes: primary from "../shared/buttons.module.css";
-  min-height: 3rem;
+  min-height: max(3rem, var(--size-touch));
 }
 
 .other {
   composes: plain from "../shared/buttons.module.css";
-  min-height: 3rem;
+  min-height: max(3rem, var(--size-touch));
 }

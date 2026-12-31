@@ -22,7 +22,7 @@
   position: relative;
   display: grid;
   place-items: center;
-  min-height: 3rem;
+  min-height: max(3rem, var(--size-touch));
   font-weight: var(--weight-medium);
 }
 
@@ -57,16 +57,16 @@
 
 .download {
   composes: outlined from "../shared/buttons.module.css";
-  min-height: 3rem;
+  min-height: max(3rem, var(--size-touch));
   font-weight: var(--weight-medium);
 }
 
 .main {
   composes: primary from "../shared/buttons.module.css";
-  min-height: 3rem;
+  min-height: max(3rem, var(--size-touch));
 }
 
 .cancel {
   composes: plain from "../shared/buttons.module.css";
-  min-height: 3rem;
+  min-height: max(3rem, var(--size-touch));
 }

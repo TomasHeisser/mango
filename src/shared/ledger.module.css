@@ -200,6 +200,6 @@ button.row {
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  min-height: 3rem;
+  min-height: max(3rem, var(--size-touch));
   font-weight: var(--weight-medium);
 }
