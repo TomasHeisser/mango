@@ -15,9 +15,11 @@ import { Drafted } from '../shared/Drafted.tsx'
 import { today } from '../shared/dates.ts'
 import { dropDraft, hasDraft } from '../shared/drafts.ts'
 import { Empty } from '../shared/Empty.tsx'
+import { Loading } from '../shared/Loading.tsx'
 import styles from '../shared/ledger.module.css'
 import { showNotice, warnRejected } from '../shared/notices.ts'
 import { listed } from '../shared/text.ts'
+import { useWatched } from '../shared/useWatched.ts'
 import { byNet, netByPerson, type Person, type SavedPerson } from './debts.ts'
 import { emptyPerson, NEW_PERSON } from './draft.ts'
 import { NetFigure } from './NetFigure.tsx'
@@ -25,6 +27,7 @@ import pageStyles from './PeoplePage.module.css'
 import { type DebtValues, PersonForm } from './PersonForm.tsx'
 import { accountsOf, TOGETHER } from './partners.ts'
 import { firstDebt } from './settle.ts'
+import { watchConfirmed } from './store.ts'
 import { useDebts, usePeople } from './usePeople.ts'
 
 export function PeoplePage({ userId }: { userId: string }) {
@@ -42,7 +45,12 @@ export function PeoplePage({ userId }: { userId: string }) {
       </Page>
     )
   }
-  if (!people || !debts || !closings) return <Page title="Personas">{null}</Page>
+  if (!people || !debts || !closings)
+    return (
+      <Page title="Personas">
+        <Loading />
+      </Page>
+    )
 
   const nets = netByPerson(debts)
   const total = [...nets.values()].reduce((sum, cents) => sum + cents, 0)
@@ -108,17 +116,32 @@ export function PeoplePage({ userId }: { userId: string }) {
             <Sides nets={accounts.map(({ net }) => net)} />
           </NetFigure>
         )}
-        {people.length === 0 && !isAdding && (
-          <Empty>
-            Acá llevás lo que te deben y lo que debés. Empezá agregando a cada persona, con el botón
-            de arriba y la cuenta que tengan hoy: el total entra solo en la cuenta del mes.
-          </Empty>
-        )}
+        {people.length === 0 && !isAdding && <Nobody userId={userId} />}
         {people.length > 0 && nets.size === 0 && <Empty>Estás a mano con todos.</Empty>}
         <Accounts title="Con deudas" accounts={accounts.filter(({ isOpen }) => isOpen)} />
         <Accounts title="A mano" accounts={accounts.filter(({ isOpen }) => !isOpen)} />
       </div>
     </Page>
+  )
+}
+
+/** Invita a empezar solo si es seguro que no hay nadie. */
+function Nobody({ userId }: { userId: string }) {
+  const isConfirmed = useWatched(watchConfirmed, userId)
+  if (isConfirmed === undefined) return <Loading />
+  if (isConfirmed !== true) {
+    return (
+      <p className={styles.late}>
+        Sin conexión no podemos saber si ya agregaste personas. Las que agregues ahora se guardan
+        igual.
+      </p>
+    )
+  }
+  return (
+    <Empty>
+      Acá llevás lo que te deben y lo que debés. Empezá agregando a cada persona, con el botón de
+      arriba y la cuenta que tengan hoy: el total entra solo en la cuenta del mes.
+    </Empty>
   )
 }
 

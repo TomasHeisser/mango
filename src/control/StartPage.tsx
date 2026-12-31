@@ -7,6 +7,7 @@ import { Page } from '../navigation/Page.tsx'
 import { Drafted } from '../shared/Drafted.tsx'
 import styles from '../shared/fields.module.css'
 import { focusFirstProblem, MoneyField } from '../shared/fields.tsx'
+import { Loading } from '../shared/Loading.tsx'
 import { moneyToText, parseMoney } from '../shared/money.ts'
 import { SaveBar } from '../shared/SaveBar.tsx'
 import controlStyles from './Control.module.css'
@@ -32,6 +33,7 @@ export function StartPage({ userId }: { userId: string }) {
 
   return (
     <Page title="Saldo inicial" back={SETTINGS}>
+      {!closings && <Loading />}
       {closings === 'error' && <p>No pudimos leer tu saldo. Cerrá Mango y volvé a abrirlo.</p>}
       {Array.isArray(closings) && !start && (
         <p>

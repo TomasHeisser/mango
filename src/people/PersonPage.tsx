@@ -23,6 +23,7 @@ import { monthOf, today } from '../shared/dates.ts'
 import { dropDraft, hasDraft } from '../shared/drafts.ts'
 import { Empty } from '../shared/Empty.tsx'
 import { Options } from '../shared/fields.tsx'
+import { Loading } from '../shared/Loading.tsx'
 import styles from '../shared/ledger.module.css'
 import { showNotice, warnRejected } from '../shared/notices.ts'
 import { copyText } from '../shared/share.ts'
@@ -59,7 +60,7 @@ export function PersonPage({ userId }: { userId: string }) {
   const pair = person && partner ? [person, partner].toSorted(byName) : []
   const shown = isTogether ? pair : person ? [person] : []
 
-  let content = null
+  let content = <Loading />
   if ([people, debts, closings, categories].includes('error')) {
     content = <p>No pudimos leer esta cuenta. Cerrá Mango y volvé a abrirlo.</p>
   } else if (people && !person) {

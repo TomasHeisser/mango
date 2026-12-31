@@ -1,6 +1,7 @@
 import { type FormEvent, useEffect, useState } from 'react'
 import { Page } from '../navigation/Page.tsx'
 import { Field } from '../shared/fields.tsx'
+import { Loading } from '../shared/Loading.tsx'
 import styles from '../shared/ledger.module.css'
 import { showNotice } from '../shared/notices.ts'
 import { shareText } from '../shared/share.ts'
@@ -19,8 +20,10 @@ export function GuestsPage() {
     <Page title="Invitados" back="/ajustes">
       {guests === 'error' ? (
         <p>No pudimos leer la lista de invitados. Cerrá Mango y volvé a abrirlo.</p>
+      ) : guests ? (
+        <Guests guests={guests} />
       ) : (
-        guests && <Guests guests={guests} />
+        <Loading />
       )}
     </Page>
   )

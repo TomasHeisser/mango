@@ -95,6 +95,7 @@ Si una cambia, se corrige acá en el mismo pull request.
 | Deshacer en lugar de confirmar, durante 10 segundos | Una pregunta frecuente se acepta sin leer | – |
 | Un aviso común se va a los 5 segundos; un error queda | Que no pase inadvertido | – |
 | Los avisos van arriba | Abajo tapaban Guardar | Una franja propia, que movería la pantalla |
+| *Cargando…* aparece si los datos tardan más de un segundo, y nunca se dice que no hay nada sin saberlo | Una pantalla en blanco parece vacía o rota; antes del segundo sería un parpadeo | Mostrarlo siempre; dibujar la pantalla en gris |
 | *Sin sincronizar* aparece recién al segundo y medio | Con conexión no molesta | Mostrarlo siempre |
 | Salir con cambios sin sincronizar pregunta antes | Se perderían, y no tiene vuelta atrás | Impedir la salida |
 | Sin sesión al abrir, los datos se borran solo si ya se sincronizó todo | Nadie eligió salir: perder un cambio es peor que dejar la copia, y se avisa | Borrar siempre; no borrar nunca |

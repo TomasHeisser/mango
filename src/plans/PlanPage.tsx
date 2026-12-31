@@ -10,6 +10,7 @@ import { fromHere } from '../navigation/BackLink.tsx'
 import { Page } from '../navigation/Page.tsx'
 import { Amount } from '../shared/Amount.tsx'
 import { formatShortDay, monthOf } from '../shared/dates.ts'
+import { Loading } from '../shared/Loading.tsx'
 import styles from '../shared/ledger.module.css'
 import { PlanForm } from './PlanForm.tsx'
 import { PlanPaymentForm } from './PlanPaymentForm.tsx'
@@ -26,7 +27,7 @@ export function PlanPage({ userId }: { userId: string }) {
   const locks = useLocks(userId)
   const plan = typeof all === 'object' ? all.plans.find((one) => one.id === id) : undefined
 
-  let content = null
+  let content = <Loading />
   if (all === 'error' || categories === 'error') {
     content = <p>No pudimos leer este plan. Cerrá Mango y volvé a abrirlo.</p>
   } else if (all && !plan) {

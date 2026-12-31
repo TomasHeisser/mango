@@ -1,6 +1,7 @@
 import { IconChevronRight } from '@tabler/icons-react'
 import { useEffect, useState } from 'react'
 import { Page } from '../navigation/Page.tsx'
+import { Loading } from '../shared/Loading.tsx'
 import { showNotice, warnRejected } from '../shared/notices.ts'
 import styles from './CategoriesPage.module.css'
 import { type CategoryAction, CategoryForm } from './CategoryForm.tsx'
@@ -22,8 +23,10 @@ export function CategoriesPage({ userId }: { userId: string }) {
     <Page title="Categorías" back="/ajustes">
       {categories === 'error' ? (
         <p>No pudimos leer tus categorías. Cerrá Mango y volvé a abrirlo.</p>
+      ) : categories ? (
+        <Manager userId={userId} categories={categories} />
       ) : (
-        categories && <Manager userId={userId} categories={categories} />
+        <Loading />
       )}
     </Page>
   )

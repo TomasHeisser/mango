@@ -12,6 +12,7 @@ import { Amount } from '../shared/Amount.tsx'
 import { monthOf } from '../shared/dates.ts'
 import fieldStyles from '../shared/fields.module.css'
 import { Problem } from '../shared/fields.tsx'
+import { Loading } from '../shared/Loading.tsx'
 import { MoneyInput } from '../shared/MoneyInput.tsx'
 import { showNotice } from '../shared/notices.ts'
 import { count } from '../shared/text.ts'
@@ -40,8 +41,10 @@ export function SeveralMovements({ userId }: { userId: string }) {
     <Page title="Cargar varios" back="/nuevo">
       {categories === 'error' ? (
         <p>No pudimos leer tus categorías. Cerrá Mango y volvé a abrirlo.</p>
+      ) : categories && locks ? (
+        <Table userId={userId} categories={categories} locks={locks} />
       ) : (
-        categories && locks && <Table userId={userId} categories={categories} locks={locks} />
+        <Loading />
       )}
     </Page>
   )

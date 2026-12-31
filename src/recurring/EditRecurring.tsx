@@ -4,6 +4,7 @@ import { useRecentUses } from '../movements/useRecentUses.ts'
 import { Page } from '../navigation/Page.tsx'
 import { Drafted } from '../shared/Drafted.tsx'
 import { dropDraft, hasDraft } from '../shared/drafts.ts'
+import { Loading } from '../shared/Loading.tsx'
 import { showNotice, warnRejected } from '../shared/notices.ts'
 import { emptyRecurring, recurringValuesOf } from './draft.ts'
 import styles from './EditRecurring.module.css'
@@ -65,7 +66,7 @@ export function EditRecurring({ userId }: { userId: string }) {
     leave()
   }
 
-  let content = null
+  let content = <Loading />
   if (recurring === 'error' || categories === 'error') {
     content = <p>No pudimos leer tus fijos. Cerrá Mango y volvé a abrirlo.</p>
   } else if (recurring && categories && uses) {

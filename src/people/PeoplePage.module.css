@@ -39,3 +39,7 @@
   font-size: var(--text-figure);
   font-weight: var(--weight-medium);
 }
+
+.late {
+  composes: late from "../movements/MonthStatus.module.css";
+}
