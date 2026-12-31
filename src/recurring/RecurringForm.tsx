@@ -19,6 +19,8 @@ import {
 
 type RecurringFormProps = {
   categories: Category[]
+  /** Cuántas veces se usó cada categoría, para mostrar primero las habituales. */
+  uses: Map<string, number>
   /** Con qué empieza el formulario. */
   start: RecurringValues
   onChange: (values: RecurringValues) => void
@@ -39,7 +41,7 @@ function monthOptions(from: Month, count: number, current: Month | null) {
 }
 
 export function RecurringForm(props: RecurringFormProps) {
-  const { categories, start, initial, order, onChange, onSave } = props
+  const { categories, uses, start, initial, order, onChange, onSave } = props
   const thisMonth = monthOf(today())
   const [values, setValues] = useState(start)
   const [wasSubmitted, setWasSubmitted] = useState(false)
@@ -103,6 +105,7 @@ export function RecurringForm(props: RecurringFormProps) {
       <CategoryPicker
         key={kind}
         categories={categories}
+        uses={uses}
         kind={kind}
         value={categoryId}
         onChange={(categoryId) => set({ categoryId })}

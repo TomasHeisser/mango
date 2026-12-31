@@ -39,6 +39,7 @@ vi.mock('../tags/store.ts', () => ({
 }))
 vi.mock('../control/useClosings.ts', () => ({ useClosings: () => closings }))
 vi.mock('./store.ts', () => ({
+  countUses: () => Promise.resolve(new Map()),
   watchAll: vi.fn(),
   watchMonth: vi.fn(),
   updateMovement: vi.fn(() => Promise.resolve()),

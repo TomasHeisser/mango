@@ -26,12 +26,15 @@ const toTile = (category: Category): Tile => {
   }
 }
 
-/** Las que están a la vista: las más usadas, y la elegida aunque no sea una de ellas. */
+/**
+ * Las que están a la vista: las más usadas, y la elegida aunque no sea una de ellas. En ese caso ocupa el
+ * último lugar: las demás no se corren mientras se está por tocar una.
+ */
 function atHand(all: Category[], uses: Map<string, number>, value: string) {
   if (all.length <= PLACES) return all
   const first = [...new Set([...mostUsed(all, uses), ...all])].slice(0, PLACES - 1)
   const chosen = all.find(({ id }) => id === value)
-  return !chosen || first.includes(chosen) ? first : [chosen, ...first.slice(0, -1)]
+  return !chosen || first.includes(chosen) ? first : [...first.slice(0, -1), chosen]
 }
 
 export function CategoryPicker(props: CategoryPickerProps) {
@@ -53,7 +56,7 @@ export function CategoryPicker(props: CategoryPickerProps) {
     if (isPointer.current) setIsOpen(false)
   }
 
-  // La elegida en Todas pasó adelante: el foco va con ella.
+  // La elegida en Todas pasó a estar a la vista: el foco va con ella.
   const wasOpen = useRef(isOpen)
   useEffect(() => {
     if (wasOpen.current && !isOpen && document.activeElement === document.body) {

@@ -1,5 +1,6 @@
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { useCategories } from '../categories/useCategories.ts'
+import { useRecentUses } from '../movements/useRecentUses.ts'
 import { Page } from '../navigation/Page.tsx'
 import { Drafted } from '../shared/Drafted.tsx'
 import { dropDraft, hasDraft } from '../shared/drafts.ts'
@@ -19,6 +20,7 @@ export function EditRecurring({ userId }: { userId: string }) {
   const { id } = useParams()
   const recurring = useRecurring(userId)
   const categories = useCategories(userId)
+  const uses = useRecentUses(userId)
   const navigate = useNavigate()
   const { state } = useLocation()
   const draftId = `fijo/${id ?? 'nuevo'}`
@@ -66,7 +68,7 @@ export function EditRecurring({ userId }: { userId: string }) {
   let content = null
   if (recurring === 'error' || categories === 'error') {
     content = <p>No pudimos leer tus fijos. Cerrá Mango y volvé a abrirlo.</p>
-  } else if (recurring && categories) {
+  } else if (recurring && categories && uses) {
     const saved = recurring.find((item) => item.id === id)
     content =
       id && !saved ? (
@@ -87,6 +89,7 @@ export function EditRecurring({ userId }: { userId: string }) {
             {({ draft, original, onChange, saving }) => (
               <RecurringForm
                 categories={categories}
+                uses={uses}
                 start={draft ?? original}
                 onChange={onChange}
                 initial={saved}
