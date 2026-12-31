@@ -304,12 +304,11 @@ describe('apertura del mes', () => {
     const items = screen.getAllByRole('listitem').map((item) => item.textContent)
     expect(items.map((item) => item?.replace(/\u00a0/g, ' '))).toEqual([
       'Internetvenció el 15$ 19.900Pagar',
+      'Sueldo+$ 19.900Cobrar',
       'Celularvence el 28$ 19.900Pagar',
-      // Lo que falta cobrar va aparte.
-      'Sueldo$ 19.900Cobrar',
     ])
     expect(text()).toContain('Neto del mes$ 0')
-    expect(text()).toContain('Falta pagar$ 39.800')
+    expect(text()).toContain('Falta pagar $ 39.800')
     expect(text()).toContain('Falta cobrar$ 19.900')
     expect(screen.queryByRole('button', { name: /Abrir/ })).toBeNull()
   })
@@ -406,9 +405,8 @@ describe('pendientes', () => {
   it('el estimado incluye lo que falta, y desaparece cuando no queda nada', () => {
     withData([internet], [{ ...lunch, kind: 'income', cents: 5_000_000 }, pending(internet)])
     open()
-    expect(text()).toContain(
-      'Neto del mes$ 50.000Ingresos+$ 50.000Gastos$ 0Estimado a fin de mes$ 30.100',
-    )
+    expect(text()).toContain('Neto del mes$ 50.000Ingresos+$ 50.000Gastos$ 0')
+    expect(text()).toContain('Estimado a fin de mes$ 30.100')
     expect(text()).not.toContain('Falta cobrar')
     cleanup()
     withData([internet], [lunch])

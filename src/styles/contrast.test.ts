@@ -80,6 +80,7 @@ const pairs: [text: string, background: string][] = [
   ['accent', 'accent-soft'],
   ['danger', 'bg'],
   ['danger', 'surface'],
+  ['text', 'push'],
   ['on-brand', 'brand'],
   ['on-brand', 'brand-pressed'],
   ['on-accent', 'accent-fill'],

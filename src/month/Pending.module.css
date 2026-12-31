@@ -1,9 +1,54 @@
 .pending {
   display: grid;
-  grid-area: pending;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-6);
+  gap: var(--space-2);
   align-content: start;
+}
+
+.upcoming {
+  padding: var(--pad-card);
+  background: var(--color-surface);
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  --color-field: var(--color-inset);
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  align-items: baseline;
+  justify-content: space-between;
+  color: var(--color-text-muted);
+}
+
+.top h2,
+.top strong {
+  color: var(--color-text);
+}
+
+.after {
+  display: grid;
+  gap: var(--space-1);
+  margin: var(--space-3) 0 0;
+}
+
+.after > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.after dt {
+  color: var(--color-text-muted);
+}
+
+.after dd {
+  margin: 0;
+  font-weight: var(--weight-strong);
 }
 
 .list {
@@ -35,11 +80,6 @@
   content: "";
 }
 
-/* Mientras se va, su contenido se recorta en lugar de salirse. */
-.list .leaving {
-  overflow: hidden;
-}
-
 .check {
   flex-shrink: 0;
   color: var(--color-good);
@@ -51,13 +91,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  margin-bottom: var(--space-3);
-  padding: var(--space-2) var(--pad-card);
-  background: var(--color-surface);
-  border: 1px solid var(--color-card-border);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-  --color-field: var(--color-inset);
+  margin-top: var(--space-2);
 }
 
 .item {
@@ -77,6 +111,77 @@
   color: var(--color-text);
   font-size: var(--text-figure);
   font-weight: var(--weight-medium);
+}
+
+/* De costado, así todo lo que viene ocupa el alto de uno. Lo que asoma dice que hay más. */
+.strip {
+  display: flex;
+  gap: var(--space-2);
+  margin: var(--space-3) calc(-1 * var(--pad-card)) 0;
+  padding: 0 var(--pad-card);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding: var(--pad-card);
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  list-style: none;
+}
+
+.strip::-webkit-scrollbar {
+  display: none;
+}
+
+.strip > li {
+  flex: none;
+  scroll-snap-align: start;
+}
+
+.piece {
+  display: flex;
+  flex-direction: column;
+  width: 8.75rem;
+  height: 100%;
+  padding: var(--space-3);
+  background: var(--color-inset);
+  border-radius: 1.25rem;
+  transition: box-shadow var(--duration-short) ease;
+}
+
+/* El que se está confirmando, porque sus datos están abajo. */
+.piece[data-open] {
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+}
+
+.piece .item {
+  flex: 1 0 auto;
+  width: 100%;
+  margin-top: var(--space-2);
+  font-weight: var(--weight-strong);
+}
+
+.piece .details {
+  font-weight: var(--weight-regular);
+  line-height: 1.35;
+}
+
+.piece .amount {
+  margin-top: var(--space-1);
+  font-weight: var(--weight-strong);
+}
+
+.settle {
+  composes: plain from "../shared/buttons.module.css";
+  width: 100%;
+  margin-top: var(--space-2);
+  background: var(--color-push);
+  --pressed: var(--color-neutral-pressed);
+}
+
+/* Lo que ya venció se tiene que resolver primero. */
+.piece[data-late] .settle {
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  --pressed: var(--color-brand-pressed);
 }
 
 .action {
@@ -99,8 +204,10 @@
   composes: tinted from "../shared/buttons.module.css";
 }
 
+/* Más que el color: lo dice también con palabras. */
 .late {
   color: var(--color-danger);
+  font-weight: var(--weight-strong);
 }
 
 .confirm {
@@ -108,8 +215,8 @@
 }
 
 .confirmation {
-  flex: 1;
   min-width: 0;
+  padding-top: var(--space-3);
   /* Al abrirse se ve entera, entre el encabezado y la barra de abajo. */
   scroll-margin: calc(var(--size-header) + var(--space-2)) 0
     calc(var(--size-bar) + var(--gap-bar) + var(--space-4));

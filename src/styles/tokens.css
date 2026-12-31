@@ -20,6 +20,8 @@
   /* El fondo de un campo suelto, y el que toma dentro de una tarjeta para que se distinga. */
   --color-field: var(--color-surface);
   --color-inset: light-dark(#eaf1f7, #232b52);
+  /* Un botón adentro de esa parte. */
+  --color-push: light-dark(#ffffff, #3b4672);
   --color-field-edge: transparent;
 
   /* Lo que se puede tocar sin ser la acción principal, y los dibujos que no son de una categoría. */

@@ -129,11 +129,11 @@ Cada fijo tiene nombre, tipo, categoría, monto inicial, medio, frecuencia y mes
 - Mientras el mes anterior siga abierto, el nuevo muestra su saldo inicial como **provisorio**. Sus movimientos no alteran los totales ni la diferencia del mes anterior.
 
 ### CU-07 Confirmar un pendiente
-Confirmo, y si el monto cambió lo toco para corregirlo: el teclado no se abre solo. Recién ahí suma. También puedo omitirlo solo por ese mes, y las dos cosas se pueden deshacer. La fila se va de a poco, pero el cambio ya está guardado.
+Confirmo, y si el monto cambió lo toco para corregirlo: el teclado no se abre solo. Recién ahí suma. También puedo omitirlo solo por ese mes, y las dos cosas se pueden deshacer. Se va de a poco, pero el cambio ya está guardado.
 
 - Se guarda con la fecha de hoy. Si hoy es de otro mes, conserva la suya: lo de enero que pago el 31 de diciembre queda en enero.
 - Al pagarlo lo puedo dividir con otras personas (CU-11). La deuda nace recién ahí, así que *Falta pagar* muestra siempre el total: es la plata que hay que tener.
-- Un fijo propone la división de la última vez, y la fila lo avisa. Se puede cambiar antes de confirmar, y eso pasa a ser la próxima propuesta. Si la última vez no lo dividí, no propone nada.
+- Un fijo propone la división de la última vez, y el pendiente lo avisa. Se puede cambiar antes de confirmar, y eso pasa a ser la próxima propuesta. Si la última vez no lo dividí, no propone nada.
 - Al deshacer uno dividido vuelve con el total, y se borra lo que debían los demás. Si alguien ya saldó su parte no se puede deshacer, porque cambiaría una cuenta cerrada.
 
 ### CU-28 Ver lo que falta pagar y cobrar
