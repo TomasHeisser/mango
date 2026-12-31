@@ -7,11 +7,10 @@ import { Field, focusFirstProblem, MoneyField, Options, SelectField } from '../s
 import styles from '../shared/ledger.module.css'
 import { parseMoney } from '../shared/money.ts'
 import { plain } from '../shared/text.ts'
-import { MAX_PERSON_NAME, type Person, type SavedPerson } from './debts.ts'
+import { type Direction, MAX_PERSON_NAME, type Person, type SavedPerson } from './debts.ts'
 import { byName, partnerOf } from './partners.ts'
 import { formatPhone, readPhone } from './phone.ts'
 
-export type Direction = 'owed' | 'owing'
 export const directions: [Direction, string][] = [
   ['owed', 'Me debe'],
   ['owing', 'Le debo'],

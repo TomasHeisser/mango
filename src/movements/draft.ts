@@ -1,4 +1,4 @@
-import type { Direction } from '../people/PersonForm.tsx'
+import type { Direction } from '../people/debts.ts'
 import type { SplitValues } from '../people/split.ts'
 import type { Day, Month } from '../shared/dates.ts'
 import { moneyToText } from '../shared/money.ts'

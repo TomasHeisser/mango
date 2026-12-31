@@ -3,7 +3,11 @@ import { emptyValues, keepDraft, readDraft } from './movements/draft.ts'
 import { hasDraft, putDraft } from './shared/drafts.ts'
 
 vi.mock('firebase/app', () => ({ initializeApp: vi.fn() }))
-vi.mock('firebase/auth', () => ({ initializeAuth: () => ({}) }))
+vi.mock('firebase/auth', () => ({
+  initializeAuth: () => ({}),
+  browserPopupRedirectResolver: {},
+  indexedDBLocalPersistence: {},
+}))
 vi.mock('firebase/firestore', () => ({
   initializeFirestore: vi.fn(),
   persistentLocalCache: vi.fn(),
