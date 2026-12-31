@@ -14,6 +14,7 @@ import { formatMoney, moneyToText, parseMoney } from '../shared/money.ts'
 import { SaveBar } from '../shared/SaveBar.tsx'
 import { listed } from '../shared/text.ts'
 import { type Debt, MAX_PERSON_NAME, type SavedPerson } from './debts.ts'
+import { initialOf } from './initial.ts'
 import peopleStyles from './NewDebt.module.css'
 import { PeoplePicker } from './PeoplePicker.tsx'
 import { directions, findNameProblem } from './PersonForm.tsx'
@@ -173,7 +174,7 @@ export function NewDebt(props: NewDebtProps) {
               <div className={splitStyles.shares}>
                 {personIds.map((id, index) => (
                   <div key={id}>
-                    <Badge tone="persona">{chosen[index]?.charAt(0).toUpperCase()}</Badge>
+                    <Badge tone="persona">{initialOf(chosen[index] ?? '')}</Badge>
                     <span className={splitStyles.name}>{chosen[index]}</span>
                     <MoneyInput
                       className={`${styles.input} ${splitStyles.amount}`}

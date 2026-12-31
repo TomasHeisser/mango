@@ -10,6 +10,7 @@ import { MoneyInput } from '../shared/MoneyInput.tsx'
 import { moneyToText } from '../shared/money.ts'
 import { listed } from '../shared/text.ts'
 import { type Debt, MAX_PERSON_NAME, type SavedPerson } from './debts.ts'
+import { initialOf } from './initial.ts'
 import { PeoplePicker } from './PeoplePicker.tsx'
 import { findNameProblem } from './PersonForm.tsx'
 import styles from './SplitFields.module.css'
@@ -126,7 +127,7 @@ export function SplitFields({
                 const count = parts[id] ?? 1
                 return (
                   <div key={id}>
-                    <Badge tone="persona">{name.charAt(0).toUpperCase()}</Badge>
+                    <Badge tone="persona">{initialOf(name)}</Badge>
                     <span className={styles.name}>{name}</span>
                     {!isByHand && (
                       <button

@@ -12,6 +12,7 @@ import { useHistory } from '../movements/useHistory.ts'
 import { fromHere } from '../navigation/BackLink.tsx'
 import { Page } from '../navigation/Page.tsx'
 import { netByPerson } from '../people/debts.ts'
+import { initialOf } from '../people/initial.ts'
 import { usePeople } from '../people/usePeople.ts'
 import { useRecurring } from '../recurring/useRecurring.ts'
 import { Amount } from '../shared/Amount.tsx'
@@ -217,7 +218,7 @@ function Clues({ userId, control, categories, account }: SearchProps & { account
                 state={fromHere}
                 className={`${styles.row} pressable-row`}
               >
-                <Badge tone="persona">{names.get(id)?.charAt(0).toUpperCase()}</Badge>
+                <Badge tone="persona">{initialOf(names.get(id) ?? '')}</Badge>
                 <span className={styles.name}>
                   {net > 0 ? `${names.get(id)} te debe ` : `Le debés a ${names.get(id)} `}
                   <Amount cents={Math.abs(net)} />

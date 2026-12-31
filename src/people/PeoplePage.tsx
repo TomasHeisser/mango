@@ -22,6 +22,7 @@ import { listed } from '../shared/text.ts'
 import { useWatched } from '../shared/useWatched.ts'
 import { byNet, netByPerson, type Person, type SavedPerson } from './debts.ts'
 import { emptyPerson, NEW_PERSON } from './draft.ts'
+import { initialOf } from './initial.ts'
 import { NetFigure } from './NetFigure.tsx'
 import pageStyles from './PeoplePage.module.css'
 import { type DebtValues, PersonForm } from './PersonForm.tsx'
@@ -208,9 +209,7 @@ function AccountRow({ account, net }: Account) {
       state={fromHere}
       className={`${styles.row} pressable-row`}
     >
-      <Badge tone="persona">
-        {account.map(({ name }) => name.charAt(0).toUpperCase()).join('')}
-      </Badge>
+      <Badge tone="persona">{account.map(({ name }) => initialOf(name)).join('')}</Badge>
       <span className={styles.name}>{listed(account.map(({ name }) => name))}</span>
       {net !== 0 && (
         <span className={styles.net}>
