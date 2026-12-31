@@ -173,7 +173,7 @@ export function Pending(props: PendingProps) {
     }
     applyWithUndo(
       userId,
-      unpay(movement, date, source ?? movement, debts, closings),
+      unpay(movement, { status: 'pending', date, usual: source ?? movement }, debts, closings),
       { movements: [movement], debts, closings },
       `${movement.note} vuelve a pendientes`,
     )

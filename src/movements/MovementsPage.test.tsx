@@ -7,6 +7,7 @@ import { starterCategories } from '../categories/category.ts'
 import { setLocked } from '../control/locks.ts'
 import { applyChanges } from '../data/changes.ts'
 import type { SavedDebt } from '../people/debts.ts'
+import type { SavedRecurring } from '../recurring/recurring.ts'
 import { draftOf, forgetDrafts } from '../shared/drafts.ts'
 import { Notice } from '../shared/Notice.tsx'
 import { closeNotice } from '../shared/notices.ts'
@@ -25,6 +26,7 @@ import {
 /** Los meses cerrados. */
 let closings: { id: string }[] = []
 let debts: SavedDebt[] = []
+const recurring = [{ id: 'internet', cents: 1_990_000, method: 'bank' }] as SavedRecurring[]
 beforeEach(() => {
   debts = []
   closings = []
@@ -47,6 +49,7 @@ vi.mock('../tags/store.ts', () => ({
     return () => {}
   },
 }))
+vi.mock('../recurring/useRecurring.ts', () => ({ useRecurring: () => recurring }))
 vi.mock('../control/useClosings.ts', () => ({ useClosings: () => closings }))
 vi.mock('./store.ts', () => ({
   countUses: () => Promise.resolve(new Map([['nafta', 3]])),
@@ -318,6 +321,63 @@ it('de una compra en cuotas borra las que faltan pagar', async () => {
     { in: 'movements', id: 'pizza', data: null },
     { in: 'movements', id: 'tercera', data: null },
   ])
+})
+
+describe('omitir un fijo que se pagó dividido', () => {
+  const internet: SavedMovement = {
+    ...pizza,
+    id: 'internet',
+    note: 'Internet',
+    cents: 995_000,
+    others: 995_000,
+    recurringId: 'internet',
+    unsynced: false,
+  }
+  const debt = { ...owed, cents: 995_000, note: 'Internet', movementId: 'internet' }
+  const skip = () => screen.queryByRole('button', { name: 'Omitir este mes' })
+  const show = () => open('/movimientos/internet?mes=2026-12', [internet])
+
+  it('borra también lo que debían los demás, y se puede deshacer', async () => {
+    debts = [debt]
+    await show()
+    await userEvent.click(skip() as HTMLElement)
+    expect(updateMovement).not.toHaveBeenCalled()
+    const { others: _, id: __, unsynced: ___, ...data } = internet
+    expect(sent()).toEqual([
+      { in: 'movements', id: 'internet', data: { ...data, cents: 1_990_000, status: 'skipped' } },
+      { in: 'debts', id: 'd', data: null },
+    ])
+
+    await userEvent.click(screen.getByRole('button', { name: 'Deshacer' }))
+    expect(sent()).toMatchObject([
+      { id: 'internet', data: { ...data, others: 995_000 } },
+      { id: 'd', data: { cents: 995_000 } },
+    ])
+  })
+
+  it('si pagó otra persona, vuelve a ser como el fijo y ya no le debo', async () => {
+    debts = [{ ...debt, cents: -995_000 }]
+    const { others: _, ...mine } = internet
+    await open('/movimientos/internet?mes=2026-12', [{ ...mine, method: 'other' }])
+    await userEvent.click(skip() as HTMLElement)
+    expect(sent()).toMatchObject([
+      { data: { status: 'skipped', cents: 1_990_000, method: 'bank' } },
+      { id: 'd', data: null },
+    ])
+  })
+
+  it('si alguien ya pagó, avisa y no lo permite', async () => {
+    debts = [debt, { id: 'p', personId: 'x', cents: -100_000, date: '2026-12-22', note: 'Pago' }]
+    await show()
+    expect(skip()).toBeNull()
+    expect(screen.getByText(/^Hay un pago con Beto/)).toBeDefined()
+    cleanup()
+
+    debts = [{ ...debt, closedOn: '2026-12-22' }]
+    await show()
+    expect(skip()).toBeNull()
+    expect(screen.getByText(/^La cuenta con Beto ya se saldó/)).toBeDefined()
+  })
 })
 
 it('al quitar una etiqueta se borra, también en algo dividido', async () => {

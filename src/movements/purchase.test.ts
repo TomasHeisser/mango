@@ -8,9 +8,11 @@ import {
   divisionOf,
   editShared,
   type Purchase,
+  paidFor,
   purchaseChanges,
   removePurchase,
   splitOf,
+  unpay,
 } from './purchase.ts'
 
 const dinner: Movement = {
@@ -261,5 +263,58 @@ describe('corregir y borrar', () => {
     expect(removePurchase(saved, [saved], [paid], [])).toEqual([
       { in: 'movements', id: 'cena', data: null },
     ])
+  })
+})
+
+describe('sacar algo ya pagado', () => {
+  const saved = {
+    ...dinner,
+    id: 'cena',
+    cents: 10_000,
+    others: 20_000,
+    createdAt: 0,
+    unsynced: false,
+  }
+  const debt = {
+    id: 'm2',
+    personId: 'ana',
+    cents: 20_000,
+    date: dinner.date,
+    note: 'Cena',
+    movementId: 'cena',
+  }
+  const payment = { id: 'm3', personId: 'ana', cents: -5_000, date: dinner.date, note: 'Pago' }
+
+  it('al omitirlo no quedan deudas, y el cierre de un mes que se está corrigiendo tampoco las cuenta', () => {
+    const date = '2026-12-20'
+    const old = { ...saved, date }
+    const changes = unpay(
+      old,
+      { status: 'skipped', date, usual: old },
+      [{ ...debt, date }],
+      [{ ...december, people: 20_000 }],
+    )
+    expect(dataIn(changes, 'movements')).toMatchObject([{ status: 'skipped', cents: 30_000 }])
+    expect(dataIn(changes, 'debts')).toEqual([null])
+    expect(dataIn(changes, 'closings')).toMatchObject([{ people: 0 }])
+  })
+
+  it('reconoce si alguien ya pagó, también con los pagos que no guardaban el medio', () => {
+    const paid = (...more: Debt[]) =>
+      paidFor(saved, [debt, ...(more as (Debt & { id: string })[])]).map(({ personId }) => personId)
+    expect(paid(payment)).toEqual(['ana'])
+    expect(paid({ ...payment, note: 'Transferencia', method: 'bank' } as Debt)).toEqual(['ana'])
+    // Lo que se le debe por otra cosa no es un pago, ni lo que pagó otra persona.
+    expect(paid({ ...payment, note: 'Taxi' } as Debt)).toEqual([])
+    expect(paid({ ...payment, personId: 'beto' } as Debt)).toEqual([])
+    expect(paidFor(saved, [{ ...debt, closedOn: '2027-01-12' }])).toEqual([
+      { personId: 'ana', isSettled: true },
+    ])
+  })
+
+  it('un pago anterior al gasto es de otra cosa, salvo que se haya anotado después', () => {
+    const before = { ...payment, date: '2027-01-02' }
+    expect(paidFor(saved, [debt, { ...before, id: 'm1' }])).toEqual([])
+    expect(paidFor(saved, [debt, before])).toHaveLength(1)
   })
 })

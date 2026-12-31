@@ -70,6 +70,7 @@ Si una cambia, se corrige acá en el mismo pull request.
 | Los círculos no cambian de lugar mientras se carga | Se elige por el lugar, y uno que se mueve hace tocar otro | Pasar adelante a la elegida |
 | Un fijo propone la división de la última vez que se pagó | Suele ser la misma, y sin configurar nada | Definirla en el fijo |
 | Si alguien ya saldó, el monto y la división no cambian | Movería una cuenta cerrada | Reabrir la cuenta de esa persona |
+| Un fijo que ya pagó otra persona no se omite hasta borrar ese pago | Sin la deuda, el pago quedaría suelto y cambiaría lo que debe | Borrar también el pago: es plata que se movió |
 | Lo que salió de un gasto se corrige en el gasto | Las partes siguen coincidiendo | Editar la deuda suelta |
 | Si pagó otra persona, se guarda solo mi parte | Es lo único que me afecta | Guardar también lo que deben los demás |
 | Un pago pregunta si fue por banco o en efectivo | Ayuda a saber de dónde falta plata | – |

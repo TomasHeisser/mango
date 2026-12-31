@@ -135,6 +135,7 @@ Confirmo, y si el monto cambió lo toco para corregirlo: el teclado no se abre s
 - Al pagarlo lo puedo dividir con otras personas (CU-11). La deuda nace recién ahí, así que *Falta pagar* muestra siempre el total: es la plata que hay que tener.
 - Un fijo propone la división de la última vez, y la fila lo avisa. Se puede cambiar antes de confirmar, y eso pasa a ser la próxima propuesta. Si la última vez no lo dividí, no propone nada.
 - Al deshacer uno dividido vuelve con el total, y se borra lo que debían los demás. Si alguien ya saldó su parte no se puede deshacer, porque cambiaría una cuenta cerrada.
+- Omitir uno que ya se había pagado dividido también borra lo que debían los demás, y se puede deshacer. Si alguien ya pagó o saldó su parte no se puede: avisa y lleva a su cuenta. Un pago parcial no dice de qué es, así que cuenta cualquiera posterior al gasto.
 
 ### CU-28 Ver lo que falta pagar y cobrar
 Desde que se abre el mes, aunque esté todo pendiente, se ve:

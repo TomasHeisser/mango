@@ -34,6 +34,10 @@ export type SavedDebt = Debt & { id: string }
 
 const isOpen = ({ closedOn }: Debt) => closedOn === undefined
 
+/** Los primeros pagos no guardaban el medio: se reconocen por la descripción con que se anotan. */
+export const isPayment = ({ method, note, movementId }: Debt) =>
+  method !== undefined || (note === 'Pago' && movementId === undefined)
+
 /** El neto de lo que sigue abierto: positivo si me deben, negativo si debo. */
 export const netOf = (debts: Debt[]) =>
   debts.filter(isOpen).reduce((sum, { cents }) => sum + cents, 0)

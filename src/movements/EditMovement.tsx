@@ -5,10 +5,12 @@ import { setLocked, useLocks } from '../control/locks.ts'
 import { applyChanges } from '../data/changes.ts'
 import { applyWithUndo } from '../data/withUndo.ts'
 import { useSelectedMonth } from '../month/MonthPicker.tsx'
+import { fromHere } from '../navigation/BackLink.tsx'
 import { Page } from '../navigation/Page.tsx'
 import { addPerson } from '../people/addPerson.ts'
 import type { SavedDebt, SavedPerson } from '../people/debts.ts'
 import { useDebts, usePeople } from '../people/usePeople.ts'
+import { useRecurring } from '../recurring/useRecurring.ts'
 import { Amount } from '../shared/Amount.tsx'
 import { Drafted } from '../shared/Drafted.tsx'
 import { type Day, formatMonth, formatShortDay, type Month, monthOf } from '../shared/dates.ts'
@@ -26,8 +28,10 @@ import {
   editShared,
   isShared,
   type Purchase,
+  paidFor,
   removePurchase,
   splitOf,
+  unpay,
 } from './purchase.ts'
 import {
   deleteMovement,
@@ -55,6 +59,7 @@ export function EditMovement({ userId }: { userId: string }) {
   const locks = useLocks(userId)
   const debts = useDebts(userId)
   const people = usePeople(userId)
+  const recurring = useRecurring(userId)
   const lastGroup = useLastGroup(userId, Array.isArray(debts) ? debts : NONE)
   const tags = useOptionalTags(userId)
   const navigate = useNavigate()
@@ -123,10 +128,20 @@ export function EditMovement({ userId }: { userId: string }) {
   }
 
   /** Un fijo no se borra del mes: se omite, para no volver a ofrecerlo. */
-  function skip(saved: SavedMovement) {
+  function skip(saved: SavedMovement, debts: SavedDebt[]) {
+    const text = `${saved.note || 'Fijo'} omitido en este mes`
+    if (isShared(saved, debts)) {
+      const source =
+        Array.isArray(recurring) && recurring.find(({ id }) => id === saved.recurringId)
+      const closings = locks?.closings ?? []
+      const next = { status: 'skipped' as const, date: saved.date, usual: source || saved }
+      const changes = unpay(saved, next, debts, closings)
+      applyWithUndo(userId, changes, { movements: [saved], debts, closings }, text)
+      return leave(saved.date)
+    }
     updateMovement(userId, saved.id, { status: 'skipped' }).catch(warnRejected)
     showNotice({
-      text: `${saved.note || 'Fijo'} omitido en este mes`,
+      text,
       action: {
         label: 'Deshacer',
         run: () => updateMovement(userId, saved.id, { status: saved.status }).catch(warnRejected),
@@ -138,10 +153,11 @@ export function EditMovement({ userId }: { userId: string }) {
   let content = <Loading />
   if (movements === 'error' || categories === 'error' || debts === 'error') {
     content = <p>No pudimos leer este movimiento. Cerrá Mango y volvé a abrirlo.</p>
-  } else if (movements && categories && uses && locks && debts) {
+  } else if (movements && categories && uses && locks && debts && recurring) {
     const saved =
       movements === 'offline' ? undefined : movements.find((movement) => movement.id === id)
     const form = saved && divisionProps(saved, debts, Array.isArray(people) ? people : [])
+    const paid = saved?.recurringId ? paidFor(saved, debts) : []
     const isWhole = saved && (saved.purchaseId !== undefined || isShared(saved, debts))
     content =
       !saved || !form ? (
@@ -187,21 +203,25 @@ export function EditMovement({ userId }: { userId: string }) {
               {saved.installments && ` · Cuota ${saved.installment} de ${saved.installments}`}
             </p>
           )}
-          <button
-            type="button"
-            className={styles.remove}
-            onClick={() => {
-              if (saved.recurringId) skip(saved)
-              else if (isWhole) removeWhole(saved, debts).catch(warnRejected)
-              else remove(saved)
-            }}
-          >
-            {saved.recurringId
-              ? 'Omitir este mes'
-              : saved.purchaseId
-                ? 'Borrar las cuotas sin pagar'
-                : 'Borrar'}
-          </button>
+          {paid.length > 0 ? (
+            <CannotSkip paid={paid} people={Array.isArray(people) ? people : []} />
+          ) : (
+            <button
+              type="button"
+              className={styles.remove}
+              onClick={() => {
+                if (saved.recurringId) skip(saved, debts)
+                else if (isWhole) removeWhole(saved, debts).catch(warnRejected)
+                else remove(saved)
+              }}
+            >
+              {saved.recurringId
+                ? 'Omitir este mes'
+                : saved.purchaseId
+                  ? 'Borrar las cuotas sin pagar'
+                  : 'Borrar'}
+            </button>
+          )}
         </>
       )
   }
@@ -240,6 +260,24 @@ function Elsewhere({ userId, id, month }: { userId: string; id: string; month: M
       Este movimiento ya no está.{' '}
       {hasDraft(userId, draftId(id)) && 'Lo que habías cambiado no se guardó. '}
       <Link to="/movimientos">Ver los movimientos</Link>
+    </p>
+  )
+}
+
+type CannotSkipProps = { paid: ReturnType<typeof paidFor>; people: SavedPerson[] }
+
+/** Por qué no se puede omitir algo que otra persona ya pagó, y dónde se resuelve. */
+function CannotSkip({ paid, people }: CannotSkipProps) {
+  const [first] = paid.toSorted((a, b) => Number(b.isSettled) - Number(a.isSettled))
+  const name = people.find(({ id }) => id === first?.personId)?.name ?? 'esa persona'
+  return (
+    <p className={styles.origin}>
+      {first?.isSettled
+        ? `La cuenta con ${name} ya se saldó con este gasto incluido, así que no se puede omitir. `
+        : `Hay un pago con ${name} posterior a este gasto. Para omitirlo, primero borrá ese pago. `}
+      <Link to={`/personas/${first?.personId}`} state={fromHere}>
+        Ver su cuenta
+      </Link>
     </p>
   )
 }
