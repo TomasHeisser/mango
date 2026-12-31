@@ -27,6 +27,7 @@ Si una cambia, se corrige acá en el mismo pull request.
 |---|---|---|
 | El número grande es *Deberías tener* | Es lo que se compara con la plata real | Lo gastado, o el neto |
 | Los saldos se escriben en Mes y se guardan solos | Es lo que se hace al entrar | Una pantalla aparte para el control |
+| Se guardan al dejar de escribir o al ir a otra pantalla, y solo con los dos completos | Irse enseguida perdía el último | Guardar en cada tecla, o al pasar a otra app: quedarían montos por la mitad |
 | Un saldo de otro día dice de cuándo es | Compararlo con los gastos de hoy engaña | Borrarlo |
 | *Falta pagar* y *Falta cobrar*, por separado | Se resuelven en momentos distintos | Una sola lista con signos |
 | Lo vencido va primero y lo dice | Es lo que hay que resolver | Respetar siempre el orden de los fijos |
