@@ -148,7 +148,7 @@ Desde que se abre el mes, aunque esté todo pendiente, se ve:
 Se actualiza con cada confirmación. Mientras no haya ningún cierre (CU-09), el estimado parte del neto del mes. Es una estimación: no incluye los gastos del día a día que todavía no ocurrieron.
 
 ### CU-08 Hacer el control
-En la tarjeta *Control* del **Mes** escribo cuánto hay en efectivo y en banco. La app suma el neto de las personas y muestra la diferencia al instante, sin cerrar el mes.
+En la tarjeta *Control* del **Mes** escribo cuánto hay en efectivo y en banco. La app suma el neto de las personas y muestra la diferencia al instante, sin cerrar el mes. Arriba de la pantalla se ve siempre cuánto tengo y, debajo, cuánto debería tener: tocarlo lleva al control.
 
 - Los saldos se guardan solos y siguen ahí al volver, también después de cerrar el mes. Así, cada gasto que cargo muestra enseguida cómo queda la diferencia.
 - Si son de otro día, dice de cuándo, para no compararlos por error con los gastos de hoy.

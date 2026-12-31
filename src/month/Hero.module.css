@@ -6,6 +6,64 @@
   margin: 0;
 }
 
+.asOf {
+  white-space: pre;
+}
+
+/* Contra qué se compara, en una cápsula que lleva al control. */
+.compare {
+  composes: plain from "../shared/buttons.module.css";
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 3.5rem;
+  margin: var(--space-3) auto 0;
+  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-5);
+  background: var(--color-surface);
+  border-radius: 1.875rem;
+  box-shadow: var(--shadow-card);
+  line-height: 1.4;
+  text-align: center;
+}
+
+p.compare {
+  padding-inline: var(--space-5);
+  cursor: default;
+}
+
+.compare > span:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.compare svg {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+}
+
+.expected {
+  display: block;
+}
+
+/* Los números que giran traen su propio alto. */
+.expected strong {
+  display: inline-block;
+  line-height: 1.2;
+  font-weight: var(--weight-strong);
+  white-space: nowrap;
+}
+
+.verdict {
+  color: var(--color-danger);
+  font-weight: var(--weight-strong);
+}
+
+.verdict[data-even] {
+  color: var(--color-good);
+}
+
 /* De dónde sale. */
 .flow {
   display: flex;

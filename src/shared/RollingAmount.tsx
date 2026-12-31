@@ -10,23 +10,23 @@ type RollingAmountProps = {
   of: string
 }
 
-// Lo último que se vio, hasta cerrar la app: al volver de cargar un gasto se ve cuánto bajó.
-let seen: { of: string; cents: number } | undefined
+// Lo último que se vio de cada uno, hasta cerrar la app: al volver de cargar un gasto se ve cuánto bajó.
+const seen = new Map<string, number>()
 
 /**
  * Un monto que gira sus números cuando cambia, para ver el efecto de lo que se acaba de anotar. Es
- * solo para el principal de la pantalla.
+ * solo para el principal de la pantalla y el que lo acompaña.
  */
 export function RollingAmount({ cents, of }: RollingAmountProps) {
   const isHidden = useHiddenAmounts()
   const text = formatMoney(cents)
-  const [start, setStart] = useState(() => (seen?.of === of ? seen.cents : undefined))
+  const [start, setStart] = useState(() => seen.get(of))
   useEffect(() => {
     const frame = requestAnimationFrame(() => setStart(undefined))
     return () => cancelAnimationFrame(frame)
   }, [])
   useEffect(() => {
-    seen = { of, cents }
+    seen.set(of, cents)
   }, [of, cents])
 
   const drawn = formatMoney(start ?? cents)
