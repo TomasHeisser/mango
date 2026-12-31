@@ -492,7 +492,8 @@ describe('deuda', () => {
 
     await userEvent.type(screen.getByLabelText('Descripción (opcional)'), 'Entradas')
     await pick('Beto')
-    await click('Le debo')
+    await turn('Quién debe', 'Me debe')
+    expect(document.body.textContent).toContain('Le debo')
     await save()
     expect(applyChanges).toHaveBeenCalledExactlyOnceWith('ana', [
       expect.objectContaining({
@@ -555,7 +556,7 @@ describe('deuda', () => {
     await userEvent.type(screen.getByLabelText('Monto'), '1000')
     expect(screen.queryByText('El monto es')).toBeNull()
     await pick('Beto')
-    expect(screen.getByRole('radio', { name: 'Me deben' })).toBeDefined()
+    expect(screen.getByRole('button', { name: /^Quién debe: Me deben/ })).toBeDefined()
     await click('Para cada una')
     expect(screen.getByText(/1\.000 cada una, .*2\.000 en total/)).toBeDefined()
     const date = screen.getByLabelText('Fecha')
@@ -599,7 +600,7 @@ describe('deuda', () => {
 
     await userEvent.type(own, '450')
     expect(screen.getByText(/Ana .*600 y Beto .*450\. En total, .*1\.050/)).toBeDefined()
-    await click('Les debo')
+    await turn('Quién debe', 'Me deben')
     await save()
     expect(saved()).toEqual([-60_000, -45_000])
   })
@@ -652,13 +653,14 @@ describe('deuda', () => {
     await userEvent.type(screen.getByLabelText('Monto'), '700')
     await userEvent.type(screen.getByLabelText('Descripción (opcional)'), 'Entradas')
     await pick('Beto')
-    await click('Le debo')
+    await turn('Quién debe', 'Me debe')
     cleanup()
     await open()
     // El círculo también tiene la inicial.
     const isChosen = (name: string) =>
       screen.getByLabelText<HTMLInputElement>(new RegExp(`${name}$`)).checked
-    expect(['Deuda', 'Beto', 'Le debo'].map(isChosen)).toEqual([true, true, true])
+    expect(['Deuda', 'Beto'].map(isChosen)).toEqual([true, true])
+    expect(screen.getByRole('button', { name: /^Quién debe: Le debo/ })).toBeDefined()
     expect(screen.getByLabelText<HTMLInputElement>('Monto').value).toBe('700')
     expect(screen.getByDisplayValue('Entradas')).toBeDefined()
     expect(screen.getByRole('button', { name: 'Empezar de nuevo' })).toBeDefined()

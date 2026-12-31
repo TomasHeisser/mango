@@ -37,7 +37,7 @@ Liviano y parejo: de día un solo celeste, de noche un azul que se aclara apenas
 - **Gráficos:** un solo color para lo elegido y neutro para el resto. Al tocar un mes se lo elige. El valor se lee arriba y no junto al dedo, siempre hay una lista con los mismos números, y ocultar los montos también los oculta ahí.
 
 ## Carga rápida
-Lo que se va a guardar se lee como una frase: *Gasté $ 5.000 en Salidas hoy, con banco*. Las palabras subrayadas se cambian ahí mismo: el medio pasa de banco a efectivo con un toque, y la fecha abre el calendario. Cargar un gasto común sigue siendo +, monto, categoría y Guardar.
+Lo que se va a guardar se lee como una frase: *Gasté $ 5.000 en Salidas hoy, con banco*. Las palabras subrayadas se cambian ahí mismo: el medio pasa de banco a efectivo con un toque, y la fecha abre el calendario. En una deuda, *Me debe* pasa a *Le debo*. Cargar un gasto común sigue siendo +, monto, categoría y Guardar.
 
 Qué se está cargando se distingue con un color por tipo, solo en detalles: el signo **$**, los subrayados y lo elegido arriba. El fondo no cambia, y el color nunca va solo, porque la frase también lo dice.
 
@@ -48,7 +48,7 @@ El cursor empieza en el monto. En la computadora ya se puede escribir; en el iPh
 
 El monto muestra los puntos de miles mientras se escribe, para que un cero de más salte a la vista. Lo escrito se conserva si se pasa a otra pantalla. Al volver aparece arriba a la derecha el símbolo de *Empezar de nuevo*, que lo borra y se puede deshacer, también en una deuda. Si falta algo, el error aparece junto a ese dato y la pantalla va hasta ahí.
 
-En **Deuda**, el orden es monto, quién debe y la fecha en un mismo renglón, descripción y personas, en dos filas de círculos con las más frecuentes. Con más de una persona elegida aparece si el monto es entre todas o para cada una, con el resultado escrito debajo. Ajustar el de cada una está plegado. Al final va agregar a alguien, que es lo que menos se usa.
+En **Deuda**, el orden es la frase, las personas, con las más frecuentes primero, Guardar y la descripción. Con más de una persona elegida aparece si el monto es entre todas o para cada una, con el resultado escrito debajo. Ajustar el de cada una está plegado. Al final va agregar a alguien, que es lo que menos se usa.
 
 Debajo de Guardar queda lo opcional: descripción, *Con crédito*, que pide las cuotas y el primer pago, dividir y etiquetar. Los dos últimos están plegados, para no frenar la carga habitual.
 
