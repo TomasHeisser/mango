@@ -353,7 +353,7 @@ Se importa un archivo `.xlsx` descargado de la planilla histórica. La app nunca
 - Aparte, se puede importar todo de nuevo. Reemplaza solo lo importado antes, previa confirmación y después de descargar un respaldo. Lo cargado en Mango no se toca.
 
 ### CU-26 Respaldo automático en Drive
-Una vez por día se actualiza una planilla de respaldo, sobrescribiendo la anterior. Además se guarda una copia por mes, para poder volver atrás si un error llega al respaldo. Usa el formato de CU-27.
+Una vez por día se guarda en Drive una planilla nueva con la fecha. Quedan las de los últimos 30 días y la última de cada mes, para poder volver atrás si un error llega al respaldo. Si alguna lista pierde de golpe más de la mitad, no se hace la copia y llega un correo. Usa el formato de CU-27.
 
 Es solo para quien administra la app. Los demás usuarios tienen sus datos en la nube y la exportación manual.
 

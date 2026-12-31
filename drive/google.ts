@@ -1,31 +1,22 @@
 // Lo que se usa de Google Apps Script. Los tipos oficiales sumarían una dependencia para esto solo.
 
-export type Range = {
-  setValues(values: (string | number)[][]): Range
-  setNumberFormat(format: string): Range
-  setFontWeight(weight: 'bold'): Range
+type Format = { numberFormat?: { type: 'DATE' | 'NUMBER'; pattern: string }; textFormat?: object }
+export type GoogleCell = {
+  userEnteredValue?: { stringValue: string } | { numberValue: number } | { formulaValue: string }
+  userEnteredFormat?: Format
 }
 export type GoogleSheet = {
-  getName(): string
-  clear(): void
-  getMaxRows(): number
-  getMaxColumns(): number
-  insertRowsAfter(after: number, count: number): void
-  insertColumnsAfter(after: number, count: number): void
-  getRange(row: number, column: number, rows: number, columns: number): Range
-  setFrozenRows(count: number): void
-  setColumnWidth(column: number, pixels: number): void
+  properties: {
+    title: string
+    gridProperties: { rowCount: number; columnCount: number; frozenRowCount: number }
+  }
+  data: { rowData: { values: GoogleCell[] }[]; columnMetadata: { pixelSize: number }[] }[]
 }
-export type Spreadsheet = {
-  getId(): string
-  getUrl(): string
-  copy(name: string): Spreadsheet
-  getSheetByName(name: string): GoogleSheet | null
-  getSheets(): GoogleSheet[]
-  insertSheet(name: string, index: number): GoogleSheet
-  deleteSheet(sheet: GoogleSheet): void
-  setSpreadsheetLocale(locale: string): void
+export type NewSpreadsheet = {
+  properties: { title: string; locale: string; timeZone: string }
+  sheets: GoogleSheet[]
 }
+type File = { id: string; name: string; trashed: boolean }
 
 type Trigger = { getHandlerFunction(): string }
 type Schedule = {
@@ -36,10 +27,24 @@ type Schedule = {
 }
 
 declare global {
-  var SpreadsheetApp: {
-    create(name: string): Spreadsheet
-    openById(id: string): Spreadsheet
-    flush(): void
+  // Con el permiso `drive.file`, estos dos servicios alcanzan solo los archivos que creó el script.
+  var Sheets: {
+    Spreadsheets: {
+      create(file: NewSpreadsheet): { spreadsheetId: string }
+      batchUpdate(changes: { requests: object[] }, id: string): void
+    }
+  }
+  var Drive: {
+    Files: {
+      create(file: { name: string; mimeType: string }): { id: string }
+      get(id: string, options: { fields: string }): File
+      update(
+        changes: { trashed?: boolean },
+        id: string,
+        media: null,
+        options?: { addParents: string; removeParents: string },
+      ): void
+    }
   }
   var UrlFetchApp: {
     fetch(

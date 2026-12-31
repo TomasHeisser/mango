@@ -20,7 +20,7 @@ Es una guía propia de trabajo, no una certificación.
 | Un Excel ejecuta una fórmula escondida en una descripción | Los textos se exportan siempre como texto, nunca como fórmula |
 | Un Excel importado está dañado o es hostil | Límite de tamaño, lectura sin ejecutar nada y vista previa antes de guardar |
 | El navegador borra los datos del dispositivo antes de sincronizar | Se le pide que los conserve, y siempre se ve si falta sincronizar |
-| Se pierde o se borra la base | Protección contra borrado, respaldo diario, copias mensuales y prueba de restauración |
+| Se pierde o se borra la base | Protección contra borrado y, para los datos de quien administra, [respaldo diario](respaldo-en-drive.md) con 30 días y copias mensuales. Los invitados descargan su copia desde la app. La restauración tiene una prueba |
 
 ## Privacidad
 - Se guarda solo lo necesario para que la app funcione. Sin publicidad, analítica de terceros ni seguimiento.
