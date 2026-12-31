@@ -37,9 +37,11 @@ Liviano y parejo: de día un solo celeste, de noche un azul que se aclara apenas
 - **Gráficos:** un solo color para lo elegido y neutro para el resto. Al tocar un mes se lo elige. El valor se lee arriba y no junto al dedo, siempre hay una lista con los mismos números, y ocultar los montos también los oculta ahí.
 
 ## Carga rápida
+Qué se está cargando se distingue con un color por tipo, solo en detalles: el signo **$** y lo elegido arriba. El fondo no cambia, y el color nunca va solo, porque el nombre está escrito.
+
 El cursor empieza en el monto. En la computadora ya se puede escribir; en el iPhone, el teclado se abre al tocarlo, porque el sistema no deja abrirlo solo al cambiar de pantalla. Al pasar entre Gasto, Ingreso y Deuda, o al editar algo que ya existe, no se abre solo: taparía lo que se acaba de elegir. Mientras está abierto, la barra de abajo se oculta. Después del monto hay dos caminos, y los dos terminan en Guardar:
 
-- **Tocar una categoría** en la grilla. Están las siete más usadas, con su dibujo y su color, y *Todas*.
+- **Tocar una categoría** en la grilla. Están las siete más usadas, con su dibujo, y *Todas*. Todos los dibujos son de un mismo tono, y el elegido se invierte: así lo que resalta es la elección.
 - **Escribir la descripción**, y la categoría sugerida queda marcada en la grilla. Debajo de la descripción se dice cuál es, para verlo antes de guardar, y se cambia con un toque.
 
 El monto muestra los puntos de miles mientras se escribe, para que un cero de más salte a la vista. Lo escrito se conserva si se pasa a otra pantalla. Al volver aparece arriba a la derecha el símbolo de *Empezar de nuevo*, que lo borra y se puede deshacer, también en una deuda. Si falta algo, el error aparece junto a ese dato y la pantalla va hasta ahí.

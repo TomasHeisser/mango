@@ -22,7 +22,7 @@
   --color-inset: light-dark(#eaf1f7, #232b52);
   /* Un botón adentro de esa parte. */
   --color-push: light-dark(#ffffff, #3b4672);
-  --color-field-edge: transparent;
+  --color-field-edge: light-dark(transparent, #46517f);
 
   /* Lo que se puede tocar sin ser la acción principal, y los dibujos que no son de una categoría. */
   --color-neutral: light-dark(#e6eef6, #28315a);
@@ -39,6 +39,11 @@
   --color-brand: light-dark(#ff9466, #ff9466);
   --color-brand-pressed: light-dark(#f58350, #ffa67f);
   --color-on-brand: light-dark(#2a0f04, #2a0f04);
+
+  /* Qué se está cargando. Solo en detalles: el signo, los subrayados y lo elegido arriba. */
+  --color-expense: light-dark(#cf4f17, #ff9a66);
+  --color-income: light-dark(#0c8a54, #5fdba0);
+  --color-debt: light-dark(#2f7fd6, #7cbcff);
 
   /* Lo que se puede elegir o abrir. */
   --color-accent: light-dark(#0d2137, #ffc3a6);
@@ -115,6 +120,18 @@
   /* Lo que cambia de tamaño o de lugar sin irse: como las barras y paneles del iPhone. */
   --duration-move: 260ms;
   --ease-move: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+[data-kind="expense"] {
+  --color-kind: var(--color-expense);
+}
+
+[data-kind="income"] {
+  --color-kind: var(--color-income);
+}
+
+[data-kind="debt"] {
+  --color-kind: var(--color-debt);
 }
 
 /* Al cargar algo no está la barra: Guardar queda abajo de todo. */

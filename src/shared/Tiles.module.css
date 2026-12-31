@@ -43,14 +43,16 @@
   display: grid;
   place-items: center;
   /* Mide lo mismo con la letra más grande, así siguen entrando. */
-  width: 52px;
-  height: 52px;
-  background: var(--tone-soft, var(--color-neutral));
+  width: min(64px, 100%);
+  height: 50px;
+  background: var(--color-neutral);
   border-radius: 14px;
-  color: var(--tone-ink, var(--color-icon));
+  color: var(--color-text);
   font-size: 1.25rem;
   font-weight: var(--weight-medium);
-  transition: box-shadow var(--duration-short) ease;
+  transition:
+    background-color var(--duration-short) ease,
+    color var(--duration-short) ease;
 }
 
 .name {
@@ -63,15 +65,13 @@
   hyphens: auto;
 }
 
-/* La elegida lleva un anillo separado del círculo: se nota también sin distinguir los colores. */
+/* Todos los dibujos son del mismo color: se busca la forma. La elegida se invierte. */
 .tile:has(:checked) .icon {
-  box-shadow:
-    0 0 0 2px var(--color-bg),
-    0 0 0 4px var(--color-accent);
+  background: var(--color-accent-fill);
+  color: var(--color-on-accent);
 }
 
 .tile:has(:checked) .name {
-  color: var(--color-accent);
   font-weight: var(--weight-strong);
 }
 

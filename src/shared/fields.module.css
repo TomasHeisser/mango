@@ -40,7 +40,7 @@
     var(--width),
     3.5rem
   );
-  font-weight: var(--weight-strong);
+  font-weight: var(--weight-regular);
   /* Siempre igual, así lo de abajo no se mueve al achicarse. */
   line-height: 4.375rem;
   letter-spacing: -0.03em;
@@ -54,8 +54,13 @@
   cursor: text;
 }
 
+/* El signo lleva el color de lo que se carga. */
+.amount > [aria-hidden] {
+  color: var(--color-kind, inherit);
+}
+
 .amount[data-empty] > [aria-hidden] {
-  color: var(--color-text-muted);
+  color: var(--color-kind, var(--color-text-muted));
 }
 
 .number {
@@ -242,6 +247,7 @@
 }
 
 .track {
+  position: relative;
   display: flex;
   /* Con la letra muy agrandada no entran en una línea. */
   flex-wrap: wrap;
@@ -273,10 +279,13 @@
 
 .segment:has(:checked),
 .segment[aria-current] {
-  --pressed: var(--color-chosen);
-  background: var(--color-chosen);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 12%);
+  --pressed: transparent;
   font-weight: var(--weight-medium);
+}
+
+/* Al cargar, lo elegido lleva un tono de lo que se carga. */
+.track .glide {
+  background: color-mix(in oklab, var(--color-kind, transparent) 24%, var(--color-chosen));
 }
 
 .segment:has(:focus-visible) {

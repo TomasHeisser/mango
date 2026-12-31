@@ -19,6 +19,7 @@ Si una cambia, se corrige acá en el mismo pull request.
 | La sugerida queda marcada y lo dice | Alcanzan monto, descripción y Guardar | Mostrarla sin marcar: un toque más cada vez |
 | El monto permite sumar, pero no restar ni multiplicar | Un ticket con varios montos es lo común | Una calculadora: haría falta un teclado propio |
 | Se aceptan `12,50` y `12.50` | Algunos teclados de iPhone solo tienen punto | – |
+| El tipo cambia el color de unos detalles, no de la pantalla | Se nota sin cansar | Todo el fondo de color; que sea siempre igual |
 | Monto máximo de 100.000 millones de pesos | Frena un error de tipeo sin molestar | – |
 | Cargar varios en una tabla, solo en pantallas grandes | No entra en un teléfono | Una versión en tarjetas |
 

@@ -174,7 +174,7 @@ export function MovementForm({
   }
 
   return (
-    <form className={styles.form} onSubmit={submit} noValidate>
+    <form className={styles.form} data-kind={kind} onSubmit={submit} noValidate>
       {hint && <p className={creditStyles.hint}>{hint}</p>}
       {lock !== 'amount' && (
         <>

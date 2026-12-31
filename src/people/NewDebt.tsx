@@ -114,7 +114,7 @@ export function NewDebt(props: NewDebtProps) {
   }
 
   return (
-    <form className={styles.form} onSubmit={submit} noValidate>
+    <form className={styles.form} data-kind="debt" onSubmit={submit} noValidate>
       <AmountField
         id={`${id}-amount`}
         value={amount}

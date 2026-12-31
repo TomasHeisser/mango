@@ -172,13 +172,16 @@ export function NewMovement({ userId }: { userId: string }) {
       back="/"
       isTask
       lead={
-        <Options<Kind | 'debt'>
-          isJoined
-          legend={<span className="visually-hidden">Tipo</span>}
-          options={[...kindOptions, ['debt', 'Deuda']]}
-          value={isDebt ? 'debt' : (draft?.kind ?? 'expense')}
-          onChange={changeKind}
-        />
+        // El color de cada tipo va también en lo elegido.
+        <div data-kind={isDebt ? 'debt' : (draft?.kind ?? 'expense')}>
+          <Options<Kind | 'debt'>
+            isJoined
+            legend={<span className="visually-hidden">Tipo</span>}
+            options={[...kindOptions, ['debt', 'Deuda']]}
+            value={isDebt ? 'debt' : (draft?.kind ?? 'expense')}
+            onChange={changeKind}
+          />
+        </div>
       }
       actions={
         <>

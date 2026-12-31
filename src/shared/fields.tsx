@@ -7,6 +7,7 @@ import {
   useId,
 } from 'react'
 import styles from './fields.module.css'
+import { Glide } from './Glide.tsx'
 import { MoneyInput } from './MoneyInput.tsx'
 import { formatMoney, isSum, parseMoney } from './money.ts'
 
@@ -242,7 +243,14 @@ export function Options<Value extends string>({
       </legend>
       {/* Antes de los botones: después de una lista larga quedaría fuera de la vista. */}
       <Problem id={`${ownName}-problem`}>{problem}</Problem>
-      {isJoined ? <div className={styles.track}>{all}</div> : all}
+      {isJoined ? (
+        <div className={styles.track}>
+          <Glide on={value} className={styles.glide} />
+          {all}
+        </div>
+      ) : (
+        all
+      )}
     </fieldset>
   )
 }
