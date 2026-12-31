@@ -83,7 +83,7 @@ Tres pasos como máximo, con la opción de saltear los que no son imprescindible
 | **Dibujos** | Uno por categoría y la inicial de cada persona, siempre junto a su nombre y en un cuadrado redondeado. Un botón lleva solo el dibujo si no hay duda (buscar, editar, ajustes, las secciones); si la hay, lleva la palabra debajo. El mango aparece únicamente al entrar y donde no hay nada para mostrar |
 | **Respuesta** | Lo que se toca responde al apoyar el dedo: los botones se hunden apenas y las filas cambian de fondo |
 | **Avisos** | Aparecen arriba, para no tapar Guardar, y no se van mientras se los lee ni si se cambia de aplicación. Se cierran con su botón o deslizándolos hacia arriba |
-| **Movimiento** | Transiciones breves, solo para responder o para que algo no aparezca de golpe. Las pantallas no se animan. Lo que se va de una lista se cierra en su lugar, sin demorar el guardado. El balance del Mes gira sus números cuando cambia, para ver el efecto de lo que se anotó. Si el usuario prefiere menos movimiento, solo cambian el color y la opacidad |
+| **Movimiento** | Transiciones breves, para responder, para ubicar o para que algo no aparezca de golpe. Una sección entra desde el lado hacia el que se fue, en un cuarto de segundo y sin demorar el toque. Si el teléfono ya la movió al deslizar el dedo, no se repite. Lo que se va de una lista se cierra en su lugar, sin demorar el guardado. El balance del Mes gira sus números cuando cambia, para ver el efecto de lo que se anotó. Si el usuario prefiere menos movimiento, solo cambian el color y la opacidad |
 
 ## Accesibilidad
 - Contraste mínimo de 4,5:1 en textos, también en los de la barra con cualquier color detrás. Si el dispositivo pide más contraste, aumenta y los campos llevan un borde de al menos 3:1.
