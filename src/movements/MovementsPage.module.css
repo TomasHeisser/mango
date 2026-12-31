@@ -6,6 +6,9 @@
 }
 
 .days ul {
+  container-type: inline-size;
+  /* Los márgenes de la tarjeta y el dibujo. */
+  --beside: calc(3rem + 36px);
   margin: 0;
   padding: 0;
   overflow: hidden;

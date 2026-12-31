@@ -3,6 +3,7 @@
 }
 
 .card {
+  container-type: inline-size;
   overflow: hidden;
   padding: var(--pad-card) 0 var(--space-1);
   background: var(--color-surface);
@@ -58,12 +59,18 @@
 
 .group {
   composes: ring from "../shared/ring.module.css";
+  /* Los márgenes y la flecha. */
+  --beside: calc(3rem + 20px);
+  position: relative;
   display: flex;
+  /* Con la letra muy grande el monto baja de renglón, en lugar de quedar cortado. */
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
+  gap: 0 var(--space-3);
   width: 100%;
   min-height: 3.75rem;
-  padding: var(--space-2) var(--pad-card);
+  padding: var(--space-2) calc(var(--pad-card) + 20px + var(--space-3)) var(--space-2)
+    var(--pad-card);
   background: none;
   border: 0;
   text-align: left;
@@ -71,13 +78,15 @@
 }
 
 .group > svg {
-  flex-shrink: 0;
+  position: absolute;
+  top: calc(50% - 10px);
+  right: var(--pad-card);
   color: var(--color-text-muted);
   transition: transform var(--duration-short) var(--ease-out);
 }
 
 .name {
-  flex: 1;
+  flex: 1 1 4rem;
   min-width: 0;
 }
 
@@ -92,6 +101,7 @@
 }
 
 .amount {
+  margin-left: auto;
   font-weight: var(--weight-medium);
   text-align: right;
 }
@@ -115,6 +125,8 @@
   gap: 0 var(--space-2);
   min-height: var(--size-touch);
   position: relative;
+  /* Los márgenes, la flecha y el lugar del dibujo del grupo. */
+  --beside: calc(3.75rem + 56px);
   /* Su dibujo queda debajo del nombre del grupo. */
   padding: 0 calc(var(--pad-card) + 20px + var(--space-3)) 0
     calc(var(--pad-card) + 36px + var(--space-3));
@@ -136,7 +148,7 @@
 }
 
 .categoryName {
-  flex: 1;
+  flex: 1 1 6rem;
   min-width: 0;
   overflow-wrap: anywhere;
 }
