@@ -35,6 +35,8 @@ Si una cambia, se corrige acá en el mismo pull request.
 | Los saldos se escriben en Mes y se guardan solos | Es lo que se hace al entrar | Una pantalla aparte para el control |
 | Se guardan al dejar de escribir o al ir a otra pantalla, y solo con los dos completos | Irse enseguida perdía el último | Guardar en cada tecla, o al pasar a otra app: quedarían montos por la mitad |
 | Un saldo de otro día dice de cuándo es | Compararlo con los gastos de hoy engaña | Borrarlo |
+| En Movimientos, cada día lleva arriba una cápsula con su total, y lo pendiente va plegado | Los montos usan todo el ancho y se ve de qué día es lo que pasa | El día al costado: angostaba las filas. Lo pendiente mezclado con lo ya pagado |
+| Una persona se abre en su propia pantalla | Ahí están también el pago, el mensaje y corregir | Desplegarla en la lista, como en el boceto: esas acciones no entrarían |
 | Los pendientes van juntos y de costado en *Lo que viene*, con *Falta pagar* y *Falta cobrar* sumados aparte | Ocupan el alto de uno solo, y el control queda más a mano. Lo que entra lleva su signo y dice *Cobrar* | Dos listas hacia abajo: empujaban el control fuera de la vista |
 | Lo vencido va primero y lo dice | Es lo que hay que resolver | Respetar siempre el orden de los fijos |
 | *Listos* queda plegado, con la cantidad | Lo resuelto no necesita lugar | – |

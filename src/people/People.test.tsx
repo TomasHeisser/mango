@@ -91,13 +91,14 @@ it('muestra el total y separa a quienes están al día', () => {
     { ...pizza, id: 'vieja', personId: 'carla', closedOn: '2026-12-01' },
   ])
   expect(text(screen.getByRole('main'))).toContain('En total te deben$ 4.000')
-  const [pending, settled] = screen.getAllByRole('list')
+  const [owed, owing, settled] = screen.getAllByRole('list')
   const names = (list?: HTMLElement) =>
     within(list as HTMLElement)
       .getAllByRole('link')
       .map(text)
   // La primera letra es la del círculo.
-  expect(names(pending)).toEqual(['AAnaTe debe$ 5.000', 'BBetoLe debés$ 1.000'])
+  expect(names(owed)).toEqual(['AAna$ 5.000'])
+  expect(names(owing)).toEqual(['BBeto$ 1.000'])
   expect(names(settled)).toEqual(['CCarla'])
 })
 
@@ -249,7 +250,8 @@ describe('dos que pagan juntas', () => {
   it('son una sola fila, que abre la cuenta de las dos', async () => {
     open('/personas', debts)
     const row = screen.getByRole('link', { name: /Ana y Beto/ })
-    expect(text(row)).toContain('Te deben$ 8.800')
+    expect(text(row)).toContain('Ana y Beto$ 8.800')
+    expect(text(row.closest('section') as HTMLElement)).toMatch(/^Te deben/)
     await userEvent.click(row)
     expect(screen.getByRole('heading', { name: 'Ana y Beto' })).toBeTruthy()
     // Lo compartido va una sola vez, y lo propio dice de quién es.

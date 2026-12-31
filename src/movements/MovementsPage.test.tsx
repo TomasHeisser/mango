@@ -119,8 +119,8 @@ afterEach(cleanup)
 it('agrupa por día y muestra signo, categoría, medio y si falta sincronizar', async () => {
   await open('/movimientos?mes=2026-12')
   expect(screen.getAllByRole('heading', { level: 3 }).map((day) => day.textContent)).toEqual([
-    'Domingo, 20 de diciembre',
-    'Martes, 1 de diciembre',
+    'Domingo 20',
+    'Martes 1',
   ])
   expect(rows()).toEqual([
     'Pizza−$ 18.750,50Salidas · Efectivo · Sin sincronizar',
@@ -128,20 +128,20 @@ it('agrupa por día y muestra signo, categoría, medio y si falta sincronizar', 
   ])
 })
 
-it('suma los gastos de cada día, sin contar ingresos ni pendientes', async () => {
-  const total = () => screen.queryByText(/^Gastos del día/)?.parentElement?.textContent
-  await open('/movimientos?mes=2026-12')
-  // Un solo gasto no se repite.
-  expect(total()).toBeUndefined()
-  cleanup()
-
+it('suma los gastos de cada día, sin contar ingresos ni pendientes, y pliega lo que falta', async () => {
+  const total = () =>
+    screen.getByText(/^Gastos del día/).parentElement?.textContent?.replace(/\u00a0/g, ' ')
   const others = [
     { ...pizza, id: 'a', cents: 100_000 },
-    { ...pizza, id: 'b', cents: 5_000_000, status: 'pending' as const },
+    { ...pizza, id: 'b', cents: 5_000_000, status: 'pending' as const, note: 'Luz' },
     { ...pizza, id: 'c', cents: 9_000_000, kind: 'income' as const },
   ]
   await open('/movimientos?mes=2026-12', [pizza, salary, ...others])
-  expect(total()?.replace(/\u00a0/g, ' ')).toBe('Gastos del día −$ 19.750,50')
+  expect(total()).toBe('Gastos del día −$ 19.750,50')
+  expect(screen.getByText(/^Salió/).textContent?.replace(/\u00a0/g, ' ')).toBe('Salió $ 19.750,50')
+  const upcoming = screen.getByText('Lo que viene (1)').closest('details')
+  expect(upcoming?.open).toBe(false)
+  expect(upcoming?.textContent).toContain('Luz')
 })
 
 it('al tocar uno se corrige, y lo que no se cambió queda igual', async () => {

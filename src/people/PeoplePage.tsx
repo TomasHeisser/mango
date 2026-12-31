@@ -119,7 +119,13 @@ export function PeoplePage({ userId }: { userId: string }) {
         )}
         {people.length === 0 && !isAdding && <Nobody userId={userId} />}
         {people.length > 0 && nets.size === 0 && <Empty>Estás a mano con todos.</Empty>}
-        <Accounts title="Con deudas" accounts={accounts.filter(({ isOpen }) => isOpen)} />
+        <Accounts title="Te deben" accounts={accounts.filter(({ net }) => net > 0)} />
+        <Accounts title="Debés" accounts={accounts.filter(({ net }) => net < 0)} />
+        {/* Con anotaciones sin cerrar que se compensan: no es lo mismo que no tener nada. */}
+        <Accounts
+          title="Se compensan"
+          accounts={accounts.filter(({ net, isOpen }) => net === 0 && isOpen)}
+        />
         <Accounts title="A mano" accounts={accounts.filter(({ isOpen }) => !isOpen)} />
       </div>
     </Page>
@@ -182,7 +188,7 @@ type Account = { account: SavedPerson[]; net: number }
 function Accounts({ title, accounts }: { title: string; accounts: Account[] }) {
   if (accounts.length === 0) return null
   return (
-    <section>
+    <section className={pageStyles.list}>
       <h2>{title}</h2>
       <ul>
         {accounts.map((one) => (
@@ -201,7 +207,6 @@ function AccountRow({ account, net }: Account) {
   const paths = account.map(({ id }) => `/personas/${id}`)
   // Al lado puede estar abierta la cuenta de cualquiera de las dos.
   const path = paths.find((one) => one === openPath) ?? paths[0] ?? ''
-  const owes = isTogether ? ['Te deben', 'Les debés'] : ['Te debe', 'Le debés']
   return (
     <Link
       {...useRow(path)}
@@ -212,12 +217,10 @@ function AccountRow({ account, net }: Account) {
       <Badge tone="persona">{account.map(({ name }) => initialOf(name)).join('')}</Badge>
       <span className={styles.name}>{listed(account.map(({ name }) => name))}</span>
       {net !== 0 && (
-        <span className={styles.net}>
-          {net > 0 ? owes[0] : owes[1]}
-          <strong>
-            <Amount cents={Math.abs(net)} />
-          </strong>
-        </span>
+        // Quién le debe a quién ya lo dice el título de la tarjeta.
+        <strong className={pageStyles.net}>
+          <Amount cents={Math.abs(net)} />
+        </strong>
       )}
       <IconChevronRight aria-hidden="true" size={20} />
     </Link>

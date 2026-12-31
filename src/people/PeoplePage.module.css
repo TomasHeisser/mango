@@ -28,6 +28,10 @@
   margin: var(--space-2) 0 0;
 }
 
+.sides dl > :first-child {
+  text-align: left;
+}
+
 /* Cada uno queda del lado de su parte de la barra. */
 .sides dl > :last-child {
   text-align: right;
@@ -42,4 +46,30 @@
 
 .late {
   composes: late from "../movements/MonthStatus.module.css";
+}
+
+/* El título va adentro: cada tarjeta es una respuesta. */
+.list {
+  overflow: hidden;
+  background: var(--color-surface);
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.list > h2 {
+  margin: 0;
+  padding: var(--pad-card) var(--pad-card) 0;
+}
+
+section.list > ul {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.net {
+  margin-left: auto;
+  font-size: var(--text-figure);
 }

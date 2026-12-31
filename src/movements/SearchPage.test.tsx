@@ -136,9 +136,7 @@ it('muestra el día, y suma los pendientes aparte', async () => {
   await showAll()
   expect(results()).toHaveLength(4)
   expect(results()[0]).toMatch(/^Pizza−\$\s18\.000Delivery$/)
-  expect(screen.getAllByRole('heading', { level: 3 })[0]?.textContent).toBe(
-    'Domingo, 20 de diciembre',
-  )
+  expect(screen.getAllByRole('heading', { level: 3 })[0]?.textContent).toBe('Domingo 20')
   expect(status()).toMatch(/4 resultados · Gastos \$\s21\.200 · Ingresos \$\s18\.000/)
   expect(status()).toMatch(/Falta pagar \$\s5\.000/)
 })
