@@ -2,6 +2,7 @@
 import { cleanup, render, renderHook, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, it, vi } from 'vitest'
+import css from './Amount.module.css?raw'
 import { Amount } from './Amount.tsx'
 import { HideButton } from './HideButton.tsx'
 
@@ -44,4 +45,12 @@ it('recuerda la preferencia al volver a abrir la app', async () => {
   vi.resetModules()
   const { useHiddenAmounts } = await import('./hiddenAmounts.ts')
   expect(renderHook(() => useHiddenAmounts()).result.current).toBe(true)
+})
+
+it('dice cuánto mide, con su signo, para achicarse antes que cortarse', () => {
+  render(<Amount cents={1_234_567_890} sign="−" />)
+  const amount = screen.getByText(/^−\$.12\.345\.678,90$/)
+  expect(amount.style.getPropertyValue('--length')).toBe('16')
+  expect(css).toMatch(/font-size: min\(\s*1em,/)
+  expect(css).toContain('white-space: nowrap')
 })

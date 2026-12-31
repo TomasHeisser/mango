@@ -1,0 +1,9 @@
+/*
+ * Un monto nunca se corta ni se parte: si no entra en el renglón, se achica. Cada letra ocupa a lo sumo
+ * 0,56 de su tamaño. `--beside` es lo que ya está ocupado a los costados: los márgenes de la pantalla y
+ * de la tarjeta, y el dibujo de la fila.
+ */
+.amount {
+  font-size: min(1em, (100cqi - var(--beside, 5rem + 36px)) / (0.56 * var(--length)));
+  white-space: nowrap;
+}

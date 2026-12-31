@@ -1,3 +1,5 @@
+import type { CSSProperties } from 'react'
+import styles from './Amount.module.css'
 import { useHiddenAmounts } from './hiddenAmounts.ts'
 import { type Currency, formatMoney } from './money.ts'
 
@@ -22,10 +24,10 @@ export function Amount({ cents, sign, currency = 'ARS', isPrivate = false }: Amo
       </>
     )
   }
+  const text = `${sign ?? ''}${formatMoney(cents, currency)}`
   return (
-    <>
-      {sign}
-      {formatMoney(cents, currency)}
-    </>
+    <span className={styles.amount} style={{ '--length': text.length } as CSSProperties}>
+      {text}
+    </span>
   )
 }

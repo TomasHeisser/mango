@@ -2,6 +2,7 @@
 .hero {
   position: relative;
   container-type: inline-size;
+  --beside: 0px;
   padding: 0 0.15em;
 }
 

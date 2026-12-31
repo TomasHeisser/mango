@@ -1,5 +1,7 @@
 .days {
   container-type: inline-size;
+  /* El día, el dibujo y los márgenes de la tarjeta. */
+  --beside: calc(5.5rem + 36px);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
@@ -94,6 +96,7 @@
 /* Con la letra muy grande, el día va arriba: al costado, los montos no entrarían. */
 @container (width < 15rem) {
   .line {
+    --beside: calc(2.5rem + 36px);
     flex-direction: column;
     align-items: stretch;
   }

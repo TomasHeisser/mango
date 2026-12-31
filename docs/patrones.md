@@ -62,8 +62,8 @@ Diez minutos, en el teléfono, que encuentran la mayoría:
 
 ### Un número largo se achica antes que cortarse
 - **Problema:** con seis cifras, el monto quedaba cortado por el botón de al lado.
-- **Solución:** la letra se calcula con el ancho que queda libre, descontando lo que comparte el renglón, y el alto no cambia.
-- **Cómo comprobarlo:** escribir el número más largo que se acepta, en la pantalla más angosta.
+- **Solución:** la letra se calcula con el ancho que queda libre, descontando lo que comparte el renglón, y el alto no cambia. En una lista primero baja de renglón, y se achica solo si ahí tampoco entra. Vale para todos los montos, porque salen del mismo componente.
+- **Cómo comprobarlo:** escribir el número más largo que se acepta, en la pantalla más angosta y con la letra al 200 %.
 
 ### El error va junto al dato
 - **Problema:** faltaba un dato que había quedado fuera de la vista, y Guardar parecía no hacer nada.
