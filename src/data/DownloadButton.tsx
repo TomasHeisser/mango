@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { showNotice } from '../shared/notices.ts'
 import styles from './DataPage.module.css'
 import { downloadBackup } from './download.ts'
+import { rememberDownload } from './lastDownload.ts'
 
 type DownloadButtonProps = { userId: string; children: string; onDone?: () => void }
 
@@ -11,7 +12,10 @@ export function DownloadButton({ userId, children, onDone }: DownloadButtonProps
   async function download() {
     setIsWorking(true)
     try {
-      if (await downloadBackup(userId)) onDone?.()
+      if (await downloadBackup(userId)) {
+        rememberDownload(userId)
+        onDone?.()
+      }
     } catch {
       showNotice({
         text: 'No pudimos preparar el archivo. Revisá tu conexión y volvé a intentarlo.',

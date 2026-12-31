@@ -79,6 +79,7 @@ async function open(sheets = history()) {
 }
 
 beforeEach(() => {
+  localStorage.clear()
   vi.mocked(useCategories).mockReturnValue(starterCategories)
   vi.mocked(readMovementCategories).mockResolvedValue(new Map())
   vi.mocked(replaceMovements).mockReset().mockResolvedValue()
@@ -213,4 +214,22 @@ it('no restaura un respaldo con errores', async () => {
   await open(sheets)
   expect(await screen.findByText(/Movimientos, fila 2/)).toBeDefined()
   expect(screen.queryByRole('button', { name: 'Restaurar' })).toBeNull()
+})
+
+it('recuerda descargar una copia, y después dice de cuándo es', async () => {
+  render(
+    <MemoryRouter>
+      <DataPage userId="ana" />
+    </MemoryRouter>,
+  )
+  const button = screen.getByRole('button', { name: 'Descargar en Excel' })
+  expect(screen.getByText(/^Conviene descargar una copia por mes/)).toBeDefined()
+
+  // En el teléfono se puede cancelar: no cuenta como descargada.
+  vi.mocked(downloadBackup).mockResolvedValueOnce(false)
+  await userEvent.click(button)
+  expect(screen.getByText(/^Conviene descargar una copia por mes/)).toBeDefined()
+
+  await userEvent.click(button)
+  expect(screen.getByText(/^Última copia desde este dispositivo/)).toBeDefined()
 })

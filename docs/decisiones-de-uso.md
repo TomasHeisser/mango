@@ -106,5 +106,6 @@ Si una cambia, se corrige acá en el mismo pull request.
 | El respaldo diario guarda 30 días, y no se hace si alguna lista pierde más de la mitad | Un error se puede descubrir días después | Una sola copia que se pisa |
 | Perder menos de 3 elementos no frena el respaldo | Borrar a mano la única etiqueta no es un error | Avisar siempre: se dejaría de leer |
 | El tema, los atajos y ocultar son de cada dispositivo | Dependen de dónde se usa | Sincronizarlos |
+| El recordatorio de descargar la copia está solo en Datos, en una línea | Los invitados no tienen respaldo automático, pero un aviso insistente se ignora | Un aviso al abrir la app |
 | Quitarle el acceso a alguien no borra sus datos | Se puede volver a invitar | – |
 | Eliminar la cuenta pide dos confirmaciones | Es lo único que no se puede deshacer | – |
