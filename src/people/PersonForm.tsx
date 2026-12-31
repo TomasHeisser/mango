@@ -7,9 +7,12 @@ import { Field, focusFirstProblem, MoneyField, Options, SelectField } from '../s
 import styles from '../shared/ledger.module.css'
 import { parseMoney } from '../shared/money.ts'
 import { plain } from '../shared/text.ts'
+
 import { type Direction, MAX_PERSON_NAME, type Person, type SavedPerson } from './debts.ts'
+import type { PersonValues } from './draft.ts'
+
 import { byName, partnerOf } from './partners.ts'
-import { formatPhone, readPhone } from './phone.ts'
+import { readPhone } from './phone.ts'
 
 export const directions: [Direction, string][] = [
   ['owed', 'Me debe'],
@@ -21,6 +24,11 @@ export type DebtValues = { cents: number; date: Day; note: string }
 
 type PersonFormProps = {
   people: SavedPerson[]
+  /** Con qué empieza el formulario. */
+  start: PersonValues
+  onChange: (values: PersonValues) => void
+  /** Abre el teclado en el nombre. */
+  autoFocus?: boolean
   /** A quien se corrige. Sin esto, es alguien nuevo. */
   initial?: SavedPerson
   /** Para la primera deuda, que se puede anotar al agregar a alguien. */
@@ -37,16 +45,13 @@ export function findNameProblem(people: SavedPerson[], name: string, id?: string
 }
 
 export function PersonForm(props: PersonFormProps) {
-  const { people, initial, defaultDate = '', onSave, onCancel, onRemove } = props
-  const [name, setName] = useState(initial?.name ?? '')
-  const [phoneText, setPhoneText] = useState(initial?.phone ? formatPhone(initial.phone) : '')
-  const [partnerId, setPartnerId] = useState((initial && partnerOf(initial, people)?.id) ?? '')
-  const [direction, setDirection] = useState<Direction>('owed')
-  const [amount, setAmount] = useState('')
-  const [note, setNote] = useState('')
-  const [date, setDate] = useState(defaultDate)
+  const { people, start, initial, defaultDate = '', autoFocus = false } = props
+  const { onChange, onSave, onCancel, onRemove } = props
+  const [values, setValues] = useState(start)
   const [wasSubmitted, setWasSubmitted] = useState(false)
 
+  const { name, phone: phoneText, partnerId, direction, amount, note } = values
+  const date = values.date ?? defaultDate
   const phone = readPhone(phoneText)
   const cents = amount.trim() ? parseMoney(amount) : 0
   const problems = {
@@ -60,6 +65,12 @@ export function PersonForm(props: PersonFormProps) {
     date: cents && !isDay(date) ? 'Elegí una fecha' : undefined,
   }
   const shown: Partial<typeof problems> = wasSubmitted ? problems : {}
+
+  function set(changes: Partial<PersonValues>) {
+    const next = { ...values, ...changes }
+    setValues(next)
+    onChange(next)
+  }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -78,9 +89,9 @@ export function PersonForm(props: PersonFormProps) {
         label="Nombre"
         autoComplete="off"
         maxLength={MAX_PERSON_NAME}
-        autoFocus={!initial}
+        autoFocus={autoFocus}
         value={name}
-        onChange={(event) => setName(event.target.value)}
+        onChange={(event) => set({ name: event.target.value })}
         problem={shown.name}
       />
       <Field
@@ -89,7 +100,7 @@ export function PersonForm(props: PersonFormProps) {
         autoComplete="off"
         maxLength={30}
         value={phoneText}
-        onChange={(event) => setPhoneText(event.target.value)}
+        onChange={(event) => set({ phone: event.target.value })}
         problem={shown.phone}
       />
       {initial && people.length > 1 && (
@@ -107,7 +118,7 @@ export function PersonForm(props: PersonFormProps) {
               }),
           ]}
           value={partnerId}
-          onChange={setPartnerId}
+          onChange={(partnerId) => set({ partnerId })}
         />
       )}
       {!initial && (
@@ -116,17 +127,27 @@ export function PersonForm(props: PersonFormProps) {
             legend="Primera deuda (opcional)"
             options={directions}
             value={direction}
-            onChange={setDirection}
+            onChange={(direction) => set({ direction })}
           />
-          <MoneyField label="Monto" value={amount} onChange={setAmount} problem={shown.amount} />
+          <MoneyField
+            label="Monto"
+            value={amount}
+            onChange={(amount) => set({ amount })}
+            problem={shown.amount}
+          />
           <Field
             label="Descripción (opcional)"
             autoComplete="off"
             maxLength={MAX_NOTE}
             value={note}
-            onChange={(event) => setNote(event.target.value)}
+            onChange={(event) => set({ note: event.target.value })}
           />
-          <DateField label="Fecha" value={date} onChange={setDate} problem={shown.date} />
+          <DateField
+            label="Fecha"
+            value={date}
+            onChange={(date) => set({ date })}
+            problem={shown.date}
+          />
         </>
       )}
       <div className={styles.buttons}>

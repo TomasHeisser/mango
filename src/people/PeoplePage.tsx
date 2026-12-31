@@ -11,12 +11,15 @@ import { usePane, useRow } from '../navigation/pane.ts'
 import { Amount } from '../shared/Amount.tsx'
 import { Badge } from '../shared/Badge.tsx'
 import buttons from '../shared/buttons.module.css'
+import { Drafted } from '../shared/Drafted.tsx'
 import { today } from '../shared/dates.ts'
+import { dropDraft, hasDraft } from '../shared/drafts.ts'
 import { Empty } from '../shared/Empty.tsx'
 import styles from '../shared/ledger.module.css'
 import { showNotice, warnRejected } from '../shared/notices.ts'
 import { listed } from '../shared/text.ts'
 import { byNet, netByPerson, type Person, type SavedPerson } from './debts.ts'
+import { emptyPerson, NEW_PERSON } from './draft.ts'
 import { NetFigure } from './NetFigure.tsx'
 import pageStyles from './PeoplePage.module.css'
 import { type DebtValues, PersonForm } from './PersonForm.tsx'
@@ -29,7 +32,8 @@ export function PeoplePage({ userId }: { userId: string }) {
   const debts = useDebts(userId)
   const closings = useClosings(userId)
   const navigate = useNavigate()
-  const [isAdding, setIsAdding] = useState(false)
+  // Lo que quedó sin guardar se ve al volver.
+  const [isAdding, setIsAdding] = useState(() => hasDraft(userId, NEW_PERSON))
 
   if (people === 'error' || debts === 'error' || closings === 'error') {
     return (
@@ -78,12 +82,23 @@ export function PeoplePage({ userId }: { userId: string }) {
     >
       <div className={styles.page}>
         {isAdding && (
-          <PersonForm
-            people={people}
-            defaultDate={defaultDate}
-            onSave={(person, debt) => add(person, debt, closings)}
-            onCancel={() => setIsAdding(false)}
-          />
+          <Drafted userId={userId} id={NEW_PERSON} original={emptyPerson} isNew>
+            {({ draft, original, onChange, saving }) => (
+              <PersonForm
+                people={people}
+                start={draft ?? original}
+                onChange={onChange}
+                // Si se está recuperando algo no: el teclado taparía lo escrito.
+                autoFocus={!draft}
+                defaultDate={defaultDate}
+                onSave={saving((person, debt) => add(person, debt, closings))}
+                onCancel={() => {
+                  dropDraft(userId, NEW_PERSON)
+                  setIsAdding(false)
+                }}
+              />
+            )}
+          </Drafted>
         )}
         {nets.size > 0 && (
           <NetFigure
