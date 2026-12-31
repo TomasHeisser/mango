@@ -383,6 +383,7 @@ Un botón descarga todos los datos. El archivo cumple dos funciones: **restaurar
 - Los datos están en la nube. Al reinstalar la app o entrar desde otro dispositivo, con el login vuelve todo.
 - Lo único que se puede perder al desinstalar es lo cargado sin conexión que no llegó a sincronizarse. Por eso la app lo muestra siempre (CU-04).
 - Al salir se borran los datos guardados en ese dispositivo. Si hay cambios sin sincronizar, avisa antes.
+- Si al abrir ya no hay una sesión, también se borra lo que haya quedado. Si hay cambios sin sincronizar, o no se puede saber, se conserva y lo avisa.
 
 ### CU-35 Administrar invitados
 Solo lo ve y lo usa quien administra la app.

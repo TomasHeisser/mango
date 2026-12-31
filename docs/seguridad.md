@@ -16,7 +16,7 @@ Es una guía propia de trabajo, no una certificación.
 | Datos inválidos o manipulados | Validación de tipos, rangos y tamaños en la app y también en las reglas del servidor |
 | Dependencias vulnerables | Versiones fijadas, Dependabot, CodeQL y la menor cantidad posible de librerías |
 | Se filtra una credencial | Escaneo de secretos con bloqueo al subir. El despliegue usa credenciales temporales, sin claves guardadas |
-| Alguien usa un dispositivo desbloqueado | Ocultar montos, borrado de los datos locales al salir, y confirmación de Google para eliminar la cuenta |
+| Alguien usa un dispositivo desbloqueado | Ocultar montos, borrado de los datos locales al salir o si al abrir ya no hay sesión, y confirmación de Google para eliminar la cuenta |
 | Un Excel ejecuta una fórmula escondida en una descripción | Los textos se exportan siempre como texto, nunca como fórmula |
 | Un Excel importado está dañado o es hostil | Límite de tamaño, lectura sin ejecutar nada y vista previa antes de guardar |
 | El navegador borra los datos del dispositivo antes de sincronizar | Se le pide que los conserve, y siempre se ve si falta sincronizar |

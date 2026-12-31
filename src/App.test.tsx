@@ -20,6 +20,7 @@ vi.mock('./auth/account.ts', () => ({
   readFarewell: vi.fn(() => null),
   forgetFarewell: () => {},
 }))
+vi.mock('./auth/leftovers.ts', () => ({ hasLeftovers: () => false }))
 vi.mock('./shared/sync.ts', () => ({
   isSynced: () => Promise.resolve(true),
   trackSync: () => {},

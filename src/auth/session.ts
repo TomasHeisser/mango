@@ -1,6 +1,7 @@
 import { GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth'
 import { useEffect, useState } from 'react'
 import { auth, clearLocalData } from '../firebase.ts'
+import { clearLeftovers } from './leftovers.ts'
 
 export type Session = { userId: string; email: string }
 
@@ -19,7 +20,9 @@ export function useSession(): Session | null | undefined {
         await clearLocalData().catch(() => {})
         location.assign('/')
       } else {
-        setSession(null)
+        await clearLeftovers()
+        // Mientras tanto se pudo haber entrado desde otra pestaña.
+        if (!wasInside) setSession(null)
       }
     })
   }, [])
