@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { fromHere } from '../navigation/BackLink.tsx'
 import { Empty } from '../shared/Empty.tsx'
+import { Loading } from '../shared/Loading.tsx'
 import styles from './MonthStatus.module.css'
 import type { MonthMovements } from './useMonth.ts'
 
@@ -21,7 +22,7 @@ export function MonthStatus({ movements }: { movements: MonthMovements }) {
     )
   }
   if (movements === undefined || movements.length > 0) {
-    return <p className={styles.late}>Buscando tus movimientos…</p>
+    return <Loading />
   }
   return (
     <Empty>

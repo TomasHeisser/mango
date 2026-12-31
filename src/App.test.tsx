@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { act, cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from './App.tsx'
 import { useAccess } from './auth/access.ts'
 import { isDeletingAccount, readFarewell } from './auth/account.ts'
@@ -287,4 +287,65 @@ it('al eliminar la cuenta no dice que falta el acceso, y al terminar lo confirma
   show()
   expect(screen.getByText('Se borraron tus datos y tu acceso.')).toBeDefined()
   expect(screen.getByRole('button', { name: 'Entrar con Google' })).toBeDefined()
+})
+
+describe('si los datos tardan', () => {
+  // Que no cuente como la misma espera de la prueba anterior.
+  beforeAll(() => new Promise((resolve) => setTimeout(resolve, 150)))
+  beforeEach(() => vi.useFakeTimers())
+  afterEach(() => {
+    cleanup()
+    vi.advanceTimersByTime(1000)
+    vi.useRealTimers()
+  })
+  const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms))
+
+  it.each([
+    '/',
+    '/cerrar',
+    '/diferencia',
+    '/movimientos',
+    '/movimientos/pizza',
+    '/movimientos/buscar',
+    '/personas',
+    '/personas/ana',
+    '/analisis',
+    '/analisis?vista=evolucion',
+    '/analisis?vista=anual',
+    '/planes',
+    '/planes/moto',
+    '/planes/dolares',
+    '/ajustes/categorias',
+    '/ajustes/datos',
+    '/ajustes/etiquetas',
+    '/ajustes/etiquetas/viaje',
+    '/ajustes/fijos',
+    '/ajustes/fijos/nuevo',
+    '/ajustes/fijos/internet',
+    '/ajustes/saldo-inicial',
+    '/nuevo',
+    '/nuevo/varios',
+  ])('%s lo dice después de un segundo', async (path) => {
+    renderAt(path)
+    await wait(900)
+    expect(screen.queryByText('Cargando…')).toBeNull()
+    await wait(100)
+    expect(screen.getByText('Cargando…')).toBeDefined()
+  })
+
+  it('también antes de saber quién es, y cuenta como una sola espera', async () => {
+    vi.mocked(useSession).mockReturnValue(undefined)
+    const app = () => (
+      <MemoryRouter>
+        <App />
+      </MemoryRouter>
+    )
+    const { rerender } = render(app())
+    await wait(600)
+    vi.mocked(useSession).mockReturnValue({ userId: 'ana', email: 'persona@example.com' })
+    vi.mocked(useAccess).mockReturnValueOnce('checking')
+    rerender(app())
+    await wait(400)
+    expect(screen.getByText('Cargando…')).toBeDefined()
+  })
 })

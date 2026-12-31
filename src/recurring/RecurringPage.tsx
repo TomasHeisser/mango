@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { fromHere } from '../navigation/BackLink.tsx'
 import { Page } from '../navigation/Page.tsx'
 import { Amount } from '../shared/Amount.tsx'
+import { Loading } from '../shared/Loading.tsx'
 import { warnRejected } from '../shared/notices.ts'
 import styles from './RecurringPage.module.css'
 import { frequencyName, type SavedRecurring } from './recurring.ts'
@@ -17,8 +18,10 @@ export function RecurringPage({ userId }: { userId: string }) {
     <Page title="Fijos" back="/ajustes">
       {recurring === 'error' ? (
         <p>No pudimos leer tus fijos. Cerrá Mango y volvé a abrirlo.</p>
+      ) : recurring ? (
+        <Manager userId={userId} recurring={recurring} />
       ) : (
-        recurring && <Manager userId={userId} recurring={recurring} />
+        <Loading />
       )}
     </Page>
   )

@@ -32,6 +32,7 @@ import { EditRecurring } from './recurring/EditRecurring.tsx'
 import { RecurringPage } from './recurring/RecurringPage.tsx'
 import { SettingsPage } from './settings/SettingsPage.tsx'
 import { trackKeyboard } from './shared/keyboard.ts'
+import { Loading } from './shared/Loading.tsx'
 import noticeStyles from './shared/Notice.module.css'
 import { Notice } from './shared/Notice.tsx'
 import { keepStorage } from './shared/storage.ts'
@@ -50,7 +51,7 @@ export function App() {
         <UpdateNotice />
         <Notice />
       </div>
-      {/* Mientras se busca la sesión no se muestra nada: tarda un instante. */}
+      {session === undefined && <Loading isWhole />}
       {session === null && <SignIn />}
       {session && <Invited session={session} />}
     </>
@@ -60,7 +61,7 @@ export function App() {
 function Invited({ session }: { session: Session }) {
   const access = useAccess(session.email)
 
-  if (access === 'checking') return null
+  if (access === 'checking') return <Loading isWhole />
   if (access !== 'invited' && access !== 'admin') {
     return <NoAccess reason={access} email={session.email} />
   }
@@ -75,7 +76,7 @@ function Sections({ session, isAdmin }: { session: Session; isAdmin: boolean }) 
   useEffect(trackKeyboard, [])
   useShortcuts()
 
-  if (isNew === undefined) return null
+  if (isNew === undefined) return <Loading isWhole />
   if (isNew) return <FirstUse userId={session.userId} onFinish={finishFirstUse} />
 
   return (

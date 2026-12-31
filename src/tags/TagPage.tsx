@@ -10,6 +10,7 @@ import { type SavedMovement, watchTagged } from '../movements/store.ts'
 import { Page } from '../navigation/Page.tsx'
 import { Amount } from '../shared/Amount.tsx'
 import { formatShortDay } from '../shared/dates.ts'
+import { Loading } from '../shared/Loading.tsx'
 import styles from '../shared/ledger.module.css'
 import { count } from '../shared/text.ts'
 import { TagForm } from './TagForm.tsx'
@@ -44,7 +45,7 @@ export function TagPage({ userId }: { userId: string }) {
   const tagged = useTagged(userId, id)
   const tag = Array.isArray(tags) ? tags.find((one) => one.id === id) : undefined
 
-  let content = null
+  let content = <Loading />
   if (tags === 'error' || categories === 'error' || tagged === 'error') {
     content = <p>No pudimos leer esta etiqueta. Cerrá Mango y volvé a abrirlo.</p>
   } else if (tags && !tag) {

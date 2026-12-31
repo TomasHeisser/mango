@@ -12,6 +12,7 @@ import {
 } from '../import/history.ts'
 import { ImportHistory } from '../import/ImportHistory.tsx'
 import { Page } from '../navigation/Page.tsx'
+import { Loading } from '../shared/Loading.tsx'
 import { count } from '../shared/text.ts'
 import { readWorkbook } from '../xlsx/read.ts'
 import { BadFile } from '../xlsx/zip.ts'
@@ -69,7 +70,7 @@ export function DataPage({ userId }: { userId: string }) {
 
   const cancel = () => setReading({ step: 'waiting' })
 
-  let content = null
+  let content = <Loading />
   if (categories === 'error') {
     content = <p>No pudimos leer tus categorías. Cerrá Mango y volvé a abrirlo.</p>
   } else if (categories && reading.step === 'history') {

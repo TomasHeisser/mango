@@ -5,6 +5,7 @@ import { useCategories } from '../categories/useCategories.ts'
 import { Page } from '../navigation/Page.tsx'
 import { Amount } from '../shared/Amount.tsx'
 import { monthOf, today } from '../shared/dates.ts'
+import { Loading } from '../shared/Loading.tsx'
 import type { SavedTag } from '../tags/tags.ts'
 import { useOptionalTags } from '../tags/useTags.ts'
 import { type Change, ChangeResults } from './ChangeResults.tsx'
@@ -62,37 +63,33 @@ export function SearchPage({ userId }: { userId: string }) {
     <Page title="Buscar" back="/movimientos">
       {result === 'error' || categories === 'error' ? (
         <p>No pudimos leer tus movimientos. Cerrá Mango y volvé a abrirlo.</p>
-      ) : (
-        categories && (
-          <div className={styles.page}>
-            <SearchFilters
+      ) : categories ? (
+        <div className={styles.page}>
+          <SearchFilters categories={categories} tags={tags} filters={filters} onChange={change} />
+          {!isNarrowed(filters) && (
+            <SearchStart
+              movements={result?.movements ?? []}
+              categories={categories}
+              onText={(text) => change({ ...filters, text })}
+              onCategory={(categoryId) => change({ ...filters, categoryId })}
+            />
+          )}
+          {!result && isNarrowed(filters) && <Loading />}
+          {result && isNarrowed(filters) && (
+            <Results
+              {...result}
+              userId={userId}
+              filters={filters}
               categories={categories}
               tags={tags}
-              filters={filters}
-              onChange={change}
+              visible={visible}
+              onMore={() => setVisible(visible + PAGE)}
+              onAllMonths={() => change(inAllMonths(filters))}
             />
-            {!isNarrowed(filters) && (
-              <SearchStart
-                movements={result?.movements ?? []}
-                categories={categories}
-                onText={(text) => change({ ...filters, text })}
-                onCategory={(categoryId) => change({ ...filters, categoryId })}
-              />
-            )}
-            {result && isNarrowed(filters) && (
-              <Results
-                {...result}
-                userId={userId}
-                filters={filters}
-                categories={categories}
-                tags={tags}
-                visible={visible}
-                onMore={() => setVisible(visible + PAGE)}
-                onAllMonths={() => change(inAllMonths(filters))}
-              />
-            )}
-          </div>
-        )
+          )}
+        </div>
+      ) : (
+        <Loading />
       )}
     </Page>
   )

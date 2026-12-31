@@ -1,0 +1,10 @@
+.loading {
+  color: var(--color-text-muted);
+}
+
+/* Antes de saber qué pantalla mostrar. */
+.whole {
+  display: grid;
+  place-content: center;
+  min-height: 100dvh;
+}

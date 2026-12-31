@@ -16,7 +16,11 @@ import { PersonPage } from './PersonPage.tsx'
 import * as store from './store.ts'
 
 vi.mock('../data/changes.ts', () => ({ applyChanges: vi.fn(() => Promise.resolve()) }))
-vi.mock('./store.ts', () => ({ watchPeople: vi.fn(), watchDebts: vi.fn() }))
+vi.mock('./store.ts', () => ({
+  watchPeople: vi.fn(),
+  watchDebts: vi.fn(),
+  watchConfirmed: vi.fn(),
+}))
 vi.mock('../control/store.ts', () => ({ watchClosings: vi.fn() }))
 vi.mock('../categories/store.ts', () => ({
   watchCategories: (_: string, onChange: (categories: unknown) => void) => {
@@ -32,11 +36,15 @@ const pizza: SavedDebt = {
   date: '2026-12-20',
   note: 'Pizza',
 }
-const people: SavedPerson[] = [
+const everyone: SavedPerson[] = [
   { id: 'beto', name: 'Beto' },
   { id: 'ana', name: 'Ana' },
   { id: 'carla', name: 'Carla' },
 ]
+
+/** Si el servidor confirmó que la lista es esa. */
+let isConfirmed = true
+let people = everyone
 
 function open(path: string, debts: SavedDebt[] = [], closings: SavedClosing[] = []) {
   const giving = (value: unknown) => (_: string, onChange: (value: never) => void) => {
@@ -45,6 +53,7 @@ function open(path: string, debts: SavedDebt[] = [], closings: SavedClosing[] = 
   }
   vi.mocked(store.watchPeople).mockImplementation(giving(people))
   vi.mocked(store.watchDebts).mockImplementation(giving(debts))
+  vi.mocked(store.watchConfirmed).mockImplementation(giving(isConfirmed))
   vi.mocked(control.watchClosings).mockImplementation(giving(closings))
   render(
     <MemoryRouter initialEntries={[path]}>
@@ -59,6 +68,8 @@ function open(path: string, debts: SavedDebt[] = [], closings: SavedClosing[] = 
 
 beforeEach(() => {
   vi.clearAllMocks()
+  isConfirmed = true
+  people = everyone
   forgetDrafts()
   closeNotice()
   vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 24) })
@@ -88,6 +99,17 @@ it('muestra el total y separa a quienes están al día', () => {
   // La primera letra es la del círculo.
   expect(names(pending)).toEqual(['AAnaTe debe$ 5.000', 'BBetoLe debés$ 1.000'])
   expect(names(settled)).toEqual(['CCarla'])
+})
+
+it('invita a empezar solo si es seguro que no hay nadie', () => {
+  people = []
+  open('/personas')
+  expect(screen.getByText(/Empezá agregando a cada persona/)).toBeDefined()
+  cleanup()
+  isConfirmed = false
+  open('/personas')
+  expect(screen.queryByText(/Empezá agregando/)).toBeNull()
+  expect(screen.getByText(/^Sin conexión no podemos saber/)).toBeDefined()
 })
 
 it('al editar no pone el cursor en ningún campo, así no se abre el teclado', async () => {

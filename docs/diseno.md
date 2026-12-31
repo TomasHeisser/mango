@@ -93,7 +93,7 @@ Tres pasos como máximo, con la opción de saltear los que no son imprescindible
 - Al cambiar de pantalla, el foco va al título para que un lector anuncie dónde se está.
 
 ## Estados
-Cada pantalla se diseña con sus cinco estados: con datos, vacía, cargando, sin conexión y con error. Los errores dicen qué pasó y cómo seguir.
+Cada pantalla se diseña con sus cinco estados: con datos, vacía, cargando, sin conexión y con error. Los errores dicen qué pasó y cómo seguir. *Cargando…* aparece solo si tarda más de un segundo, igual en todas, y nunca se dice que no hay nada sin saberlo.
 
 ## Cómo se diseña cada pantalla
 1. Boceto navegable con datos inventados.

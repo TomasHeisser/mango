@@ -13,6 +13,7 @@ import { Amount } from '../shared/Amount.tsx'
 import { Drafted } from '../shared/Drafted.tsx'
 import { type Day, formatMonth, formatShortDay, type Month, monthOf } from '../shared/dates.ts'
 import { dropDraft, hasDraft } from '../shared/drafts.ts'
+import { Loading } from '../shared/Loading.tsx'
 import { showNotice, warnRejected } from '../shared/notices.ts'
 import { addTag, useOptionalTags } from '../tags/useTags.ts'
 import { comparedValues, fitDraft, valuesOf } from './draft.ts'
@@ -134,7 +135,7 @@ export function EditMovement({ userId }: { userId: string }) {
     leave(saved.date)
   }
 
-  let content = null
+  let content = <Loading />
   if (movements === 'error' || categories === 'error' || debts === 'error') {
     content = <p>No pudimos leer este movimiento. Cerrá Mango y volvé a abrirlo.</p>
   } else if (movements && categories && uses && locks && debts) {
@@ -230,7 +231,7 @@ function Elsewhere({ userId, id, month }: { userId: string; id: string; month: M
     }
   }, [userId, id, month])
 
-  if (!found) return null
+  if (!found) return <Loading />
   if (found !== 'none') {
     return <Navigate to={`/movimientos/${id}?mes=${found}`} replace state={state} />
   }

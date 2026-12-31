@@ -16,6 +16,7 @@ import { useDebts, usePeople } from '../people/usePeople.ts'
 import buttons from '../shared/buttons.module.css'
 import { monthNameOf, monthOf, today } from '../shared/dates.ts'
 import { Options } from '../shared/fields.tsx'
+import { Loading } from '../shared/Loading.tsx'
 import { showNotice } from '../shared/notices.ts'
 import { addTag, useOptionalTags } from '../tags/useTags.ts'
 import {
@@ -206,49 +207,42 @@ export function NewMovement({ userId }: { userId: string }) {
     >
       {categories === 'error' ? (
         <p>No pudimos leer tus categorías. Cerrá Mango y volvé a abrirlo.</p>
+      ) : !categories || !uses || !locks || (isDebt && !debts) ? (
+        // Sin las deudas todavía no se sabe a quiénes mostrar primero.
+        <Loading />
+      ) : isDebt ? (
+        <NewDebt
+          key={version}
+          people={Array.isArray(people) ? people : []}
+          debts={Array.isArray(debts) ? debts : NONE}
+          onAddPerson={(name) => addPerson(userId, name)}
+          start={startOfDebt()}
+          onChange={({ amount, note, ...debt }) => keep({ ...written.current, amount, note, debt })}
+          defaultDate={locks.openDay}
+          autoFocus={state?.debt !== undefined && version === 0}
+          onSave={saveDebts}
+        />
       ) : (
-        categories &&
-        uses &&
-        locks &&
-        (isDebt ? (
-          // Sin las deudas todavía no se sabe a quiénes mostrar primero.
-          debts && (
-            <NewDebt
-              key={version}
-              people={Array.isArray(people) ? people : []}
-              debts={Array.isArray(debts) ? debts : NONE}
-              onAddPerson={(name) => addPerson(userId, name)}
-              start={startOfDebt()}
-              onChange={({ amount, note, ...debt }) =>
-                keep({ ...written.current, amount, note, debt })
-              }
-              defaultDate={locks.openDay}
-              autoFocus={state?.debt !== undefined && version === 0}
-              onSave={saveDebts}
-            />
-          )
-        ) : (
-          <MovementForm
-            key={version}
-            categories={categories}
-            uses={uses}
-            history={history}
-            defaultDate={locks.openDay}
-            isLocked={locks.isLocked}
-            draft={draft}
-            onChange={keep}
-            // Al cambiar de tipo no: el teclado taparía lo que se acaba de elegir.
-            autoFocus={version === focused}
-            // Si no se pudieron leer, se puede cargar igual sin dividir.
-            people={Array.isArray(people) ? people : []}
-            debts={Array.isArray(debts) ? debts : undefined}
-            onAddPerson={(name) => addPerson(userId, name)}
-            lastGroup={lastGroup}
-            tags={tags}
-            onAddTag={(name) => addTag(userId, name)}
-            onSave={save}
-          />
-        ))
+        <MovementForm
+          key={version}
+          categories={categories}
+          uses={uses}
+          history={history}
+          defaultDate={locks.openDay}
+          isLocked={locks.isLocked}
+          draft={draft}
+          onChange={keep}
+          // Al cambiar de tipo no: el teclado taparía lo que se acaba de elegir.
+          autoFocus={version === focused}
+          // Si no se pudieron leer, se puede cargar igual sin dividir.
+          people={Array.isArray(people) ? people : []}
+          debts={Array.isArray(debts) ? debts : undefined}
+          onAddPerson={(name) => addPerson(userId, name)}
+          lastGroup={lastGroup}
+          tags={tags}
+          onAddTag={(name) => addTag(userId, name)}
+          onSave={save}
+        />
       )}
     </Page>
   )

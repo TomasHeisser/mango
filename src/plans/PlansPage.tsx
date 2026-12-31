@@ -9,6 +9,7 @@ import { fromHere } from '../navigation/BackLink.tsx'
 import { Page } from '../navigation/Page.tsx'
 import { Amount } from '../shared/Amount.tsx'
 import { formatMonth } from '../shared/dates.ts'
+import { Loading } from '../shared/Loading.tsx'
 import styles from '../shared/ledger.module.css'
 import { showNotice, warnRejected } from '../shared/notices.ts'
 import { PlanForm } from './PlanForm.tsx'
@@ -35,7 +36,7 @@ export function PlansPage({ userId }: { userId: string }) {
   if (!all || !unpaid || !categories) {
     return (
       <Page title="Planes" back="/">
-        {null}
+        <Loading />
       </Page>
     )
   }

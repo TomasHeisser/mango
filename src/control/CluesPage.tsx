@@ -19,6 +19,7 @@ import { Badge } from '../shared/Badge.tsx'
 import { formatShortDay, today } from '../shared/dates.ts'
 import { Empty } from '../shared/Empty.tsx'
 import { useHiddenAmounts } from '../shared/hiddenAmounts.ts'
+import { Loading } from '../shared/Loading.tsx'
 import styles from '../shared/ledger.module.css'
 import { useBalances } from './Balances.tsx'
 import clueStyles from './CluesPage.module.css'
@@ -54,8 +55,10 @@ export function CluesPage({ userId }: { userId: string }) {
   }
   return (
     <Page title={TITLE} back="/">
-      {control && categories && (
+      {control && categories ? (
         <Search userId={userId} control={control} categories={categories} />
+      ) : (
+        <Loading />
       )}
     </Page>
   )

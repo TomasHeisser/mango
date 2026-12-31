@@ -12,6 +12,7 @@ import { fromHere } from '../navigation/BackLink.tsx'
 import { Page } from '../navigation/Page.tsx'
 import { Amount } from '../shared/Amount.tsx'
 import { formatShortDay, monthOf, today } from '../shared/dates.ts'
+import { Loading } from '../shared/Loading.tsx'
 import styles from '../shared/ledger.module.css'
 import planStyles from './Plans.module.css'
 import { savedDollars } from './plans.ts'
@@ -28,10 +29,10 @@ export function DollarsPage({ userId }: { userId: string }) {
     <Page title="Dólares" back="/planes">
       {all === 'error' || categories === 'error' ? (
         <p>No pudimos leer tus dólares. Cerrá Mango y volvé a abrirlo.</p>
+      ) : all && categories && locks ? (
+        <Savings userId={userId} all={all} categories={categories} locks={locks} />
       ) : (
-        all &&
-        categories &&
-        locks && <Savings userId={userId} all={all} categories={categories} locks={locks} />
+        <Loading />
       )}
     </Page>
   )

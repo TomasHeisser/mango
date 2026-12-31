@@ -16,6 +16,19 @@ function watch<Saved>(
   )
 }
 
+/** Si la lista de personas es la del servidor. Sin conexión, vacía puede ser que todavía no llegó. */
+export const watchConfirmed = (
+  userId: string,
+  onChange: (isConfirmed: boolean) => void,
+  onError: () => void,
+) =>
+  onSnapshot(
+    collection(db, 'users', userId, 'people'),
+    { includeMetadataChanges: true },
+    ({ metadata }) => onChange(!metadata.fromCache),
+    onError,
+  )
+
 export const watchPeople = (
   userId: string,
   onChange: (people: SavedPerson[]) => void,

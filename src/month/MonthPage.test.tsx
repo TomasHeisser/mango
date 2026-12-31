@@ -238,7 +238,7 @@ it('si el mes nuevo tarda, no deja los datos del anterior', async () => {
   open('/?mes=2026-11')
   vi.mocked(watchMonth).mockReturnValue(() => {})
   await userEvent.click(screen.getByRole('link', { name: 'Ir a Diciembre de 2026' }))
-  await screen.findByText('Buscando tus movimientos…')
+  await screen.findByText('Cargando…', {}, { timeout: 2000 })
   expect(text()).toContain('Diciembre 2026')
   expect(text()).not.toContain('Salidas')
 })
@@ -258,10 +258,12 @@ it('sin conexión no afirma que el mes está vacío', () => {
   expect(text()).not.toContain('Todavía no hay movimientos')
 })
 
-it('avisa que está buscando mientras no hay respuesta', () => {
+it('avisa que está cargando si la respuesta tarda, sin decir que no hay nada', async () => {
   vi.mocked(watchMonth).mockReturnValue(() => {})
   open()
-  expect(text()).toContain('Buscando tus movimientos')
+  expect(text()).not.toContain('Cargando')
+  await screen.findByText('Cargando…', {}, { timeout: 2000 })
+  expect(text()).not.toContain('Todavía no hay movimientos')
 })
 
 it('explica qué hacer si no se pueden leer los datos', () => {

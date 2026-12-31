@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { fromHere } from '../navigation/BackLink.tsx'
 import { Page } from '../navigation/Page.tsx'
+import { Loading } from '../shared/Loading.tsx'
 import styles from '../shared/ledger.module.css'
 import { showNotice } from '../shared/notices.ts'
 import { TagForm } from './TagForm.tsx'
@@ -23,24 +24,24 @@ export function TagsPage({ userId }: { userId: string }) {
     <Page title="Etiquetas" back="/ajustes">
       {tags === 'error' ? (
         <p>No pudimos leer tus etiquetas. Cerrá Mango y volvé a abrirlo.</p>
+      ) : tags ? (
+        <div className={styles.page}>
+          <p>
+            Agrupan gastos de distintas categorías, como los de un viaje. Se ponen al cargar un
+            movimiento, o a varios juntos desde Buscar.
+          </p>
+          {isAdding ? (
+            <TagForm tags={tags} onSave={add} onCancel={() => setIsAdding(false)} />
+          ) : (
+            <button type="button" className={styles.add} onClick={() => setIsAdding(true)}>
+              Agregar etiqueta
+            </button>
+          )}
+          <Tags title="En uso" tags={tags.filter(({ archived }) => !archived)} />
+          <Tags title="Archivadas" tags={tags.filter(({ archived }) => archived)} />
+        </div>
       ) : (
-        tags && (
-          <div className={styles.page}>
-            <p>
-              Agrupan gastos de distintas categorías, como los de un viaje. Se ponen al cargar un
-              movimiento, o a varios juntos desde Buscar.
-            </p>
-            {isAdding ? (
-              <TagForm tags={tags} onSave={add} onCancel={() => setIsAdding(false)} />
-            ) : (
-              <button type="button" className={styles.add} onClick={() => setIsAdding(true)}>
-                Agregar etiqueta
-              </button>
-            )}
-            <Tags title="En uso" tags={tags.filter(({ archived }) => !archived)} />
-            <Tags title="Archivadas" tags={tags.filter(({ archived }) => archived)} />
-          </div>
-        )
+        <Loading />
       )}
     </Page>
   )

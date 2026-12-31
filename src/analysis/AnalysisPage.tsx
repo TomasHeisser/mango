@@ -7,6 +7,7 @@ import { MonthPicker, useSelectedMonth } from '../month/MonthPicker.tsx'
 import { watchAll } from '../movements/store.ts'
 import { Page } from '../navigation/Page.tsx'
 import { useRecurring } from '../recurring/useRecurring.ts'
+import { Loading } from '../shared/Loading.tsx'
 import { useWatched } from '../shared/useWatched.ts'
 import styles from './Analysis.module.css'
 import { Evolution } from './Evolution.tsx'
@@ -42,7 +43,7 @@ export function AnalysisPage({ userId }: { userId: string }) {
 
   // Lo que se mira va en el encabezado. La evolución abarca todos los meses.
   let lead = view ? null : <MonthPicker selected={month} shown={month} />
-  let content = null
+  let content = <Loading />
   if (movements === 'error' || categories === 'error' || closings === 'error') {
     content = <p>No pudimos leer tus movimientos. Cerrá Mango y volvé a abrirlo.</p>
   } else if (movements && categories && closings && recurring) {

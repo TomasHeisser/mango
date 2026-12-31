@@ -15,6 +15,7 @@ import {
   today,
 } from '../shared/dates.ts'
 import { focusFirstProblem, Options } from '../shared/fields.tsx'
+import { Loading } from '../shared/Loading.tsx'
 import { Balances, forgetBalances, useBalances } from './Balances.tsx'
 import styles from './Control.module.css'
 import { closeChanges } from './closeChanges.ts'
@@ -27,7 +28,7 @@ export function ClosePage({ userId }: { userId: string }) {
   const control = useControl(userId)
   const categories = useCategories(userId)
 
-  let content = null
+  let content = <Loading />
   if (control === 'error') {
     content = <p>No pudimos leer tus cuentas. Cerrá Mango y volvé a abrirlo.</p>
   } else if (control && control.month > monthOf(today())) {
