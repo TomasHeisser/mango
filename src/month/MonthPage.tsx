@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import type { Category } from '../categories/category.ts'
 import { useCategories } from '../categories/useCategories.ts'
 import { openingOf } from '../control/closing.ts'
@@ -12,7 +13,7 @@ import { useRecurring } from '../recurring/useRecurring.ts'
 import { type Month, monthOf, today } from '../shared/dates.ts'
 import { Accounts } from './Accounts.tsx'
 import { ByGroup } from './ByGroup.tsx'
-import { Hero } from './Hero.tsx'
+import { Hero, LiveHero } from './Hero.tsx'
 import styles from './MonthPage.module.css'
 import { MonthPicker, useSelectedMonth } from './MonthPicker.tsx'
 import { OpenMonth } from './OpenMonth.tsx'
@@ -35,6 +36,7 @@ export function MonthPage({ userId }: { userId: string }) {
   const summary = summarize(list ?? [])
   const figures = control ? { month, summary, ...balanceIn(month, control) } : undefined
   const live = control && control !== 'error' && isCounted(month, control) ? control : undefined
+  const controlCard = useRef<HTMLElement>(null)
 
   return (
     <Page title="Mes" lead={<MonthPicker selected={selected} shown={month} />}>
@@ -53,7 +55,18 @@ export function MonthPage({ userId }: { userId: string }) {
             <div className={styles.now}>
               {/* Con otra clave, al cambiar de mes no gira: es otro saldo, no uno que cambió. Es distinta
                 de la de los pendientes: si se repitiera, quedaría la tarjeta del mes anterior. */}
-              <Hero key={`balance-${month}`} {...figures} />
+              {live ? (
+                <LiveHero
+                  key={`balance-${month}`}
+                  {...figures}
+                  control={live}
+                  onControl={() => {
+                    if (controlCard.current) showWhere(controlCard.current)
+                  }}
+                />
+              ) : (
+                <Hero key={`balance-${month}`} {...figures} />
+              )}
               {list.length === 0 && (movements === 'offline' || !isClosed(month, control)) && (
                 <MonthStatus movements={movements} />
               )}
@@ -75,7 +88,14 @@ export function MonthPage({ userId }: { userId: string }) {
               estimate={summary.estimate + (figures.opening ?? 0)}
             />
             {/* Es la misma plata: si falta cerrar el mes anterior, se escribe en cualquiera de los dos. */}
-            {live && <LiveBalances userId={userId} control={live} />}
+            {live && (
+              <LiveBalances
+                ref={controlCard}
+                userId={userId}
+                control={live}
+                opening={figures.opening}
+              />
+            )}
             <ByGroup month={month} summary={summary} categories={categories} />
             <div className={styles.later}>
               <Accounts
@@ -92,6 +112,18 @@ export function MonthPage({ userId }: { userId: string }) {
         <MonthStatus movements={categories === 'error' ? 'error' : movements} />
       )}
     </Page>
+  )
+}
+
+/** Baja hasta una tarjeta y la marca un instante, para que se vea a dónde se llegó. */
+function showWhere(card: HTMLElement) {
+  const isCalm = matchMedia('(prefers-reduced-motion: reduce)').matches
+  card.scrollIntoView({ block: 'center', behavior: isCalm ? 'instant' : 'smooth' })
+  card.focus({ preventScroll: true })
+  const ring = `0 0 0 3px ${getComputedStyle(card).getPropertyValue('--color-brand')}`
+  card.animate?.(
+    [{ boxShadow: ring }, { boxShadow: ring, offset: 0.6 }, { boxShadow: '0 0 0 3px transparent' }],
+    { duration: 1100, easing: 'ease' },
   )
 }
 

@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { starterCategories } from '../categories/category.ts'
+import { forgetBalances } from '../control/Balances.tsx'
 import type { Check, SavedClosing } from '../control/closing.ts'
 import { watchCheck, watchClosings } from '../control/store.ts'
 import { applyChanges } from '../data/changes.ts'
@@ -118,6 +119,7 @@ function withData(recurring: SavedRecurring[], movements: SavedMovement[] = [], 
 
 beforeEach(() => {
   vi.clearAllMocks()
+  forgetBalances()
   debts = []
   withData([])
   vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 24) })
@@ -405,7 +407,8 @@ describe('pendientes', () => {
   it('el estimado incluye lo que falta, y desaparece cuando no queda nada', () => {
     withData([internet], [{ ...lunch, kind: 'income', cents: 5_000_000 }, pending(internet)])
     open()
-    expect(text()).toContain('Neto del mes$ 50.000Entró$ 50.000Salió$ 0')
+    expect(text()).toContain('Neto del mes$ 50.000')
+    expect(text()).toContain('Entró$ 50.000Salió$ 0')
     expect(text()).toContain('Estimado a fin de mes$ 30.100')
     expect(text()).not.toContain('Falta cobrar')
     cleanup()
@@ -593,7 +596,44 @@ describe('la cuenta central', () => {
     withControl([november], [december])
     open()
     expect(text()).toContain('Estimado a fin de mes$ 67.600')
-    expect(text()).toContain('Deberías tener$ 87.500Empezó con$ 100.000')
+    expect(text()).toContain('Deberías tener$ 87.500Anotá cuánto tenés')
+    expect(text()).toContain('Empezaste el mes con $ 100.000')
+  })
+
+  it('con los saldos anotados, lo principal es cuánto hay, y un toque lleva al control', async () => {
+    withControl([november], [december], {
+      date: '2026-12-24',
+      cash: 1_000_000,
+      bank: 7_000_000,
+      difference: 0,
+    })
+    withData([], [december])
+    vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: true }))
+    open()
+    expect(text()).toContain('Tenés$ 80.000')
+    const compare = screen.getByRole('button', { name: /^Deberías tener/ })
+    const show = vi.spyOn(Element.prototype, 'scrollIntoView')
+    await userEvent.click(compare)
+    expect(show).toHaveBeenCalledExactlyOnceWith({ block: 'center', behavior: 'instant' })
+    expect(document.activeElement).toBe(screen.getByRole('region', { name: 'Control' }))
+    show.mockRestore()
+
+    // Lo que se escribe ahí cambia el número a la vez.
+    await userEvent.type(screen.getByLabelText('Efectivo'), '17.500')
+    expect(text()).toContain('Tenés$ 87.500')
+    expect(text()).toContain('Coincide')
+    vi.unstubAllGlobals()
+  })
+
+  it('si los saldos son de otro día, lo dice junto al número', () => {
+    withControl([november], [], {
+      date: '2026-12-20',
+      cash: 1_000_000,
+      bank: 9_000_000,
+      difference: 0,
+    })
+    open()
+    expect(text()).toContain('Tenés, al 20/12$ 100.000')
   })
 
   it('si falta cerrar el mes anterior, avisa que el saldo es provisorio', () => {
