@@ -2,6 +2,7 @@ import {
   IconCalendar,
   IconCalendarFilled,
   IconChartBar,
+  IconCheck,
   IconList,
   IconListFilled,
   IconPlus,
@@ -9,9 +10,11 @@ import {
   IconUsers,
 } from '@tabler/icons-react'
 import { useState } from 'react'
-import { NavLink, useLocation } from 'react-router'
+import { NavLink, useLocation, useNavigate } from 'react-router'
 import { Glide } from '../shared/Glide.tsx'
+import { useJustSaved } from '../shared/justSaved.ts'
 import { useArrival } from './arrival.ts'
+import { growFromPlus, useArrivalFromPlus } from './fromPlus.ts'
 import styles from './Navigation.module.css'
 import { startNew, useShortcutsOn } from './shortcuts.ts'
 import { resuming, scrollToTop } from './useScroll.ts'
@@ -32,6 +35,9 @@ export function Navigation() {
   // entra para ver lo de ahora.
   const [analysis, setAnalysis] = useState('')
   useArrival()
+  useArrivalFromPlus()
+  const navigate = useNavigate()
+  const isSaved = useJustSaved()
   if (pathname === '/analisis' && search !== analysis) setAnalysis(search)
   const { isDebt, state } = startNew(location)
   const hasShortcuts = useShortcutsOn()
@@ -44,8 +50,19 @@ export function Navigation() {
         state={state}
         className={`${styles.add} pressable`}
         aria-keyshortcuts={hasShortcuts ? 'N' : undefined}
+        data-plus
+        data-saved={isSaved || undefined}
+        onClick={(event) => {
+          // Con otra tecla apretada se abre aparte: eso lo resuelve el navegador.
+          if (event.metaKey || event.ctrlKey || event.shiftKey || pathname === '/nuevo') return
+          event.preventDefault()
+          growFromPlus('open', () => navigate('/nuevo', { state }))
+        }}
       >
-        <IconPlus aria-hidden="true" />
+        <span className={styles.sign} aria-hidden="true">
+          <IconPlus className={styles.plus} />
+          <IconCheck className={styles.check} />
+        </span>
         <span className={styles.addLabel}>{isDebt ? 'Nueva deuda' : 'Nuevo movimiento'}</span>
       </NavLink>
       <div className={styles.sections}>

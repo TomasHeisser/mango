@@ -91,6 +91,12 @@
   }
 }
 
+@keyframes fade-out {
+  from {
+    opacity: 1;
+  }
+}
+
 @keyframes arrive {
   from {
     opacity: 0;
@@ -187,6 +193,18 @@
 
   .main[data-task]::after {
     content: none;
+  }
+
+  /* Sale con el color del botón, que se va enseguida. */
+  :global(:root[data-task="open"]) .main[data-task]::before {
+    position: fixed;
+    z-index: 2;
+    inset: 0;
+    background: var(--color-brand);
+    opacity: 0;
+    animation: fade-out 200ms ease;
+    content: "";
+    pointer-events: none;
   }
 }
 
