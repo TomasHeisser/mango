@@ -11,13 +11,13 @@ import { DateField } from '../shared/DateField.tsx'
 import { addMonths, type Day, isDay, type Month, monthOf } from '../shared/dates.ts'
 import styles from '../shared/fields.module.css'
 import { AmountField, Field, focusFirstProblem, Options } from '../shared/fields.tsx'
-import { moneyToText, parseMoney } from '../shared/money.ts'
+import { parseMoney } from '../shared/money.ts'
 import { SaveBar } from '../shared/SaveBar.tsx'
 import { TagFields } from '../tags/TagFields.tsx'
 import type { SavedTag } from '../tags/tags.ts'
 import creditStyles from './CreditFields.module.css'
 import { CreditFields } from './CreditFields.tsx'
-import { emptyValues, type FormValues, withKind } from './draft.ts'
+import { emptyValues, type FormValues, valuesOf, withKind } from './draft.ts'
 import {
   findProblems,
   kindOptions,
@@ -30,7 +30,7 @@ import {
 import type { Purchase } from './purchase.ts'
 import { type Past, suggestCategory, suggestNotes } from './suggest.ts'
 
-type MovementFormProps = {
+export type MovementFormProps = {
   categories: Category[]
   /** Cuántas veces se usó cada categoría, para mostrar primero las habituales. */
   uses?: Map<string, number>
@@ -71,12 +71,6 @@ const latest = (...months: Month[]) => months.sort().at(-1) as Month
 /** Con un peso por cuota alcanza para que ninguna quede en cero al dividirla. */
 const MIN_INSTALLMENT = 100
 
-const valuesOf = ({ usd, ...movement }: Movement): FormValues => ({
-  ...movement,
-  amount: moneyToText(movement.cents),
-  usd: usd === undefined ? undefined : moneyToText(usd),
-})
-
 export function MovementForm({
   categories,
   uses,
@@ -99,7 +93,7 @@ export function MovementForm({
   onSave,
 }: MovementFormProps) {
   const [values, setValues] = useState<FormValues>(
-    () => draft ?? (initial ? { ...valuesOf(initial), split: initialSplit } : emptyValues),
+    () => draft ?? (initial ? valuesOf(initial, initialSplit) : emptyValues),
   )
   const [wasSubmitted, setWasSubmitted] = useState(false)
   const id = useId()

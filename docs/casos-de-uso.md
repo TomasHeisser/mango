@@ -68,6 +68,8 @@ En pantallas grandes, una tabla permite cargar varias filas seguidas con el tecl
 
 ### CU-03 Editar o borrar
 - Al borrar se puede deshacer durante unos segundos.
+- Si se sale sin guardar, lo escrito se conserva hasta cerrar la app. Al volver lo dice y se puede descartar.
+- Si mientras tanto el original cambió, hay que elegir entre lo escrito y lo nuevo antes de guardar.
 - Si el gasto estaba dividido, también se corrige el saldo de cada persona. Al editarlo se puede dividir o cambiar la división (CU-11).
 
 ### CU-04 Usar la app sin conexión

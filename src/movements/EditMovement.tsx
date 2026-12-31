@@ -10,11 +10,15 @@ import { addPerson } from '../people/addPerson.ts'
 import type { SavedDebt, SavedPerson } from '../people/debts.ts'
 import { useDebts, usePeople } from '../people/usePeople.ts'
 import { Amount } from '../shared/Amount.tsx'
+import { Drafted } from '../shared/Drafted.tsx'
 import { type Day, formatMonth, formatShortDay, type Month, monthOf } from '../shared/dates.ts'
+import { dropDraft, hasDraft } from '../shared/drafts.ts'
 import { showNotice, warnRejected } from '../shared/notices.ts'
 import { addTag, useOptionalTags } from '../tags/useTags.ts'
+import { comparedValues, fitDraft, valuesOf } from './draft.ts'
 import styles from './EditMovement.module.css'
-import { MovementForm } from './MovementForm.tsx'
+import { MovementForm, type MovementFormProps } from './MovementForm.tsx'
+import type { Movement } from './movement.ts'
 import {
   divideAgain,
   divisionOf,
@@ -38,6 +42,8 @@ import { useMonth } from './useMonth.ts'
 /** Siempre la misma, para no volver a buscar el último grupo. */
 const NONE: never[] = []
 
+const draftId = (id = '') => `movimiento/${id}`
+
 export function EditMovement({ userId }: { userId: string }) {
   const { id } = useParams()
   const month = useSelectedMonth()
@@ -53,6 +59,7 @@ export function EditMovement({ userId }: { userId: string }) {
 
   /** Vuelve al lugar de la lista donde se estaba. Si cambió de mes, va al mes nuevo. */
   function leave(date: Day) {
+    dropDraft(userId, draftId(id))
     if (state?.isResult || (state?.cameFromApp && monthOf(date) === month)) navigate(-1)
     else navigate(`/movimientos?mes=${monthOf(date)}`)
   }
@@ -131,54 +138,68 @@ export function EditMovement({ userId }: { userId: string }) {
   } else if (movements && categories && locks && debts) {
     const saved =
       movements === 'offline' ? undefined : movements.find((movement) => movement.id === id)
+    const form = saved && divisionProps(saved, debts, Array.isArray(people) ? people : [])
     const isWhole = saved && (saved.purchaseId !== undefined || isShared(saved, debts))
-    content = !saved ? (
-      <Elsewhere key={id} userId={userId} id={id ?? ''} month={month} />
-    ) : locks.isLocked(month) ? (
-      <div className={styles.locked}>
-        <p>{formatMonth(month)} está cerrado, para no cambiarlo sin querer.</p>
-        <p>El saldo con el que cerró no cambia: se corrige lo que quedó sin identificar.</p>
-        <button type="button" className={styles.unlock} onClick={() => setLocked(month, false)}>
-          Corregir igual
-        </button>
-      </div>
-    ) : (
-      <>
-        <MovementForm
-          categories={categories}
-          defaultDate={saved.date}
-          isLocked={locks.isLocked}
-          {...divisionProps(saved, debts, Array.isArray(people) ? people : [])}
-          debts={debts}
-          onAddPerson={(name) => addPerson(userId, name)}
-          lastGroup={lastGroup}
-          tags={tags}
-          onAddTag={(name) => addTag(userId, name)}
-          onSave={(movement, rest) => save(saved, debts, { ...rest, movement })}
-        />
-        {saved.purchasedOn && (
-          <p className={styles.origin}>
-            Compra del {formatShortDay(saved.purchasedOn)}
-            {saved.installments && ` · Cuota ${saved.installment} de ${saved.installments}`}
-          </p>
-        )}
-        <button
-          type="button"
-          className={styles.remove}
-          onClick={() => {
-            if (saved.recurringId) skip(saved)
-            else if (isWhole) removeWhole(saved, debts).catch(warnRejected)
-            else remove(saved)
-          }}
-        >
-          {saved.recurringId
-            ? 'Omitir este mes'
-            : saved.purchaseId
-              ? 'Borrar las cuotas sin pagar'
-              : 'Borrar'}
-        </button>
-      </>
-    )
+    content =
+      !saved || !form ? (
+        <Elsewhere key={id} userId={userId} id={id ?? ''} month={month} />
+      ) : locks.isLocked(month) ? (
+        <div className={styles.locked}>
+          <p>{formatMonth(month)} está cerrado, para no cambiarlo sin querer.</p>
+          <p>El saldo con el que cerró no cambia: se corrige lo que quedó sin identificar.</p>
+          <button type="button" className={styles.unlock} onClick={() => setLocked(month, false)}>
+            Corregir igual
+          </button>
+        </div>
+      ) : (
+        <>
+          <Drafted
+            key={id}
+            userId={userId}
+            id={draftId(id)}
+            original={valuesOf(form.initial, form.initialSplit)}
+            compared={comparedValues}
+          >
+            {({ draft, original, onChange, saving }) => (
+              <MovementForm
+                categories={categories}
+                defaultDate={saved.date}
+                isLocked={locks.isLocked}
+                {...form}
+                draft={draft && fitDraft(draft, original, form.lock === 'amount')}
+                onChange={onChange}
+                debts={debts}
+                onAddPerson={(name) => addPerson(userId, name)}
+                lastGroup={lastGroup}
+                tags={tags}
+                onAddTag={(name) => addTag(userId, name)}
+                onSave={saving((movement, rest) => save(saved, debts, { ...rest, movement }))}
+              />
+            )}
+          </Drafted>
+          {saved.purchasedOn && (
+            <p className={styles.origin}>
+              Compra del {formatShortDay(saved.purchasedOn)}
+              {saved.installments && ` · Cuota ${saved.installment} de ${saved.installments}`}
+            </p>
+          )}
+          <button
+            type="button"
+            className={styles.remove}
+            onClick={() => {
+              if (saved.recurringId) skip(saved)
+              else if (isWhole) removeWhole(saved, debts).catch(warnRejected)
+              else remove(saved)
+            }}
+          >
+            {saved.recurringId
+              ? 'Omitir este mes'
+              : saved.purchaseId
+                ? 'Borrar las cuotas sin pagar'
+                : 'Borrar'}
+          </button>
+        </>
+      )
   }
 
   return (
@@ -212,13 +233,19 @@ function Elsewhere({ userId, id, month }: { userId: string; id: string; month: M
   }
   return (
     <p>
-      Este movimiento ya no está. <Link to="/movimientos">Ver los movimientos</Link>
+      Este movimiento ya no está.{' '}
+      {hasDraft(userId, draftId(id)) && 'Lo que habías cambiado no se guardó. '}
+      <Link to="/movimientos">Ver los movimientos</Link>
     </p>
   )
 }
 
 /** Qué se ve y qué se puede cambiar, según cómo esté dividido. */
-function divisionProps(saved: SavedMovement, debts: SavedDebt[], people: SavedPerson[]) {
+function divisionProps(
+  saved: SavedMovement,
+  debts: SavedDebt[],
+  people: SavedPerson[],
+): Pick<MovementFormProps, 'initialSplit' | 'people' | 'lock' | 'hint'> & { initial: Movement } {
   const division = divisionOf(saved, debts)
   if (division === 'free') {
     const { others: _, ...movement } = saved
@@ -229,7 +256,7 @@ function divisionProps(saved: SavedMovement, debts: SavedDebt[], people: SavedPe
     const payer = debts.find(({ movementId }) => movementId === saved.id)?.personId
     const name = people.find(({ id }) => id === payer)?.name ?? 'otra persona'
     const hint = `Pagó ${name}. El monto es solo tu parte, que es lo que le debés.`
-    return { initial: saved, lock: 'payer' as const, hint }
+    return { initial: saved, lock: 'payer', hint }
   }
   if (division === 'fixed') {
     const hint = (
@@ -240,7 +267,7 @@ function divisionProps(saved: SavedMovement, debts: SavedDebt[], people: SavedPe
           : 'Alguien ya saldó la suya, así que el monto y la división no cambian.'}
       </>
     )
-    return { initial: saved, lock: 'amount' as const, hint }
+    return { initial: saved, lock: 'amount', hint }
   }
   return { initial: saved }
 }

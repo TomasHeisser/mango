@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react'
+import { act, cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { starterCategories } from '../categories/category.ts'
 import { setLocked } from '../control/locks.ts'
 import { applyChanges } from '../data/changes.ts'
 import type { SavedDebt } from '../people/debts.ts'
+import { draftOf, forgetDrafts } from '../shared/drafts.ts'
 import { Notice } from '../shared/Notice.tsx'
 import { closeNotice } from '../shared/notices.ts'
 import { EditMovement } from './EditMovement.tsx'
@@ -107,6 +108,7 @@ const rows = () =>
 
 beforeEach(() => {
   vi.clearAllMocks()
+  forgetDrafts()
   closeNotice()
 })
 afterEach(cleanup)
@@ -323,4 +325,108 @@ it('al quitar una etiqueta se borra, también en algo dividido', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Viaje' }))
   await userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
   expect(vi.mocked(applyChanges).mock.lastCall?.[1][0]?.data).not.toHaveProperty('tagIds')
+})
+
+describe('lo escrito al editar', () => {
+  const note = () => screen.getByLabelText<HTMLInputElement>('Descripción (opcional)')
+  const click = (name: string) => userEvent.click(screen.getByRole('button', { name }))
+  const path = '/movimientos/pizza?mes=2026-12'
+  /** Lo escribe, y se va a otra pantalla sin guardar. */
+  const leaveHalfway = async (saved?: SavedMovement[]) => {
+    open(path, saved)
+    await userEvent.type(note(), ' con amigos')
+    cleanup()
+  }
+  /** Llega un cambio de otro dispositivo con la pantalla abierta. */
+  const receive = (movements: SavedMovement[]) =>
+    act(() => vi.mocked(watchMonth).mock.lastCall?.[2](movements, true))
+
+  it('se conserva al ir a mirar otra cosa, se nota y se guarda', async () => {
+    await leaveHalfway()
+    open(path)
+    expect(note().value).toBe('Pizza con amigos')
+    expect(screen.getByText('Tenés cambios sin guardar.')).toBeDefined()
+    await click('Guardar')
+    expect(vi.mocked(updateMovement).mock.lastCall?.[2]).toMatchObject({ note: 'Pizza con amigos' })
+    cleanup()
+    open(path)
+    expect(screen.queryByText('Tenés cambios sin guardar.')).toBeNull()
+  })
+
+  it('es de ese movimiento y de esa persona', async () => {
+    await leaveHalfway()
+    open('/movimientos/sueldo?mes=2026-12')
+    expect(note().value).toBe('')
+    expect(draftOf('otra', 'movimiento/pizza')).toBeUndefined()
+  })
+
+  it('se puede descartar, y deshacer', async () => {
+    await leaveHalfway()
+    open(path)
+    await click('Descartar')
+    expect(note().value).toBe('Pizza')
+    await click('Deshacer')
+    expect(note().value).toBe('Pizza con amigos')
+  })
+
+  it('si quedó como estaba, no hay nada sin guardar', async () => {
+    open(path)
+    await userEvent.type(note(), 's{Backspace}')
+    cleanup()
+    open(path)
+    expect(screen.queryByText('Tenés cambios sin guardar.')).toBeNull()
+  })
+
+  it('si el original cambió, no lo pisa sin elegir', async () => {
+    await leaveHalfway()
+    open(path, [{ ...pizza, cents: 100_000 }])
+    expect(screen.getByRole('alert').textContent).toContain('Esto cambió mientras lo corregías')
+    await click('Guardar')
+    expect(updateMovement).not.toHaveBeenCalled()
+    expect(document.activeElement).toBe(screen.getByRole('alert'))
+
+    await click('Seguir con lo mío')
+    expect(note().value).toBe('Pizza con amigos')
+    await click('Guardar')
+    expect(updateMovement).toHaveBeenCalledOnce()
+  })
+
+  it('avisa también si cambia con la pantalla abierta, y se puede ver lo nuevo', async () => {
+    open(path)
+    await userEvent.type(note(), ' con amigos')
+    receive([{ ...pizza, note: 'Empanadas' }])
+    expect(note().value).toBe('Pizza con amigos')
+    await click('Ver lo nuevo')
+    expect(note().value).toBe('Empanadas')
+  })
+
+  it('sin nada escrito, muestra lo nuevo', () => {
+    open(path)
+    receive([{ ...pizza, note: 'Empanadas' }])
+    expect(note().value).toBe('Empanadas')
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('terminar de sincronizar no es un cambio', async () => {
+    await leaveHalfway()
+    open(path, [{ ...pizza, unsynced: false }])
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('si alguien saldó mientras tanto, el monto escrito no reemplaza a mi parte', async () => {
+    const shared = { ...pizza, cents: 700_000, others: 500_000 }
+    debts = [owed]
+    await leaveHalfway([shared])
+    debts = [{ ...owed, closedOn: '2026-12-21' }]
+    open(path, [shared])
+    await click('Seguir con lo mío')
+    await click('Guardar')
+    expect(sent()?.[0]).toMatchObject({ data: { cents: 700_000, note: 'Pizza con amigos' } })
+  })
+
+  it('si se borró, dice que lo escrito no se guardó', async () => {
+    await leaveHalfway()
+    open(path, [])
+    expect(await screen.findByText(/Lo que habías cambiado no se guardó/)).toBeDefined()
+  })
 })
