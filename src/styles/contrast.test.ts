@@ -134,6 +134,14 @@ describe.each<Mode>(['claro', 'oscuro'])('contraste en modo %s', (mode) => {
     expect(contrast(fill, readColor('surface', mode))).toBeGreaterThanOrEqual(3)
   })
 
+  // El signo del monto, que es grande, y los subrayados de la frase.
+  it.each(['expense', 'income', 'debt'])('el color de %s llega a 3:1 al cargar', (kind) => {
+    for (const background of ['bg-top', 'bg-bottom']) {
+      const color = readColor(kind, mode)
+      expect(contrast(color, readColor(background, mode))).toBeGreaterThanOrEqual(3)
+    }
+  })
+
   it.each(['bg', 'surface'])('el borde de los campos sobre %s llega a 3:1', (background) => {
     const border = readColor('field-border', mode)
     expect(contrast(border, readColor(background, mode))).toBeGreaterThanOrEqual(3)

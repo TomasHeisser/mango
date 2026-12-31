@@ -7,6 +7,7 @@ import { MonthPicker, useSelectedMonth } from '../month/MonthPicker.tsx'
 import { watchAll } from '../movements/store.ts'
 import { Page } from '../navigation/Page.tsx'
 import { useRecurring } from '../recurring/useRecurring.ts'
+import { Glide } from '../shared/Glide.tsx'
 import { Loading } from '../shared/Loading.tsx'
 import { useWatched } from '../shared/useWatched.ts'
 import styles from './Analysis.module.css'
@@ -75,6 +76,7 @@ export function AnalysisPage({ userId }: { userId: string }) {
     >
       {isChoosing && <ViewOptions hasCredit={hasCredit} />}
       <nav className={styles.tabs} aria-label="Vistas de Análisis">
+        <Glide on={view ?? ''} />
         <Tab to="/analisis" isCurrent={isMonths}>
           Meses
         </Tab>
