@@ -11,6 +11,7 @@ import {
   persistentMultipleTabManager,
   terminate,
 } from 'firebase/firestore'
+import { forgetDownload } from './data/lastDownload.ts'
 import { forgetDraft } from './movements/draft.ts'
 import { forgetSearches } from './movements/recentSearches.ts'
 import { forgetDrafts } from './shared/drafts.ts'
@@ -72,5 +73,6 @@ function forgetEverything() {
   forgetDrafts()
   localStorage.removeItem(HISTORY_KEY)
   forgetSearches()
+  forgetDownload()
   localStorage.removeItem(STARTED_KEY)
 }
