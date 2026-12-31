@@ -3,14 +3,13 @@
 }
 
 /*
- * En el teléfono va todo en una columna. Donde entran dos, a la izquierda quedan el balance y en qué se
- * gastó, y a la derecha, lo que falta hacer. El orden es el mismo para quien usa teclado o lector.
+ * En el teléfono va todo en una columna. Donde entran dos, el número y lo que viene ocupan todo el
+ * ancho, y debajo quedan en qué se gastó y el control.
  */
 .areas {
   display: grid;
   grid-template-columns: minmax(0, 32rem);
-  grid-template-areas: "now" "pending" "spending" "later";
-  gap: var(--space-6) var(--space-8);
+  gap: var(--space-3);
 }
 
 /* Lo que ese mes no tenga no deja un hueco. */
@@ -21,21 +20,39 @@
 .now,
 .later {
   display: grid;
-  grid-area: now;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
   align-content: start;
 }
 
+.now {
+  margin-bottom: var(--space-2);
+}
+
 .later {
-  grid-area: later;
+  margin-top: var(--space-3);
 }
 
 @container (width >= 44rem) {
   .areas {
-    grid-template-rows: auto 1fr auto;
+    grid-auto-flow: dense;
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    grid-template-areas: "now pending" "now later" "spending later";
+    gap: var(--space-4);
+  }
+
+  .areas > * {
+    grid-column: 2;
+    align-self: start;
+  }
+
+  .areas > .now,
+  .areas > [data-area="wide"] {
+    grid-column: 1 / -1;
+  }
+
+  .areas > [data-area="tall"] {
+    grid-row: span 2;
+    grid-column: 1;
   }
 }
 

@@ -66,10 +66,6 @@ export function MonthPage({ userId }: { userId: string }) {
                 summary={summary}
                 {...balanceIn(month, control)}
               />
-              {/* Es la misma plata: si falta cerrar el mes anterior, se escribe en cualquiera de los dos. */}
-              {control !== 'error' && isCounted(month, control) && (
-                <LiveBalances userId={userId} control={control} />
-              )}
               {list.length === 0 && (movements === 'offline' || !isClosed(month, control)) && (
                 <MonthStatus movements={movements} />
               )}
@@ -89,6 +85,10 @@ export function MonthPage({ userId }: { userId: string }) {
               closings={locks.closings}
               isLocked={locks.isLocked(month)}
             />
+            {/* Es la misma plata: si falta cerrar el mes anterior, se escribe en cualquiera de los dos. */}
+            {control !== 'error' && isCounted(month, control) && (
+              <LiveBalances userId={userId} control={control} />
+            )}
             <ByGroup month={month} summary={summary} categories={categories} />
             <div className={styles.later}>
               <Accounts
