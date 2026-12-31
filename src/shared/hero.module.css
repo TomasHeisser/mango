@@ -4,11 +4,13 @@
   container-type: inline-size;
   --beside: 0px;
   padding: 0 0.15em;
+  text-align: center;
 }
 
 .title {
   display: flex;
   align-items: center;
+  justify-content: center;
   min-height: var(--size-touch);
   color: var(--color-text-muted);
 }
@@ -23,8 +25,8 @@
 
 .number {
   /* Se achica antes que cortarse: más, cuantos más números tenga. */
-  font-size: min(3.25rem, 172cqi / var(--length, 10));
-  font-weight: var(--weight-strong);
+  font-size: min(3.75rem, 172cqi / var(--length, 10));
+  font-weight: var(--weight-regular);
   line-height: 1.2;
   letter-spacing: -0.035em;
   white-space: nowrap;

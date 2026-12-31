@@ -164,7 +164,7 @@ it('permite ir a otro mes y ver sus totales', async () => {
   open()
   await userEvent.click(screen.getByRole('link', { name: 'Ir a Noviembre de 2026' }))
   expect(text()).toContain('Neto del mes-$ 12.500')
-  expect(text()).toContain('Ingresos$ 0')
+  expect(text()).toContain('Entró$ 0')
   expect(text()).toContain('Salidas$ 12.500')
 })
 
@@ -184,7 +184,7 @@ it('cada grupo muestra cuánto pesa, y al abrirlo lleva a los gastos de cada cat
 
 const Where = () => <p>{JSON.stringify(useLocation().state.filters)}</p>
 
-it('Ingresos y Gastos llevan a los movimientos que los suman', async () => {
+it('Entró y Salió llevan a los movimientos que los suman', async () => {
   render(
     <MemoryRouter initialEntries={['/?mes=2026-11']}>
       <Routes>
@@ -194,8 +194,8 @@ it('Ingresos y Gastos llevan a los movimientos que los suman', async () => {
     </MemoryRouter>,
   )
   // Sin ingresos no hay nada para ver.
-  expect(screen.queryByRole('link', { name: /^Ingresos/ })).toBeNull()
-  await userEvent.click(screen.getByRole('link', { name: /^Gastos −\$/ }))
+  expect(screen.queryByRole('link', { name: /^Entró/ })).toBeNull()
+  await userEvent.click(screen.getByRole('link', { name: /^Salió \$/ }))
   expect(JSON.parse(document.body.textContent ?? '')).toMatchObject({
     kinds: ['expense'],
     status: 'confirmed',
@@ -230,8 +230,8 @@ it('al cambiar de mes queda una sola tarjeta, la del mes elegido', async () => {
   for (const month of ['Noviembre', 'Octubre']) {
     await userEvent.click(screen.getByRole('link', { name: `Ir a ${month} de 2026` }))
   }
-  expect(screen.getAllByText('Ingresos')).toHaveLength(1)
-  expect(text()).toContain('Gastos−$ 10.000')
+  expect(screen.getAllByText('Entró')).toHaveLength(1)
+  expect(text()).toContain('Salió$ 10.000')
 })
 
 it('si el mes nuevo tarda, no deja los datos del anterior', async () => {
@@ -405,7 +405,7 @@ describe('pendientes', () => {
   it('el estimado incluye lo que falta, y desaparece cuando no queda nada', () => {
     withData([internet], [{ ...lunch, kind: 'income', cents: 5_000_000 }, pending(internet)])
     open()
-    expect(text()).toContain('Neto del mes$ 50.000Ingresos+$ 50.000Gastos$ 0')
+    expect(text()).toContain('Neto del mes$ 50.000Entró$ 50.000Salió$ 0')
     expect(text()).toContain('Estimado a fin de mes$ 30.100')
     expect(text()).not.toContain('Falta cobrar')
     cleanup()
@@ -593,14 +593,14 @@ describe('la cuenta central', () => {
     withControl([november], [december])
     open()
     expect(text()).toContain('Estimado a fin de mes$ 67.600')
-    expect(text()).toContain('Deberías tener$ 87.500Del mes anterior$ 100.000')
+    expect(text()).toContain('Deberías tener$ 87.500Empezó con$ 100.000')
   })
 
   it('si falta cerrar el mes anterior, avisa que el saldo es provisorio', () => {
     withData([], [january])
     withControl([november], [december, january])
     open('/?mes=2027-01')
-    expect(text()).toContain('Del mes anterior$ 87.500')
+    expect(text()).toContain('Empezó con$ 87.500')
     expect(text()).toContain('El saldo es provisorio hasta cerrar diciembre')
     expect(screen.queryByLabelText('Efectivo')).toBeNull()
   })
@@ -622,7 +622,7 @@ describe('la cuenta central', () => {
     withData([internet], [paid])
     withControl([november], [])
     open('/?mes=2026-11')
-    expect(text()).toContain('Cerró con$ 100.000Del mes anterior$ 0')
+    expect(text()).toContain('Cerró con$ 100.000Empezó con$ 0')
     expect(text()).toContain('Sin identificar: Sobran $ 119.900')
     expect(screen.queryByRole('button', { name: 'Deshacer Internet' })).toBeNull()
 
