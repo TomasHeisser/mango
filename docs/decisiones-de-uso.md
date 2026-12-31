@@ -30,7 +30,7 @@ Si una cambia, se corrige acá en el mismo pull request.
 | Los saldos se escriben en Mes y se guardan solos | Es lo que se hace al entrar | Una pantalla aparte para el control |
 | Se guardan al dejar de escribir o al ir a otra pantalla, y solo con los dos completos | Irse enseguida perdía el último | Guardar en cada tecla, o al pasar a otra app: quedarían montos por la mitad |
 | Un saldo de otro día dice de cuándo es | Compararlo con los gastos de hoy engaña | Borrarlo |
-| *Falta pagar* y *Falta cobrar*, por separado | Se resuelven en momentos distintos | Una sola lista con signos |
+| Los pendientes van juntos y de costado en *Lo que viene*, con *Falta pagar* y *Falta cobrar* sumados aparte | Ocupan el alto de uno solo, y el control queda más a mano. Lo que entra lleva su signo y dice *Cobrar* | Dos listas hacia abajo: empujaban el control fuera de la vista |
 | Lo vencido va primero y lo dice | Es lo que hay que resolver | Respetar siempre el orden de los fijos |
 | *Listos* queda plegado, con la cantidad | Lo resuelto no necesita lugar | – |
 | Un fijo que no corresponde un mes se omite, no se borra | Borrado, se volvería a ofrecer | – |

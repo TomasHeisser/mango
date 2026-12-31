@@ -43,6 +43,7 @@ export function MonthPage({ userId }: { userId: string }) {
   const list: SavedMovement[] | undefined =
     movements === 'offline' ? [] : Array.isArray(movements) ? movements : undefined
   const summary = summarize(list ?? [])
+  const { opening } = control ? balanceIn(month, control) : {}
 
   return (
     <Page title="Mes" lead={<MonthPicker selected={selected} shown={month} />}>
@@ -84,6 +85,7 @@ export function MonthPage({ userId }: { userId: string }) {
               debts={control === 'error' ? NONE : control.debts}
               closings={locks.closings}
               isLocked={locks.isLocked(month)}
+              estimate={summary.estimate + (opening ?? 0)}
             />
             {/* Es la misma plata: si falta cerrar el mes anterior, se escribe en cualquiera de los dos. */}
             {control !== 'error' && isCounted(month, control) && (
@@ -143,9 +145,8 @@ type FiguresProps = {
 
 /** El balance, y de dónde sale. */
 function Figures({ month, summary, opening, closing }: FiguresProps) {
-  const { income, expenses, net, toPay, toCollect, estimate } = summary
-  const start = opening ?? 0
-  const balance = closing ? balanceOf(closing) : start + net
+  const { income, expenses, net } = summary
+  const balance = closing ? balanceOf(closing) : (opening ?? 0) + net
   return (
     <div className={hero.hero}>
       <div className={hero.corner}>
@@ -173,14 +174,6 @@ function Figures({ month, summary, opening, closing }: FiguresProps) {
         )}
         <Total month={month} kind="income" cents={income} />
         <Total month={month} kind="expense" cents={expenses} />
-        {(toPay > 0 || toCollect > 0) && (
-          <div>
-            <dt>Estimado a fin de mes</dt>
-            <dd>
-              <Amount cents={start + estimate} isPrivate />
-            </dd>
-          </div>
-        )}
       </dl>
     </div>
   )

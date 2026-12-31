@@ -29,11 +29,10 @@ import { type Day, type Month, monthOf, today } from '../shared/dates.ts'
 import { Empty } from '../shared/Empty.tsx'
 import fields from '../shared/fields.module.css'
 import { Problem } from '../shared/fields.tsx'
-import { Heading } from '../shared/Heading.tsx'
 import { MoneyInput } from '../shared/MoneyInput.tsx'
 import { formatMoney, moneyToText, parseMoney } from '../shared/money.ts'
 import { showNotice, warnRejected } from '../shared/notices.ts'
-import { canLeave, Leaving } from './Leaving.tsx'
+import { canLeave, Leaving, unfold } from './Leaving.tsx'
 import styles from './Pending.module.css'
 
 type Leaver = { movement: SavedMovement; isDone: boolean }
@@ -49,11 +48,14 @@ type PendingProps = {
   closings: SavedClosing[]
   /** En un mes cerrado se ve lo que se resolvió, sin cambiarlo. */
   isLocked: boolean
+  /** Con cuánto terminaría el mes si se resuelve todo lo que falta. */
+  estimate: number
 }
 
-/** Lo previsto para el mes y lo que ya se resolvió, en el orden definido en Fijos. */
+/** Lo previsto para el mes, de costado, y lo que ya se resolvió. En el orden definido en Fijos. */
 export function Pending(props: PendingProps) {
-  const { userId, month, movements, categories, recurring, debts, closings, isLocked } = props
+  const { userId, month, movements, categories, recurring, debts, closings, isLocked, estimate } =
+    props
   const people = usePeople(userId)
   const lastGroup = useLastGroup(userId, debts)
   const usualSplitOf = useUsualSplits(userId, month, recurring, debts)
@@ -180,75 +182,106 @@ export function Pending(props: PendingProps) {
   }
 
   if (rows.length === 0 && done.length === 0) return null
+  const toPay = pending.filter(({ kind }) => kind === 'expense')
+  const toCollect = pending.filter(({ kind }) => kind === 'income')
+  const editing = pending.find(({ id }) => id === editingId)
   return (
-    <div className={styles.pending}>
-      {kindsOf(rows).map((kind) => (
-        <section key={kind}>
-          <Heading total={<Amount cents={sumOf(pending.filter((one) => one.kind === kind))} />}>
-            {kind === 'expense' ? 'Falta pagar' : 'Falta cobrar'}
-          </Heading>
-          {kind === 'expense' && card.length > 1 && !isLocked && (
-            <Card purchases={card} onPay={payCard} />
-          )}
-          <ul className={styles.list}>
-            {rows
-              .filter((movement) => movement.kind === kind)
-              .map((movement) => {
-                const due = sourceOf(movement)?.day ? movement.date : undefined
-                const leaver = leavers.find((one) => one.movement === movement)
-                if (leaver) {
-                  return (
-                    <Leaving
-                      key={`${movement.id}-leaving`}
-                      isDone={leaver.isDone}
-                      onGone={() => setLeaving((all) => all.filter((one) => one !== leaver))}
-                    >
-                      {!leaver.isDone && badge(movement)}
-                      <Item movement={movement} />
-                      <div className={styles.end}>
-                        <Money movement={movement} />
-                      </div>
-                    </Leaving>
-                  )
-                }
+    <div className={styles.pending} data-area="wide">
+      {rows.length > 0 && (
+        <section className={styles.upcoming}>
+          <div className={styles.top}>
+            <h2>Lo que viene</h2>
+            {toPay.length > 0 && (
+              <p>
+                Falta pagar{' '}
+                <strong>
+                  <Amount cents={sumOf(toPay)} />
+                </strong>
+              </p>
+            )}
+          </div>
+          {card.length > 1 && !isLocked && <Card purchases={card} onPay={payCard} />}
+          <ul className={styles.strip}>
+            {rows.map((movement) => {
+              const due = sourceOf(movement)?.day ? movement.date : undefined
+              const leaver = leavers.find((one) => one.movement === movement)
+              const isOpen = movement.id === editingId
+              const action = movement.kind === 'expense' ? 'Pagar' : 'Cobrar'
+              if (leaver) {
                 return (
-                  <li key={movement.id}>
-                    {movement.id === editingId ? (
-                      <Confirmation
-                        movement={movement}
-                        badge={badge(movement)}
-                        due={due}
-                        split={splitFor(movement)}
-                        lastGroup={lastGroup}
-                        people={canDivide(movement) && Array.isArray(people) ? people : undefined}
-                        debts={debts}
-                        onAddPerson={(name) => addPerson(userId, name)}
-                        onConfirm={(cents, shares) => confirm(movement, cents, shares)}
-                        onSkip={() =>
-                          change(movement, { status: 'skipped' }, 'omitido en este mes')
-                        }
-                        onCancel={() => setEditingId(undefined)}
-                      />
-                    ) : (
-                      <>
-                        {badge(movement)}
-                        <Item movement={movement} due={due} company={companyOf(movement)} />
-                        <div className={styles.end}>
-                          <Money movement={movement} />
-                          {!isLocked && (
-                            <Action movement={movement} onClick={() => setEditingId(movement.id)}>
-                              {movement.kind === 'expense' ? 'Pagar' : 'Cobrar'}
-                            </Action>
-                          )}
-                        </div>
-                      </>
-                    )}
-                  </li>
+                  <Leaving
+                    key={`${movement.id}-leaving`}
+                    isDone={leaver.isDone}
+                    badge={badge(movement)}
+                    onGone={() => setLeaving((all) => all.filter((one) => one !== leaver))}
+                  >
+                    <Item movement={movement} />
+                    <Money movement={movement} />
+                  </Leaving>
                 )
-              })}
+              }
+              return (
+                <li key={movement.id}>
+                  <div
+                    className={styles.piece}
+                    data-open={isOpen || undefined}
+                    data-late={(movement.kind === 'expense' && due && due < today()) || undefined}
+                  >
+                    {badge(movement)}
+                    <Item movement={movement} due={due} company={companyOf(movement)} />
+                    <Money movement={movement} />
+                    {!isLocked && (
+                      <button
+                        type="button"
+                        className={styles.settle}
+                        aria-expanded={isOpen}
+                        aria-label={`${isOpen ? 'Cerrar' : action} ${movement.note}`}
+                        onClick={() => setEditingId(isOpen ? undefined : movement.id)}
+                      >
+                        {isOpen ? 'Cerrar' : action}
+                      </button>
+                    )}
+                  </div>
+                </li>
+              )
+            })}
           </ul>
+          {editing && (
+            <Confirmation
+              key={editing.id}
+              movement={editing}
+              badge={badge(editing)}
+              due={sourceOf(editing)?.day ? editing.date : undefined}
+              split={splitFor(editing)}
+              lastGroup={lastGroup}
+              people={canDivide(editing) && Array.isArray(people) ? people : undefined}
+              debts={debts}
+              onAddPerson={(name) => addPerson(userId, name)}
+              onConfirm={(cents, shares) => confirm(editing, cents, shares)}
+              onSkip={() => change(editing, { status: 'skipped' }, 'omitido en este mes')}
+              onCancel={() => setEditingId(undefined)}
+            />
+          )}
+          {pending.length > 0 && (
+            <dl className={styles.after}>
+              {toCollect.length > 0 && (
+                <div>
+                  <dt>Falta cobrar</dt>
+                  <dd>
+                    <Amount cents={sumOf(toCollect)} />
+                  </dd>
+                </div>
+              )}
+              <div>
+                <dt>Estimado a fin de mes</dt>
+                <dd>
+                  <Amount cents={estimate} isPrivate />
+                </dd>
+              </div>
+            </dl>
+          )}
         </section>
-      ))}
+      )}
       {rows.length === 0 && !isLocked && (
         <Empty>Todo al día: no queda nada por pagar ni cobrar.</Empty>
       )}
@@ -276,10 +309,6 @@ export function Pending(props: PendingProps) {
     </div>
   )
 }
-
-/** Lo que falta pagar va antes que lo que falta cobrar: es lo que tiene fecha. */
-const kindsOf = (movements: SavedMovement[]) =>
-  (['expense', 'income'] as const).filter((kind) => movements.some((one) => one.kind === kind))
 
 /** Lo que se paga de una sola vez. Con crédito se dividió al comprarlo. */
 const canDivide = ({ kind, method, planId }: SavedMovement) =>
@@ -348,11 +377,12 @@ function Item({ movement, due, company }: ItemProps) {
 
 type MoneyProps = { movement: SavedMovement; hasSign?: boolean }
 
-/** El signo va solo donde se mezclan gastos e ingresos. */
+/** Lo que entra lleva siempre su signo. Lo que sale, solo entre lo ya resuelto. */
 function Money({ movement: { kind, cents }, hasSign = false }: MoneyProps) {
+  const sign = kind === 'income' ? '+' : hasSign ? '−' : undefined
   return (
     <span className={styles.amount}>
-      <Amount cents={cents} {...(hasSign && { sign: kind === 'expense' ? '−' : '+' })} />
+      <Amount cents={cents} {...(sign && { sign })} />
     </span>
   )
 }
@@ -406,6 +436,7 @@ function Confirmation(props: ConfirmationProps) {
   useEffect(() => {
     // Sin devolverlo: en Chrome es una promesa, y React la tomaría por la limpieza del efecto.
     form.current?.scrollIntoView({ block: 'nearest' })
+    if (form.current && canLeave()) unfold(form.current)
   }, [])
 
   function submit(event: FormEvent<HTMLFormElement>) {
