@@ -72,6 +72,38 @@
   backdrop-filter: var(--filter-glass);
 }
 
+/*
+ * La pantalla entra desde el lado hacia el que se fue: ubica sin demorar, porque se puede tocar desde
+ * el primer cuadro. El encabezado queda quieto. En la computadora no hace falta: las listas no se van.
+ */
+@media ((width < 64rem) or (height < 30rem)) {
+  :global(:root[data-arriving]) .main {
+    /* Lo que todavía está al costado no ensancha la pantalla. */
+    overflow-x: clip;
+  }
+
+  :global(:root[data-arriving]) .main > :not(.header, .settings) {
+    animation: arrive var(--duration-move) var(--ease-out);
+  }
+
+  :global(:root[data-arriving="left"]) .main {
+    --from: -1.75rem;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from, 1.75rem));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .main.main {
+    --from: 0;
+  }
+}
+
 /* Miden lo mismo con la letra más grande, así el nombre del mes entra entre ellos. */
 .back,
 .settings,

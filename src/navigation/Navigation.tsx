@@ -11,6 +11,7 @@ import {
 import { useState } from 'react'
 import { NavLink, useLocation } from 'react-router'
 import { Glide } from '../shared/Glide.tsx'
+import { useArrival } from './arrival.ts'
 import styles from './Navigation.module.css'
 import { startNew, useShortcutsOn } from './shortcuts.ts'
 import { resuming, scrollToTop } from './useScroll.ts'
@@ -30,6 +31,7 @@ export function Navigation() {
   // Análisis vuelve a la vista, el mes y la moneda que se estaban mirando. Mes y Movimientos no: se
   // entra para ver lo de ahora.
   const [analysis, setAnalysis] = useState('')
+  useArrival()
   if (pathname === '/analisis' && search !== analysis) setAnalysis(search)
   const { isDebt, state } = startNew(location)
   const hasShortcuts = useShortcutsOn()
