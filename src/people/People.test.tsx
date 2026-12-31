@@ -215,6 +215,38 @@ it('corrige y borra una anotación, pero no la que salió de un gasto', async ()
   expect(lastChanges()).toEqual([{ in: 'debts', id: 'pizza', data: null }])
 })
 
+it('corregir o borrar una de un mes cerrado cambia lo mismo en los cierres', async () => {
+  const closing = { ...startingPoint(0, 1_000_000), opening: 1_500_000, people: 500_000 }
+  const closings = [
+    { ...closing, id: '2026-11' },
+    { ...closing, id: '2026-12' },
+  ]
+  open('/personas/ana', [{ ...pizza, date: '2026-11-20' }], closings)
+  await click(/Pizza/)
+  await userEvent.clear(screen.getByLabelText('Monto'))
+  await userEvent.type(screen.getByLabelText('Monto'), '6000')
+  await click('Guardar')
+  expect(lastChanges()).toMatchObject([
+    { in: 'debts', id: 'pizza', data: { cents: 600_000 } },
+    { id: '2026-11', data: { opening: 1_500_000, people: 600_000 } },
+    { id: '2026-12', data: { opening: 1_600_000, people: 600_000 } },
+  ])
+  await click('Deshacer')
+  expect(lastChanges()).toMatchObject([
+    { data: { cents: 500_000 } },
+    { data: { opening: 1_500_000, people: 500_000 } },
+    { data: { opening: 1_500_000, people: 500_000 } },
+  ])
+
+  await click(/Pizza/)
+  await click('Borrar')
+  expect(lastChanges()).toMatchObject([
+    { in: 'debts', data: null },
+    { id: '2026-11', data: { opening: 1_500_000, people: 0 } },
+    { id: '2026-12', data: { opening: 1_000_000, people: 0 } },
+  ])
+})
+
 it('copia la lista, o la abre en el chat de la persona', async () => {
   people[1] = { id: 'ana', name: 'Ana', phone: '5491155551234' }
   open('/personas/ana', [pizza, { ...pizza, id: 'pago', cents: -100_000, note: 'peluche' }])
