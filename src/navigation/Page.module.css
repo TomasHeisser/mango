@@ -82,7 +82,7 @@
     overflow-x: clip;
   }
 
-  :global(:root[data-arriving]) .main > :not(.header, .settings) {
+  :global(:root[data-arriving]) .main > :not(.header, .settings, nav) {
     animation: arrive var(--duration-move) var(--ease-out);
   }
 

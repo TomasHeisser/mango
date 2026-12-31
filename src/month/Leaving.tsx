@@ -1,29 +1,11 @@
 import { IconCircleCheckFilled } from '@tabler/icons-react'
 import { type ReactNode, useEffect, useEffectEvent, useRef } from 'react'
+import { EASING } from '../shared/fold.ts'
 import styles from './Pending.module.css'
 
 /** Lo justo para ver que quedó listo, y después las demás ocupan su lugar. */
 const SHOWN_MS = 280
 const LEAVING_MS = 420
-const UNFOLD_MS = 240
-// Frena de a poco, como las listas del iPhone.
-const EASING = 'cubic-bezier(0.32, 0.72, 0, 1)'
-
-/** Si se puede animar: hay quien prefiere menos movimiento. */
-export const canLeave = () =>
-  typeof Element.prototype.animate === 'function' &&
-  !matchMedia('(prefers-reduced-motion: reduce)').matches
-
-/** Abre algo en su lugar: lo de abajo se corre en vez de saltar. */
-export function unfold(element: HTMLElement) {
-  element.animate(
-    [
-      { height: '0px', opacity: 0, overflow: 'clip' },
-      { height: `${element.offsetHeight}px`, opacity: 1, overflow: 'clip' },
-    ],
-    { duration: UNFOLD_MS, easing: EASING },
-  )
-}
 
 type LeavingProps = { isDone: boolean; badge: ReactNode; children: ReactNode; onGone: () => void }
 

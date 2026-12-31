@@ -1,6 +1,7 @@
 import { IconChevronRight } from '@tabler/icons-react'
-import type { ReactNode } from 'react'
+import { type MouseEvent, type ReactNode, useRef } from 'react'
 import styles from './Disclosure.module.css'
+import { canMove, fold } from './fold.ts'
 import { useRemembered } from './remembered.ts'
 
 type DisclosureProps = {
@@ -26,6 +27,35 @@ export function RememberedDisclosure({
 /** Algo que se despliega y se pliega al tocar su título. */
 export function Disclosure(props: DisclosureProps) {
   const { summary, startsOpen, isQuiet, onToggle, children } = props
+  const content = useRef<HTMLDivElement>(null)
+
+  /** El navegador abre y cierra de golpe. Se cierra al final, para ver cómo se va. */
+  function move(event: MouseEvent<HTMLElement>) {
+    const inside = content.current
+    const details = event.currentTarget.parentElement as HTMLDetailsElement
+    if (!inside || !canMove()) return
+    const { dataset } = details
+    if (!details.open) {
+      // Todavía no se abrió, y hace falta antes del próximo cuadro.
+      requestAnimationFrame(() => {
+        // Dos toques seguidos: ya se está cerrando.
+        if (details.open && !dataset.closing) fold(inside, true)
+      })
+      return
+    }
+    event.preventDefault()
+    if (dataset.closing) {
+      delete dataset.closing
+      fold(inside, true)
+      return
+    }
+    dataset.closing = 'true'
+    fold(inside, false, () => {
+      delete dataset.closing
+      details.open = false
+    })
+  }
+
   return (
     <details
       className={styles.disclosure}
@@ -36,11 +66,15 @@ export function Disclosure(props: DisclosureProps) {
         if (open !== startsOpen) onToggle?.(open)
       }}
     >
-      <summary className={`${styles.summary} ${isQuiet ? styles.quiet : ''} pressable-row`}>
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: un `summary` ya es interactivo, también con el teclado. */}
+      <summary
+        className={`${styles.summary} ${isQuiet ? styles.quiet : ''} pressable-row`}
+        onClick={move}
+      >
         <IconChevronRight aria-hidden="true" size={20} />
         <span>{summary}</span>
       </summary>
-      {children}
+      <div ref={content}>{children}</div>
     </details>
   )
 }

@@ -21,7 +21,7 @@
   transition: transform var(--duration-short) var(--ease-out);
 }
 
-.disclosure[open] > .summary svg {
+.disclosure[open]:not([data-closing]) > .summary svg {
   transform: rotate(90deg);
 }
 

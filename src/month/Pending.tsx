@@ -29,10 +29,11 @@ import { type Day, type Month, monthOf, today } from '../shared/dates.ts'
 import { Empty } from '../shared/Empty.tsx'
 import fields from '../shared/fields.module.css'
 import { Problem } from '../shared/fields.tsx'
+import { canMove, fold } from '../shared/fold.ts'
 import { MoneyInput } from '../shared/MoneyInput.tsx'
 import { formatMoney, moneyToText, parseMoney } from '../shared/money.ts'
 import { showNotice, warnRejected } from '../shared/notices.ts'
-import { canLeave, Leaving, unfold } from './Leaving.tsx'
+import { Leaving } from './Leaving.tsx'
 import styles from './Pending.module.css'
 
 type Leaver = { movement: SavedMovement; isDone: boolean }
@@ -63,7 +64,7 @@ export function Pending(props: PendingProps) {
   // Lo que se acaba de resolver, mientras su fila se va.
   const [leaving, setLeaving] = useState<Leaver[]>([])
   const leave = (movements: SavedMovement[], isDone: boolean) =>
-    canLeave() &&
+    canMove() &&
     setLeaving((all) => [...all, ...movements.map((movement) => ({ movement, isDone }))])
 
   const badge = ({ categoryId }: SavedMovement) => (
@@ -436,7 +437,7 @@ function Confirmation(props: ConfirmationProps) {
   useEffect(() => {
     // Sin devolverlo: en Chrome es una promesa, y React la tomaría por la limpieza del efecto.
     form.current?.scrollIntoView({ block: 'nearest' })
-    if (form.current && canLeave()) unfold(form.current)
+    if (form.current && canMove()) fold(form.current, true)
   }, [])
 
   function submit(event: FormEvent<HTMLFormElement>) {
