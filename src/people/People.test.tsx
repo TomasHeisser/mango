@@ -101,6 +101,12 @@ it('muestra el total y separa a quienes están al día', () => {
   expect(names(settled)).toEqual(['CCarla'])
 })
 
+it('un nombre que empieza con un emoji lo muestra completo', () => {
+  people = [{ id: 'tia', name: '👩🏽‍🚀 Tía' }]
+  open('/personas')
+  expect(screen.getByRole('link').textContent).toBe('👩🏽‍🚀👩🏽‍🚀 Tía')
+})
+
 it('invita a empezar solo si es seguro que no hay nadie', () => {
   people = []
   open('/personas')

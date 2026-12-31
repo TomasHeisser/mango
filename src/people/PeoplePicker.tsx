@@ -4,6 +4,7 @@ import { startOfRecent } from '../shared/dates.ts'
 import { PLACES, TileButton, Tiles } from '../shared/Tiles.tsx'
 import type { Debt, SavedPerson } from './debts.ts'
 import { atHand, byUse, countDebts } from './frequent.ts'
+import { initialOf } from './initial.ts'
 
 type PeoplePickerProps = {
   legend: ReactNode
@@ -33,7 +34,7 @@ export function PeoplePicker(props: PeoplePickerProps) {
       tiles={(isOpen ? ordered : atHand(ordered, value)).map(({ id, name }) => ({
         value: id,
         name,
-        icon: name.charAt(0).toUpperCase(),
+        icon: initialOf(name),
         tone: 'persona',
       }))}
       value={value}
