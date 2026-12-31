@@ -124,7 +124,7 @@ export function NewMovement({ userId }: { userId: string }) {
     forgetDraft()
     const closings = locks?.closings ?? []
     const text = added.length > 1 ? `${added.length} deudas anotadas` : 'Deuda anotada'
-    applyWithUndo(userId, addDebts(added, closings), { closings }, text)
+    applyWithUndo(userId, addDebts(added, closings), { debts: [], closings }, text)
     // Desde una de esas personas, se sigue con lo que se estaba mirando.
     const { cameFromApp, debt } = state ?? {}
     const isBack = debt?.isTogether || added.some(({ personId }) => personId === debt?.personId)

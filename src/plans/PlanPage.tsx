@@ -65,7 +65,7 @@ function Detail({ userId, plan, all, categories, locks }: DetailProps) {
   const left = Math.max(plan.total - paid, 0)
 
   function apply(changes: Change[], text: string) {
-    applyWithUndo(userId, changes, { plans, dollars: entries }, text)
+    applyWithUndo(userId, changes, { plans, dollars: entries, movements: [] }, text)
     close()
   }
 

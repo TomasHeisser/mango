@@ -49,7 +49,7 @@ function Savings({ userId, all, categories, locks }: SavingsProps) {
   const blue = market && rateOn(market, today())?.buy
 
   function apply(changes: Change[], text: string) {
-    applyWithUndo(userId, changes, { dollars: entries, categories }, text)
+    applyWithUndo(userId, changes, { dollars: entries, movements: [] }, text)
     close()
   }
 
