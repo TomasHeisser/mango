@@ -86,6 +86,13 @@ export function weekdayOf(day: Day, now: Day = today()): string {
   return weekday.format(date).replace('.', '')
 }
 
+/** `Hoy`, `Ayer` o `Jueves 24`, para cuando ya se sabe de qué mes se habla. */
+export function formatDayInMonth(day: Day, now: Day = today()): string {
+  const near = weekdayOf(day, now)
+  if (near === 'hoy' || near === 'ayer') return capitalize(near)
+  return `${formatDay(day).split(',')[0]} ${Number(day.slice(8))}`
+}
+
 /** `Hoy` o `20/12`. El año aparece si no es el actual. */
 export function formatNearDay(day: Day, now: Day = today()): string {
   if (day === now) return 'Hoy'

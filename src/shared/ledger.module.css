@@ -79,12 +79,18 @@
   right: var(--space-2);
 }
 
+.figure:not(.boxed) {
+  --figure-size: min(3.75rem, 13cqi);
+  --figure-weight: var(--weight-regular);
+  text-align: center;
+}
+
 .figure strong {
   display: block;
   color: var(--color-text);
   /* Se achica antes que cortarse en dos renglones. */
-  font-size: min(3.25rem, 12cqi);
-  font-weight: var(--weight-strong);
+  font-size: var(--figure-size, min(3.25rem, 12cqi));
+  font-weight: var(--figure-weight, var(--weight-strong));
   line-height: 1.2;
   letter-spacing: -0.035em;
 }
