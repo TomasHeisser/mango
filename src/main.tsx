@@ -13,7 +13,7 @@ if (!root) {
   throw new Error('No se encontró el elemento #root en index.html')
 }
 
-// Antes de dibujar nada, para que no se vea primero con los otros colores.
+// `public/theme.js` ya lo hizo antes del primer dibujo. Se repite por si ese archivo no llegó.
 applyTheme()
 
 // Safari en iPhone solo aplica `:active` si la página escucha los toques.

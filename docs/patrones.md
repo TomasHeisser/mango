@@ -264,6 +264,7 @@ Diez minutos, en el teléfono, que encuentran la mayoría:
 | El contenido queda debajo de la muesca o del gesto de inicio | `viewport-fit=cover` y `env(safe-area-inset-*)` | Mirar los bordes en un teléfono con muesca, también horizontal |
 | La barra que se achica salta al llegar al final | Pedir un recorrido mínimo y descontar el rebote de los extremos | Llegar al final con impulso |
 | Al pasar a modo oscuro con la app abierta, queda una franja del color anterior detrás de la hora | El sistema copia el color del encabezado fijo una sola vez: renovar ese elemento con cada modo. `theme-color` no alcanza | Cambiar de modo desde el Centro de control, sin cerrar la app |
+| Al abrir se ve un instante con los colores del otro modo | El modo elegido se aplica recién cuando llega el código de la app: elegirlo en un archivo propio muy chico, lo primero de la página. En la cabecera frenaría a los demás archivos | Elegir el modo contrario al del teléfono, cerrar la app y volver a abrirla |
 | Una versión nueva recarga en medio de una carga | Descargarla sola y activarla cuando la persona toca *Actualizar* | Publicar con un formulario a medio completar |
 | Con letra grande o un nombre largo, la página queda más ancha que el teléfono | `minmax(0, 1fr)` en las grillas, `min-width: 0` en las filas y `overflow-wrap` | Raíz al 200 % en 320 px: `scrollWidth` igual al ancho |
 | En horizontal aparece el menú de computadora y el botón fijo tapa el formulario | Decidir también por la altura, no solo por el ancho | Girar el teléfono en cada formulario |
