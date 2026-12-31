@@ -31,7 +31,7 @@ El script es de quien lo instala y corre con su cuenta. No guarda ninguna clave.
 El script no se actualiza solo. Hay que generar `dist-drive/Codigo.js` otra vez y reemplazar el que está en Apps Script. Si cambió `appsscript.json`, también ese, y después ejecutar `instalar` para aceptar los permisos nuevos: hasta entonces no hay respaldo.
 
 ## Si algo falla
-- Google avisa por correo a quien lo instaló, con el motivo. En Apps Script, **Activadores > Editar > Configuración de notificaciones de errores** conviene elegir *Notificarme inmediatamente*. Hay que volver a elegirlo si se ejecuta `instalar`, porque crea el activador de nuevo.
+- Google avisa por correo a quien lo instaló, con el motivo. En Apps Script, **Activadores > Editar > Configuración de notificaciones de falla** conviene elegir *Notifícame al instante*: si no, llega un resumen por día. Hay que volver a elegirlo si se ejecuta `instalar`, porque crea el activador de nuevo.
 - Si de un día para otro cualquiera de las listas (movimientos, deudas, personas, cierres y las demás) queda en menos de la mitad y pierde al menos 3 elementos, no se hace la copia ni se borra ninguna: puede ser un error. El aviso dice cuál fue. Si el cambio es correcto, ejecutar `instalar` otra vez.
 
 ## Cómo se restaura
