@@ -8,6 +8,7 @@ import { fromHere } from '../navigation/BackLink.tsx'
 import { Amount } from '../shared/Amount.tsx'
 import { Badge } from '../shared/Badge.tsx'
 import type { Month } from '../shared/dates.ts'
+import { Fold } from '../shared/Fold.tsx'
 import { Heading } from '../shared/Heading.tsx'
 import { useRemembered } from '../shared/remembered.ts'
 import styles from './ByGroup.module.css'
@@ -72,7 +73,7 @@ export function ByGroup({ month, summary: { byCategory, expenses }, categories }
                 </span>
                 <IconChevronDown aria-hidden="true" size={20} />
               </button>
-              {isOpen && (
+              <Fold isOpen={isOpen}>
                 <ul className={styles.categories}>
                   {ofGroup.map(({ categoryId, cents }) => {
                     const category = byId.get(categoryId)
@@ -94,7 +95,7 @@ export function ByGroup({ month, summary: { byCategory, expenses }, categories }
                     )
                   })}
                 </ul>
-              )}
+              </Fold>
             </li>
           )
         })}

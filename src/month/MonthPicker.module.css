@@ -67,6 +67,25 @@
   display: none;
 }
 
+/* Sale del nombre del mes, que es lo que se tocó. */
+.calendar:not([hidden]) {
+  transform-origin: 30% 0;
+  animation: open 180ms var(--ease-out);
+}
+
+@keyframes open {
+  from {
+    opacity: 0;
+    transform: scale(var(--open-from, 0.96));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .calendar {
+    --open-from: 1;
+  }
+}
+
 .year {
   display: flex;
   align-items: center;
