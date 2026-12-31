@@ -1,7 +1,10 @@
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { useCategories } from '../categories/useCategories.ts'
 import { Page } from '../navigation/Page.tsx'
+import { Drafted } from '../shared/Drafted.tsx'
+import { dropDraft, hasDraft } from '../shared/drafts.ts'
 import { showNotice, warnRejected } from '../shared/notices.ts'
+import { emptyRecurring, recurringValuesOf } from './draft.ts'
 import styles from './EditRecurring.module.css'
 import { offerToUpdatePending } from './offerToUpdatePending.ts'
 import { RecurringForm } from './RecurringForm.tsx'
@@ -18,6 +21,7 @@ export function EditRecurring({ userId }: { userId: string }) {
   const categories = useCategories(userId)
   const navigate = useNavigate()
   const { state } = useLocation()
+  const draftId = `fijo/${id ?? 'nuevo'}`
 
   /** Vuelve al lugar de la lista donde se estaba. */
   function leave() {
@@ -47,6 +51,7 @@ export function EditRecurring({ userId }: { userId: string }) {
   }
 
   function remove(saved: SavedRecurring) {
+    dropDraft(userId, draftId)
     deleteRecurring(userId, saved.id).catch(warnRejected)
     showNotice({
       text: `${saved.name} dado de baja`,
@@ -66,16 +71,30 @@ export function EditRecurring({ userId }: { userId: string }) {
     content =
       id && !saved ? (
         <p>
-          Este fijo ya no está. <Link to={LIST}>Ver los fijos</Link>
+          Este fijo ya no está.{' '}
+          {hasDraft(userId, draftId) && 'Lo que habías cambiado no se guardó. '}
+          <Link to={LIST}>Ver los fijos</Link>
         </p>
       ) : (
         <>
-          <RecurringForm
-            categories={categories}
-            initial={saved}
-            order={Math.max(-1, ...recurring.map(({ order }) => order)) + 1}
-            onSave={save}
-          />
+          <Drafted
+            key={draftId}
+            userId={userId}
+            id={draftId}
+            original={saved ? recurringValuesOf(saved) : emptyRecurring}
+            isNew={!saved}
+          >
+            {({ draft, original, onChange, saving }) => (
+              <RecurringForm
+                categories={categories}
+                start={draft ?? original}
+                onChange={onChange}
+                initial={saved}
+                order={Math.max(-1, ...recurring.map(({ order }) => order)) + 1}
+                onSave={saving(save)}
+              />
+            )}
+          </Drafted>
           {saved && (
             <div className={styles.actions}>
               <button

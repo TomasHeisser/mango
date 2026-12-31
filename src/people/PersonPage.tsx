@@ -18,7 +18,9 @@ import { fromHere } from '../navigation/BackLink.tsx'
 import { Page } from '../navigation/Page.tsx'
 import { Amount } from '../shared/Amount.tsx'
 import buttons from '../shared/buttons.module.css'
+import { Drafted } from '../shared/Drafted.tsx'
 import { monthOf, today } from '../shared/dates.ts'
+import { dropDraft, hasDraft } from '../shared/drafts.ts'
 import { Empty } from '../shared/Empty.tsx'
 import { Options } from '../shared/fields.tsx'
 import styles from '../shared/ledger.module.css'
@@ -28,6 +30,7 @@ import { listed } from '../shared/text.ts'
 import { DebtForm } from './DebtForm.tsx'
 import { DebtRow, History } from './DebtRow.tsx'
 import { netByPerson, netOf, type Person, type SavedDebt, type SavedPerson } from './debts.ts'
+import { personDraftId, personValuesOf } from './draft.ts'
 import { phoneOf, toMessage, whatsappLink } from './message.ts'
 import { NetFigure } from './NetFigure.tsx'
 import { PaymentForm } from './PaymentForm.tsx'
@@ -44,7 +47,11 @@ export function PersonPage({ userId }: { userId: string }) {
   const debts = useDebts(userId)
   const closings = useClosings(userId)
   const categories = useCategories(userId)
-  const [isEditing, setIsEditing] = useState(false)
+  // Lo que quedó sin guardar de esa persona se ve al volver.
+  const [form, setForm] = useState({ id, isOpen: hasDraft(userId, personDraftId(id)) })
+  if (form.id !== id) setForm({ id, isOpen: hasDraft(userId, personDraftId(id)) })
+  const isEditing = form.isOpen
+  const setIsEditing = (isOpen: boolean) => setForm({ id, isOpen })
   const [params] = useSearchParams()
   const person = Array.isArray(people) ? people.find((one) => one.id === id) : undefined
   const partner = person && Array.isArray(people) ? partnerOf(person, people) : undefined
@@ -58,7 +65,9 @@ export function PersonPage({ userId }: { userId: string }) {
   } else if (people && !person) {
     content = (
       <p>
-        Esta persona ya no está. <Link to="/personas">Ver las personas</Link>
+        Esta persona ya no está.{' '}
+        {hasDraft(userId, personDraftId(id)) && 'Lo que habías cambiado no se guardó. '}
+        <Link to="/personas">Ver las personas</Link>
       </p>
     )
   } else if (
@@ -196,7 +205,13 @@ function Account(props: AccountProps) {
     onDone()
   }
 
+  function cancelEdit() {
+    dropDraft(userId, personDraftId(person.id))
+    onDone()
+  }
+
   function remove() {
+    dropDraft(userId, personDraftId(person.id))
     apply(savePerson(person.id, null, people), `${person.name}: persona borrada`)
     navigate('/personas')
   }
@@ -206,14 +221,24 @@ function Account(props: AccountProps) {
   return (
     <div className={styles.page}>
       {isEditing && (
-        <PersonForm
-          people={people}
-          initial={person}
-          onSave={edit}
-          onCancel={onDone}
-          // Con anotaciones no se borra: se perdería el historial.
-          onRemove={debts.length === 0 ? remove : undefined}
-        />
+        <Drafted
+          userId={userId}
+          id={personDraftId(person.id)}
+          original={personValuesOf(person, people)}
+        >
+          {({ draft, original, onChange, saving }) => (
+            <PersonForm
+              people={people}
+              start={draft ?? original}
+              onChange={onChange}
+              initial={person}
+              onSave={saving(edit)}
+              onCancel={cancelEdit}
+              // Con anotaciones no se borra: se perdería el historial.
+              onRemove={debts.length === 0 ? remove : undefined}
+            />
+          )}
+        </Drafted>
       )}
       <NetFigure
         cents={net}

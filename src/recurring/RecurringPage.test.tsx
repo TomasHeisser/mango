@@ -5,6 +5,7 @@ import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { starterCategories } from '../categories/category.ts'
 import { findPending, updateMovement } from '../movements/store.ts'
+import { forgetDrafts } from '../shared/drafts.ts'
 import { Notice } from '../shared/Notice.tsx'
 import { closeNotice } from '../shared/notices.ts'
 import { EditRecurring } from './EditRecurring.tsx'
@@ -53,6 +54,7 @@ const light: SavedRecurring = { ...internet, id: 'b', name: 'Luz', order: 7, pau
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 24) })
   vi.clearAllMocks()
+  forgetDrafts()
   closeNotice()
 })
 afterEach(() => {
@@ -217,4 +219,30 @@ it('da de baja uno y permite deshacerlo', async () => {
 it('avisa si el fijo ya no existe', () => {
   open('/ajustes/fijos/otro', [internet])
   expect(screen.getByRole('link', { name: 'Ver los fijos' })).toBeDefined()
+})
+
+it('conserva lo escrito al salir sin guardar, en uno nuevo y al corregir', async () => {
+  const name = () => screen.getByLabelText<HTMLInputElement>('Nombre')
+  open('/ajustes/fijos/nuevo', [internet])
+  await userEvent.type(name(), 'Gimnasio')
+  cleanup()
+  open('/ajustes/fijos/a', [internet])
+  expect(name().value).toBe('Internet')
+  await userEvent.type(name(), ' y cable')
+  cleanup()
+
+  open('/ajustes/fijos/nuevo', [internet])
+  expect(name().value).toBe('Gimnasio')
+  expect(screen.getByText('Esto todavía no se guardó.')).toBeDefined()
+  cleanup()
+
+  // Pausarlo no es un cambio en lo que se está corrigiendo.
+  open('/ajustes/fijos/a', [{ ...internet, paused: true }])
+  expect(name().value).toBe('Internet y cable')
+  expect(screen.queryByRole('alert')).toBeNull()
+  await click('Guardar')
+  expect(vi.mocked(store.updateRecurring).mock.lastCall?.[2]).toMatchObject({
+    name: 'Internet y cable',
+    paused: true,
+  })
 })

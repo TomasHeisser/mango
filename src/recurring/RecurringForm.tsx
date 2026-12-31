@@ -2,12 +2,13 @@ import { type FormEvent, useId, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { CategoryPicker } from '../categories/CategoryPicker.tsx'
 import type { Category } from '../categories/category.ts'
-import { type Kind, kindOptions, type Method, methodOptions } from '../movements/movement.ts'
+import { kindOptions, methodOptions } from '../movements/movement.ts'
 import { addMonths, formatMonth, type Month, monthOf, today } from '../shared/dates.ts'
 import styles from '../shared/fields.module.css'
 import { AmountField, Field, focusFirstProblem, Options, SelectField } from '../shared/fields.tsx'
-import { moneyToText, parseMoney } from '../shared/money.ts'
+import { parseMoney } from '../shared/money.ts'
 import { SaveBar } from '../shared/SaveBar.tsx'
+import type { RecurringValues } from './draft.ts'
 import {
   type Frequency,
   findRecurringProblems,
@@ -18,7 +19,10 @@ import {
 
 type RecurringFormProps = {
   categories: Category[]
-  /** El fijo que se cambia. Sin esto, el formulario empieza vacío. */
+  /** Con qué empieza el formulario. */
+  start: RecurringValues
+  onChange: (values: RecurringValues) => void
+  /** El fijo que se cambia, si no es uno nuevo. */
   initial?: Recurring
   /** El lugar que ocupa uno nuevo. */
   order: number
@@ -34,20 +38,15 @@ function monthOptions(from: Month, count: number, current: Month | null) {
   return months.sort().map((month) => [month, formatMonth(month)] as const)
 }
 
-export function RecurringForm({ categories, initial, order, onSave }: RecurringFormProps) {
+export function RecurringForm(props: RecurringFormProps) {
+  const { categories, start, initial, order, onChange, onSave } = props
   const thisMonth = monthOf(today())
-  const [kind, setKind] = useState<Kind>(initial?.kind ?? 'expense')
-  const [name, setName] = useState(initial?.name ?? '')
-  const [amount, setAmount] = useState(initial ? moneyToText(initial.cents) : '')
-  const [categoryId, setCategoryId] = useState(initial?.categoryId ?? '')
-  const [every, setEvery] = useState<Frequency>(initial?.every ?? 1)
-  const [day, setDay] = useState(initial?.day?.toString() ?? '')
-  const [start, setStart] = useState(initial?.start ?? thisMonth)
-  const [end, setEnd] = useState(initial?.end ?? null)
-  const [method, setMethod] = useState<Method>(initial?.method ?? 'bank')
+  const [values, setValues] = useState(start)
   const [wasSubmitted, setWasSubmitted] = useState(false)
   const id = useId()
 
+  const { kind, name, amount, categoryId, every, day, end, method } = values
+  const firstMonth = values.start ?? thisMonth
   const cents = parseMoney(amount)
   const recurring = {
     kind,
@@ -55,7 +54,7 @@ export function RecurringForm({ categories, initial, order, onSave }: RecurringF
     categoryId,
     every,
     day: day.trim() ? Number(day) : null,
-    start,
+    start: firstMonth,
     end,
     method,
     order: initial?.order ?? order,
@@ -63,9 +62,10 @@ export function RecurringForm({ categories, initial, order, onSave }: RecurringF
   }
   const problems = wasSubmitted ? findRecurringProblems({ ...recurring, cents }) : {}
 
-  function changeKind(next: Kind) {
-    setKind(next)
-    setCategoryId('')
+  function set(changes: Partial<RecurringValues>) {
+    const next = { ...values, ...changes }
+    setValues(next)
+    onChange(next)
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -79,19 +79,25 @@ export function RecurringForm({ categories, initial, order, onSave }: RecurringF
 
   return (
     <form className={styles.form} onSubmit={submit} noValidate>
-      <Options isJoined legend="Tipo" options={kindOptions} value={kind} onChange={changeKind} />
+      <Options
+        isJoined
+        legend="Tipo"
+        options={kindOptions}
+        value={kind}
+        onChange={(next) => next !== kind && set({ kind: next, categoryId: '' })}
+      />
       <Field
         label="Nombre"
         autoComplete="off"
         maxLength={MAX_NAME}
         value={name}
-        onChange={(event) => setName(event.target.value)}
+        onChange={(event) => set({ name: event.target.value })}
         problem={problems.name}
       />
       <AmountField
         id={`${id}-amount`}
         value={amount}
-        onChange={setAmount}
+        onChange={(amount) => set({ amount })}
         problem={problems.cents}
       />
       <CategoryPicker
@@ -99,7 +105,7 @@ export function RecurringForm({ categories, initial, order, onSave }: RecurringF
         categories={categories}
         kind={kind}
         value={categoryId}
-        onChange={setCategoryId}
+        onChange={(categoryId) => set({ categoryId })}
         problem={problems.categoryId}
       />
       <div className={styles.pair}>
@@ -107,7 +113,7 @@ export function RecurringForm({ categories, initial, order, onSave }: RecurringF
           label="Se repite"
           options={frequencyOptions}
           value={String(every)}
-          onChange={(value) => setEvery(Number(value) as Frequency)}
+          onChange={(value) => set({ every: Number(value) as Frequency })}
         />
         <Field
           label="Día del mes (opcional)"
@@ -115,22 +121,22 @@ export function RecurringForm({ categories, initial, order, onSave }: RecurringF
           autoComplete="off"
           maxLength={2}
           value={day}
-          onChange={(event) => setDay(event.target.value)}
+          onChange={(event) => set({ day: event.target.value })}
           problem={problems.day}
         />
       </div>
       <SelectField
         label="Primer mes"
-        options={monthOptions(addMonths(thisMonth, -12), 25, start)}
-        value={start}
-        onChange={setStart}
+        options={monthOptions(addMonths(thisMonth, -12), 25, firstMonth)}
+        value={firstMonth}
+        onChange={(start) => set({ start })}
         problem={problems.start}
       />
       <SelectField
         label="Último mes"
-        options={[['', 'Sin fin'], ...monthOptions(start, 36, end)]}
+        options={[['', 'Sin fin'], ...monthOptions(firstMonth, 36, end)]}
         value={end ?? ''}
-        onChange={(value) => setEnd(value || null)}
+        onChange={(value) => set({ end: value || null })}
         problem={problems.end}
       />
       <Options
@@ -138,7 +144,7 @@ export function RecurringForm({ categories, initial, order, onSave }: RecurringF
         legend="Medio"
         options={methodOptions}
         value={method}
-        onChange={setMethod}
+        onChange={(method) => set({ method })}
       />
       <SaveBar />
     </form>

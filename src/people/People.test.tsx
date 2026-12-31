@@ -7,6 +7,7 @@ import { starterCategories } from '../categories/category.ts'
 import { type SavedClosing, startingPoint } from '../control/closing.ts'
 import * as control from '../control/store.ts'
 import { applyChanges } from '../data/changes.ts'
+import { forgetDrafts } from '../shared/drafts.ts'
 import { Notice } from '../shared/Notice.tsx'
 import { closeNotice } from '../shared/notices.ts'
 import type { SavedDebt, SavedPerson } from './debts.ts'
@@ -58,6 +59,7 @@ function open(path: string, debts: SavedDebt[] = [], closings: SavedClosing[] = 
 
 beforeEach(() => {
   vi.clearAllMocks()
+  forgetDrafts()
   closeNotice()
   vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 24) })
 })
@@ -304,4 +306,32 @@ it('solo se puede borrar a quien nunca tuvo anotaciones', async () => {
   await click('Editar persona')
   await click('Borrar persona')
   expect(lastChanges()).toEqual([{ in: 'people', id: 'carla', data: null }])
+})
+
+it('conserva lo escrito de una persona al salir sin guardar, y Cancelar lo descarta', async () => {
+  const name = () => screen.queryByLabelText<HTMLInputElement>('Nombre')
+  open('/personas')
+  await click('Agregar persona')
+  await userEvent.type(screen.getByLabelText('Nombre'), 'Dani')
+  cleanup()
+  open('/personas/ana')
+  expect(name()).toBeNull()
+  await click('Editar persona')
+  await userEvent.type(screen.getByLabelText('Nombre'), ' María')
+  cleanup()
+
+  open('/personas')
+  expect(name()?.value).toBe('Dani')
+  // El teclado taparía lo que se acaba de recuperar.
+  expect(document.activeElement).not.toBe(name())
+  await click('Cancelar')
+  cleanup()
+  open('/personas')
+  expect(name()).toBeNull()
+  cleanup()
+
+  open('/personas/ana')
+  expect(name()?.value).toBe('Ana María')
+  await click('Guardar')
+  expect(lastChanges()).toMatchObject([{ in: 'people', id: 'ana', data: { name: 'Ana María' } }])
 })
