@@ -6,7 +6,7 @@
 Para abrir sin conexión, el navegador necesita un service worker: un archivo que guarda la app en el dispositivo.
 
 ## Decisión
-Escribirlo a mano en `pwa/`, sin dependencias. Un paso del build le agrega la lista de archivos y una versión calculada con su contenido.
+Escribirlo a mano en `pwa/`, sin dependencias. Un paso del build le agrega la lista de archivos y una versión calculada con su contenido y con los encabezados de seguridad: el dispositivo guarda la página con los suyos, así que un cambio en ellos también tiene que llegar como versión nueva.
 
 ## Por qué
 | Opción | A favor | En contra |

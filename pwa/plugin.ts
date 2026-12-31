@@ -5,8 +5,16 @@ import type { Plugin } from 'vite'
 
 const OUTPUT = 'sw.js'
 
-/** Completa el service worker con los archivos de `dir` y una versión basada en su contenido. */
-export async function buildServiceWorker(dir: string, template: string): Promise<string> {
+/**
+ * Completa el service worker con los archivos de `dir` y una versión basada en su contenido y en los
+ * encabezados. El dispositivo guarda la página con los suyos: sin una versión nueva seguiría usando la
+ * política de seguridad anterior.
+ */
+export async function buildServiceWorker(
+  dir: string,
+  template: string,
+  headers: Record<string, string>,
+): Promise<string> {
   const entries = await readdir(dir, { recursive: true, withFileTypes: true })
   const files = entries
     .filter((entry) => entry.isFile())
@@ -14,7 +22,7 @@ export async function buildServiceWorker(dir: string, template: string): Promise
     .filter((file) => file !== `/${OUTPUT}` && !file.endsWith('.map'))
     .sort()
 
-  const hash = createHash('sha256').update(template)
+  const hash = createHash('sha256').update(template).update(JSON.stringify(headers))
   for (const file of files) hash.update(file).update(await readFile(join(dir, file)))
 
   return template
@@ -22,7 +30,7 @@ export async function buildServiceWorker(dir: string, template: string): Promise
     .replace("['__FILES__']", JSON.stringify(files))
 }
 
-export function serviceWorker(): Plugin {
+export function serviceWorker(headers: Record<string, string>): Plugin {
   let outDir = ''
   return {
     name: 'mango-service-worker',
@@ -32,7 +40,7 @@ export function serviceWorker(): Plugin {
     },
     async closeBundle() {
       const template = await readFile(new URL('./service-worker.js', import.meta.url), 'utf8')
-      await writeFile(join(outDir, OUTPUT), await buildServiceWorker(outDir, template))
+      await writeFile(join(outDir, OUTPUT), await buildServiceWorker(outDir, template, headers))
     },
   }
 }
