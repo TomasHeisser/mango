@@ -12,9 +12,9 @@ import {
   differenceOf,
   openDay,
   openingOf,
-  previousDebt,
   type SavedClosing,
   startingPoint,
+  usualDebtDay,
 } from './closing.ts'
 
 const movement: Movement = {
@@ -191,16 +191,42 @@ it('el mes abierto es el que sigue al último cierre, o el primero con movimient
   expect(currentMonth([], [], '2027-01-03')).toBe('2027-01')
 })
 
-it('quien empieza parte de lo que tiene, y lo que ya le debían no aparece como diferencia', () => {
+describe('lo que ya se debía al empezar a usar Mango', () => {
   const start = { ...startingPoint(100, 900), id: '2027-02' }
-  expect(differenceOf(start, 0)).toBe(0)
-  const { date, closing } = previousDebt(-250, '2027-03-14', [start])
-  expect(date).toBe('2027-02-28')
-  expect(balanceOf(closing as SavedClosing)).toBe(750)
-  expect(differenceOf(closing as SavedClosing, 0)).toBe(0)
+  const debt = { cents: -250, date: '2027-02-28' }
+  const next = { ...closing('2027-03', { opening: 1_000 }), cash: 100, bank: 900 }
 
-  // Con otros cierres, o con los de la planilla, se anota hoy.
-  const later = previousDebt(-250, '2027-03-14', [start, { ...start, id: '2027-01' }])
-  expect(later).toEqual({ date: '2027-03-14', closing: undefined })
-  expect(previousDebt(-250, '2027-03-14', [{ ...start, imported: true }]).closing).toBeUndefined()
+  it('es parte del punto de partida, así que no aparece como diferencia', () => {
+    expect(differenceOf(start, 0)).toBe(0)
+    const [changed] = adjustClosings([start], [debt])
+    expect(balanceOf(changed as SavedClosing)).toBe(750)
+    expect(differenceOf(changed as SavedClosing, 0)).toBe(0)
+  })
+
+  it('tampoco si ya se cerró otro mes, y quitarlo deja todo como estaba', () => {
+    const adjusted = adjustClosings([start, next], [debt, { ...debt, date: '2026-05-01' }])
+    expect(adjusted.map(({ opening, people }) => [opening, people])).toEqual([
+      [500, -500],
+      [500, -500],
+    ])
+    const back = [250, 250].map((cents) => ({ ...debt, cents }))
+    expect(adjustClosings(adjusted, back)).toEqual([start, next])
+  })
+
+  it('un gasto dividido de ese mes no cambia con cuánto se empezó', () => {
+    const [changed] = adjustClosings([start], [{ ...debt, movementId: 'pizza' }])
+    expect(changed).toMatchObject({ opening: 1_000, people: -250 })
+  })
+
+  it('una anotada cuando todavía no se tomaba así se quita igual que como se anotó', () => {
+    const old = { ...start, people: -250 }
+    expect(adjustClosings([old], [{ ...debt, cents: 250 }])).toEqual([start])
+  })
+
+  it('propone el último día de ese mes, o hoy si ya hay otros cierres', () => {
+    const now = '2027-03-14'
+    expect(usualDebtDay(now, [start])).toBe('2027-02-28')
+    expect(usualDebtDay(now, [start, { ...start, id: '2027-01' }])).toBe(now)
+    expect(usualDebtDay(now, [{ ...start, imported: true }])).toBe(now)
+  })
 })

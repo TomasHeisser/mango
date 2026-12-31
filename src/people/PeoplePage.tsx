@@ -1,7 +1,7 @@
 import { IconChevronRight, IconUserPlus } from '@tabler/icons-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { previousDebt, type SavedClosing } from '../control/closing.ts'
+import { type SavedClosing, usualDebtDay } from '../control/closing.ts'
 import { useClosings } from '../control/useClosings.ts'
 import { type Change, newId } from '../data/change.ts'
 import { applyChanges } from '../data/changes.ts'
@@ -27,7 +27,7 @@ import { NetFigure } from './NetFigure.tsx'
 import pageStyles from './PeoplePage.module.css'
 import { type DebtValues, PersonForm } from './PersonForm.tsx'
 import { accountsOf, TOGETHER } from './partners.ts'
-import { firstDebt } from './settle.ts'
+import { addDebts } from './settle.ts'
 import { watchConfirmed } from './store.ts'
 import { useDebts, usePeople } from './usePeople.ts'
 
@@ -63,11 +63,11 @@ export function PeoplePage({ userId }: { userId: string }) {
     }))
     .toSorted((a, b) => byNet(a.net, b.net))
   // Quien recién empieza anota lo que ya le debían: propone una fecha anterior a su punto de partida.
-  const { date: defaultDate } = previousDebt(0, today(), closings)
+  const defaultDate = usualDebtDay(today(), closings)
   function add(person: Person, debt: DebtValues | undefined, closings: SavedClosing[]) {
     const id = newId()
     const changes: Change[] = [{ in: 'people', id, data: person }]
-    if (debt) changes.push(...firstDebt(id, debt, today(), closings))
+    if (debt) changes.push(...addDebts([{ ...debt, personId: id }], closings))
     applyChanges(userId, changes).catch(warnRejected)
     showNotice({ text: `${person.name}: persona agregada` })
     // Ahí se siguen anotando las demás.

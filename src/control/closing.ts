@@ -145,6 +145,9 @@ export function openDay(now: Day, closings: SavedClosing[]): Day {
  *
  * Los cierres de la planilla ya incluían las deudas anotadas en ese momento, y solo cambian por un
  * gasto dividido, que es algo que faltaba.
+ *
+ * Lo que ya se debía al empezar a usar Mango es parte del punto de partida, así que también cambia con
+ * cuánto empezó: si no, aparecería como plata que sobra o que falta.
  */
 export function adjustClosings(
   closings: SavedClosing[],
@@ -153,11 +156,14 @@ export function adjustClosings(
   const next = new Map(closings.map((closing) => [closing.id, closing]))
   const months = [...next.keys()].sort()
   const changed = new Set<Month>()
+  const first = next.get(months[0] ?? '')
+  const start = first && isStart(first) ? first.id : undefined
   for (const { cents, date, movementId } of debts) {
     let carried = 0
     for (const month of months.filter((one) => one >= monthOf(date))) {
       const closing = next.get(month) as SavedClosing
-      const opening = closing.opening + carried
+      const isPrevious = month === start && !movementId
+      const opening = closing.opening + (isPrevious ? cents : carried)
       carried = closing.imported && !movementId ? 0 : cents
       if (opening === closing.opening && carried === 0) continue
       // Deja de ser el de la planilla: importar otra vez no lo reemplaza.
@@ -183,14 +189,17 @@ export const startingPoint = (cash: number, bank: number): Closing => ({
   imported: false,
 })
 
+/** Si un cierre es un punto de partida, y no el de un mes con movimientos. */
+const isStart = (closing: SavedClosing) =>
+  !closing.imported && closing.ahead === 0 && closing.opening === realOf(closing)
+
 /**
  * El punto de partida, mientras sea el único cierre. Con otro mes ya cerrado no se corrige: la cuenta
  * sigue desde ese último, que era plata real, y no cambiaría.
  */
 export function startOf(closings: SavedClosing[]): SavedClosing | undefined {
   const [first] = closings
-  if (closings.length !== 1 || !first || first.imported) return undefined
-  return first.ahead === 0 && first.opening === realOf(first) ? first : undefined
+  return closings.length === 1 && first && isStart(first) ? first : undefined
 }
 
 /** Con otro saldo. Lo que ya le debían, que se anotó en Personas, sigue igual. */
@@ -202,18 +211,12 @@ export const correctStart = (start: SavedClosing, cash: number, bank: number): S
 })
 
 /**
- * Cómo anotar lo que alguien ya debía antes de usar Mango. Mientras solo está el punto de partida,
- * es parte de él: con la fecha de hoy aparecería como plata que sobra o que falta.
+ * Qué día proponer para la primera deuda de alguien. Mientras solo está el punto de partida, es algo
+ * que ya se debía: con la fecha de hoy aparecería como plata que sobra o que falta.
  */
-export function previousDebt(cents: number, now: Day, closings: SavedClosing[]) {
-  const [first] = closings
-  if (closings.length !== 1 || !first || first.imported) {
-    return { date: openDay(now, closings), closing: undefined }
-  }
-  return {
-    date: dayIn(first.id, 31),
-    closing: { ...first, opening: first.opening + cents, people: first.people + cents },
-  }
+export function usualDebtDay(now: Day, closings: SavedClosing[]): Day {
+  const start = startOf(closings)
+  return start ? dayIn(start.id, 31) : openDay(now, closings)
 }
 
 /**

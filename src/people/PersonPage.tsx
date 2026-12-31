@@ -9,9 +9,9 @@ import { useState } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import type { Category } from '../categories/category.ts'
 import { useCategories } from '../categories/useCategories.ts'
-import { adjustClosings, openDay, type SavedClosing } from '../control/closing.ts'
+import { openDay, type SavedClosing } from '../control/closing.ts'
 import { useClosings } from '../control/useClosings.ts'
-import { type Change, saving } from '../data/change.ts'
+import type { Change } from '../data/change.ts'
 import { applyChanges } from '../data/changes.ts'
 import { applyWithUndo } from '../data/withUndo.ts'
 import { fromHere } from '../navigation/BackLink.tsx'
@@ -32,6 +32,7 @@ import { DebtForm } from './DebtForm.tsx'
 import { DebtRow, History } from './DebtRow.tsx'
 import { netByPerson, netOf, type Person, type SavedDebt, type SavedPerson } from './debts.ts'
 import { personDraftId, personValuesOf } from './draft.ts'
+import { debtChanges } from './ledger.ts'
 import { phoneOf, toMessage, whatsappLink } from './message.ts'
 import { NetFigure } from './NetFigure.tsx'
 import { PaymentForm } from './PaymentForm.tsx'
@@ -189,15 +190,8 @@ function Account(props: AccountProps) {
   /** Corrige una anotación, o la borra. Si es de un mes cerrado, también corrige los cierres. */
   function changeDebt(old: SavedDebt, next: DebtValues | undefined, text: string) {
     const { method, personId } = old
-    const debt = next && { ...next, personId, ...(method && { method }) }
-    const moved = [{ ...old, cents: -old.cents }, ...(debt ? [debt] : [])]
-    apply(
-      [
-        { in: 'debts', id: old.id, data: debt ?? null },
-        ...adjustClosings(closings, moved).map((closing) => saving('closings', closing)),
-      ],
-      text,
-    )
+    const debt = next && { ...next, id: old.id, personId, ...(method && { method }) }
+    apply(debtChanges([old], debt ? [debt] : [], closings), text)
   }
 
   function edit(data: Person) {

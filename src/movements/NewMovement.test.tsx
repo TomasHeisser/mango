@@ -537,10 +537,10 @@ describe('deuda', () => {
     await userEvent.clear(date)
     await userEvent.type(date, '2026-11-10')
     await save()
-    // Con fecha de un mes cerrado, también corrige el cierre.
+    // Es de antes de empezar: cambia el punto de partida, igual que desde Personas.
     expect(vi.mocked(applyChanges).mock.lastCall?.[1]).toMatchObject([
       { in: 'debts', data: { personId: 'ana', cents: 100_000, date: '2026-11-10' } },
-      { in: 'closings', id: '2026-11', data: { people: 100_000 } },
+      { in: 'closings', id: '2026-11', data: { opening: 100_000, people: 100_000 } },
     ])
     expect(screen.getByText('Volvió a /personas/ana (POP)')).toBeDefined()
     await userEvent.click(screen.getByRole('button', { name: 'Deshacer' }))
