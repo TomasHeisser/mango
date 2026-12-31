@@ -43,6 +43,7 @@ Si una cambia, se corrige acá en el mismo pull request.
 | Si el mes ya terminó, se anota en su último día | Con la fecha de hoy quedaría en el mes siguiente, y en este seguiría faltando | Usar siempre hoy |
 | Va a *Otros gastos* u *Otros ingresos*, con *Diferencia sin identificar* | Se la encuentra si después se recuerda qué era | Una categoría propia |
 | Nunca se anota sola | Esconder una diferencia tiene que ser una decisión | Ajustarla automáticamente |
+| El saldo inicial se corrige hasta que se cierra otro mes, y se puede deshacer | Desde ese cierre la cuenta sigue con plata real: cambiarlo no movería nada, o dejaría una diferencia en un mes ya cerrado | Corregir también los cierres siguientes |
 | Un mes cerrado se bloquea en la app, y *Corregir* lo levanta | Evita un cambio sin querer | Impedirlo del todo |
 | Un pendiente por más de lo que falta no aparece como pista | No puede ser la explicación | – |
 

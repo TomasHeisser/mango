@@ -59,6 +59,10 @@ export type Matched = {
 /** El mismo límite está en firestore.rules. */
 export const MAX_BALANCE = 10_000_000_000_000
 
+export const isBalance = (cents: number | null): cents is number =>
+  cents !== null && cents <= MAX_BALANCE
+export const BALANCE_PROBLEM = 'Escribí cuánto hay, o 0 si no hay nada'
+
 export const realOf = ({ cash, bank, people, card }: Balances) => cash + bank + people - card
 
 /** La parte de otros en lo que falta pagar de la tarjeta. */
@@ -177,6 +181,24 @@ export const startingPoint = (cash: number, bank: number): Closing => ({
   card: 0,
   ahead: 0,
   imported: false,
+})
+
+/**
+ * El punto de partida, mientras sea el único cierre. Con otro mes ya cerrado no se corrige: la cuenta
+ * sigue desde ese último, que era plata real, y no cambiaría.
+ */
+export function startOf(closings: SavedClosing[]): SavedClosing | undefined {
+  const [first] = closings
+  if (closings.length !== 1 || !first || first.imported) return undefined
+  return first.ahead === 0 && first.opening === realOf(first) ? first : undefined
+}
+
+/** Con otro saldo. Lo que ya le debían, que se anotó en Personas, sigue igual. */
+export const correctStart = (start: SavedClosing, cash: number, bank: number): SavedClosing => ({
+  ...start,
+  cash,
+  bank,
+  opening: realOf({ ...start, cash, bank }),
 })
 
 /**

@@ -7,11 +7,9 @@ import { type Day, monthNameOf, today } from '../shared/dates.ts'
 import { MoneyField } from '../shared/fields.tsx'
 import { moneyToText, parseMoney } from '../shared/money.ts'
 import styles from './Control.module.css'
-import { accountOf, cardOf, MAX_BALANCE, openingOf } from './closing.ts'
+import { accountOf, BALANCE_PROBLEM, cardOf, isBalance, openingOf } from './closing.ts'
 import { Difference } from './Difference.tsx'
 import type { Control } from './useControl.ts'
-
-const isValid = (cents: number | null): cents is number => cents !== null && cents <= MAX_BALANCE
 
 // Vive en memoria: alcanza para ir a mirar Personas y volver, y no deja montos en el equipo.
 let written: { day: Day; cash: string; bank: string } | undefined
@@ -60,15 +58,15 @@ export function useBalances(control: Control, { acceptsOld = false } = {}) {
     cash: {
       value: cash,
       onChange: (value: string) => change({ cash: value }),
-      isValid: isValid(cashCents),
+      isValid: isBalance(cashCents),
     },
     bank: {
       value: bank,
       onChange: (value: string) => change({ bank: value }),
-      isValid: isValid(bankCents),
+      isValid: isBalance(bankCents),
     },
     account:
-      isValid(cashCents) && isValid(bankCents)
+      isBalance(cashCents) && isBalance(bankCents)
         ? accountOf(month, closings, movements, {
             cash: cashCents,
             bank: bankCents,
@@ -86,7 +84,7 @@ export function Balances({ balances, wasSubmitted }: BalancesProps) {
   const { month, people, card, isFirst, account } = balances
   const field = ({ isValid, ...input }: typeof balances.cash) => ({
     ...input,
-    problem: wasSubmitted && !isValid ? 'Escribí cuánto hay, o 0 si no hay nada' : undefined,
+    problem: wasSubmitted && !isValid ? BALANCE_PROBLEM : undefined,
   })
 
   return (

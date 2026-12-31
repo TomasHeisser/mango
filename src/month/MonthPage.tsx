@@ -70,7 +70,9 @@ export function MonthPage({ userId }: { userId: string }) {
               {control !== 'error' && isCounted(month, control) && (
                 <LiveBalances userId={userId} control={control} />
               )}
-              {list.length === 0 && <MonthStatus movements={movements} />}
+              {list.length === 0 && (movements === 'offline' || !isClosed(month, control)) && (
+                <MonthStatus movements={movements} />
+              )}
             </div>
             <Pending
               key={`pending-${month}`}
@@ -106,9 +108,17 @@ export function MonthPage({ userId }: { userId: string }) {
   )
 }
 
-/** Un mes abierto se puede controlar aunque todavía no tenga movimientos. */
+const isClosed = (month: Month, control: Control | 'error') =>
+  control !== 'error' && control.closings.some(({ id }) => id === month)
+
+/**
+ * Un mes abierto se puede controlar aunque todavía no tenga movimientos. Uno cerrado siempre muestra con
+ * cuánto cerró: el punto de partida no tiene ninguno.
+ */
 const hasSomething = (list: SavedMovement[], month: Month, control: Control | 'error') =>
-  list.length > 0 || (control !== 'error' && month === control.month && control.closings.length > 0)
+  list.length > 0 ||
+  isClosed(month, control) ||
+  (control !== 'error' && month === control.month && control.closings.length > 0)
 
 /** Los saldos son los de hoy: van en el mes actual y en el que falte cerrar. */
 const isCounted = (month: Month, control: Control) =>

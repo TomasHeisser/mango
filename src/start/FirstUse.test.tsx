@@ -76,3 +76,27 @@ it('con un archivo va directo a importarlo, sin guardar un saldo', async () => {
   expect(screen.getByRole('status').textContent).toBe('/ajustes/datos')
   expect(saveClosing).not.toHaveBeenCalled()
 })
+
+it('se puede volver a cada paso, y corregir el saldo sin escribirlo otra vez', async () => {
+  await click('Empezar de cero')
+  await userEvent.type(screen.getByLabelText('Efectivo'), '0')
+  await userEvent.type(screen.getByLabelText('Banco y billeteras'), '5.000.000')
+  await click('Seguir')
+  await click('Seguir')
+  expect(heading()).toBe('¿Qué pagás todos los meses?')
+
+  await click('Volver')
+  expect(heading()).toBe('¿En qué gastás?')
+  await click('Volver')
+  const bank = screen.getByLabelText<HTMLInputElement>('Banco y billeteras')
+  expect(bank.value).toBe('5.000.000')
+  await userEvent.clear(bank)
+  await userEvent.type(bank, '500.000')
+  await click('Seguir')
+  // Reemplaza al anterior: es el mismo mes.
+  expect(saveClosing).toHaveBeenLastCalledWith('ana', '2026-12', startingPoint(0, 50_000_000))
+
+  await click('Volver')
+  await click('Volver')
+  expect(heading()).toBe('Te damos la bienvenida a Mango')
+})

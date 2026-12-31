@@ -1,8 +1,9 @@
 import { Link } from 'react-router'
 import { applyWithUndo } from '../data/withUndo.ts'
+import { fromHere } from '../navigation/BackLink.tsx'
 import { type Day, dayIn, formatMonth, type Month, monthNameOf } from '../shared/dates.ts'
 import styles from './Control.module.css'
-import { differenceOf, lastClosing } from './closing.ts'
+import { differenceOf, lastClosing, startOf } from './closing.ts'
 import { Difference } from './Difference.tsx'
 import { type Locks, setLocked } from './locks.ts'
 import type { Control } from './useControl.ts'
@@ -38,6 +39,20 @@ function Closed({ userId, control, locks, month, net }: MonthControlProps) {
   // De los meses anteriores al primer control no hay con qué comparar.
   const difference = closing && differenceOf(closing, net)
   const isLocked = locks.isLocked(month)
+
+  if (startOf(closings)?.id === month) {
+    return (
+      <section className={styles.card}>
+        <div>
+          <h2>Tu punto de partida</h2>
+          <p className={styles.hint}>Es la plata que tenías al empezar a usar Mango.</p>
+        </div>
+        <Link to="/ajustes/saldo-inicial" state={fromHere} className={styles.outlined}>
+          Corregir saldo inicial
+        </Link>
+      </section>
+    )
+  }
 
   function reopen() {
     applyWithUndo(
