@@ -83,7 +83,7 @@ En pantallas grandes, una tabla permite cargar varias filas seguidas con el tecl
 - Se pueden crear, renombrar, cambiar de grupo y archivar. Al renombrar una, cambia también en lo ya cargado.
 - No se ordenan a mano: al cargar, las más usadas aparecen primero.
 - Los grupos son fijos y solo sirven para encontrar la categoría. No intervienen en ningún total.
-- Se borra solo si no tiene movimientos ni fijos, y hace falta conexión para confirmarlo. Si tiene, se archiva y conserva su historial.
+- Se borra solo si no se usa en movimientos, fijos, planes ni como sueldo en Análisis, y hace falta conexión para confirmarlo. Si se usa, dice dónde y se puede archivar, que conserva su historial.
 - No puede haber dos categorías activas con el mismo nombre y tipo.
 
 ### CU-33 Buscar y filtrar

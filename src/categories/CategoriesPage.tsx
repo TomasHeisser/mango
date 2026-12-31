@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Page } from '../navigation/Page.tsx'
 import { Loading } from '../shared/Loading.tsx'
 import { showNotice, warnRejected } from '../shared/notices.ts'
+import { listed } from '../shared/text.ts'
 import styles from './CategoriesPage.module.css'
 import { type CategoryAction, CategoryForm } from './CategoryForm.tsx'
 import { type Category, findNameProblem, type Group, groups, kindOf } from './category.ts'
@@ -10,9 +11,9 @@ import {
   addCategory,
   deleteCategory,
   findUsedCategories,
-  isCategoryUsed,
   restoreCategory,
   updateCategory,
+  usesOfCategory,
 } from './store.ts'
 import { useCategories } from './useCategories.ts'
 
@@ -85,9 +86,10 @@ function Manager({ userId, categories }: ManagerProps) {
 
   async function remove(category: Category) {
     try {
-      if (await isCategoryUsed(userId, category.id)) {
+      const uses = await usesOfCategory(userId, category.id)
+      if (uses.length > 0) {
         setUsed(new Set(used).add(category.id))
-        showNotice({ text: `${category.name} tiene movimientos o fijos: solo se puede archivar.` })
+        showNotice({ text: `${category.name} se usa en ${listed(uses)}: solo se puede archivar.` })
         return
       }
     } catch {
@@ -105,7 +107,7 @@ function Manager({ userId, categories }: ManagerProps) {
     })
   }
 
-  /** Sin movimientos ni fijos se puede borrar; si no, se archiva para no perder el historial. */
+  /** Si no se usa en ningún lado se puede borrar; si no, se archiva para no perder el historial. */
   function actionFor(category: Category): CategoryAction {
     if (category.archived) {
       return { label: 'Reactivar', run: () => setArchived(category, false) }
