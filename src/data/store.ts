@@ -59,9 +59,31 @@ export async function readBackupData(userId: string): Promise<Backup> {
   } as Backup
 }
 
-/** Deja en Mango exactamente lo que hay en un respaldo, y borra lo demás. */
+/** Un respaldo que el servidor rechazaría. Se sabe antes de escribir algo. */
+export class CannotRestore extends Error {}
+
+/** El servidor no deja que una categoría que ya existe pase de gastos a ingresos, ni al revés. */
+async function checkKinds(userId: string, categories: Category[]) {
+  const kinds = new Map(categories.map(({ id, kind }) => [id, kind]))
+  const saved = await readAll(userId, 'categories')
+  const changed = saved.filter((one) => {
+    const kind = kinds.get(one.id)
+    return kind !== undefined && kind !== one.get('kind')
+  })
+  if (changed.length === 0) return
+  const names = changed.map((one) => one.get('name')).join(', ')
+  throw new CannotRestore(
+    `No se cambió nada. En el respaldo, ${names} pasa de gastos a ingresos o al revés: corregí su Grupo.`,
+  )
+}
+
+/**
+ * Deja en Mango exactamente lo que hay en un respaldo, y borra lo demás. Lo que se lee de un archivo
+ * ya se revisó con los límites del servidor (ver backup/limits.ts).
+ */
 export async function restoreBackup(userId: string, backup: Backup): Promise<void> {
   const everything = () => true
+  await checkKinds(userId, backup.categories)
   // Con otros datos ya no sirve para comparar.
   await commitAll([{ ref: doc(db, 'users', userId, 'control', 'matched') }])
   // Las categorías y las etiquetas van primero, así ningún movimiento queda sin las suyas si se

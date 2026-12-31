@@ -235,6 +235,23 @@ describe('con cambios hechos a mano', () => {
     expect(errors[0]).toContain(problem)
   })
 
+  it('rechaza lo que el servidor no aceptaría, antes de restaurar nada', async () => {
+    const sheets = await exported()
+    const change = (name: string, column: string, cell: Cell) => {
+      const [header = [], first = []] = rowsOf(sheets, name)
+      first[header.indexOf(column)] = cell
+    }
+    change(SHEETS.categories, 'Nombre', 'a'.repeat(41))
+    change(SHEETS.recurring, 'Medio', 'Crédito')
+    change(SHEETS.recurring, 'Orden', 1.5)
+    change(SHEETS.movements, 'Fijo', 'a'.repeat(65))
+    expect(readBackup(sheets).errors).toEqual([
+      'Categorías, fila 2: Mango no puede guardar Nombre.',
+      'Fijos, fila 2: Mango no puede guardar Medio, Orden.',
+      'Movimientos, fila 2: Mango no puede guardar Fijo.',
+    ])
+  })
+
   it('rechaza códigos repetidos y columnas borradas', async () => {
     const sheets = await exported()
     const rows = rowsOf(sheets, SHEETS.movements)
