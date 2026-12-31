@@ -271,12 +271,24 @@ describe('qué se toma como sueldo', () => {
   it('se guarda y se corrige', async () => {
     await assertSucceeds(setDoc(saved(), settings))
     await assertSucceeds(updateDoc(saved(), { since: null, excluded: ['aguinaldo'] }))
+    await assertSucceeds(updateDoc(saved(), { categoryIds: [] }))
+    // Lo más grande que puede guardar la app.
+    const many = (count: number) => Array.from({ length: count }, (_, i) => `${i}`.padEnd(100, 'x'))
+    await assertSucceeds(
+      setDoc(saved(), { ...settings, categoryIds: many(100), excluded: many(200) }),
+    )
   })
 
   it.each([
     { since: 'ayer' },
     { categoryIds: 'sueldo' },
     { excluded: Array.from({ length: 201 }, String) },
+    { categoryIds: ['a'.repeat(101)] },
+    { categoryIds: [''] },
+    { categoryIds: ['sueldo,otra'] },
+    { categoryIds: [{ id: 'sueldo' }] },
+    { categoryIds: ['sueldo', null] },
+    { excluded: ['aguinaldo', 5] },
     { extra: true },
   ])('se rechaza con %o', async (change) => {
     await assertFails(setDoc(saved(), { ...settings, ...change }))
