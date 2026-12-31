@@ -142,7 +142,7 @@ button:not(:disabled):active,
 .pressable:active {
   /* Se hunde más rápido de lo que vuelve. */
   transition-duration: 60ms;
-  transform: scale(0.97);
+  transform: scale(var(--press, 0.97));
 }
 
 button:not(:disabled):active,

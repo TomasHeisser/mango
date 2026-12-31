@@ -57,8 +57,7 @@ Diez minutos, en el teléfono, que encuentran la mayoría:
 ### La zona de toque es más grande que el dibujo
 - **Problema:** un monto grande respondía solo al tocar el 0.
 - **Solución:** toda la fila responde, con 44 × 44 px como mínimo. Se agranda lo que se toca, no lo que se ve.
-- **Si se achica o se corre solo,** lo que se toca llega también hasta donde estaba: el pulgar va a ese lugar sin mirar.
-- **Cómo comprobarlo:** tocar cerca de cada control, no en el centro. En una barra que se achica, tocar donde estaba cada punta.
+- **Cómo comprobarlo:** tocar cerca de cada control, no en el centro.
 
 ### Un número largo se achica antes que cortarse
 - **Problema:** con seis cifras, el monto quedaba cortado por el botón de al lado.
@@ -262,7 +261,6 @@ Diez minutos, en el teléfono, que encuentran la mayoría:
 | La app ignora el tamaño de letra elegido en el iPhone | `font: -apple-system-body` en la raíz, y medidas en `rem` | Agrandar la letra en Ajustes del teléfono |
 | Al tocar un campo, la pantalla se acerca | Letra de 16 px o más en los campos, con `max(1em, 16px)`: en `rem` baja si se elige letra chica | Tocar cada campo con la letra más chica de Ajustes |
 | El contenido queda debajo de la muesca o del gesto de inicio | `viewport-fit=cover` y `env(safe-area-inset-*)` | Mirar los bordes en un teléfono con muesca, también horizontal |
-| La barra que se achica salta al llegar al final | Pedir un recorrido mínimo y descontar el rebote de los extremos | Llegar al final con impulso |
 | Al pasar a modo oscuro con la app abierta, queda una franja del color anterior detrás de la hora | El sistema copia el color del encabezado fijo una sola vez: renovar ese elemento con cada modo. `theme-color` no alcanza | Cambiar de modo desde el Centro de control, sin cerrar la app |
 | Al abrir se ve un instante con los colores del otro modo | El modo elegido se aplica recién cuando llega el código de la app: elegirlo en un archivo propio muy chico, lo primero de la página. En la cabecera frenaría a los demás archivos | Elegir el modo contrario al del teléfono, cerrar la app y volver a abrirla |
 | Una versión nueva recarga en medio de una carga | Descargarla sola y activarla cuando la persona toca *Actualizar* | Publicar con un formulario a medio completar |
