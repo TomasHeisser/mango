@@ -4,20 +4,20 @@ import type { DebtDraft } from '../movements/draft.ts'
 import { MAX_CENTS, MAX_NOTE } from '../movements/movement.ts'
 import { AddByName } from '../shared/AddByName.tsx'
 import { Badge } from '../shared/Badge.tsx'
-import { DateField } from '../shared/DateField.tsx'
 import { Disclosure } from '../shared/Disclosure.tsx'
 import { type Day, isDay } from '../shared/dates.ts'
 import styles from '../shared/fields.module.css'
-import { AmountField, Field, focusFirstProblem, Options } from '../shared/fields.tsx'
+import { AmountField, Field, focusFirstProblem, Options, Problem } from '../shared/fields.tsx'
 import { MoneyInput } from '../shared/MoneyInput.tsx'
 import { formatMoney, moneyToText, parseMoney } from '../shared/money.ts'
+import { Blank, DateWord, Phrase, Word } from '../shared/Phrase.tsx'
 import { SaveBar } from '../shared/SaveBar.tsx'
 import { listed } from '../shared/text.ts'
 import { type Debt, MAX_PERSON_NAME, type SavedPerson } from './debts.ts'
 import { initialOf } from './initial.ts'
 import peopleStyles from './NewDebt.module.css'
 import { PeoplePicker } from './PeoplePicker.tsx'
-import { directions, findNameProblem } from './PersonForm.tsx'
+import { findNameProblem } from './PersonForm.tsx'
 import splitStyles from './SplitFields.module.css'
 import { shareOut } from './split.ts'
 
@@ -39,11 +39,6 @@ type NewDebtProps = {
 
 /** La fecha está vacía mientras no se la cambie: así un borrador de ayer no se guarda con la de ayer. */
 export type DebtFields = { amount: string; note: string } & DebtDraft
-
-const manyDirections: typeof directions = [
-  ['owed', 'Me deben'],
-  ['owing', 'Les debo'],
-]
 
 /** Qué se va a anotar, para verlo antes de guardar. */
 function describe(each: number[], names: string[]): string {
@@ -79,6 +74,7 @@ export function NewDebt(props: NewDebtProps) {
 
   const cents = parseMoney(amount) ?? 0
   const isMany = personIds.length > 1
+  const isOwed = direction === 'owed'
   /** Lo que se le anota a cada persona, en el orden en que se eligieron. */
   const even = isMany && isShared ? shareOut(cents, personIds.length) : cents
   const each = personIds.map((id) => {
@@ -114,37 +110,40 @@ export function NewDebt(props: NewDebtProps) {
   }
 
   return (
-    <form className={styles.form} onSubmit={submit} noValidate>
-      <AmountField
-        id={`${id}-amount`}
-        value={amount}
-        // Los montos ajustados eran del reparto anterior.
-        onChange={(amount) => set({ amount, amounts: {} })}
-        problem={shown.amount}
-        autoFocus={autoFocus}
-      />
-      <div className={styles.when}>
-        <Options
-          isJoined
-          legend="Quién debe"
-          options={isMany ? manyDirections : directions}
-          value={direction}
-          onChange={(direction) => set({ direction })}
-        />
-        <DateField
-          label="Fecha"
+    <form className={styles.form} data-kind="debt" onSubmit={submit} noValidate>
+      <Phrase
+        start={
+          <Word
+            label="Quién debe"
+            hint={`Cambiar a ${isOwed ? 'le debo' : 'me debe'}`}
+            onClick={() => set({ direction: isOwed ? 'owing' : 'owed' })}
+          >
+            {isMany ? (isOwed ? 'Me deben' : 'Les debo') : isOwed ? 'Me debe' : 'Le debo'}
+          </Word>
+        }
+        amount={
+          <AmountField
+            id={`${id}-amount`}
+            value={amount}
+            // Los montos ajustados eran del reparto anterior.
+            onChange={(amount) => set({ amount, amounts: {} })}
+            problem={shown.amount}
+            autoFocus={autoFocus}
+            isInPhrase
+          />
+        }
+      >
+        {!isOwed && 'a '}
+        <Blank missing="alguien">{chosen.length > 0 ? listed(chosen) : undefined}</Blank>
+        {', desde '}
+        <DateWord
           value={date}
           onChange={(date) => set({ date })}
-          problem={shown.date}
+          isInvalid={Boolean(shown.date)}
+          describedBy={`${id}-date`}
         />
-      </div>
-      <Field
-        label="Descripción (opcional)"
-        autoComplete="off"
-        maxLength={MAX_NOTE}
-        value={note}
-        onChange={(event) => set({ note: event.target.value })}
-      />
+      </Phrase>
+      <Problem id={`${id}-date`}>{shown.date}</Problem>
       <div className={peopleStyles.who} data-invalid={Boolean(shown.person)}>
         <PeoplePicker
           legend="Con quién"
@@ -199,13 +198,20 @@ export function NewDebt(props: NewDebtProps) {
           </div>
         )}
       </div>
+      <SaveBar isInside />
+      <Field
+        label="Descripción (opcional)"
+        autoComplete="off"
+        maxLength={MAX_NOTE}
+        value={note}
+        onChange={(event) => set({ note: event.target.value })}
+      />
       <AddByName
         label="Otra persona"
         maxLength={MAX_PERSON_NAME}
         findProblem={(name) => findNameProblem(people, name)}
         onAdd={(name) => set({ personIds: [...personIds, onAddPerson(name)] })}
       />
-      <SaveBar />
     </form>
   )
 }
