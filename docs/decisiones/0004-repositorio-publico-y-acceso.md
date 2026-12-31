@@ -18,7 +18,7 @@ Publicar el código no publica los datos, que están en Firebase. La seguridad n
 
 ## Consecuencias
 - Cada usuario solo puede leer y escribir sus propios datos. Las reglas tienen pruebas automáticas.
-- Solo entran los emails de una lista guardada en Firebase, no en el repositorio. Evita que un desconocido consuma el cupo gratuito, que es compartido.
-- Sin un medio de pago asociado, superar el cupo interrumpe el servicio hasta que se renueva, pero no genera cargos.
+- Solo entran los emails de una lista guardada en Firebase, no en el repositorio. Protege los datos, pero no el cupo gratuito, que es compartido: comprobar si un email está en la lista [cuenta como una lectura](https://firebase.google.com/docs/firestore/security/rules-conditions) aunque se rechace el pedido. Un desconocido con una cuenta de Google podría gastarlo a propósito.
+- **Ese riesgo se acepta.** Mango es para uso personal y algunos amigos. Sin un medio de pago asociado, superar el cupo interrumpe la sincronización hasta que se renueva, al día siguiente, pero no genera cargos ni expone datos. Lo ya guardado en el dispositivo se puede seguir usando. Se descartó [App Check](https://firebase.google.com/docs/app-check), que limita los pedidos a la app: suma otro servicio de Google y otra forma de que un invitado no pueda entrar.
 - Quien administra el proyecto de Firebase puede ver técnicamente los datos de todos. Hay que avisarles a los invitados antes de que carguen algo.
 - Git ignora planillas y credenciales, y las pruebas usan datos inventados.
