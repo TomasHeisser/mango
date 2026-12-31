@@ -6,7 +6,7 @@
   width: 36px;
   height: 36px;
   background: var(--tone-soft, var(--color-neutral));
-  border-radius: 50%;
+  border-radius: 12px;
   color: var(--tone-ink, var(--color-icon));
   font-size: 16px;
   font-weight: var(--weight-medium);

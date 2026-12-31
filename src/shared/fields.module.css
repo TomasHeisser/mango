@@ -335,7 +335,7 @@
   /* Justo encima de la barra inferior. */
   bottom: calc(var(--size-bar) + var(--gap-bar));
   padding-bottom: var(--space-3);
-  background: var(--color-bg);
+  background: var(--color-bg-bottom);
 }
 
 /* Lo que pasa por detrás se desvanece en lugar de cortarse. */
@@ -343,7 +343,7 @@
   position: absolute;
   inset: auto 0 100%;
   height: var(--space-4);
-  background: linear-gradient(to top, var(--color-bg), transparent);
+  background: linear-gradient(to top, var(--color-bg-bottom), transparent);
   content: "";
   pointer-events: none;
 }
@@ -359,7 +359,7 @@
   position: absolute;
   inset: 100% 0 auto;
   height: calc(var(--size-bar) + var(--gap-bar));
-  background: var(--color-bg);
+  background: var(--color-bg-bottom);
   content: "";
   pointer-events: none;
 }

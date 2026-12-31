@@ -1,6 +1,6 @@
 # Diseño y experiencia de uso
 
-Cercano a iOS: fondo azul noche, números protagonistas, un color suave por grupo de categorías y el mango solo para lo que se toca o está elegido. Por qué se resuelve cada cosa así, y cómo comprobarlo en otra app, está en [Patrones de interfaz](patrones.md). Las referencias son las [Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/) de Apple, las [heurísticas de Nielsen](https://www.nngroup.com/articles/ten-usability-heuristics/) y [WCAG 2.2](https://www.w3.org/TR/WCAG22/) nivel AA.
+Liviano y parejo: de día un solo celeste, de noche un azul que se aclara apenas hacia abajo, números protagonistas y un color suave por grupo de categorías. El durazno queda para el **+**. Por qué se resuelve cada cosa así, y cómo comprobarlo en otra app, está en [Patrones de interfaz](patrones.md). Las referencias son las [Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/) de Apple, las [heurísticas de Nielsen](https://www.nngroup.com/articles/ten-usability-heuristics/) y [WCAG 2.2](https://www.w3.org/TR/WCAG22/) nivel AA.
 
 ## Principios
 1. **Cargar tiene que ser más rápido que dejarlo para después.** Meta: menos de 10 segundos desde que se abre la app.
@@ -72,15 +72,15 @@ Tres pasos como máximo, con la opción de saltear los que no son imprescindible
 
 | Elemento | Definición |
 |---|---|
-| **Color** | Azul noche, y mango solo en el **+**, en Guardar y en lo elegido: en más lugares, nada resaltaría. Cada grupo de categorías tiene un color suave, todos con la misma intensidad, en su dibujo y en la barra del Mes. Lo que entra va en verde. Todos los valores están en `src/styles/tokens.css` |
-| **Tarjetas** | El número principal de cada pantalla va sin tarjeta, así se encuentra enseguida. Lo demás va en una tarjeta amplia y sin borde, con una sombra muy suave. El borde aparece si el dispositivo pide más contraste |
+| **Color** | Celeste parejo de día, sin degradado, y azul profundo de noche. El durazno va solo en el **+**: en más lugares, nada resaltaría. Guardar y lo elegido usan la tinta de los textos de día, y un durazno claro de noche. Cada grupo de categorías tiene un color suave, todos con la misma intensidad, en su dibujo y en la barra del Mes. Lo que entra va en verde. Todos los valores están en `src/styles/tokens.css` |
+| **Tarjetas** | El número principal de cada pantalla va sin tarjeta, así se encuentra enseguida. Lo demás va en una tarjeta amplia y sin borde: de día alcanza con el fondo para distinguirla, y de noche lleva un filo de luz. El borde aparece si el dispositivo pide más contraste |
 | **Profundidad** | La barra de abajo y los botones del encabezado flotan: son translúcidos y el contenido pasa por detrás. Es lo único translúcido, para que se note qué está encima. Con más contraste o menos transparencia en el dispositivo son sólidos y con borde |
 | **Campos** | El nombre va siempre arriba, y adentro no hay ejemplos: un texto que se borra al escribir se olvida, y parece un dato ya completado. Solo el monto principal muestra un 0. Tienen un fondo distinto al de alrededor, sin borde. El borde vuelve si el dispositivo pide más contraste |
 | **Tipografía** | La del sistema, con cifras del mismo ancho para que las columnas alineen. Cuatro tamaños de monto: el principal de la pantalla, los totales, los de una lista y los de apoyo. Todas las secciones llevan el mismo título |
 | **Montos** | Formato argentino: `$ 12.500`. Los centavos se muestran solo si existen |
 | **Modo claro y oscuro** | Sigue al dispositivo, o el que se elija en Ajustes |
 | **Botones** | Salen de `src/shared/buttons.module.css`. Hay una sola acción principal por pantalla o tarjeta |
-| **Dibujos** | Uno por categoría y la inicial de cada persona, siempre junto a su nombre. Un botón lleva solo el dibujo si no hay duda (buscar, editar, ajustes); si la hay, lleva la palabra debajo. El mango aparece únicamente al entrar y donde no hay nada para mostrar |
+| **Dibujos** | Uno por categoría y la inicial de cada persona, siempre junto a su nombre y en un cuadrado redondeado. Un botón lleva solo el dibujo si no hay duda (buscar, editar, ajustes); si la hay, lleva la palabra debajo. El mango aparece únicamente al entrar y donde no hay nada para mostrar |
 | **Respuesta** | Lo que se toca responde al apoyar el dedo: los botones se hunden apenas y las filas cambian de fondo |
 | **Avisos** | Aparecen arriba, para no tapar Guardar, y no se van mientras se los lee ni si se cambia de aplicación. Se cierran con su botón o deslizándolos hacia arriba |
 | **Movimiento** | Transiciones breves, solo para responder o para que algo no aparezca de golpe. Las pantallas no se animan. Lo que se va de una lista se cierra en su lugar, sin demorar el guardado. El balance del Mes gira sus números cuando cambia, para ver el efecto de lo que se anotó. Si el usuario prefiere menos movimiento, solo cambian el color y la opacidad, y la barra no se achica |
