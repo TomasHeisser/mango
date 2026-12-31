@@ -30,9 +30,9 @@ export function ByGroup({ month, summary: { byCategory, expenses }, categories }
   const percentOf = (cents: number) => `${Math.round((cents / expenses) * 100) || '<1'} %`
 
   return (
-    <section className={styles.spending}>
-      <Heading total={<Amount cents={expenses} isPrivate />}>Gastos por categoría</Heading>
-      <div className={styles.card}>
+    <section className={styles.card} data-area="tall">
+      <div className={styles.top}>
+        <Heading total={<Amount cents={expenses} isPrivate />}>Gastos por categoría</Heading>
         {/* Los mismos porcentajes están escritos debajo. */}
         <div className={styles.bar} data-focused={current !== undefined} aria-hidden="true">
           {spending.map(({ family, cents }) => (
@@ -44,61 +44,61 @@ export function ByGroup({ month, summary: { byCategory, expenses }, categories }
             />
           ))}
         </div>
-        <ul className={styles.groups}>
-          {spending.map(({ family, cents, categories: ofGroup }) => {
-            const Icon = familyIcons[family]
-            const isOpen = family === current
-            return (
-              <li key={family}>
-                <button
-                  type="button"
-                  className={styles.group}
-                  aria-expanded={isOpen}
-                  onClick={() => setOpened(isOpen ? undefined : family)}
-                >
-                  <Badge tone={family}>
-                    <Icon />
-                  </Badge>
-                  <span className={styles.name}>
-                    {names.get(family)}
-                    <span className={styles.inside}>
-                      {ofGroup.map(({ categoryId }) => nameOf(categoryId)).join(', ')}
-                    </span>
-                  </span>
-                  <span className={styles.amount}>
-                    <Amount cents={cents} />
-                    <span className={styles.percent}>{percentOf(cents)}</span>
-                  </span>
-                  <IconChevronDown aria-hidden="true" size={20} />
-                </button>
-                {isOpen && (
-                  <ul className={styles.categories}>
-                    {ofGroup.map(({ categoryId, cents }) => {
-                      const category = byId.get(categoryId)
-                      const CategoryIcon = category ? iconOf(category) : Icon
-                      return (
-                        <li key={categoryId}>
-                          <Link
-                            to="/movimientos/buscar"
-                            state={{ ...fromHere, filters: filtersFor(month, categoryId) }}
-                            className={`${styles.category} pressable-row`}
-                            data-tone={family}
-                          >
-                            <CategoryIcon aria-hidden="true" size={20} />
-                            <span className={styles.categoryName}>{nameOf(categoryId)}</span>
-                            <Amount cents={cents} />
-                            <IconChevronRight aria-hidden="true" size={20} />
-                          </Link>
-                        </li>
-                      )
-                    })}
-                  </ul>
-                )}
-              </li>
-            )
-          })}
-        </ul>
       </div>
+      <ul className={styles.groups}>
+        {spending.map(({ family, cents, categories: ofGroup }) => {
+          const Icon = familyIcons[family]
+          const isOpen = family === current
+          return (
+            <li key={family}>
+              <button
+                type="button"
+                className={styles.group}
+                aria-expanded={isOpen}
+                onClick={() => setOpened(isOpen ? undefined : family)}
+              >
+                <Badge tone={family}>
+                  <Icon />
+                </Badge>
+                <span className={styles.name}>
+                  {names.get(family)}
+                  <span className={styles.inside}>
+                    {ofGroup.map(({ categoryId }) => nameOf(categoryId)).join(', ')}
+                  </span>
+                </span>
+                <span className={styles.amount}>
+                  <Amount cents={cents} />
+                  <span className={styles.percent}>{percentOf(cents)}</span>
+                </span>
+                <IconChevronDown aria-hidden="true" size={20} />
+              </button>
+              {isOpen && (
+                <ul className={styles.categories}>
+                  {ofGroup.map(({ categoryId, cents }) => {
+                    const category = byId.get(categoryId)
+                    const CategoryIcon = category ? iconOf(category) : Icon
+                    return (
+                      <li key={categoryId}>
+                        <Link
+                          to="/movimientos/buscar"
+                          state={{ ...fromHere, filters: filtersFor(month, categoryId) }}
+                          className={`${styles.category} pressable-row`}
+                          data-tone={family}
+                        >
+                          <CategoryIcon aria-hidden="true" size={20} />
+                          <span className={styles.categoryName}>{nameOf(categoryId)}</span>
+                          <Amount cents={cents} />
+                          <IconChevronRight aria-hidden="true" size={20} />
+                        </Link>
+                      </li>
+                    )
+                  })}
+                </ul>
+              )}
+            </li>
+          )
+        })}
+      </ul>
     </section>
   )
 }
