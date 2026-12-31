@@ -38,6 +38,7 @@ import {
 } from './store.ts'
 import { useLastGroup } from './useLastGroup.ts'
 import { useMonth } from './useMonth.ts'
+import { useRecentUses } from './useRecentUses.ts'
 
 /** Siempre la misma, para no volver a buscar el último grupo. */
 const NONE: never[] = []
@@ -49,6 +50,7 @@ export function EditMovement({ userId }: { userId: string }) {
   const month = useSelectedMonth()
   const { movements } = useMonth(userId, month)
   const categories = useCategories(userId)
+  const uses = useRecentUses(userId)
   const locks = useLocks(userId)
   const debts = useDebts(userId)
   const people = usePeople(userId)
@@ -135,7 +137,7 @@ export function EditMovement({ userId }: { userId: string }) {
   let content = null
   if (movements === 'error' || categories === 'error' || debts === 'error') {
     content = <p>No pudimos leer este movimiento. Cerrá Mango y volvé a abrirlo.</p>
-  } else if (movements && categories && locks && debts) {
+  } else if (movements && categories && uses && locks && debts) {
     const saved =
       movements === 'offline' ? undefined : movements.find((movement) => movement.id === id)
     const form = saved && divisionProps(saved, debts, Array.isArray(people) ? people : [])
@@ -163,6 +165,7 @@ export function EditMovement({ userId }: { userId: string }) {
             {({ draft, original, onChange, saving }) => (
               <MovementForm
                 categories={categories}
+                uses={uses}
                 defaultDate={saved.date}
                 isLocked={locks.isLocked}
                 {...form}

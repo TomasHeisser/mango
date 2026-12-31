@@ -13,7 +13,8 @@ Si una cambia, se corrige acá en el mismo pull request.
 | Lo escrito se conserva al cambiar de pantalla, hasta cerrar la app o salir de la cuenta | No perderlo por mirar otra cosa | Guardarlo también al cerrar: aparecería algo viejo |
 | Al corregir algo, lo que quedó sin guardar lo dice con un texto | Al cargar, lo escrito ya se ve. Al corregir, parecería que ya está guardado | Preguntar antes de salir: interrumpe cada vez |
 | Si el original cambió mientras se corregía, se elige con cuál seguir antes de guardar | Guardar pisaría un cambio que no se vio | Combinar los dos solo: el resultado no sería el que se ve |
-| Las categorías más usadas van primero, según los últimos tres meses, y el orden se fija al abrir | Los botones no saltan mientras se elige | Ordenarlas a mano |
+| Las categorías más usadas van primero, según los últimos tres meses, y el orden se fija al abrir. Al corregir, igual | Los botones no saltan mientras se elige | Ordenarlas a mano |
+| Una elegida que no estaba a la vista ocupa el último lugar | Adelante correría a todas, y se tocaría otra | Ponerla primera |
 | Una categoría se sugiere solo si más de la mitad de lo parecido coincide | Una sugerencia equivocada cuesta más que ninguna | Sugerir siempre |
 | La sugerida queda marcada y lo dice | Alcanzan monto, descripción y Guardar | Mostrarla sin marcar: un toque más cada vez |
 | El monto permite sumar, pero no restar ni multiplicar | Un ticket con varios montos es lo común | Una calculadora: haría falta un teclado propio |

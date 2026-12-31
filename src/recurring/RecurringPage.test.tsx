@@ -25,6 +25,7 @@ vi.mock('./store.ts', () => {
   }
 })
 vi.mock('../movements/store.ts', () => ({
+  countUses: () => Promise.resolve(new Map([['nafta', 3]])),
   findPending: vi.fn(() => Promise.resolve([])),
   updateMovement: vi.fn(() => Promise.resolve()),
 }))
@@ -62,7 +63,7 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-function open(path: string, saved: SavedRecurring[]) {
+async function open(path: string, saved: SavedRecurring[]) {
   vi.mocked(store.watchRecurring).mockImplementation((_, onChange) => {
     onChange(saved)
     return () => {}
@@ -77,17 +78,19 @@ function open(path: string, saved: SavedRecurring[]) {
       </Routes>
     </MemoryRouter>,
   )
+  // Primero averigua cuáles son las categorías habituales.
+  await act(async () => {})
 }
 const click = (name: string) => userEvent.click(screen.getByRole('button', { name }))
 
-it('sin fijos, explica para qué sirven', () => {
-  open('/ajustes/fijos', [])
+it('sin fijos, explica para qué sirven', async () => {
+  await open('/ajustes/fijos', [])
   expect(screen.getByText(/como el alquiler o el sueldo/)).toBeDefined()
   expect(screen.getByRole('link', { name: 'Agregar fijo' })).toBeDefined()
 })
 
-it('los muestra en orden, y cada uno se abre con todas sus acciones', () => {
-  open('/ajustes/fijos', [internet, light])
+it('los muestra en orden, y cada uno se abre con todas sus acciones', async () => {
+  await open('/ajustes/fijos', [internet, light])
   const items = screen.getAllByRole('listitem').map((item) => item.textContent)
   expect(items[0]).toMatch(/^Internet.*19\.900 · Mensual · día 15/)
   expect(items[1]).toMatch(/^LuzEn pausa/)
@@ -95,7 +98,7 @@ it('los muestra en orden, y cada uno se abre con todas sus acciones', () => {
 })
 
 it('ordenar es un modo aparte, y se puede seguir moviendo el mismo', async () => {
-  open('/ajustes/fijos', [internet, light])
+  await open('/ajustes/fijos', [internet, light])
   await click('Ordenar')
   const button = (name: string) => screen.getByRole<HTMLButtonElement>('button', { name })
   expect(button('Subir Internet').disabled).toBe(true)
@@ -114,20 +117,20 @@ it('ordenar es un modo aparte, y se puede seguir moviendo el mismo', async () =>
 })
 
 it('pausa y reanuda uno, y permite deshacerlo', async () => {
-  open('/ajustes/fijos/a', [internet])
+  await open('/ajustes/fijos/a', [internet])
   await click('Pausar')
   expect(store.updateRecurring).toHaveBeenLastCalledWith('ana', 'a', { paused: true })
   await click('Deshacer')
   expect(store.updateRecurring).toHaveBeenLastCalledWith('ana', 'a', { paused: false })
   cleanup()
 
-  open('/ajustes/fijos/b', [light])
+  await open('/ajustes/fijos/b', [light])
   await click('Reanudar')
   expect(store.updateRecurring).toHaveBeenLastCalledWith('ana', 'b', { paused: false })
 })
 
 it('agrega uno al final con los valores habituales', async () => {
-  open('/ajustes/fijos/nuevo', [internet, light])
+  await open('/ajustes/fijos/nuevo', [internet, light])
   await userEvent.type(screen.getByLabelText('Nombre'), ' Gimnasio ')
   await userEvent.type(screen.getByLabelText('Monto'), '27.000')
   await userEvent.click(screen.getByRole('button', { name: 'Todas' }))
@@ -152,8 +155,12 @@ it('agrega uno al final con los valores habituales', async () => {
 })
 
 it('explica qué falta y no guarda', async () => {
-  open('/ajustes/fijos/nuevo', [])
+  await open('/ajustes/fijos/nuevo', [])
   await userEvent.type(screen.getByLabelText('Día del mes (opcional)'), '40')
+  // Las categorías habituales van primero, igual que al cargar un movimiento.
+  expect(screen.getAllByRole('radio', { name: /Nafta|Super/ })[0]).toBe(
+    screen.getByRole('radio', { name: 'Nafta' }),
+  )
   await click('Guardar')
   expect(screen.getByText('Escribí un nombre, por ejemplo Internet')).toBeDefined()
   expect(screen.getByText('Escribí un día entre 1 y 31, o dejalo vacío')).toBeDefined()
@@ -162,7 +169,7 @@ it('explica qué falta y no guarda', async () => {
 })
 
 it('cambia la frecuencia y el fin de uno, y conserva el resto', async () => {
-  open('/ajustes/fijos/a', [internet])
+  await open('/ajustes/fijos/a', [internet])
   const select = (name: string) => screen.getByRole('combobox', { name })
   await userEvent.selectOptions(select('Se repite'), 'Bimestral')
   await userEvent.selectOptions(select('Último mes'), 'Abril de 2027')
@@ -183,7 +190,7 @@ it('si ya está pendiente en un mes, pregunta si también lo cambia ahí', async
   const saved = { createdAt: 0, unsynced: false }
   const january = { ...toPending(internet, '2027-01'), ...saved, id: '2027-01-a' }
   vi.mocked(findPending).mockResolvedValueOnce([january])
-  open('/ajustes/fijos/a', [internet])
+  await open('/ajustes/fijos/a', [internet])
   await userEvent.clear(screen.getByLabelText('Monto'))
   await userEvent.type(screen.getByLabelText('Monto'), '25.000')
   await click('Guardar')
@@ -201,7 +208,7 @@ it('no pregunta si el cambio no afecta al pendiente', async () => {
   const saved = { createdAt: 0, unsynced: false }
   const january = { ...toPending(internet, '2027-01'), ...saved, id: '2027-01-a' }
   vi.mocked(findPending).mockResolvedValueOnce([january])
-  open('/ajustes/fijos/a', [internet])
+  await open('/ajustes/fijos/a', [internet])
   await userEvent.selectOptions(screen.getByLabelText('Se repite'), 'Anual')
   await click('Guardar')
   expect(findPending).toHaveBeenCalledWith('ana', 'a')
@@ -209,35 +216,35 @@ it('no pregunta si el cambio no afecta al pendiente', async () => {
 })
 
 it('da de baja uno y permite deshacerlo', async () => {
-  open('/ajustes/fijos/a', [internet])
+  await open('/ajustes/fijos/a', [internet])
   await click('Dar de baja')
   expect(store.deleteRecurring).toHaveBeenCalledWith('ana', 'a')
   await click('Deshacer')
   expect(store.restoreRecurring).toHaveBeenCalledWith('ana', internet)
 })
 
-it('avisa si el fijo ya no existe', () => {
-  open('/ajustes/fijos/otro', [internet])
+it('avisa si el fijo ya no existe', async () => {
+  await open('/ajustes/fijos/otro', [internet])
   expect(screen.getByRole('link', { name: 'Ver los fijos' })).toBeDefined()
 })
 
 it('conserva lo escrito al salir sin guardar, en uno nuevo y al corregir', async () => {
   const name = () => screen.getByLabelText<HTMLInputElement>('Nombre')
-  open('/ajustes/fijos/nuevo', [internet])
+  await open('/ajustes/fijos/nuevo', [internet])
   await userEvent.type(name(), 'Gimnasio')
   cleanup()
-  open('/ajustes/fijos/a', [internet])
+  await open('/ajustes/fijos/a', [internet])
   expect(name().value).toBe('Internet')
   await userEvent.type(name(), ' y cable')
   cleanup()
 
-  open('/ajustes/fijos/nuevo', [internet])
+  await open('/ajustes/fijos/nuevo', [internet])
   expect(name().value).toBe('Gimnasio')
   expect(screen.getByText('Esto todavía no se guardó.')).toBeDefined()
   cleanup()
 
   // Pausarlo no es un cambio en lo que se está corrigiendo.
-  open('/ajustes/fijos/a', [{ ...internet, paused: true }])
+  await open('/ajustes/fijos/a', [{ ...internet, paused: true }])
   expect(name().value).toBe('Internet y cable')
   expect(screen.queryByRole('alert')).toBeNull()
   await click('Guardar')

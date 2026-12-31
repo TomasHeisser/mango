@@ -1,5 +1,5 @@
 import { IconReload, IconTable } from '@tabler/icons-react'
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { useCategories } from '../categories/useCategories.ts'
 import { useLocks } from '../control/locks.ts'
@@ -14,7 +14,7 @@ import { NewDebt } from '../people/NewDebt.tsx'
 import { addDebts } from '../people/settle.ts'
 import { useDebts, usePeople } from '../people/usePeople.ts'
 import buttons from '../shared/buttons.module.css'
-import { monthNameOf, monthOf, startOfRecent, today } from '../shared/dates.ts'
+import { monthNameOf, monthOf, today } from '../shared/dates.ts'
 import { Options } from '../shared/fields.tsx'
 import { showNotice } from '../shared/notices.ts'
 import { addTag, useOptionalTags } from '../tags/useTags.ts'
@@ -30,24 +30,13 @@ import { MovementForm } from './MovementForm.tsx'
 import { type Kind, kindOptions, type Movement } from './movement.ts'
 import { type Purchase, purchaseChanges } from './purchase.ts'
 import styles from './SeveralMovements.module.css'
-import { addMovement, countUses } from './store.ts'
+import { addMovement } from './store.ts'
 import { useHistory } from './useHistory.ts'
 import { useLastGroup } from './useLastGroup.ts'
+import { useRecentUses } from './useRecentUses.ts'
 
 /** Siempre la misma, para no volver a buscar el último grupo. */
 const NONE: never[] = []
-
-/** Las categorías que se usaron en los últimos meses. */
-function useRecentUses(userId: string) {
-  const [uses, setUses] = useState<Map<string, number>>()
-
-  // Se calcula una sola vez al abrir: los botones no cambian de lugar mientras se está por tocar uno.
-  useEffect(() => {
-    countUses(userId, startOfRecent()).then(setUses, () => setUses(new Map()))
-  }, [userId])
-
-  return uses
-}
 
 export function NewMovement({ userId }: { userId: string }) {
   const categories = useCategories(userId)

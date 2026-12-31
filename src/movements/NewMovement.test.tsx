@@ -152,9 +152,10 @@ it('muestra primero la categoría más usada de los últimos tres meses y agrupa
   expect(countUses).toHaveBeenCalledWith('ana', expect.stringMatching(/^20\d\d-\d\d-01$/))
 })
 
-it('la elegida en Todas pasa adelante, y las demás se guardan', async () => {
+it('la elegida en Todas queda a la vista, en el último lugar, y las demás se guardan', async () => {
+  const before = offered()
   await pick('Viajes')
-  expect(offered().slice(0, 2)).toEqual(['Viajes', 'Kiosco'])
+  expect(offered()).toEqual([...before.slice(0, -1), 'Viajes'])
   expect(offered()).toHaveLength(7)
   expect(checked()).toEqual(['Viajes'])
   expect(document.activeElement).toBe(screen.getByRole('radio', { name: 'Viajes' }))
