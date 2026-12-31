@@ -2,6 +2,8 @@ import { IconChevronRight } from '@tabler/icons-react'
 import { Link } from 'react-router'
 import { Account } from '../auth/Account.tsx'
 import type { Session } from '../auth/session.ts'
+import { startOf } from '../control/closing.ts'
+import { useClosings } from '../control/useClosings.ts'
 import { fromHere } from '../navigation/BackLink.tsx'
 import { Page } from '../navigation/Page.tsx'
 import { setShortcuts, useShortcutsOn } from '../navigation/shortcuts.ts'
@@ -16,15 +18,24 @@ const sections = [
   { to: '/ajustes/datos', name: 'Datos', details: 'Descargar todo, restaurar o importar' },
 ]
 
+// Se puede corregir hasta que se cierra el primer mes.
+const start = {
+  to: '/ajustes/saldo-inicial',
+  name: 'Saldo inicial',
+  details: 'Con cuánta plata empezaste',
+}
 const guests = { to: '/ajustes/invitados', name: 'Invitados', details: 'Quiénes pueden usar Mango' }
 
 export function SettingsPage({ session, isAdmin }: { session: Session; isAdmin: boolean }) {
   const theme = useTheme()
+  const closings = useClosings(session.userId)
+  const hasStart = Array.isArray(closings) && startOf(closings) !== undefined
+  const links = [...sections, ...(hasStart ? [start] : []), ...(isAdmin ? [guests] : [])]
   const hasShortcuts = useShortcutsOn()
   return (
     <Page title="Ajustes">
       <nav className={styles.links} aria-label="Ajustes">
-        {(isAdmin ? [...sections, guests] : sections).map(({ to, name, details }) => (
+        {links.map(({ to, name, details }) => (
           <Link key={to} to={to} state={fromHere} className={`${styles.link} pressable-row`}>
             <span>
               {name}

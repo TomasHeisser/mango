@@ -636,6 +636,17 @@ describe('la cuenta central', () => {
     ])
   })
 
+  it('el mes del punto de partida dice con cuánto se empezó y lleva a corregirlo', () => {
+    withData([])
+    withControl([{ ...november, opening: 10_000_000 }], [])
+    open('/?mes=2026-11')
+    expect(text()).toContain('Cerró con$ 100.000')
+    expect(text()).not.toContain('Todavía no hay movimientos')
+    const link = screen.getByRole('link', { name: 'Corregir saldo inicial' })
+    expect(link.getAttribute('href')).toBe('/ajustes/saldo-inicial')
+    expect(screen.queryByRole('button', { name: 'Volver a abrir' })).toBeNull()
+  })
+
   it('si no se puede leer la cuenta, igual muestra el mes', () => {
     withData([], [december])
     vi.mocked(watchClosings).mockImplementation((_, __, onError) => {

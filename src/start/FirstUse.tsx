@@ -1,10 +1,11 @@
+import { IconArrowLeft } from '@tabler/icons-react'
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useNavigate } from 'react-router'
 import { type Category, groups } from '../categories/category.ts'
 import { updateCategory } from '../categories/store.ts'
 import { useCategories } from '../categories/useCategories.ts'
-import { MAX_BALANCE, startingPoint } from '../control/closing.ts'
+import { BALANCE_PROBLEM, isBalance, startingPoint } from '../control/closing.ts'
 import { saveClosing } from '../control/store.ts'
 import chips from '../shared/chips.module.css'
 import { addMonths, monthOf, today } from '../shared/dates.ts'
@@ -19,6 +20,9 @@ type FirstUseProps = { userId: string; onFinish: () => void }
 /** Lo que ve quien entra por primera vez: qué se guarda, con cuánto empieza y en qué gasta. */
 export function FirstUse({ userId, onFinish }: FirstUseProps) {
   const [step, setStep] = useState<Step>('welcome')
+  // Al volver a ese paso se corrige, sin escribirlo otra vez.
+  const [cash, setCash] = useState('')
+  const [bank, setBank] = useState('')
   const navigate = useNavigate()
 
   function finish(to: string) {
@@ -39,17 +43,38 @@ export function FirstUse({ userId, onFinish }: FirstUseProps) {
         <Welcome onStart={() => setStep('balance')} onImport={() => finish('/ajustes/datos')} />
       )
     case 'balance':
-      return <Balance onSave={start} />
+      return (
+        <Balance
+          cash={cash}
+          onCash={setCash}
+          bank={bank}
+          onBank={setBank}
+          onSave={start}
+          onBack={() => setStep('welcome')}
+        />
+      )
     case 'categories':
-      return <Categories userId={userId} onNext={() => setStep('recurring')} />
+      return (
+        <Categories
+          userId={userId}
+          onNext={() => setStep('recurring')}
+          onBack={() => setStep('balance')}
+        />
+      )
     case 'recurring':
-      return <Recurring onAdd={() => finish('/ajustes/fijos')} onSkip={() => finish('/')} />
+      return (
+        <Recurring
+          onAdd={() => finish('/ajustes/fijos')}
+          onSkip={() => finish('/')}
+          onBack={() => setStep('categories')}
+        />
+      )
   }
 }
 
-type ScreenProps = { title: string; step?: number; children: ReactNode }
+type ScreenProps = { title: string; step?: number; onBack?: () => void; children: ReactNode }
 
-function Screen({ title, step, children }: ScreenProps) {
+function Screen({ title, step, onBack, children }: ScreenProps) {
   const heading = useRef<HTMLHeadingElement>(null)
 
   // Al pasar de paso, un lector de pantalla anuncia el nuevo y se ve desde arriba.
@@ -61,7 +86,14 @@ function Screen({ title, step, children }: ScreenProps) {
 
   return (
     <main className={styles.main}>
-      {step && <p className={styles.note}>Paso {step} de 3</p>}
+      {step && (
+        <div className={styles.step}>
+          <button type="button" className={styles.back} aria-label="Volver" onClick={onBack}>
+            <IconArrowLeft aria-hidden="true" />
+          </button>
+          <p className={styles.note}>Paso {step} de 3</p>
+        </div>
+      )}
       <h1 ref={heading} tabIndex={-1}>
         {title}
       </h1>
@@ -107,38 +139,43 @@ function Welcome({ onStart, onImport }: { onStart: () => void; onImport: () => v
   )
 }
 
-const isValid = (cents: number | null): cents is number => cents !== null && cents <= MAX_BALANCE
+type BalanceProps = {
+  cash: string
+  onCash: (cash: string) => void
+  bank: string
+  onBank: (bank: string) => void
+  onSave: (cash: number, bank: number) => void
+  onBack: () => void
+}
 
-function Balance({ onSave }: { onSave: (cash: number, bank: number) => void }) {
-  const [cash, setCash] = useState('')
-  const [bank, setBank] = useState('')
+function Balance({ cash, onCash, bank, onBank, onSave, onBack }: BalanceProps) {
   const [wasSubmitted, setWasSubmitted] = useState(false)
   const [cashCents, bankCents] = [parseMoney(cash), parseMoney(bank)]
   const problemOf = (cents: number | null) =>
-    wasSubmitted && !isValid(cents) ? 'Escribí cuánto hay, o 0 si no hay nada' : undefined
+    wasSubmitted && !isBalance(cents) ? BALANCE_PROBLEM : undefined
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = event.currentTarget
     flushSync(() => setWasSubmitted(true))
-    if (isValid(cashCents) && isValid(bankCents)) onSave(cashCents, bankCents)
+    if (isBalance(cashCents) && isBalance(bankCents)) onSave(cashCents, bankCents)
     else focusFirstProblem(form)
   }
 
   return (
-    <Screen title="¿Cuánta plata tenés hoy?" step={1}>
+    <Screen title="¿Cuánta plata tenés hoy?" step={1} onBack={onBack}>
       <p>Es tu punto de partida. Desde ahora anotá lo que gastes y lo que cobres.</p>
       <form className={styles.form} onSubmit={submit} noValidate>
         <MoneyField
           label="Efectivo"
           value={cash}
-          onChange={setCash}
+          onChange={onCash}
           problem={problemOf(cashCents)}
         />
         <MoneyField
           label="Banco y billeteras"
           value={bank}
-          onChange={setBank}
+          onChange={onBank}
           problem={problemOf(bankCents)}
         />
         <p className={styles.note}>
@@ -154,7 +191,9 @@ function Balance({ onSave }: { onSave: (cash: number, bank: number) => void }) {
   )
 }
 
-function Categories({ userId, onNext }: { userId: string; onNext: () => void }) {
+type CategoriesProps = { userId: string; onNext: () => void; onBack: () => void }
+
+function Categories({ userId, onNext, onBack }: CategoriesProps) {
   const categories = useCategories(userId)
 
   function toggle({ id, archived }: Category) {
@@ -162,7 +201,7 @@ function Categories({ userId, onNext }: { userId: string; onNext: () => void }) 
   }
 
   return (
-    <Screen title="¿En qué gastás?" step={2}>
+    <Screen title="¿En qué gastás?" step={2} onBack={onBack}>
       <p>Apagá las que no uses, para elegir más rápido. Después las cambiás desde Ajustes.</p>
       <div className={styles.buttons}>
         <button type="button" className={styles.next} onClick={onNext}>
@@ -198,9 +237,11 @@ function Categories({ userId, onNext }: { userId: string; onNext: () => void }) 
   )
 }
 
-function Recurring({ onAdd, onSkip }: { onAdd: () => void; onSkip: () => void }) {
+type RecurringProps = { onAdd: () => void; onSkip: () => void; onBack: () => void }
+
+function Recurring({ onAdd, onSkip, onBack }: RecurringProps) {
   return (
-    <Screen title="¿Qué pagás todos los meses?" step={3}>
+    <Screen title="¿Qué pagás todos los meses?" step={3} onBack={onBack}>
       <p>
         Anotá una vez el alquiler, internet o tu sueldo. Cada mes aparecen como pendientes, y sabés
         cuánto falta pagar y cobrar.

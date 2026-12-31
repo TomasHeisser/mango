@@ -334,7 +334,8 @@ Quien entra por primera vez elige entre importar un archivo (CU-25) o empezar de
 2. Revisar las categorías sugeridas.
 3. Agregar fijos, si quiere.
 
-- Los pasos 2 y 3 se pueden saltear y completar después desde Ajustes.
+- Los pasos 2 y 3 se pueden saltear y completar después desde Ajustes. De cada paso se puede volver al anterior, con lo ya escrito.
+- El saldo inicial se corrige desde Ajustes o desde el mes anterior al primero, hasta que se cierra otro mes. Cambia cuánto debería haber, sin tocar los movimientos ni las deudas.
 - Las deudas que ya existían se cargan en Personas como saldo inicial y se suman a ese punto de partida, para que no aparezcan como diferencia.
 - Se puede empezar en cualquier día del mes: lo que se tiene hoy queda como el cierre del mes anterior.
 - Aparece solo si el servidor confirma que no hay nada cargado. Sin conexión o ante la duda, no se muestra.

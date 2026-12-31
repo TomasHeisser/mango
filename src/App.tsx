@@ -9,6 +9,7 @@ import { type Session, useSession } from './auth/session.ts'
 import { CategoriesPage } from './categories/CategoriesPage.tsx'
 import { ClosePage } from './control/ClosePage.tsx'
 import { CluesPage } from './control/CluesPage.tsx'
+import { StartPage } from './control/StartPage.tsx'
 import { DataPage } from './data/DataPage.tsx'
 import { GuestsPage } from './guests/GuestsPage.tsx'
 import { MonthPage } from './month/MonthPage.tsx'
@@ -102,6 +103,7 @@ function Sections({ session, isAdmin }: { session: Session; isAdmin: boolean }) 
         />
         <Route path="/ajustes/etiquetas" element={<TagsPage userId={session.userId} />} />
         <Route path="/ajustes/etiquetas/:id" element={<TagPage userId={session.userId} />} />
+        <Route path="/ajustes/saldo-inicial" element={<StartPage userId={session.userId} />} />
         <Route path="/ajustes/fijos" element={<RecurringPage userId={session.userId} />} />
         <Route path="/ajustes/fijos/nuevo" element={<EditRecurring userId={session.userId} />} />
         <Route path="/ajustes/fijos/:id" element={<EditRecurring userId={session.userId} />} />
