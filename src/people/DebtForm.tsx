@@ -6,8 +6,8 @@ import { isDay } from '../shared/dates.ts'
 import { Field, focusFirstProblem, MoneyField, Options } from '../shared/fields.tsx'
 import styles from '../shared/ledger.module.css'
 import { moneyToText, parseMoney } from '../shared/money.ts'
-import type { SavedDebt } from './debts.ts'
-import { type DebtValues, type Direction, directions } from './PersonForm.tsx'
+import type { Direction, SavedDebt } from './debts.ts'
+import { type DebtValues, directions } from './PersonForm.tsx'
 
 type DebtFormProps = {
   initial: SavedDebt

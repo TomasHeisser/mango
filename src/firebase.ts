@@ -11,7 +11,9 @@ import {
   persistentMultipleTabManager,
   terminate,
 } from 'firebase/firestore'
+import { forgetDraft } from './movements/draft.ts'
 import { forgetSearches } from './movements/recentSearches.ts'
+import { forgetDrafts } from './shared/drafts.ts'
 
 function required(name: string): string {
   const value: unknown = import.meta.env[name]
@@ -49,6 +51,8 @@ export const STARTED_KEY = 'mango-empezado'
 
 /** Borra la copia del dispositivo. Después hay que recargar: la base queda cerrada. */
 export async function clearLocalData() {
+  forgetDraft()
+  forgetDrafts()
   localStorage.removeItem(HISTORY_KEY)
   forgetSearches()
   localStorage.removeItem(STARTED_KEY)

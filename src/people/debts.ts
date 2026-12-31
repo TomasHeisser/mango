@@ -14,6 +14,8 @@ export const MAX_PERSON_NAME = 40
 
 export type PaidBy = 'bank' | 'cash'
 
+export type Direction = 'owed' | 'owing'
+
 /** Una anotación en la lista de una persona. */
 export type Debt = {
   personId: string

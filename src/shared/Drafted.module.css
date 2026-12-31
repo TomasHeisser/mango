@@ -1,0 +1,32 @@
+.unsaved {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  max-width: 32rem;
+  margin-bottom: var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.unsaved p {
+  flex: 1 1 12rem;
+  margin: 0;
+}
+
+.button {
+  composes: tinted from "./buttons.module.css";
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* Hay que elegir antes de guardar: se ve como algo para resolver. */
+.changed {
+  composes: unsaved;
+  padding: var(--space-3) var(--pad-card);
+  background: var(--color-surface);
+  border: 1px solid var(--color-field-edge);
+  border-radius: var(--radius-card);
+  color: var(--color-text);
+}

@@ -10,7 +10,9 @@ Si una cambia, se corrige acá en el mismo pull request.
 |---|---|---|
 | Al guardar en el teléfono se va al Mes de ese movimiento. Si se llegó desde una pista o una persona, se vuelve ahí | Se ve el efecto enseguida, también si es de otro mes | Quedarse en la carga: en el teléfono casi siempre se anota uno |
 | En la compu la carga queda lista para otro | Ahí se cargan varios seguidos, y el balance está al lado | – |
-| Lo escrito se conserva al cambiar de pantalla, hasta cerrar la app | No perderlo por mirar otra cosa | Guardarlo también al cerrar: aparecería algo viejo |
+| Lo escrito se conserva al cambiar de pantalla, hasta cerrar la app o salir de la cuenta | No perderlo por mirar otra cosa | Guardarlo también al cerrar: aparecería algo viejo |
+| Al corregir algo, lo que quedó sin guardar lo dice con un texto | Al cargar, lo escrito ya se ve. Al corregir, parecería que ya está guardado | Preguntar antes de salir: interrumpe cada vez |
+| Si el original cambió mientras se corregía, se elige con cuál seguir antes de guardar | Guardar pisaría un cambio que no se vio | Combinar los dos solo: el resultado no sería el que se ve |
 | Las categorías más usadas van primero, según los últimos tres meses, y el orden se fija al abrir | Los botones no saltan mientras se elige | Ordenarlas a mano |
 | Una categoría se sugiere solo si más de la mitad de lo parecido coincide | Una sugerencia equivocada cuesta más que ninguna | Sugerir siempre |
 | La sugerida queda marcada y lo dice | Alcanzan monto, descripción y Guardar | Mostrarla sin marcar: un toque más cada vez |
