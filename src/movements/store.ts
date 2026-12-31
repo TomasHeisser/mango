@@ -1,6 +1,5 @@
 import {
   collection,
-  deleteDoc,
   deleteField,
   doc,
   getDoc,
@@ -13,7 +12,7 @@ import {
   query,
   serverTimestamp,
   setDoc,
-  Timestamp,
+  type Timestamp,
   updateDoc,
   where,
   writeBatch,
@@ -76,21 +75,6 @@ export function updateMovements(userId: string, changes: Map<string, MovementCha
     batch.update(doc(movementsOf(userId), id), toData(change))
   }
   return sending(batch.commit())
-}
-
-export function deleteMovement(userId: string, id: string) {
-  return sending(deleteDoc(doc(movementsOf(userId), id)))
-}
-
-/** Vuelve a guardar un movimiento borrado, con el mismo id y la misma fecha de carga. */
-export function restoreMovement(userId: string, saved: SavedMovement) {
-  const { id, unsynced: _, createdAt, ...movement } = saved
-  return sending(
-    setDoc(doc(movementsOf(userId), id), {
-      ...movement,
-      createdAt: Timestamp.fromMillis(createdAt),
-    }),
-  )
 }
 
 /**

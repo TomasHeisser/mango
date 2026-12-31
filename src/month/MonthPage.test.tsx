@@ -12,21 +12,19 @@ import {
   addMovements,
   findMovement,
   type SavedMovement,
-  updateMovement,
-  updateMovements,
   watchMonth,
   watchSince,
 } from '../movements/store.ts'
 import type { SavedDebt, SavedPerson } from '../people/debts.ts'
 import type { SavedRecurring } from '../recurring/recurring.ts'
-import { updateRecurring, watchRecurring } from '../recurring/store.ts'
+import { watchRecurring } from '../recurring/store.ts'
+import { Notice } from '../shared/Notice.tsx'
+import { closeNotice } from '../shared/notices.ts'
 import { MonthPage } from './MonthPage.tsx'
 
 vi.mock('../movements/store.ts', () => ({
   addMovements: vi.fn(() => Promise.resolve()),
   findMovement: vi.fn(() => Promise.resolve(undefined)),
-  updateMovement: vi.fn(() => Promise.resolve()),
-  updateMovements: vi.fn(() => Promise.resolve()),
   watchMonth: vi.fn(),
   watchSince: vi.fn(),
   watchPayments: vi.fn(() => () => {}),
@@ -55,7 +53,6 @@ vi.mock('../control/store.ts', () => ({
   watchMatched: () => () => {},
 }))
 vi.mock('../recurring/store.ts', () => ({
-  updateRecurring: vi.fn(() => Promise.resolve()),
   watchRecurring: vi.fn(),
 }))
 vi.mock('../categories/store.ts', () => ({
@@ -120,6 +117,7 @@ function withData(recurring: SavedRecurring[], movements: SavedMovement[] = [], 
 beforeEach(() => {
   vi.clearAllMocks()
   forgetBalances()
+  closeNotice()
   debts = []
   withData([])
   vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 24) })
@@ -151,9 +149,12 @@ function withControl(closings: SavedClosing[], since: SavedMovement[], check: Ch
 const open = (path = '/') =>
   render(
     <MemoryRouter initialEntries={[path]}>
+      <Notice />
       <MonthPage userId="ana" />
     </MemoryRouter>,
   )
+/** Lo que se mandó a guardar, en orden. */
+const sent = () => vi.mocked(applyChanges).mock.calls.map(([, changes]) => changes)
 const text = () => screen.getByRole('main').textContent?.replace(/\u00a0/g, ' ')
 
 it('empieza en el mes actual y, si está vacío, invita a cargar', () => {
@@ -341,12 +342,20 @@ describe('pendientes', () => {
     // El monto queda seleccionado: lo que se escribe lo reemplaza.
     await userEvent.keyboard('21.500{Enter}')
 
-    expect(updateMovement).toHaveBeenCalledExactlyOnceWith('ana', '2026-12-internet', {
-      status: 'confirmed',
-      cents: 2_150_000,
-      date: '2026-12-24',
-    })
-    expect(updateRecurring).toHaveBeenCalledExactlyOnceWith('ana', 'internet', { cents: 2_150_000 })
+    const paid = { status: 'confirmed', cents: 2_150_000, date: '2026-12-24' }
+    // El fijo va aparte: si el servidor lo rechazara, el pago queda guardado igual.
+    expect(sent()).toEqual([
+      [{ in: 'movements', id: '2026-12-internet', fields: paid }],
+      [{ in: 'recurring', id: 'internet', fields: { cents: 2_150_000 } }],
+    ])
+
+    // Deshacer vuelve todo a como estaba, también lo que se propone el próximo mes.
+    await click('Deshacer')
+    const before = { status: 'pending', cents: 1_990_000, date: '2026-12-15' }
+    expect(sent().slice(2)).toEqual([
+      [{ in: 'movements', id: '2026-12-internet', fields: before }],
+      [{ in: 'recurring', id: 'internet', fields: { cents: 1_990_000 } }],
+    ])
   })
 
   it('la fila se va de a poco, sin demorar el guardado, y no estorba si se deshace', async () => {
@@ -370,7 +379,7 @@ describe('pendientes', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Pagar Internet' }))
     await userEvent.click(screen.getByRole('button', { name: 'Confirmar' }))
-    expect(updateMovement).toHaveBeenCalledOnce()
+    expect(applyChanges).toHaveBeenCalledOnce()
     send([{ ...pending(internet), status: 'confirmed' }])
     expect(leaving()).toContain('Internet')
     expect(text()).not.toContain('Todo al día')
@@ -388,8 +397,7 @@ describe('pendientes', () => {
     open()
     await click('Cobrar Sueldo')
     await click('Confirmar')
-    expect(updateMovement).toHaveBeenCalledOnce()
-    expect(updateRecurring).not.toHaveBeenCalled()
+    expect(sent()).toMatchObject([[{ in: 'movements' }]])
   })
 
   it.each(['', '0', 'hola'])('no confirma con el monto "%s"', async (value) => {
@@ -401,7 +409,7 @@ describe('pendientes', () => {
     if (value) await userEvent.type(amount(), value)
     await click('Confirmar')
     expect(screen.getByRole('alert').textContent).toContain('Escribí un monto')
-    expect(updateMovement).not.toHaveBeenCalled()
+    expect(applyChanges).not.toHaveBeenCalled()
   })
 
   it('el estimado incluye lo que falta, y desaparece cuando no queda nada', () => {
@@ -428,9 +436,28 @@ describe('pendientes', () => {
     open()
     await click('Pagar Internet')
     await click('Omitir este mes')
-    expect(updateMovement).toHaveBeenCalledExactlyOnceWith('ana', '2026-12-internet', {
-      status: 'skipped',
-    })
+    const change = { in: 'movements', id: '2026-12-internet', fields: { status: 'skipped' } }
+    expect(sent()).toEqual([[change]])
+  })
+
+  it('una compra con crédito dividida no se omite: lo que deben los demás es por toda la compra', async () => {
+    const dinner = { ...lunch, note: 'Cena', status: 'pending' as const, others: 250_000 }
+    withData([], [{ ...dinner, date: '2026-12-01', method: 'credit' }])
+    open()
+    await click('Pagar Cena')
+    expect(screen.getByRole('button', { name: 'Confirmar' })).toBeDefined()
+    expect(screen.queryByRole('button', { name: 'Omitir este mes' })).toBeNull()
+  })
+
+  it('uno sin descripción se divide sin inventarle una', async () => {
+    withData([internet], [{ ...pending(internet), note: '' }])
+    open()
+    await click('Pagar Salidas')
+    await userEvent.click(screen.getByText('Dividir con alguien'))
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Ana' }))
+    await click('Confirmar')
+    // Quien debe sí lee la categoría en su lista.
+    expect(sent()[0]).toMatchObject([{ data: { note: '' } }, { data: { note: 'Salidas' } }])
   })
 
   it('el resumen de la tarjeta se paga junto, con la parte de otros aparte', async () => {
@@ -442,13 +469,12 @@ describe('pendientes', () => {
     expect(text()).toContain('CenaCrédito · Cuota 2 de 6 · Dividido$ 12.500')
     await click('Pagar todo')
     const paid = { status: 'confirmed', date: '2026-12-24' }
-    expect(updateMovements).toHaveBeenCalledExactlyOnceWith(
-      'ana',
-      new Map([
-        ['zapatillas', paid],
-        ['cena', paid],
-      ]),
-    )
+    expect(sent()).toEqual([
+      [
+        { in: 'movements', id: 'zapatillas', fields: paid },
+        { in: 'movements', id: 'cena', fields: paid },
+      ],
+    ])
   })
 
   it('muestra los que ya están listos y permite deshacer', async () => {
@@ -463,10 +489,8 @@ describe('pendientes', () => {
     open()
     expect(text()).toContain('Listos (2)Internet−$ 19.900DeshacerSueldoOmitido en este mesDeshacer')
     await click('Deshacer Internet')
-    expect(updateMovement).toHaveBeenCalledExactlyOnceWith('ana', '2026-12-internet', {
-      status: 'pending',
-      date: '2026-12-15',
-    })
+    const fields = { status: 'pending', date: '2026-12-15' }
+    expect(sent()).toEqual([[{ in: 'movements', id: '2026-12-internet', fields }]])
   })
 
   it('al abrirse queda a la vista, y no detrás de la barra', async () => {
@@ -496,8 +520,7 @@ describe('pendientes', () => {
     await userEvent.click(screen.getByRole('checkbox', { name: 'Beto' }))
     expect(applyChanges).not.toHaveBeenCalled()
     await click('Confirmar')
-    expect(updateMovement).not.toHaveBeenCalled()
-    expect(vi.mocked(applyChanges).mock.lastCall?.[1]).toMatchObject([
+    expect(sent()[0]).toMatchObject([
       {
         in: 'movements',
         id: '2026-12-internet',
@@ -506,7 +529,9 @@ describe('pendientes', () => {
       { in: 'debts', data: { personId: 'x', cents: 2_000_000, note: 'Internet' } },
       { in: 'debts', data: { personId: 'y', cents: 1_000_000 } },
     ])
-    expect(updateRecurring).toHaveBeenCalledExactlyOnceWith('ana', 'internet', { cents: 4_000_000 })
+    expect(sent().slice(1)).toEqual([
+      [{ in: 'recurring', id: 'internet', fields: { cents: 4_000_000 } }],
+    ])
   })
 
   it('propone la división de la última vez, y se puede cambiar', async () => {
@@ -528,7 +553,7 @@ describe('pendientes', () => {
     await userEvent.click(screen.getByRole('checkbox', { name: 'Carla' }))
     await userEvent.click(screen.getByRole('checkbox', { name: 'Beto' }))
     await click('Confirmar')
-    expect(vi.mocked(applyChanges).mock.lastCall?.[1]).toMatchObject([
+    expect(sent()[0]).toMatchObject([
       { data: { cents: 600_000, others: 1_800_000 } },
       { data: { personId: 'x', cents: 1_200_000 } },
       { data: { personId: 'z', cents: 600_000 } },
@@ -572,6 +597,13 @@ describe('pendientes', () => {
 
     debts = [{ ...owed, cents: 995_000, closedOn: '2026-12-22' }]
     withData([internet], [{ ...paid, cents: 995_000, others: 995_000 }])
+    open()
+    expect(screen.queryByRole('button', { name: 'Deshacer Internet' })).toBeNull()
+    cleanup()
+
+    // Tampoco con un pago parcial: quedaría suelto.
+    const payment = { id: 'p', personId: 'x', cents: -100_000, date: '2026-12-22', note: 'Pago' }
+    debts = [{ ...owed, cents: 995_000 }, payment]
     open()
     expect(screen.queryByRole('button', { name: 'Deshacer Internet' })).toBeNull()
   })

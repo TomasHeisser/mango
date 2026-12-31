@@ -134,8 +134,10 @@ Confirmo, y si el monto cambió lo toco para corregirlo: el teclado no se abre s
 - Se guarda con la fecha de hoy. Si hoy es de otro mes, conserva la suya: lo de enero que pago el 31 de diciembre queda en enero.
 - Al pagarlo lo puedo dividir con otras personas (CU-11). La deuda nace recién ahí, así que *Falta pagar* muestra siempre el total: es la plata que hay que tener.
 - Un fijo propone la división de la última vez, y el pendiente lo avisa. Se puede cambiar antes de confirmar, y eso pasa a ser la próxima propuesta. Si la última vez no lo dividí, no propone nada.
-- Al deshacer uno dividido vuelve con el total, y se borra lo que debían los demás. Si alguien ya saldó su parte no se puede deshacer, porque cambiaría una cuenta cerrada.
-- Omitir uno que ya se había pagado dividido también borra lo que debían los demás, y se puede deshacer. Si alguien ya pagó o saldó su parte no se puede: avisa y lleva a su cuenta. Un pago parcial no dice de qué es, así que cuenta cualquiera posterior al gasto.
+- Al deshacer uno dividido vuelve con el total, y se borra lo que debían los demás. Si alguien ya pagó o saldó su parte no se puede, y al editarlo dice por qué.
+- Omitir uno que ya se había pagado dividido también borra lo que debían los demás, y se puede deshacer. Si alguien ya pagó o saldó su parte no se puede: avisa cómo seguir y lleva a su cuenta. Un pago se borra; una cuenta saldada no se reabre, así que una devolución se carga aparte: mi parte como ingreso, y lo que falte devolver, en su cuenta. Un pago parcial no dice de qué es, así que cuenta cualquiera posterior al gasto.
+- *Deshacer*, en el aviso, vuelve todo a como estaba, también el monto que se propone el próximo mes. Desde *Listos*, más tarde, vuelve a pendiente con el monto que se pagó: el anterior no se guarda.
+- Una compra con crédito dividida no se omite: lo que deben los demás es por la compra entera. Si no va, se borra.
 
 ### CU-28 Ver lo que falta pagar y cobrar
 Desde que se abre el mes, aunque esté todo pendiente, se ve:
@@ -171,7 +173,7 @@ En la tarjeta *Control* del **Mes** escribo cuánto hay en efectivo y en banco. 
 
 ### CU-09 Cerrar el mes
 1. Hago el control (CU-08).
-2. Para cada pendiente decido si pasa al mes siguiente o se descarta.
+2. Para cada pendiente decido si pasa al mes siguiente o se descarta. Una compra con crédito dividida siempre pasa: descartarla dejaría anotado lo que deben los demás.
 3. Si hay una diferencia, elijo qué hacer con ella:
    - **Anotarla** como un movimiento más, en *Otros gastos* o en *Otros ingresos*. Es lo que viene elegido. Lleva la fecha de hoy o, si el mes ya terminó, la de su último día: con la de hoy quedaría en el mes siguiente. Se puede corregir después, como cualquier otro.
    - **Dejarla aparte**: queda guardada como **sin identificar** y no suma a los gastos.

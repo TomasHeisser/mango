@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router'
 import { useCategories } from '../categories/useCategories.ts'
 import { setLocked, useLocks } from '../control/locks.ts'
-import { applyChanges } from '../data/changes.ts'
 import { applyWithUndo } from '../data/withUndo.ts'
 import { useSelectedMonth } from '../month/MonthPicker.tsx'
 import { fromHere } from '../navigation/BackLink.tsx'
@@ -16,31 +15,23 @@ import { Drafted } from '../shared/Drafted.tsx'
 import { type Day, formatMonth, formatShortDay, type Month, monthOf } from '../shared/dates.ts'
 import { dropDraft, hasDraft } from '../shared/drafts.ts'
 import { Loading } from '../shared/Loading.tsx'
-import { showNotice, warnRejected } from '../shared/notices.ts'
+import { warnRejected } from '../shared/notices.ts'
 import { addTag, useOptionalTags } from '../tags/useTags.ts'
+import {
+  type Action,
+  edit,
+  type Known,
+  type Obstacle,
+  obstacleTo,
+  remove,
+  skip,
+} from './actions.ts'
 import { comparedValues, fitDraft, valuesOf } from './draft.ts'
 import styles from './EditMovement.module.css'
 import { MovementForm, type MovementFormProps } from './MovementForm.tsx'
 import type { Movement } from './movement.ts'
-import {
-  divideAgain,
-  divisionOf,
-  editShared,
-  isShared,
-  type Purchase,
-  paidFor,
-  removePurchase,
-  splitOf,
-  unpay,
-} from './purchase.ts'
-import {
-  deleteMovement,
-  findInstallments,
-  findMovement,
-  restoreMovement,
-  type SavedMovement,
-  updateMovement,
-} from './store.ts'
+import { divisionOf, isShared, type Purchase, splitOf } from './purchase.ts'
+import { findInstallments, findMovement, type SavedMovement } from './store.ts'
 import { useLastGroup } from './useLastGroup.ts'
 import { useMonth } from './useMonth.ts'
 import { useRecentUses } from './useRecentUses.ts'
@@ -72,82 +63,44 @@ export function EditMovement({ userId }: { userId: string }) {
     else navigate(`/movimientos?mes=${monthOf(date)}`)
   }
 
+  const knownFor = ({ recurringId }: SavedMovement, debts: SavedDebt[]): Known => ({
+    debts,
+    closings: locks?.closings ?? [],
+    source: Array.isArray(recurring) ? recurring.find(({ id }) => id === recurringId) : undefined,
+  })
+
+  function apply({ changes, before }: Action, text: string, date: Day) {
+    applyWithUndo(userId, changes, before, text)
+    leave(date)
+  }
+
   function save(saved: SavedMovement, debts: SavedDebt[], purchase: Purchase) {
-    const { movement, categoryName } = purchase
-    const closings = locks?.closings ?? []
-    const division = divisionOf(saved, debts)
-    const wasShared = isShared(saved, debts)
-    if (division === 'fixed') {
-      const changes = editShared(saved, movement, categoryName, debts, closings)
-      applyChanges(userId, changes).catch(warnRejected)
-      showNotice({ text: 'Cambios guardados' })
-    } else if (division === 'mine' || wasShared || purchase.shares) {
-      // Si pagó otra persona, el monto que se corrige es mi parte.
-      const payerId = debts.find(({ movementId }) => movementId === saved.id)?.personId
-      const shares =
-        division === 'mine' ? { mine: movement.cents, others: [], payerId } : purchase.shares
-      const changes = divideAgain(saved, { ...purchase, shares }, debts, closings)
-      // Cambia lo que deben otras personas: conviene poder volver atrás.
-      applyWithUndo(userId, changes, { movements: [saved], debts, closings }, 'Cambios guardados')
-    } else {
-      // Lo que se vació se borra.
-      const { usd, tagIds } = movement
-      updateMovement(userId, saved.id, { ...movement, usd, tagIds }).catch(warnRejected)
-      showNotice({ text: 'Cambios guardados' })
-    }
-    leave(movement.date)
-  }
-
-  function remove(saved: SavedMovement) {
-    deleteMovement(userId, saved.id).catch(warnRejected)
-    showNotice({
-      text: saved.kind === 'expense' ? 'Gasto borrado' : 'Ingreso borrado',
-      action: {
-        label: 'Deshacer',
-        run: () => restoreMovement(userId, saved).catch(warnRejected),
-      },
-    })
-    leave(saved.date)
-  }
-
-  /** Algo dividido o en cuotas se borra completo: la compra y lo que se anotó en cada persona. */
-  async function removeWhole(saved: SavedMovement, debts: SavedDebt[]) {
-    const closings = locks?.closings ?? []
-    const installments = saved.purchaseId
-      ? await findInstallments(userId, saved.purchaseId)
-      : [saved]
-    const changes = removePurchase(saved, installments, debts, closings)
-    const isPartial = installments.length > changes.filter((one) => one.in === 'movements').length
-    applyWithUndo(
-      userId,
-      changes,
-      { movements: installments, debts, closings },
-      isPartial ? 'Cuotas sin pagar borradas' : 'Compra borrada',
+    apply(
+      edit(saved, purchase, knownFor(saved, debts)),
+      'Cambios guardados',
+      purchase.movement.date,
     )
-    leave(saved.date)
   }
 
-  /** Un fijo no se borra del mes: se omite, para no volver a ofrecerlo. */
-  function skip(saved: SavedMovement, debts: SavedDebt[]) {
+  /** Lo que está en cuotas se borra completo: hay que buscar las de los otros meses. */
+  async function removeAll(saved: SavedMovement, debts: SavedDebt[]) {
+    const { purchaseId } = saved
+    const installments = purchaseId ? await findInstallments(userId, purchaseId) : [saved]
+    const action = remove(saved, installments, knownFor(saved, debts))
+    const isWhole = purchaseId !== undefined || isShared(saved, debts)
+    const text = action.isPartial
+      ? 'Cuotas sin pagar borradas'
+      : isWhole
+        ? 'Compra borrada'
+        : saved.kind === 'expense'
+          ? 'Gasto borrado'
+          : 'Ingreso borrado'
+    apply(action, text, saved.date)
+  }
+
+  function omit(saved: SavedMovement, debts: SavedDebt[]) {
     const text = `${saved.note || 'Fijo'} omitido en este mes`
-    if (isShared(saved, debts)) {
-      const source =
-        Array.isArray(recurring) && recurring.find(({ id }) => id === saved.recurringId)
-      const closings = locks?.closings ?? []
-      const next = { status: 'skipped' as const, date: saved.date, usual: source || saved }
-      const changes = unpay(saved, next, debts, closings)
-      applyWithUndo(userId, changes, { movements: [saved], debts, closings }, text)
-      return leave(saved.date)
-    }
-    updateMovement(userId, saved.id, { status: 'skipped' }).catch(warnRejected)
-    showNotice({
-      text,
-      action: {
-        label: 'Deshacer',
-        run: () => updateMovement(userId, saved.id, { status: saved.status }).catch(warnRejected),
-      },
-    })
-    leave(saved.date)
+    apply(skip(saved, knownFor(saved, debts)), text, saved.date)
   }
 
   let content = <Loading />
@@ -157,8 +110,7 @@ export function EditMovement({ userId }: { userId: string }) {
     const saved =
       movements === 'offline' ? undefined : movements.find((movement) => movement.id === id)
     const form = saved && divisionProps(saved, debts, Array.isArray(people) ? people : [])
-    const paid = saved?.recurringId ? paidFor(saved, debts) : []
-    const isWhole = saved && (saved.purchaseId !== undefined || isShared(saved, debts))
+    const obstacle = saved?.recurringId ? obstacleTo(saved, debts) : undefined
     content =
       !saved || !form ? (
         <Elsewhere key={id} userId={userId} id={id ?? ''} month={month} />
@@ -203,16 +155,15 @@ export function EditMovement({ userId }: { userId: string }) {
               {saved.installments && ` · Cuota ${saved.installment} de ${saved.installments}`}
             </p>
           )}
-          {paid.length > 0 ? (
-            <CannotSkip paid={paid} people={Array.isArray(people) ? people : []} />
+          {obstacle ? (
+            <CannotSkip obstacle={obstacle} people={Array.isArray(people) ? people : []} />
           ) : (
             <button
               type="button"
               className={styles.remove}
               onClick={() => {
-                if (saved.recurringId) skip(saved, debts)
-                else if (isWhole) removeWhole(saved, debts).catch(warnRejected)
-                else remove(saved)
+                if (saved.recurringId) omit(saved, debts)
+                else removeAll(saved, debts).catch(warnRejected)
               }}
             >
               {saved.recurringId
@@ -264,18 +215,23 @@ function Elsewhere({ userId, id, month }: { userId: string; id: string; month: M
   )
 }
 
-type CannotSkipProps = { paid: ReturnType<typeof paidFor>; people: SavedPerson[] }
+type CannotSkipProps = { obstacle: Obstacle; people: SavedPerson[] }
 
-/** Por qué no se puede omitir algo que otra persona ya pagó, y dónde se resuelve. */
-function CannotSkip({ paid, people }: CannotSkipProps) {
-  const [first] = paid.toSorted((a, b) => Number(b.isSettled) - Number(a.isSettled))
-  const name = people.find(({ id }) => id === first?.personId)?.name ?? 'esa persona'
+/** Por qué no se puede omitir algo dividido, y dónde se resuelve. */
+function CannotSkip({ obstacle, people }: CannotSkipProps) {
+  if (obstacle.reason === 'card') {
+    return (
+      <p className={styles.origin}>Está dividido y es con crédito, así que no se puede omitir.</p>
+    )
+  }
+  const { reason, personId } = obstacle
+  const name = people.find(({ id }) => id === personId)?.name ?? 'esa persona'
   return (
     <p className={styles.origin}>
-      {first?.isSettled
-        ? `La cuenta con ${name} ya se saldó con este gasto incluido, así que no se puede omitir. `
+      {reason === 'settled'
+        ? `La cuenta con ${name} ya se saldó con este gasto incluido, así que no se puede omitir. Si esa plata se devolvió, cargá tu parte como ingreso y anotá en su cuenta lo que falte devolver. `
         : `Hay un pago con ${name} posterior a este gasto. Para omitirlo, primero borrá ese pago. `}
-      <Link to={`/personas/${first?.personId}`} state={fromHere}>
+      <Link to={`/personas/${personId}`} state={fromHere}>
         Ver su cuenta
       </Link>
     </p>

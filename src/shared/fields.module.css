@@ -374,6 +374,14 @@
   min-height: max(3rem, var(--size-touch));
 }
 
+/*
+ * Ese fondo termina con el formulario. Si siguiera, al llegar al final taparía lo que viene después,
+ * como Borrar u Omitir este mes.
+ */
+.form:has(> .saveBar:not([data-inside])) {
+  overflow-y: clip;
+}
+
 /* La barra flota: sin esto se vería contenido suelto debajo del botón. */
 .saveBar::after {
   position: absolute;

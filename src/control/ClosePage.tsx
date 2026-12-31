@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router'
 import type { Category } from '../categories/category.ts'
 import { useCategories } from '../categories/useCategories.ts'
 import { applyWithUndo } from '../data/withUndo.ts'
+import { obstacleTo } from '../movements/actions.ts'
 import { Page } from '../navigation/Page.tsx'
 import { Amount } from '../shared/Amount.tsx'
 import {
@@ -64,7 +65,7 @@ type CloseFormProps = {
 }
 
 function CloseForm({ userId, control, categories }: CloseFormProps) {
-  const { month, movements, closings, check } = control
+  const { month, movements, debts, closings, check } = control
   const balances = useBalances(control)
   const [isNoted, setIsNoted] = useState(true)
   const [wasSubmitted, setWasSubmitted] = useState(false)
@@ -139,22 +140,29 @@ function CloseForm({ userId, control, categories }: CloseFormProps) {
       {pending.length > 0 && (
         <section className={styles.pending}>
           <h2>Quedó pendiente</h2>
-          {pending.map((movement) => (
-            <Options<Destiny>
-              key={movement.id}
-              legend={
-                <>
-                  {nameOf(movement)} · <Amount cents={movement.cents} />
-                </>
-              }
-              options={[
-                ['move', `Pasa a ${monthNameOf(next)}`],
-                ['drop', 'Se descarta'],
-              ]}
-              value={dropped.has(movement.id) ? 'drop' : 'move'}
-              onChange={(destiny) => choose(movement.id, destiny)}
-            />
-          ))}
+          {pending.map((movement) =>
+            obstacleTo(movement, debts) ? (
+              <p key={movement.id}>
+                {nameOf(movement)} · <Amount cents={movement.cents} /> pasa a {monthNameOf(next)}:
+                está dividido, y alguien te debe su parte.
+              </p>
+            ) : (
+              <Options<Destiny>
+                key={movement.id}
+                legend={
+                  <>
+                    {nameOf(movement)} · <Amount cents={movement.cents} />
+                  </>
+                }
+                options={[
+                  ['move', `Pasa a ${monthNameOf(next)}`],
+                  ['drop', 'Se descarta'],
+                ]}
+                value={dropped.has(movement.id) ? 'drop' : 'move'}
+                onChange={(destiny) => choose(movement.id, destiny)}
+              />
+            ),
+          )}
         </section>
       )}
 

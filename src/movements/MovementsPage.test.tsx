@@ -13,15 +13,7 @@ import { Notice } from '../shared/Notice.tsx'
 import { closeNotice } from '../shared/notices.ts'
 import { EditMovement } from './EditMovement.tsx'
 import { MovementsPage } from './MovementsPage.tsx'
-import {
-  deleteMovement,
-  findInstallments,
-  findMovement,
-  restoreMovement,
-  type SavedMovement,
-  updateMovement,
-  watchMonth,
-} from './store.ts'
+import { findInstallments, findMovement, type SavedMovement, watchMonth } from './store.ts'
 
 /** Los meses cerrados. */
 let closings: { id: string }[] = []
@@ -54,11 +46,8 @@ vi.mock('../control/useClosings.ts', () => ({ useClosings: () => closings }))
 vi.mock('./store.ts', () => ({
   countUses: () => Promise.resolve(new Map([['nafta', 3]])),
   watchMonth: vi.fn(),
-  updateMovement: vi.fn(() => Promise.resolve()),
-  deleteMovement: vi.fn(() => Promise.resolve()),
   findInstallments: vi.fn(),
   findMovement: vi.fn(() => Promise.resolve(undefined)),
-  restoreMovement: vi.fn(() => Promise.resolve()),
 }))
 vi.mock('../categories/store.ts', () => ({
   watchCategories: (_: string, onChange: (categories: unknown) => void) => {
@@ -157,7 +146,7 @@ it('al tocar uno se corrige, y lo que no se cambió queda igual', async () => {
   await userEvent.type(amount, '20.000')
   await userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
 
-  expect(updateMovement).toHaveBeenCalledExactlyOnceWith('ana', 'pizza', {
+  const fields = {
     kind: 'expense',
     status: 'confirmed',
     cents: 2_000_000,
@@ -165,8 +154,16 @@ it('al tocar uno se corrige, y lo que no se cambió queda igual', async () => {
     categoryId: 'salidas',
     note: 'Pizza',
     method: 'cash',
-  })
-  expect(screen.getByRole('status').textContent).toBe('Cambios guardados')
+  }
+  const { calls } = vi.mocked(applyChanges).mock
+  expect(calls).toEqual([['ana', [{ in: 'movements', id: 'pizza', fields }]]])
+  expect(screen.getByRole('status').textContent).toContain('Cambios guardados')
+
+  await userEvent.click(screen.getByRole('button', { name: 'Deshacer' }))
+  expect(calls[1]).toEqual([
+    'ana',
+    [{ in: 'movements', id: 'pizza', fields: { ...fields, cents: pizza.cents } }],
+  ])
 })
 
 it('al corregir, las categorías habituales van primero, igual que al cargar', async () => {
@@ -179,10 +176,13 @@ it('al corregir, las categorías habituales van primero, igual que al cargar', a
 it('al borrar ofrece deshacer', async () => {
   await open('/movimientos/pizza?mes=2026-12')
   await userEvent.click(screen.getByRole('button', { name: 'Borrar' }))
-  expect(deleteMovement).toHaveBeenCalledExactlyOnceWith('ana', 'pizza')
+  const { calls } = vi.mocked(applyChanges).mock
+  expect(calls).toEqual([['ana', [{ in: 'movements', id: 'pizza', data: null }]]])
 
   await userEvent.click(screen.getByRole('button', { name: 'Deshacer' }))
-  expect(restoreMovement).toHaveBeenCalledExactlyOnceWith('ana', pizza)
+  // Con todo lo que tenía, también cuándo se cargó.
+  const { id, unsynced: _, ...data } = pizza
+  expect(calls[1]).toEqual(['ana', [{ in: 'movements', id, data }]])
   expect(screen.queryByRole('button', { name: 'Deshacer' })).toBeNull()
 })
 
@@ -190,12 +190,13 @@ it('un fijo se omite en lugar de borrarse, y deja de verse en la lista', async (
   const internet: SavedMovement = { ...pizza, id: 'internet', note: 'Internet', recurringId: 'a' }
   await open('/movimientos/internet?mes=2026-12', [internet, { ...salary, status: 'skipped' }])
   await userEvent.click(screen.getByRole('button', { name: 'Omitir este mes' }))
-  expect(updateMovement).toHaveBeenCalledWith('ana', 'internet', { status: 'skipped' })
-  expect(deleteMovement).not.toHaveBeenCalled()
+  const { calls } = vi.mocked(applyChanges).mock
+  const change = { in: 'movements', id: 'internet' }
+  expect(calls).toEqual([['ana', [{ ...change, fields: { status: 'skipped' } }]]])
   expect(rows()).toHaveLength(1)
 
   await userEvent.click(screen.getByRole('button', { name: 'Deshacer' }))
-  expect(updateMovement).toHaveBeenLastCalledWith('ana', 'internet', { status: 'confirmed' })
+  expect(calls[1]).toEqual(['ana', [{ ...change, fields: { status: 'confirmed' } }]])
 })
 
 it('avisa si el movimiento ya no está, por ejemplo porque se borró en otro dispositivo', async () => {
@@ -232,7 +233,6 @@ it('un gasto ya cargado se puede dividir, y se puede deshacer', async () => {
   await open('/movimientos/pizza?mes=2026-12', [{ ...pizza, cents: 1_800_000 }])
   await userEvent.click(screen.getByRole('checkbox', { name: 'Beto' }))
   await userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
-  expect(updateMovement).not.toHaveBeenCalled()
   expect(sent()).toMatchObject([
     { in: 'movements', id: 'pizza', data: { cents: 900_000, others: 900_000, createdAt: 2 } },
     { in: 'debts', data: { personId: 'x', cents: 900_000, note: 'Pizza', movementId: 'pizza' } },
@@ -341,7 +341,6 @@ describe('omitir un fijo que se pagó dividido', () => {
     debts = [debt]
     await show()
     await userEvent.click(skip() as HTMLElement)
-    expect(updateMovement).not.toHaveBeenCalled()
     const { others: _, id: __, unsynced: ___, ...data } = internet
     expect(sent()).toEqual([
       { in: 'movements', id: 'internet', data: { ...data, cents: 1_990_000, status: 'skipped' } },
@@ -376,7 +375,9 @@ describe('omitir un fijo que se pagó dividido', () => {
     debts = [{ ...debt, closedOn: '2026-12-22' }]
     await show()
     expect(skip()).toBeNull()
-    expect(screen.getByText(/^La cuenta con Beto ya se saldó/)).toBeDefined()
+    expect(
+      screen.getByText(/^La cuenta con Beto ya se saldó.*Si esa plata se devolvió/),
+    ).toBeDefined()
   })
 })
 
@@ -386,7 +387,7 @@ it('al quitar una etiqueta se borra, también en algo dividido', async () => {
   expect(screen.getByText('Etiquetas: Mudanza')).toBeDefined()
   await userEvent.click(screen.getByRole('button', { name: 'Mudanza' }))
   await userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
-  const change = vi.mocked(updateMovement).mock.lastCall?.[2] ?? {}
+  const change = vi.mocked(applyChanges).mock.lastCall?.[1][0]?.fields ?? {}
   // Presente y sin valor: así se borra el dato guardado.
   expect('tagIds' in change && change.tagIds === undefined).toBe(true)
   cleanup()
@@ -417,7 +418,9 @@ describe('lo escrito al editar', () => {
     expect(note().value).toBe('Pizza con amigos')
     expect(screen.getByText('Tenés cambios sin guardar.')).toBeDefined()
     await click('Guardar')
-    expect(vi.mocked(updateMovement).mock.lastCall?.[2]).toMatchObject({ note: 'Pizza con amigos' })
+    expect(vi.mocked(applyChanges).mock.lastCall?.[1]).toMatchObject([
+      { id: 'pizza', fields: { note: 'Pizza con amigos' } },
+    ])
     cleanup()
     await open(path)
     expect(screen.queryByText('Tenés cambios sin guardar.')).toBeNull()
@@ -452,13 +455,13 @@ describe('lo escrito al editar', () => {
     await open(path, [{ ...pizza, cents: 100_000 }])
     expect(screen.getByRole('alert').textContent).toContain('Esto cambió mientras lo corregías')
     await click('Guardar')
-    expect(updateMovement).not.toHaveBeenCalled()
+    expect(applyChanges).not.toHaveBeenCalled()
     expect(document.activeElement).toBe(screen.getByRole('alert'))
 
     await click('Seguir con lo mío')
     expect(note().value).toBe('Pizza con amigos')
     await click('Guardar')
-    expect(updateMovement).toHaveBeenCalledOnce()
+    expect(applyChanges).toHaveBeenCalledOnce()
   })
 
   it('avisa también si cambia con la pantalla abierta, y se puede ver lo nuevo', async () => {

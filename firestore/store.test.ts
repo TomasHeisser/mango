@@ -48,10 +48,8 @@ import {
   addMovement,
   addMovements,
   countUses,
-  deleteMovement,
   findPending,
   readHistory,
-  restoreMovement,
   type SavedMovement,
   updateMovement,
   updateMovements,
@@ -140,10 +138,10 @@ it('guarda, corrige, borra y recupera un movimiento', async () => {
   await updateMovement('ana', saved.id, { cents: 500 })
   await vi.waitFor(() => expect(movements[0]?.cents).toBe(500))
 
-  await deleteMovement('ana', saved.id)
+  await applyChanges('ana', [{ in: 'movements', id: saved.id, data: null }])
   await vi.waitFor(() => expect(movements).toEqual([]))
 
-  await restoreMovement('ana', saved)
+  await applyChanges('ana', [saving('movements', saved)])
   await vi.waitFor(() => expect(movements).toEqual([saved]))
 })
 
@@ -556,7 +554,7 @@ it('restaurar deja exactamente lo que había al respaldar', async () => {
   // Después del respaldo se cambia, se borra y se agrega algo de cada tipo.
   const [first, second] = before.movements
   await updateMovement('ana', first?.id ?? '', { cents: 1, note: 'cambiado' })
-  await deleteMovement('ana', second?.id ?? '')
+  await applyChanges('ana', [{ in: 'movements', id: second?.id ?? '', data: null }])
   await addMovement('ana', { ...movement, note: 'nuevo' })
   await updateRecurring('ana', before.recurring[0]?.id ?? '', { paused: true })
   await updateCategory('ana', category.id, { name: 'Otra' })
