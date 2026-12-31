@@ -50,7 +50,9 @@ export function LiveBalances({ userId, control }: { userId: string; control: Con
 
   const latest = useRef(save)
   useEffect(() => {
-    latest.current = save
+    // Una suma que termina en + está a medio escribir.
+    const isHalfway = [balances.cash.value, balances.bank.value].some((text) => /\+\s*$/.test(text))
+    latest.current = isHalfway ? () => {} : save
   })
   const written = `${balances.cash.value} ${balances.bank.value}`
   // biome-ignore lint/correctness/useExhaustiveDependencies: cada cambio vuelve a empezar la espera.
@@ -58,6 +60,8 @@ export function LiveBalances({ userId, control }: { userId: string; control: Con
     const timer = setTimeout(() => latest.current(), PAUSE_MS)
     return () => clearTimeout(timer)
   }, [written])
+  // Irse a otra pantalla es terminar de escribir. Pasar a otra app no: se puede estar por la mitad.
+  useEffect(() => () => latest.current(), [])
   // Una vez guardado y sin estar escribiendo, se sigue lo que haya en la nube.
   useEffect(() => {
     if (isTyped && isSaved && !isFocused) settle()

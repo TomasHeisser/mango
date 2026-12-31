@@ -127,6 +127,40 @@ it('muestra los saldos de otro día diciendo de cuándo son', () => {
   expect(text()).toContain('Con lo que tenías el 22 dic 2026')
 })
 
+it('al irse enseguida a otra pantalla también guarda, pero no si falta uno', () => {
+  // En el iPhone, tocar un enlace no siempre saca antes el foco del campo.
+  render(view())
+  write('Efectivo', '5000')
+  cleanup()
+  expect(applyChanges).not.toHaveBeenCalled()
+
+  render(view())
+  write('Banco', '64000 +')
+  cleanup()
+  expect(applyChanges).not.toHaveBeenCalled()
+
+  render(view())
+  write('Banco', '64000')
+  cleanup()
+  expect(applyChanges).toHaveBeenCalledExactlyOnceWith('yo', [
+    { in: 'control', id: 'last', data: today },
+  ])
+})
+
+it('al irse sin cambiar nada, o con lo escrito ya guardado, no vuelve a guardar', () => {
+  render(view({ check: { ...today, date: '2026-12-22' } }))
+  cleanup()
+  expect(applyChanges).not.toHaveBeenCalled()
+
+  const { rerender } = render(view())
+  write('Efectivo', '5000')
+  write('Banco', '64000')
+  act(() => vi.advanceTimersByTime(1000))
+  rerender(view({ check: today }))
+  cleanup()
+  expect(applyChanges).toHaveBeenCalledOnce()
+})
+
 it('al salir del campo guarda, y después sigue lo que haya en la nube', () => {
   const { rerender } = render(view({ check: { ...today, date: '2026-12-22' } }))
   write('Efectivo', '4000')
