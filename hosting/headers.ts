@@ -7,6 +7,7 @@ export function securityHeaders(authDomain: string): Record<string, string> {
     'script-src': ["'self'", 'https://apis.google.com'],
     'style-src': ["'self'"],
     'img-src': ["'self'"],
+    'font-src': ["'self'"],
     'manifest-src': ["'self'"],
     'worker-src': ["'self'"],
     'connect-src': [

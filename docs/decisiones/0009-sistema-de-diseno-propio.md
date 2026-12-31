@@ -6,7 +6,7 @@
 La interfaz tiene que verse bien en iPhone, Mac y Windows, en claro y oscuro, y poder cambiar de aspecto sin tocar cada pantalla.
 
 ## Decisión
-Estilos propios con CSS Modules y una sola fuente de valores, `src/styles/tokens.css`. Las piezas que se repiten (botones, campos, filas, avisos) se definen una vez en `src/shared/`. De afuera solo vienen los dibujos.
+Estilos propios con CSS Modules y una sola fuente de valores, `src/styles/tokens.css`. Las piezas que se repiten (botones, campos, filas, avisos) se definen una vez en `src/shared/`. De afuera solo vienen los dibujos y la letra, que se publica junto con Mango.
 
 ## Por qué
 | Opción | A favor | En contra |

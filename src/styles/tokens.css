@@ -59,7 +59,7 @@
   --color-pressed: light-dark(#e9f1f8, #1e2750);
   --color-accent-fill-pressed: light-dark(#23405f, #ffc899);
 
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --text-sm: 0.8125rem;
   --text-md: 1rem;
   /* Los montos de una lista. */

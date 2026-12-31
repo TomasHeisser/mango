@@ -1,6 +1,15 @@
 /* De menor a mayor prioridad. Lo que define cada pantalla va sin capa y gana siempre. */
 @layer reset, buttons;
 
+/* Alojada en Mango: así funciona sin conexión y ningún otro sitio se entera de que se abrió la app.
+   Un solo archivo trae todos los grosores. Su licencia está en public/figtree-licencia.txt. */
+@font-face {
+  font-family: "Figtree";
+  src: url("./figtree.woff2") format("woff2");
+  font-weight: 300 900;
+  font-display: swap;
+}
+
 *,
 *::before,
 *::after {
