@@ -1,36 +1,86 @@
-/* Dónde está la plata, en una fila, y debajo si coincide con lo anotado. */
+/* Cuánto hay, si coincide con lo anotado y dónde está. */
 .balances {
   container-type: inline-size;
-  overflow: hidden;
+  padding: var(--pad-card);
   background: var(--color-surface);
   border: 1px solid var(--color-card-border);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
 }
 
+.balances:focus {
+  outline: 0;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--size-touch);
+  margin-top: calc(-1 * var(--space-2));
+}
+
+.verdict {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+  min-height: var(--size-touch);
+  margin: 0 calc(-1 * var(--space-2));
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-control);
+  color: var(--color-danger);
+  font-weight: var(--weight-strong);
+  text-decoration: none;
+}
+
+.verdict[data-good] {
+  color: var(--color-good);
+}
+
+.verdict svg {
+  flex-shrink: 0;
+}
+
+.real {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0;
+  font-weight: var(--weight-strong);
+}
+
+.real dd {
+  margin: 0;
+  font-size: var(--text-total);
+}
+
 .places {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin-top: var(--space-2);
 }
 
 .place {
   display: block;
   min-width: 0;
-  padding: var(--space-3) var(--space-1) var(--space-2) var(--space-4);
+  padding: var(--space-2);
+  background: var(--color-inset);
+  border-radius: var(--radius-control);
   color: var(--color-text);
   text-decoration: none;
   cursor: text;
+  transition: box-shadow var(--duration-short) ease;
 }
 
-.place + .place {
-  border-left: 1px solid var(--color-border);
-}
-
-.person {
-  composes: ring from "../shared/ring.module.css";
-}
-
+/* Este no se escribe: es un enlace a las cuentas. */
 a.place {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--color-border);
   cursor: pointer;
 }
 
@@ -55,7 +105,7 @@ a.place {
 
 /* Toda la celda es el campo, así que se marca entera. */
 .place:has(input:focus-visible) {
-  background: var(--color-pressed);
+  box-shadow: inset 0 0 0 2px var(--color-accent);
 }
 
 .place input:focus-visible {
@@ -74,70 +124,23 @@ a.place {
 
 .places[data-long] .place:last-child {
   grid-column: 1 / -1;
-  border-top: 1px solid var(--color-border);
-  border-left: 0;
 }
 
 /* Con la letra muy grande, uno debajo del otro. */
-@container (width < 19rem) {
+@container (width < 17rem) {
   .places,
   .places[data-long] {
     grid-template-columns: minmax(0, 1fr);
   }
-
-  .place + .place {
-    border-top: 1px solid var(--color-border);
-    border-left: 0;
-  }
 }
 
-.result {
-  composes: ring from "../shared/ring.module.css";
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: max(3rem, var(--size-touch));
-  margin: 0;
-  padding: var(--space-1) var(--space-4);
-  border-top: 1px solid var(--color-border);
-  color: var(--color-text);
-  font-weight: var(--weight-strong);
-  text-decoration: none;
-}
-
-.result svg {
-  flex-shrink: 0;
-}
-
-.result svg:last-child:not(:first-child) {
-  color: var(--color-text-muted);
-}
-
-.result span:not(:global(.visually-hidden)) {
-  flex: 1;
-}
-
-.result[data-missing] svg:first-child {
-  color: var(--color-danger);
-}
-
-.result[data-good] {
-  color: var(--color-good);
-}
-
-/* Lo que ayuda a entender la cuenta va dentro de la tarjeta, separado por una línea. */
+/* Lo que ayuda a entender la cuenta. */
 .hint {
   margin: 0;
   color: var(--color-text-muted);
   font-size: var(--text-sm);
 }
 
-.balances .hint {
-  padding: var(--space-2) var(--space-4);
-  border-top: 1px solid var(--color-border);
-}
-
-.balances > .hint + .hint {
-  padding-top: 0;
-  border-top: 0;
+.places + .hint {
+  margin-top: var(--space-3);
 }

@@ -88,7 +88,7 @@ it('la diferencia se recalcula al anotar lo que faltaba', () => {
   const { rerender } = render(view({ check: today }))
   expect(text()).toContain('Faltan $ 1.000')
   rerender(view({ check: today, movements: [lunch, { ...lunch, id: 'b', cents: 100_000 }] }))
-  expect(text()).toContain('Está todo anotado')
+  expect(text()).toContain('La cuenta coincide')
   act(() => vi.advanceTimersByTime(1000))
   expect(applyChanges).not.toHaveBeenCalled()
 })
@@ -117,7 +117,7 @@ it('recuerda la última vez que coincidió, una sola vez y no mientras se escrib
   // Con 1.000 menos en el banco y sin ese gasto también daría justo, pero falta terminar de escribir.
   rerender(view({ check: today, matched, movements: [lunch] }))
   write('Efectivo', '6000')
-  expect(text()).toContain('Está todo anotado')
+  expect(text()).toContain('La cuenta coincide')
   expect(applyChanges).toHaveBeenCalledOnce()
 })
 

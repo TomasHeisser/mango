@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useSyncExternalStore } from 'react'
 import { Link } from 'react-router'
 import { fromHere } from '../navigation/BackLink.tsx'
 import { netOf } from '../people/debts.ts'
@@ -13,10 +13,22 @@ import type { Control } from './useControl.ts'
 
 // Vive en memoria: alcanza para ir a mirar Personas y volver, y no deja montos en el equipo.
 let written: { day: Day; cash: string; bank: string } | undefined
+const listeners = new Set<() => void>()
+
+/** Lo que se escribe en el control cambia a la vez el número principal del mes. */
+function write(next: typeof written) {
+  written = next
+  for (const listener of listeners) listener()
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
 
 /** Después de guardar, lo escrito ya no hace falta. */
 export function forgetBalances() {
-  written = undefined
+  write(undefined)
 }
 
 /**
@@ -25,21 +37,18 @@ export function forgetBalances() {
  */
 export function useBalances(control: Control, { acceptsOld = false } = {}) {
   const { closings, debts, movements, month, check } = control
-  const [typed, setTyped] = useState(() => (written?.day === today() ? written : undefined))
+  const last = useSyncExternalStore(subscribe, () => written)
+  const typed = last?.day === today() ? last : undefined
   const saved = check && (acceptsOld || check.date === today()) ? check : undefined
   const cash = typed?.cash ?? (saved ? moneyToText(saved.cash) : '')
   const bank = typed?.bank ?? (saved ? moneyToText(saved.bank) : '')
 
   function change(next: { cash?: string; bank?: string }) {
-    written = { day: today(), cash, bank, ...next }
-    setTyped(written)
+    write({ day: today(), cash, bank, ...next })
   }
 
   /** Deja lo escrito y vuelve a lo guardado. */
-  const settle = useCallback(() => {
-    forgetBalances()
-    setTyped(undefined)
-  }, [])
+  const settle = useCallback(forgetBalances, [])
 
   const cashCents = parseMoney(cash)
   const bankCents = parseMoney(bank)
