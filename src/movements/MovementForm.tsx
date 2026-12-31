@@ -7,11 +7,11 @@ import { SplitFields } from '../people/SplitFields.tsx'
 import { noSplit, readSplit, type SplitValues } from '../people/split.ts'
 import { DollarField } from '../plans/DollarField.tsx'
 import { isDollarCategory } from '../plans/trade.ts'
-import { DateField } from '../shared/DateField.tsx'
 import { addMonths, type Day, isDay, type Month, monthOf } from '../shared/dates.ts'
 import styles from '../shared/fields.module.css'
-import { AmountField, Field, focusFirstProblem, Options } from '../shared/fields.tsx'
+import { AmountField, Field, focusFirstProblem, Options, Problem } from '../shared/fields.tsx'
 import { parseMoney } from '../shared/money.ts'
+import { Blank, DateWord, Phrase, Word } from '../shared/Phrase.tsx'
 import { SaveBar } from '../shared/SaveBar.tsx'
 import { TagFields } from '../tags/TagFields.tsx'
 import type { SavedTag } from '../tags/tags.ts'
@@ -24,7 +24,6 @@ import {
   MAX_NOTE,
   type Movement,
   methodNames,
-  methodOptions,
   type Problems,
 } from './movement.ts'
 import type { Purchase } from './purchase.ts'
@@ -176,28 +175,58 @@ export function MovementForm({
   return (
     <form className={styles.form} data-kind={kind} onSubmit={submit} noValidate>
       {hint && <p className={creditStyles.hint}>{hint}</p>}
-      {lock !== 'amount' && (
-        <>
-          {/* En uno nuevo se elige en el encabezado de la pantalla. */}
-          {initial && !lock && initial.method !== 'credit' && (
-            <Options
-              isJoined
-              legend="Tipo"
-              options={kindOptions}
-              value={kind}
-              onChange={(next) => next !== kind && set(withKind(values, next))}
-            />
-          )}
-
-          <AmountField
-            id={`${id}-amount`}
-            value={amount}
-            onChange={(amount) => set({ amount })}
-            problem={problems.cents}
-            autoFocus={autoFocus}
-          />
-        </>
+      {/* En uno nuevo se elige en el encabezado de la pantalla. */}
+      {initial && !lock && initial.method !== 'credit' && (
+        <Options
+          isJoined
+          legend="Tipo"
+          options={kindOptions}
+          value={kind}
+          onChange={(next) => next !== kind && set(withKind(values, next))}
+        />
       )}
+
+      <Phrase
+        start={kind === 'expense' ? 'Gasté' : 'Me entraron'}
+        amount={
+          lock !== 'amount' && (
+            <AmountField
+              id={`${id}-amount`}
+              value={amount}
+              onChange={(amount) => set({ amount })}
+              problem={problems.cents}
+              autoFocus={autoFocus}
+              isInPhrase
+            />
+          )
+        }
+      >
+        {kind === 'expense' ? 'en ' : 'de '}
+        <Blank missing="una categoría">{nameOf(categoryId)}</Blank>
+        {initial?.purchasedOn && initial.status === 'pending' ? ', se paga ' : ' '}
+        <DateWord
+          value={date}
+          onChange={(date) => set({ date })}
+          isInvalid={Boolean(problems.date)}
+          describedBy={`${id}-date`}
+        />
+        {/* El crédito no se cambia después: tiene cuotas y fecha de pago. */}
+        {lock || initial?.method === 'credit' ? (
+          method !== 'other' && `, con ${inWords(method)}`
+        ) : (
+          <>
+            {kind === 'expense' ? ', con ' : ', en '}
+            <Word
+              label="Medio"
+              hint={`Cambiar a ${inWords(otherThan(method))}`}
+              onClick={() => set({ method: otherThan(method) })}
+            >
+              {inWords(method)}
+            </Word>
+          </>
+        )}
+      </Phrase>
+      <Problem id={`${id}-date`}>{problems.date}</Problem>
 
       <CategoryPicker
         key={kind}
@@ -208,6 +237,8 @@ export function MovementForm({
         uses={uses}
         problem={problems.categoryId}
       />
+
+      <SaveBar isInside />
 
       <div>
         <Field
@@ -236,29 +267,16 @@ export function MovementForm({
         />
       )}
 
-      <div className={styles.when}>
-        <DateField
-          label={initial?.purchasedOn && initial.status === 'pending' ? 'Se paga el' : 'Fecha'}
-          value={date}
-          onChange={(date) => set({ date })}
-          problem={problems.date}
-        />
-        {/* El crédito no se cambia después: tiene cuotas y fecha de pago. */}
-        {!lock && initial?.method !== 'credit' && (
-          <Options
-            isJoined
-            legend="Medio"
-            options={
-              isPurchase && !initial
-                ? [...methodOptions, ['credit', methodNames.credit]]
-                : methodOptions
-            }
-            value={method}
-            onChange={(method) => set({ method })}
-          />
-        )}
-      </div>
-
+      {isPurchase && !initial && (
+        <button
+          type="button"
+          className={creditStyles.credit}
+          aria-pressed={hasCredit}
+          onClick={() => set({ method: hasCredit ? 'bank' : 'credit' })}
+        >
+          Con crédito
+        </button>
+      )}
       {hasCredit && (
         <CreditFields
           total={cents ?? 0}
@@ -289,8 +307,11 @@ export function MovementForm({
         onChange={(tagIds) => set({ tagIds })}
         onAddTag={onAddTag}
       />
-
-      <SaveBar />
     </form>
   )
 }
+
+const inWords = (method: Movement['method']) => methodNames[method].toLowerCase()
+
+/** Lo que se cambia de un toque. El crédito tiene su propio botón, porque pide más datos. */
+const otherThan = (method: Movement['method']) => (method === 'bank' ? 'cash' : 'bank')

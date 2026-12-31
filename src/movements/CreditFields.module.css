@@ -17,3 +17,17 @@
   color: var(--color-text-muted);
   font-size: var(--text-sm);
 }
+
+/* Se marca al tocarlo: pide las cuotas y cuándo se empieza a pagar. */
+.credit {
+  composes: outlined from "../shared/buttons.module.css";
+  justify-self: start;
+  align-self: flex-start;
+}
+
+.credit[aria-pressed="true"] {
+  --pressed: var(--color-accent-fill-pressed);
+  background: var(--color-accent-fill);
+  color: var(--color-on-accent);
+  font-weight: var(--weight-medium);
+}

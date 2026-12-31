@@ -112,6 +112,9 @@ const pick = async (name: string) => {
   await userEvent.click(screen.getByRole('radio', { name }))
 }
 const save = () => userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
+/** Toca una palabra de la frase, que pasa a decir lo otro. */
+const turn = (label: string, now: string) =>
+  userEvent.click(screen.getByRole('button', { name: new RegExp(`^${label}: ${now}\\.`) }))
 
 it('con monto y categoría alcanza: el resto ya viene elegido', async () => {
   // El monto tiene el foco al abrir, así que se escribe directo.
@@ -182,7 +185,7 @@ it('permite cambiar tipo, medio, fecha y descripción', async () => {
   await userEvent.type(screen.getByLabelText('Descripción (opcional)'), '  Libros usados ')
   await userEvent.clear(screen.getByLabelText('Fecha'))
   await userEvent.type(screen.getByLabelText('Fecha'), '2026-11-30')
-  await userEvent.click(screen.getByRole('radio', { name: 'Efectivo' }))
+  await turn('Medio', 'banco')
   await save()
 
   expect(addMovement).toHaveBeenCalledExactlyOnceWith('ana', {
@@ -194,6 +197,16 @@ it('permite cambiar tipo, medio, fecha y descripción', async () => {
     note: 'Libros usados',
     method: 'cash',
   })
+})
+
+it('dice en una frase lo que se va a guardar', async () => {
+  const phrase = () => screen.getByRole('main').textContent
+  expect(phrase()).toContain('en una categoría hoy, con ')
+  await pick('Kiosco')
+  await turn('Medio', 'banco')
+  expect(phrase()).toContain('en Kiosco hoy, con efectivo')
+  await userEvent.click(screen.getByRole('radio', { name: 'Ingreso' }))
+  expect(phrase()).toContain('de una categoría hoy, en efectivo')
 })
 
 it('explica qué falta y no guarda', async () => {
@@ -415,7 +428,7 @@ describe('dividir y comprar con crédito', () => {
     const date = screen.getByLabelText('Fecha')
     await userEvent.clear(date)
     await userEvent.type(date, '2098-11-20')
-    await click('radio', 'Crédito')
+    await click('button', 'Con crédito')
     expect(text()).toContain('Cuenta como gasto en diciembre')
     await userEvent.selectOptions(screen.getByLabelText('Cuotas'), '3')
     expect(text()).toContain('3 cuotas de $ 10.000')
@@ -704,7 +717,7 @@ describe('desde otra pantalla, con algo ya elegido', () => {
     expect(screen.getByLabelText<HTMLInputElement>('Monto').value).toBe('500')
     await userEvent.click(screen.getByRole('button', { name: 'Empezar de nuevo' }))
     expect(screen.getByLabelText<HTMLInputElement>('Monto').value).toBe('')
-    expect(screen.getByText('Pádel')).toBeTruthy()
+    expect(checked()).toEqual(['Pádel'])
   })
 })
 

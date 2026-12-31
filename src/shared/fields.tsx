@@ -126,6 +126,8 @@ type AmountFieldProps = {
   onChange: (value: string) => void
   problem?: string
   autoFocus?: boolean
+  /** Dentro de una frase va a la izquierda, como el resto del texto. */
+  isInPhrase?: boolean
 }
 
 /** Cuánto ocupa el monto con su signo, en veces el tamaño de la letra. Un punto mide menos que un número. */
@@ -133,7 +135,8 @@ const widthOf = (text: string) =>
   [...text].reduce((sum, letter) => sum + (/[.,]/.test(letter) ? 0.3 : 0.64), 0.8)
 
 /** El monto principal de una pantalla. También suma: `4.500+1.200`. */
-export function AmountField({ id, value, onChange, problem, autoFocus }: AmountFieldProps) {
+export function AmountField(props: AmountFieldProps) {
+  const { id, value, onChange, problem, autoFocus, isInPhrase } = props
   const total = isSum(value) ? parseMoney(value) : null
 
   function addAnother() {
@@ -145,7 +148,7 @@ export function AmountField({ id, value, onChange, problem, autoFocus }: AmountF
   }
 
   return (
-    <div className={styles.main}>
+    <div className={styles.main} data-phrase={isInPhrase || undefined}>
       <div
         className={styles.amount}
         style={{ '--width': widthOf(value || '0') } as CSSProperties}
