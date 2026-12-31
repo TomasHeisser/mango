@@ -95,6 +95,42 @@
   text-decoration: none;
 }
 
+/* El + se vuelve una tilde por un instante: lo que se cargó quedó guardado. */
+.sign {
+  display: grid;
+}
+
+.plus,
+.check {
+  grid-area: 1 / 1;
+  transition:
+    opacity var(--duration-short) ease,
+    transform var(--duration-move) var(--ease-out);
+}
+
+.check {
+  opacity: 0;
+  transform: scale(var(--shrink, 0.8)) rotate(calc(-1 * var(--turn, 30deg)));
+}
+
+.add[data-saved] .plus {
+  opacity: 0;
+  transform: rotate(var(--turn, 45deg));
+}
+
+.add[data-saved] .check {
+  opacity: 1;
+  transform: none;
+}
+
+/* Sin girar: una reemplaza a la otra. */
+@media (prefers-reduced-motion: reduce) {
+  .sign {
+    --turn: 0deg;
+    --shrink: 1;
+  }
+}
+
 .addLabel {
   position: absolute;
   width: 1px;

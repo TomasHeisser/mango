@@ -6,6 +6,7 @@ import { useLocks } from '../control/locks.ts'
 import { applyChanges } from '../data/changes.ts'
 import { applyWithUndo } from '../data/withUndo.ts'
 import { fromHere } from '../navigation/BackLink.tsx'
+import { growFromPlus } from '../navigation/fromPlus.ts'
 import { Page } from '../navigation/Page.tsx'
 import { usePane } from '../navigation/pane.ts'
 import { addPerson } from '../people/addPerson.ts'
@@ -16,6 +17,7 @@ import { useDebts, usePeople } from '../people/usePeople.ts'
 import buttons from '../shared/buttons.module.css'
 import { monthNameOf, monthOf, today } from '../shared/dates.ts'
 import { Options } from '../shared/fields.tsx'
+import { markSaved } from '../shared/justSaved.ts'
 import { Loading } from '../shared/Loading.tsx'
 import { showNotice } from '../shared/notices.ts'
 import { addTag, useOptionalTags } from '../tags/useTags.ts'
@@ -126,8 +128,12 @@ export function NewMovement({ userId }: { userId: string }) {
     // Desde una de esas personas, se sigue con lo que se estaba mirando.
     const { cameFromApp, debt } = state ?? {}
     const isBack = debt?.isTogether || added.some(({ personId }) => personId === debt?.personId)
-    if (cameFromApp && isBack) navigate(-1)
-    else navigate(added.length > 1 ? '/personas' : `/personas/${added[0]?.personId}`)
+    markSaved()
+    growFromPlus('close', () =>
+      cameFromApp && isBack
+        ? navigate(-1)
+        : navigate(added.length > 1 ? '/personas' : `/personas/${added[0]?.personId}`),
+    )
   }
 
   function save(movement: Movement, purchase: Omit<Purchase, 'movement'>) {
@@ -151,8 +157,9 @@ export function NewMovement({ userId }: { userId: string }) {
           ? 'Gasto guardado'
           : 'Ingreso guardado',
     })
+    markSaved()
     if (start) {
-      navigate(-1)
+      growFromPlus('close', () => navigate(-1))
       return
     }
     if (isBeside) {
@@ -163,7 +170,7 @@ export function NewMovement({ userId }: { userId: string }) {
     }
     // Si es de otro mes, muestra ese: si no, parecería que no se guardó.
     const month = monthOf(movement.date)
-    navigate(month === monthOf(today()) ? '/' : `/?mes=${month}`)
+    growFromPlus('close', () => navigate(month === monthOf(today()) ? '/' : `/?mes=${month}`))
   }
 
   return (

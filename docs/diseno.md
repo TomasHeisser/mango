@@ -39,6 +39,8 @@ Liviano y parejo: de día un solo celeste, de noche un azul que se aclara apenas
 ## Carga rápida
 Lo que se va a guardar se lee como una frase: *Gasté $ 5.000 en Salidas hoy, con banco*. Las palabras subrayadas se cambian ahí mismo: el medio pasa de banco a efectivo con un toque, y la fecha abre el calendario. En una deuda, *Me debe* pasa a *Le debo*. Cargar un gasto común sigue siendo +, monto, categoría y Guardar.
 
+En el teléfono la pantalla crece desde el botón **+** y vuelve a él al guardar o cerrar. Al guardar, el **+** muestra una tilde por un instante.
+
 Qué se está cargando se distingue con un color por tipo, solo en detalles: el signo **$**, los subrayados y lo elegido arriba. El fondo no cambia, y el color nunca va solo, porque la frase también lo dice.
 
 El cursor empieza en el monto. En la computadora ya se puede escribir; en el iPhone, el teclado se abre al tocarlo, porque el sistema no deja abrirlo solo al cambiar de pantalla. Al pasar entre Gasto, Ingreso y Deuda, o al editar algo que ya existe, no se abre solo: taparía lo que se acaba de elegir. Mientras está abierto, la barra de abajo se oculta. Después del monto hay dos caminos, y los dos terminan en Guardar:

@@ -1,6 +1,7 @@
 import { IconArrowLeft, IconX } from '@tabler/icons-react'
 import type { MouseEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
+import { growFromPlus } from './fromPlus.ts'
 import styles from './Page.module.css'
 
 /**
@@ -14,13 +15,16 @@ export const fromHere = { cameFromApp: true }
  * dirección, no hay a dónde volver y va a la sección a la que pertenece.
  */
 export function BackLink({ to, isClose = false }: { to: string; isClose?: boolean }) {
-  const { state } = useLocation()
+  const { pathname, state } = useLocation()
   const navigate = useNavigate()
 
   function goBack(event: MouseEvent) {
-    if (!state?.cameFromApp) return
+    const isLoad = pathname === '/nuevo'
+    if (!state?.cameFromApp && !isLoad) return
     event.preventDefault()
-    navigate(-1)
+    const go = () => (state?.cameFromApp ? navigate(-1) : navigate(to))
+    if (isLoad) growFromPlus('close', go)
+    else go()
   }
 
   return (
