@@ -19,7 +19,7 @@ Liviano y parejo: de día un solo celeste, de noche un azul que se aclara apenas
 | **Análisis** | ¿Cómo cambió con el tiempo? | CU-22 a 24, 37, 38 |
 
 - **iPhone:** barra inferior con las cuatro secciones, y el botón **+** separado a su derecha: cargar es una acción y no una sección. En Personas abre una deuda, y en una persona ya viene elegida: por eso esa pantalla no tiene otro **+**.
-- **Al bajar**, la barra se achica y quedan los dibujos; vuelve al subir o al cambiar de pantalla. Nunca se esconde: las secciones y el **+** siguen a mano, y las puntas se pueden tocar también donde estaban. En Mes, Ajustes se va con el contenido porque se usa poco, y el mes elegido queda fijo porque dice de cuándo son los números.
+- **La barra lleva solo dibujos.** Son cuatro, siempre en el mismo lugar, y el nombre queda para los lectores de pantalla y el menú de la computadora. La sección elegida se nota de dos maneras: su dibujo se rellena y el fondo que la marca se desliza hasta ella. La barra no se achica al bajar: se movía muchas veces por día, justo donde se apoya el dedo. En Mes, Ajustes se va con el contenido porque se usa poco, y el mes elegido queda fijo porque dice de cuándo son los números.
 - **iPhone horizontal:** también barra inferior, porque el menú lateral necesita alto.
 - **Mac y Windows:** menú lateral, tabla editable y atajos de teclado. En Mes, a la izquierda van el balance y los pendientes, y a la derecha el detalle.
 - **Lista y detalle:** en una ventana ancha, un movimiento o una persona se abre al lado de su lista. Al cargar, lo que se estaba mirando queda a la izquierda, y al guardar el formulario queda listo para el próximo. Son las mismas direcciones que en el teléfono.
@@ -80,10 +80,10 @@ Tres pasos como máximo, con la opción de saltear los que no son imprescindible
 | **Montos** | Formato argentino: `$ 12.500`. Los centavos se muestran solo si existen |
 | **Modo claro y oscuro** | Sigue al dispositivo, o el que se elija en Ajustes |
 | **Botones** | Salen de `src/shared/buttons.module.css`. Hay una sola acción principal por pantalla o tarjeta |
-| **Dibujos** | Uno por categoría y la inicial de cada persona, siempre junto a su nombre y en un cuadrado redondeado. Un botón lleva solo el dibujo si no hay duda (buscar, editar, ajustes); si la hay, lleva la palabra debajo. El mango aparece únicamente al entrar y donde no hay nada para mostrar |
+| **Dibujos** | Uno por categoría y la inicial de cada persona, siempre junto a su nombre y en un cuadrado redondeado. Un botón lleva solo el dibujo si no hay duda (buscar, editar, ajustes, las secciones); si la hay, lleva la palabra debajo. El mango aparece únicamente al entrar y donde no hay nada para mostrar |
 | **Respuesta** | Lo que se toca responde al apoyar el dedo: los botones se hunden apenas y las filas cambian de fondo |
 | **Avisos** | Aparecen arriba, para no tapar Guardar, y no se van mientras se los lee ni si se cambia de aplicación. Se cierran con su botón o deslizándolos hacia arriba |
-| **Movimiento** | Transiciones breves, solo para responder o para que algo no aparezca de golpe. Las pantallas no se animan. Lo que se va de una lista se cierra en su lugar, sin demorar el guardado. El balance del Mes gira sus números cuando cambia, para ver el efecto de lo que se anotó. Si el usuario prefiere menos movimiento, solo cambian el color y la opacidad, y la barra no se achica |
+| **Movimiento** | Transiciones breves, solo para responder o para que algo no aparezca de golpe. Las pantallas no se animan. Lo que se va de una lista se cierra en su lugar, sin demorar el guardado. El balance del Mes gira sus números cuando cambia, para ver el efecto de lo que se anotó. Si el usuario prefiere menos movimiento, solo cambian el color y la opacidad |
 
 ## Accesibilidad
 - Contraste mínimo de 4,5:1 en textos, también en los de la barra con cualquier color detrás. Si el dispositivo pide más contraste, aumenta y los campos llevan un borde de al menos 3:1.

@@ -1,0 +1,20 @@
+.glide {
+  position: absolute;
+  inset: 0;
+  background: var(--color-chosen);
+  pointer-events: none;
+  transition:
+    clip-path var(--duration-move) var(--ease-move),
+    opacity var(--duration-short) ease;
+}
+
+/* En una pantalla que no es ninguna de las opciones, no marca nada. */
+.glide:not([data-shown="true"]) {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glide {
+    transition: none;
+  }
+}

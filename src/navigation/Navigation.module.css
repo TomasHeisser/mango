@@ -16,8 +16,8 @@
 .sections {
   display: grid;
   flex: 1;
-  /* Movimientos es el nombre más largo: con partes iguales, su marca quedaría apretada. */
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1.15fr) minmax(0, 1fr);
+  position: relative;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: center;
   min-width: 0;
   padding: 0 var(--space-1);
@@ -36,24 +36,46 @@
   min-height: calc(var(--size-bar) - var(--space-2));
   /* El gris de los textos secundarios no alcanza sobre algo que cambia por detrás. */
   color: var(--color-text);
-  /* El tamaño de las barras del iPhone. Con la letra muy grande, los nombres se pisarían: crecen hasta donde entran. */
-  font-size: min(0.625rem, 3.2vw);
   text-decoration: none;
   border-radius: 999px;
+  /* Un dibujo solo se tiene que hundir más para que se note. */
+  --press: 0.9;
+}
+
+.glide {
+  background: var(--color-accent-soft);
 }
 
 .link[aria-current="page"] {
-  --pressed: var(--color-accent-soft);
-  background: var(--color-accent-soft);
+  --pressed: transparent;
   color: var(--color-accent);
   font-weight: var(--weight-medium);
 }
 
-/* Se nota cuál es también sin distinguir los colores. */
-.link[aria-current="page"] svg {
+.icon {
+  position: relative;
+  display: grid;
+  transition: transform var(--duration-move) var(--ease-out);
+}
+
+/* El dibujo de la sección elegida se rellena de abajo hacia arriba: se nota sin leer ni distinguir colores. */
+.icon svg + svg {
+  position: absolute;
+  inset: 0;
   fill: currentColor;
-  fill-opacity: 0.25;
-  stroke-width: 2.25;
+  clip-path: inset(100% 0 0);
+  transition: clip-path var(--duration-move) var(--ease-move);
+}
+
+.link[aria-current="page"] .icon svg + svg {
+  clip-path: inset(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon,
+  .icon svg + svg {
+    transition: none;
+  }
 }
 
 .add {
@@ -66,6 +88,7 @@
   height: var(--size-bar);
   box-shadow: var(--shadow-floating);
   border-radius: 50%;
+  --press: 0.92;
   background: var(--color-brand);
   color: var(--color-on-brand);
   --pressed: var(--color-brand-pressed);
@@ -91,61 +114,19 @@
     display: none;
   }
 
-  /*
-   * Al bajar se achica y quedan los dibujos. Vuelve al subir, y también al recorrerla con un teclado.
-   * Quien prefiere menos movimiento la ve siempre completa.
-   */
-  @media (prefers-reduced-motion: no-preference) {
-    .nav {
-      transform-origin: 50% 100%;
-      transition: transform var(--duration-move) var(--ease-move);
-    }
+  /* Solo dibujos: el nombre queda para los lectores de pantalla. */
+  .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 
-    .link svg {
-      transition: transform var(--duration-move) var(--ease-move);
-    }
-
-    .label {
-      transition: opacity var(--duration-short) ease;
-    }
-
-    .nav[data-small]:not(:has(:focus-visible)) {
-      transform: scale(0.8);
-
-      & .label {
-        opacity: 0;
-      }
-
-      /* Baja la mitad de lo que ocupa el nombre, así queda al centro. */
-      & .link svg {
-        transform: translateY(0.75em) scale(1.12);
-      }
-
-      /* Lo que se toca llega hasta el borde de la barra: achicado sigue midiendo 44 px. */
-      & .link,
-      & .add {
-        position: relative;
-      }
-
-      & .link::before,
-      & .add::before {
-        position: absolute;
-        inset: calc(-1 * var(--space-1));
-        content: "";
-      }
-
-      /*
-       * Achicada, sus puntas se corren hacia el centro. Se pueden tocar también donde estaban: con el
-       * pulgar se va a ese lugar sin mirar. Es la décima parte del ancho, dividida por la escala.
-       */
-      & .add::before {
-        right: calc(-0.125 * min(30rem, 100vw - 2 * var(--space-3)));
-      }
-
-      & .link:first-child::before {
-        left: calc(-0.125 * min(30rem, 100vw - 2 * var(--space-3)));
-      }
-    }
+  .icon svg {
+    width: 26px;
+    height: 26px;
   }
 
   /* El teclado la correría hasta el medio de la pantalla. Y al cargar algo, se termina o se cierra. */
@@ -175,6 +156,15 @@
     display: contents;
   }
 
+  .glide {
+    display: none;
+  }
+
+  .link[aria-current="page"] {
+    --pressed: var(--color-accent-soft);
+    background: var(--color-accent-soft);
+  }
+
   .brand {
     padding: 0 var(--space-3) var(--space-4);
     font-size: var(--text-lg);
@@ -191,6 +181,7 @@
     padding: 0 var(--space-3);
     border-radius: var(--radius-control);
     font-size: var(--text-md);
+    --press: 0.98;
   }
 
   .link {
