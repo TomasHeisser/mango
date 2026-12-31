@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { forgetFarewell, readFarewell } from './account.ts'
+import { hasLeftovers } from './leftovers.ts'
 import styles from './SignIn.module.css'
 import { enterWithGoogle } from './session.ts'
 import { signInError } from './signInError.ts'
@@ -34,6 +35,12 @@ export function SignIn() {
         </p>
       ) : (
         <p className={styles.note}>Tus gastos, tus saldos y quién le debe a quién.</p>
+      )}
+      {hasLeftovers() && (
+        <p role="status" className={styles.note}>
+          En este dispositivo puede haber cambios sin sincronizar. Para no perderlos, entrá con la
+          misma cuenta que antes.
+        </p>
       )}
       <button type="button" className={styles.button} onClick={enter} disabled={busy}>
         {busy ? 'Esperando a Google…' : 'Entrar con Google'}

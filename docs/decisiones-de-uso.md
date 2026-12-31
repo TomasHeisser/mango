@@ -94,6 +94,7 @@ Si una cambia, se corrige acá en el mismo pull request.
 | Los avisos van arriba | Abajo tapaban Guardar | Una franja propia, que movería la pantalla |
 | *Sin sincronizar* aparece recién al segundo y medio | Con conexión no molesta | Mostrarlo siempre |
 | Salir con cambios sin sincronizar pregunta antes | Se perderían, y no tiene vuelta atrás | Impedir la salida |
+| Sin sesión al abrir, los datos se borran solo si ya se sincronizó todo | Nadie eligió salir: perder un cambio es peor que dejar la copia, y se avisa | Borrar siempre; no borrar nunca |
 | Ocultar tapa solo los totales, siempre con `••••` | El largo de un número también es una pista | Tapar todos los montos |
 
 ## Datos y cuenta

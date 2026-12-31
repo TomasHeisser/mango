@@ -23,11 +23,13 @@ function required(name: string): string {
   return value
 }
 
+const projectId = required('VITE_FIREBASE_PROJECT_ID')
+
 // Estos datos identifican al proyecto y no son secretos: el acceso lo controlan el login y las reglas.
 const app = initializeApp({
   apiKey: required('VITE_FIREBASE_API_KEY'),
   authDomain: required('VITE_FIREBASE_AUTH_DOMAIN'),
-  projectId: required('VITE_FIREBASE_PROJECT_ID'),
+  projectId,
   appId: required('VITE_FIREBASE_APP_ID'),
 })
 
@@ -43,6 +45,9 @@ export const db = initializeFirestore(app, {
   localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
 })
 
+/** El nombre que Firestore le pone a esa copia. */
+export const LOCAL_COPY = `firestore/[DEFAULT]/${projectId}/main`
+
 /** Marca que el último año ya está en este dispositivo. */
 export const HISTORY_KEY = 'mango-historial'
 
@@ -51,11 +56,21 @@ export const STARTED_KEY = 'mango-empezado'
 
 /** Borra la copia del dispositivo. Después hay que recargar: la base queda cerrada. */
 export async function clearLocalData() {
+  forgetEverything()
+  await terminate(db)
+  await clearIndexedDbPersistence(db)
+}
+
+/** Lo mismo, si todavía no se usó la base. No hace falta recargar. */
+export async function clearUnusedData() {
+  forgetEverything()
+  await clearIndexedDbPersistence(db)
+}
+
+function forgetEverything() {
   forgetDraft()
   forgetDrafts()
   localStorage.removeItem(HISTORY_KEY)
   forgetSearches()
   localStorage.removeItem(STARTED_KEY)
-  await terminate(db)
-  await clearIndexedDbPersistence(db)
 }
