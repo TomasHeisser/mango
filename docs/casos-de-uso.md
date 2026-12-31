@@ -53,7 +53,7 @@ Pasar plata de efectivo a banco no cambia el total real, así que no se registra
 - En el monto se pueden sumar varios, como `4.500+1.200`, con el botón **+** o el teclado. Se ve el resultado y se guarda solo el total.
 - Las categorías están en una grilla, con su dibujo. **Todas** muestra las demás, por grupo.
 - En lugar de Gasto o Ingreso se puede elegir **Deuda** (CU-12), con el monto y la descripción que ya se habían escrito.
-- La fecha dice **Hoy** y al tocarla se abre el calendario, el tipo es gasto y el medio es banco. Los tres se pueden cambiar antes de guardar y también después.
+- Lo que se va a guardar se lee en una frase: *Gasté $ 5.000 en Kiosco hoy, con banco*. La fecha es **hoy** y al tocarla se abre el calendario, el tipo es gasto y el medio es banco. Los tres se pueden cambiar antes de guardar y también después. El crédito tiene su propio botón, porque pide más datos.
 - Banco y efectivo son etiquetas para recordar cómo pagué y no intervienen en ningún cálculo. Crédito sí cambia cuándo cuenta el gasto (CU-18).
 - La fecha determina el mes. No se puede guardar un movimiento sin fecha, sin categoría o con monto cero.
 

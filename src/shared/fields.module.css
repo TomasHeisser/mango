@@ -63,6 +63,17 @@
   color: var(--color-kind, var(--color-text-muted));
 }
 
+/* En una frase, a la izquierda. El botón de sumar sigue a la derecha. */
+.main[data-phrase] {
+  text-align: left;
+}
+
+.main[data-phrase] .amount {
+  justify-content: flex-start;
+  padding-left: 0;
+  font-size: clamp(16px, (100cqi - var(--size-touch) - var(--space-1)) / var(--width), 3.5rem);
+}
+
 .number {
   /* Por encima, para poder elegir dónde va el cursor. */
   position: relative;
@@ -384,6 +395,19 @@
   }
 }
 
+/* En una carga va pegado a las categorías. Si no entra, o si se bajó a los detalles, sigue a la vista. */
+.saveBar[data-inside] {
+  top: calc(var(--size-touch) + var(--space-5) + env(safe-area-inset-top));
+  margin-top: 0;
+  padding-block: var(--space-1) var(--space-2);
+  background: none;
+}
+
+.saveBar[data-inside]::before,
+.saveBar[data-inside]::after {
+  content: none;
+}
+
 /* Con el teclado abierto se correría hasta el medio de la pantalla. */
 :global(:root[data-keyboard]) .saveBar {
   position: static;
@@ -414,7 +438,7 @@
     flex-direction: column;
   }
 
-  :global(:root:not([data-keyboard]) main[data-task]) .saveBar {
+  :global(:root:not([data-keyboard]) main[data-task]) .saveBar:not([data-inside]) {
     margin-top: auto;
   }
 }
