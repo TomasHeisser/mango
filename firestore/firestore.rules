@@ -172,12 +172,20 @@ service cloud.firestore {
 
       // Qué se toma como sueldo en Análisis. Es uno solo.
       match /settings/salary {
+        // Códigos de 1 a 100 letras. Como en las etiquetas, unirlos y separarlos descubre lo que no es
+        // un texto, y además permite medirlos.
+        function areIds(value, max) {
+          return value is list && value.size() <= max
+            && (value.size() == 0 || (value.join(',').matches('[^,]{1,100}(,[^,]{1,100})*')
+              && value.hasOnly(value.join(',').split(','))));
+        }
+
         function isSalary(data) {
           let fields = ['categoryIds', 'since', 'excluded'];
           return data.keys().hasOnly(fields) && data.keys().hasAll(fields)
-            && data.categoryIds is list && data.categoryIds.size() <= 100
+            && areIds(data.categoryIds, 100)
             && (data.since == null || (data.since is string && isMonth(data.since)))
-            && data.excluded is list && data.excluded.size() <= 200;
+            && areIds(data.excluded, 200);
         }
 
         allow read, delete: if isOwner();
