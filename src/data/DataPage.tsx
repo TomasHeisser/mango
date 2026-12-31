@@ -17,6 +17,7 @@ import { readWorkbook } from '../xlsx/read.ts'
 import { BadFile } from '../xlsx/zip.ts'
 import styles from './DataPage.module.css'
 import { DownloadButton } from './DownloadButton.tsx'
+import { remindDownload } from './lastDownload.ts'
 import { RestoreBackup } from './RestoreBackup.tsx'
 import { readMovementCategories } from './store.ts'
 
@@ -31,6 +32,7 @@ type Reading =
 export function DataPage({ userId }: { userId: string }) {
   const categories = useCategories(userId)
   const [reading, setReading] = useState<Reading>({ step: 'waiting' })
+  const [reminder, setReminder] = useState(() => remindDownload(userId))
 
   async function open(event: ChangeEvent<HTMLInputElement>) {
     const { files } = event.target
@@ -107,7 +109,12 @@ export function DataPage({ userId }: { userId: string }) {
             Un Excel con todo lo que cargaste. Sirve para restaurar Mango, y para seguir a mano si
             algún día no podés usarlo.
           </p>
-          <DownloadButton userId={userId}>Descargar en Excel</DownloadButton>
+          <DownloadButton userId={userId} onDone={() => setReminder(remindDownload(userId))}>
+            Descargar en Excel
+          </DownloadButton>
+          <p role="status" className={styles.details}>
+            {reminder}
+          </p>
         </section>
         <section className={styles.section}>
           <h2>Importar</h2>
