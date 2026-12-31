@@ -9,7 +9,7 @@ La [guía de diseño](diseno.md) dice cómo es Mango. Acá está lo que no depen
 2. **Recorrer los "Cómo comprobarlo"** y anotar solo lo que falla.
 3. **Ordenar por frecuencia:** algo leve que pasa veinte veces por día molesta más que algo grave una vez por año.
 4. **Arreglar la pieza compartida**, no la pantalla. Si no hay una, crearla es el arreglo.
-5. **No copiar el aspecto.** El azul noche y las tarjetas son de Mango; lo que se traslada es la solución.
+5. **No copiar el aspecto.** Los colores y las tarjetas son de Mango; lo que se traslada es la solución.
 
 ## Recorrido corto
 Diez minutos, en el teléfono, que encuentran la mayoría:

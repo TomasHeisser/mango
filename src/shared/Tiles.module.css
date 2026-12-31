@@ -46,7 +46,7 @@
   width: 52px;
   height: 52px;
   background: var(--tone-soft, var(--color-neutral));
-  border-radius: 50%;
+  border-radius: 14px;
   color: var(--tone-ink, var(--color-icon));
   font-size: 1.25rem;
   font-weight: var(--weight-medium);

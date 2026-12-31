@@ -21,7 +21,7 @@
   top: 0;
   margin: 0 calc(-1 * var(--space-4));
   padding: calc(var(--space-2) + env(safe-area-inset-top)) var(--space-4) var(--space-4);
-  background: linear-gradient(var(--color-bg) 60%, transparent);
+  background: linear-gradient(var(--color-bg-top) 60%, transparent);
   /* Lo que se ve a través del encabezado también se puede tocar. */
   pointer-events: none;
 }
@@ -55,7 +55,7 @@
   position: fixed;
   inset: auto 0 0;
   height: calc(var(--size-bar) + var(--gap-bar) + var(--space-5));
-  background: linear-gradient(transparent, var(--color-bg) 85%);
+  background: linear-gradient(transparent, var(--color-bg-bottom) 85%);
   content: "";
   pointer-events: none;
 }

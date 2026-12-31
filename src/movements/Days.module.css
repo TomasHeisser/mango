@@ -50,7 +50,7 @@
   border: 1px solid var(--color-card-border);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
-  --color-field: var(--color-bg);
+  --color-field: var(--color-inset);
   /* El día ya ocupa un costado. */
   --pad-card: 0.875rem;
 }

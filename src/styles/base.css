@@ -20,6 +20,15 @@ html {
   }
 }
 
+/* Queda quieto mientras el contenido se desplaza. En iPhone, el fondo fijo de la página no funciona. */
+body::before {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(var(--color-bg-top), var(--color-bg), var(--color-bg-bottom));
+  content: "";
+}
+
 body {
   margin: 0;
   background: var(--color-bg);

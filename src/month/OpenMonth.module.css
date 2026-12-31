@@ -13,7 +13,7 @@
   border: 1px solid var(--color-card-border);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
-  --color-field: var(--color-bg);
+  --color-field: var(--color-inset);
 }
 
 /* En la computadora queda alineada con la primera de las dos columnas. */

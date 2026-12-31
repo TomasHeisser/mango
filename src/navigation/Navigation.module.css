@@ -66,9 +66,9 @@
   height: var(--size-bar);
   box-shadow: var(--shadow-floating);
   border-radius: 50%;
-  background: var(--color-accent-fill);
-  color: var(--color-on-accent);
-  --pressed: var(--color-accent-fill-pressed);
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  --pressed: var(--color-brand-pressed);
   text-decoration: none;
 }
 
