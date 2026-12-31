@@ -37,6 +37,7 @@ vi.mock('../tags/store.ts', () => ({
     return () => {}
   },
 }))
+vi.mock('../recurring/useRecurring.ts', () => ({ useRecurring: () => [] }))
 vi.mock('../control/useClosings.ts', () => ({ useClosings: () => closings }))
 vi.mock('./store.ts', () => ({
   countUses: () => Promise.resolve(new Map()),

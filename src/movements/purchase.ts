@@ -1,6 +1,6 @@
 import { adjustClosings, type SavedClosing } from '../control/closing.ts'
 import { type Change, newId, saving } from '../data/change.ts'
-import type { Debt, SavedDebt } from '../people/debts.ts'
+import { type Debt, isPayment, type SavedDebt } from '../people/debts.ts'
 import { splitFrom } from '../people/split.ts'
 import { addMonths, type Day, type Month } from '../shared/dates.ts'
 import type { Movement } from './movement.ts'
@@ -162,15 +162,17 @@ export function divideAgain(
   ]
 }
 
-/**
- * Vuelve a pendiente algo que se había pagado, con el total: hasta que se pague, nadie debe nada.
- *
- * @param usual cómo es el fijo del que salió. Si pagó otra persona, es lo único que dice cuánto era.
- */
+type Undivided = {
+  status: 'pending' | 'skipped'
+  date: Day
+  /** Cómo es el fijo del que salió. Si pagó otra persona, es lo único que dice cuánto era. */
+  usual: Pick<Movement, 'cents' | 'method'>
+}
+
+/** Algo pagado y dividido que vuelve a pendiente o se omite: queda con el total, y nadie debe nada. */
 export function unpay(
   saved: SavedMovement,
-  date: Day,
-  usual: Pick<Movement, 'cents' | 'method'>,
+  { status, date, usual }: Undivided,
   debts: SavedDebt[],
   closings: SavedClosing[],
 ): Change[] {
@@ -178,12 +180,29 @@ export function unpay(
   const isPaidByOther = saved.method === 'other'
   const movement = {
     ...rest,
-    status: 'pending' as const,
+    status,
     date,
     cents: isPaidByOther ? usual.cents : splitOf(saved, debts).total,
     method: isPaidByOther ? usual.method : saved.method,
   }
   return divideAgain(saved, { movement, categoryName: '' }, debts, closings)
+}
+
+/**
+ * Quiénes ya pagaron algo de lo que se les anotó con un gasto, y si con eso saldaron la cuenta. Sin esa
+ * deuda, el pago quedaría suelto. Uno parcial no dice de qué es: ante la duda, cuenta el que se hizo
+ * después.
+ */
+export function paidFor(saved: SavedMovement, debts: SavedDebt[]) {
+  const isFor = (debt: SavedDebt, one: SavedDebt) =>
+    isPayment(one) &&
+    one.personId === debt.personId &&
+    Math.sign(one.cents) !== Math.sign(debt.cents) &&
+    // Los ids respetan el orden de carga: algo de enero se puede pagar y saldar en diciembre.
+    (one.date >= debt.date || one.id > debt.id)
+  return debtsOf(saved, debts)
+    .filter((debt) => debt.closedOn || debts.some((one) => !one.closedOn && isFor(debt, one)))
+    .map(({ personId, closedOn }) => ({ personId, isSettled: closedOn !== undefined }))
 }
 
 /** Lo que cambió entre unas anotaciones y otras. Lo que quedó igual no mueve ningún cierre. */
