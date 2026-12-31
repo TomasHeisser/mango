@@ -95,7 +95,7 @@
   composes: outlined from "../shared/buttons.module.css";
   display: grid;
   place-items: center;
-  min-height: 3rem;
+  min-height: max(3rem, var(--size-touch));
   color: var(--color-text);
   font-weight: var(--weight-medium);
   text-decoration: none;

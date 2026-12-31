@@ -96,7 +96,7 @@ a.place {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: 3rem;
+  min-height: max(3rem, var(--size-touch));
   margin: 0;
   padding: var(--space-1) var(--space-4);
   border-top: 1px solid var(--color-border);

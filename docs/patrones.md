@@ -260,7 +260,7 @@ Diez minutos, en el teléfono, que encuentran la mayoría:
 | Mantener apretado un botón abre una vista previa o lo arrastra | `-webkit-touch-callout: none`, `-webkit-user-drag: none` y cancelar `dragstart` | Mantener apretado cada enlace |
 | Con el teclado abierto, la barra de abajo flota en el medio | Detectarlo con `visualViewport` y ocultarla | Abrir el teclado y desplazarse |
 | La app ignora el tamaño de letra elegido en el iPhone | `font: -apple-system-body` en la raíz, y medidas en `rem` | Agrandar la letra en Ajustes del teléfono |
-| Al tocar un campo, la pantalla se acerca | Letra de 16 px o más en los campos | Tocar cada campo |
+| Al tocar un campo, la pantalla se acerca | Letra de 16 px o más en los campos, con `max(1em, 16px)`: en `rem` baja si se elige letra chica | Tocar cada campo con la letra más chica de Ajustes |
 | El contenido queda debajo de la muesca o del gesto de inicio | `viewport-fit=cover` y `env(safe-area-inset-*)` | Mirar los bordes en un teléfono con muesca, también horizontal |
 | La barra que se achica salta al llegar al final | Pedir un recorrido mínimo y descontar el rebote de los extremos | Llegar al final con impulso |
 | Al pasar a modo oscuro con la app abierta, queda una franja del color anterior detrás de la hora | El sistema copia el color del encabezado fijo una sola vez: renovar ese elemento con cada modo. `theme-color` no alcanza | Cambiar de modo desde el Centro de control, sin cerrar la app |
