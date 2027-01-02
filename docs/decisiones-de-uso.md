@@ -32,6 +32,7 @@ Si una cambia, se corrige acá en el mismo pull request.
 | El número grande es *Tenés*, y debajo va *Deberías tener* con lo que falta o sobra | Lo primero que se quiere saber es cuánta plata hay. Lo otro sirve para controlarla | Solo *Deberías tener*: no se veía cuánto había |
 | Si los saldos son de otro día, *Tenés* lleva la fecha | Se escriben a mano, así que cargar un gasto no lo cambia: cambian *Deberías tener* y lo que falta | Restarle los gastos solo: dejaría de ser lo que se contó |
 | Sin saldos escritos, el número grande es *Deberías tener* y la cápsula invita a anotarlos | Un *Tenés* sin contar sería inventado | Dejar el lugar vacío |
+| Mes, Movimientos y Análisis comparten el mes elegido. Tocar en la barra Mes o Movimientos, si ya se está ahí, vuelve al actual | Mirar un mes anterior suele seguir en otra sección, y había que elegirlo de nuevo en cada una | Abrir siempre en el actual; que cada sección recuerde el suyo |
 | Los saldos se escriben en Mes y se guardan solos | Es lo que se hace al entrar | Una pantalla aparte para el control |
 | Se guardan al dejar de escribir o al ir a otra pantalla, y solo con los dos completos | Irse enseguida perdía el último | Guardar en cada tecla, o al pasar a otra app: quedarían montos por la mitad |
 | Un saldo de otro día dice de cuándo es | Compararlo con los gastos de hoy engaña | Borrarlo |

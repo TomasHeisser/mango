@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, type To, useSearchParams } from 'react-router'
 import { useCategories } from '../categories/useCategories.ts'
 import { useClosings } from '../control/useClosings.ts'
 import { useMarket } from '../market/useMarket.ts'
@@ -42,6 +42,15 @@ export function AnalysisPage({ userId }: { userId: string }) {
     hasCredit && basis === 'bought' && 'Las compras con crédito cuentan cuando se hicieron.',
   ].filter(Boolean)
 
+  // El mes no se ve en las otras vistas, pero sigue elegido para cuando se vuelva.
+  const keptMonth = params.get('mes')
+  function linkTo(next?: 'evolucion' | 'anual') {
+    const target = new URLSearchParams()
+    if (next) target.set('vista', next)
+    if (keptMonth) target.set('mes', keptMonth)
+    return { pathname: '/analisis', search: target.toString() }
+  }
+
   // Lo que se mira va en el encabezado. La evolución abarca todos los meses.
   let lead = view ? null : <MonthPicker selected={month} shown={month} />
   let content = <Loading />
@@ -77,13 +86,13 @@ export function AnalysisPage({ userId }: { userId: string }) {
       {isChoosing && <ViewOptions hasCredit={hasCredit} />}
       <nav className={styles.tabs} aria-label="Vistas de Análisis">
         <Glide on={view ?? ''} />
-        <Tab to="/analisis" isCurrent={isMonths}>
+        <Tab to={linkTo()} isCurrent={isMonths}>
           Meses
         </Tab>
-        <Tab to="/analisis?vista=evolucion" isCurrent={view === 'evolucion'}>
+        <Tab to={linkTo('evolucion')} isCurrent={view === 'evolucion'}>
           Evolución
         </Tab>
-        <Tab to="/analisis?vista=anual" isCurrent={view === 'anual'}>
+        <Tab to={linkTo('anual')} isCurrent={view === 'anual'}>
           Año
         </Tab>
       </nav>
@@ -95,7 +104,7 @@ export function AnalysisPage({ userId }: { userId: string }) {
   )
 }
 
-type TabProps = { to: string; isCurrent: boolean; children: string }
+type TabProps = { to: To; isCurrent: boolean; children: string }
 
 function Tab({ to, isCurrent, children }: TabProps) {
   return (

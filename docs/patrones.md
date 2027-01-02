@@ -111,6 +111,11 @@ Diez minutos, en el teléfono, que encuentran la mayoría:
 - **Solución:** se recuerdan la altura, los filtros y lo abierto, hasta cerrar la app. La altura se recupera cuando llegan los datos: antes no hay a dónde bajar.
 - **Cómo comprobarlo:** bajar bastante, abrir algo, guardar y volver.
 
+### Lo elegido para mirar vale en todas las secciones
+- **Problema:** se elegía el mes anterior, y al pasar a otra sección volvía al actual.
+- **Solución:** las secciones que muestran un período comparten el elegido, hasta cerrar la app. Tocar la sección donde ya se está vuelve al actual.
+- **Cómo comprobarlo:** elegir otro período, recorrer todas las secciones y volver a la primera.
+
 ### Una acción no es una sección
 - **Problema:** el botón para cargar estaba mezclado con los de moverse.
 - **Solución:** va separado y con otra forma. Lo que abre es una pantalla propia, sin la barra: se termina o se cierra.
