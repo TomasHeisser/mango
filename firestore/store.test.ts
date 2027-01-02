@@ -371,6 +371,15 @@ it('los cambios juntos se guardan todos o ninguno', async () => {
   await applyChanges('ana', [{ in: 'movements', id, data: { ...pizza, createdAt: 5 } }])
   await vi.waitFor(() => expect(movements).toMatchObject([{ id: 'pizza', createdAt: 5 }]))
 
+  // Uno parcial no toca lo demás, y un campo sin valor se borra.
+  await applyChanges('ana', [{ in: 'movements', id, fields: { cents: 7, tagIds: ['viaje'] } }])
+  await vi.waitFor(() => expect(movements).toMatchObject([{ cents: 7, tagIds: ['viaje'] }]))
+  const { cents } = pizza
+  await applyChanges('ana', [{ in: 'movements', id, fields: { cents, tagIds: undefined } }])
+  await vi.waitFor(() =>
+    expect(movements).toEqual([{ ...pizza, id, createdAt: 5, unsynced: false }]),
+  )
+
   const invalid = applyChanges('ana', [
     { in: 'movements', id, data: null },
     { in: 'debts', id: 'cero', data: { ...debt, cents: 0 } },

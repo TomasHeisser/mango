@@ -78,7 +78,7 @@ it('no vuelve a crear la categoría, ni nada si el saldo ya era cero', () => {
 it('deshacer deja la lista como estaba y borra lo agregado', () => {
   const open = [debt('bar', 500)]
   const changes = evenUp({ id: 'ana', name: 'Ana' }, open, [], day)
-  const [movement, added, old, ...rest] = undoing(changes, { debts: open })
+  const [movement, added, old, ...rest] = undoing(changes, { debts: open, movements: [] })
   expect(rest).toEqual([])
   expect(movement).toMatchObject({ in: 'movements', data: null })
   expect(added).toMatchObject({ in: 'debts', data: null })

@@ -143,7 +143,7 @@ function Clues({ userId, control, categories, account }: SearchProps & { account
   function leave() {
     const day = leftoverDay(month, today())
     const changes = leaveAtZero(difference, categories, method, day)
-    applyWithUndo(userId, changes, {}, `Anotado en ${leftover.name}`)
+    applyWithUndo(userId, changes, { movements: [] }, `Anotado en ${leftover.name}`)
   }
 
   return (

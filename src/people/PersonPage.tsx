@@ -175,7 +175,7 @@ function Account(props: AccountProps) {
   const day = openDay(today(), closings)
 
   function apply(changes: Change[], text: string) {
-    applyWithUndo(userId, changes, { people, debts, closings }, text)
+    applyWithUndo(userId, changes, { people, debts, closings, movements: [] }, text)
     close()
   }
 
