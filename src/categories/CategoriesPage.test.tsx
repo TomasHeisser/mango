@@ -14,7 +14,7 @@ vi.mock('./store.ts', () => {
   return {
     watchCategories: vi.fn(),
     findUsedCategories: vi.fn(() => Promise.resolve(new Set(['kiosco']))),
-    isCategoryUsed: vi.fn(() => Promise.resolve(false)),
+    usesOfCategory: vi.fn(() => Promise.resolve([])),
     addCategory: done(),
     updateCategory: done(),
     deleteCategory: done(),
@@ -120,12 +120,12 @@ it('borra una sin uso, y se puede deshacer', async () => {
 it('no borra si el servidor sabe que se usa, ni si no se pudo confirmar', async () => {
   await open()
   await click('Viajes')
-  vi.mocked(store.isCategoryUsed).mockRejectedValueOnce(new Error('offline'))
+  vi.mocked(store.usesOfCategory).mockRejectedValueOnce(new Error('offline'))
   await click('Borrar')
   expect(notice()).toContain('hace falta conexión')
-  vi.mocked(store.isCategoryUsed).mockResolvedValueOnce(true)
+  vi.mocked(store.usesOfCategory).mockResolvedValueOnce(['movimientos', 'planes'])
   await click('Borrar')
-  expect(notice()).toContain('solo se puede archivar')
+  expect(notice()).toContain('Viajes se usa en movimientos y planes: solo se puede archivar')
   expect(store.deleteCategory).not.toHaveBeenCalled()
   expect(screen.getByRole('button', { name: 'Archivar' })).toBeDefined()
 })

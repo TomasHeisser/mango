@@ -1,7 +1,10 @@
 import {
   collection,
+  type DocumentSnapshot,
   deleteDoc,
   doc,
+  getDocFromCache,
+  getDocFromServer,
   getDocsFromCache,
   getDocsFromServer,
   limit,
@@ -87,23 +90,38 @@ export function restoreCategory(userId: string, { id, ...category }: Category) {
   return sending(setDoc(doc(categoriesOf(userId), id), category))
 }
 
-const usersOfCategories = (userId: string) => [
-  collection(db, 'users', userId, 'movements'),
-  collection(db, 'users', userId, 'recurring'),
-]
+/** Dónde se puede usar una categoría, además del sueldo de Análisis. */
+const users = [
+  ['movements', 'movimientos'],
+  ['recurring', 'fijos'],
+  ['plans', 'planes'],
+] as const
+const salaryOf = (userId: string) => doc(db, 'users', userId, 'settings', 'salary')
+const salaryIds = (saved: DocumentSnapshot): string[] => saved.get('categoryIds') ?? []
 
 /** Las que se usan según este dispositivo: es inmediato y no gasta lecturas, pero puede faltar algo. */
 export async function findUsedCategories(userId: string): Promise<Set<string>> {
-  const results = await Promise.all(usersOfCategories(userId).map(getDocsFromCache))
-  return new Set(results.flatMap(({ docs }) => docs.map((saved) => saved.get('categoryId'))))
+  const results = await Promise.all(
+    users.map(([name]) => getDocsFromCache(collection(db, 'users', userId, name))),
+  )
+  // Si nunca se leyó en este dispositivo, falla: se confirma con el servidor antes de borrar.
+  const salary = await getDocFromCache(salaryOf(userId)).then(salaryIds, () => [])
+  const ids = results.flatMap(({ docs }) => docs.map((saved) => saved.get('categoryId')))
+  return new Set([...ids, ...salary])
 }
 
-/** Si algún movimiento o fijo la usa. Lo responde el servidor, así que sin conexión falla. */
-export async function isCategoryUsed(userId: string, id: string): Promise<boolean> {
-  const results = await Promise.all(
-    usersOfCategories(userId).map((from) =>
-      getDocsFromServer(query(from, where('categoryId', '==', id), limit(1))),
+/** Dónde se usa una categoría. Lo responde el servidor, así que sin conexión falla. */
+export async function usesOfCategory(userId: string, id: string): Promise<string[]> {
+  const [salary, ...results] = await Promise.all([
+    getDocFromServer(salaryOf(userId)),
+    ...users.map(([name]) =>
+      getDocsFromServer(
+        query(collection(db, 'users', userId, name), where('categoryId', '==', id), limit(1)),
+      ),
     ),
-  )
-  return results.some(({ empty }) => !empty)
+  ])
+  return [
+    ...users.filter((_, index) => !results[index]?.empty).map(([, title]) => title),
+    ...(salaryIds(salary).includes(id) ? ['el sueldo de Análisis'] : []),
+  ]
 }

@@ -14,14 +14,15 @@ import {
   waitForPendingWrites,
 } from 'firebase/firestore'
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
+import { saveSalary } from '../src/analysis/store.ts'
 import { type Category, starterCategories } from '../src/categories/category.ts'
 import {
   addCategory,
   deleteCategory,
   findUsedCategories,
-  isCategoryUsed,
   restoreCategory,
   updateCategory,
+  usesOfCategory,
   watchCategories,
 } from '../src/categories/store.ts'
 import type { Check, Closing, Matched, SavedClosing } from '../src/control/closing.ts'
@@ -462,12 +463,17 @@ it('agrega, cambia, borra y recupera una categoría', async () => {
 
 it('sabe qué categorías se usan, y sin conexión no lo confirma', async () => {
   await addMovement('ana', movement)
-  expect(await isCategoryUsed('ana', 'super')).toBe(true)
-  expect(await isCategoryUsed('ana', 'kiosco')).toBe(false)
-  expect(await findUsedCategories('ana')).toEqual(new Set(['super']))
+  const plan = { name: 'Moto', total: 100, currency: 'ARS' as const, categoryId: 'deudas' }
+  await applyChanges('ana', [{ in: 'plans', id: 'moto', data: plan }])
+  await saveSalary('ana', { categoryIds: ['sueldo'], since: null, excluded: [] })
+  expect(await usesOfCategory('ana', 'super')).toEqual(['movimientos'])
+  expect(await usesOfCategory('ana', 'deudas')).toEqual(['planes'])
+  expect(await usesOfCategory('ana', 'sueldo')).toEqual(['el sueldo de Análisis'])
+  expect(await usesOfCategory('ana', 'kiosco')).toEqual([])
+  expect(await findUsedCategories('ana')).toEqual(new Set(['super', 'deudas', 'sueldo']))
 
   await disableNetwork(connection.db)
-  await expect(isCategoryUsed('ana', 'kiosco')).rejects.toThrow()
+  await expect(usesOfCategory('ana', 'kiosco')).rejects.toThrow()
   await enableNetwork(connection.db)
 })
 
