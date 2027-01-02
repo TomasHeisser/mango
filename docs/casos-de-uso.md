@@ -118,7 +118,7 @@ Cada fijo tiene nombre, tipo, categoría, monto inicial, medio, frecuencia y mes
 - Se ordenan a mano, y ese orden es el que se ve en el mes.
 - Un cambio se aplica a los próximos meses que se abran. Si el mes abierto todavía tiene ese pendiente, pregunta si también lo cambia.
 - Se pueden pausar o dar de baja sin perder los movimientos anteriores.
-- Con quiénes se divide no se configura en el fijo: lo recuerda de la última vez que se pagó (CU-07).
+- Un gasto fijo puede tener con quiénes se divide y cuánto le toca a cada uno. Es una propuesta para cuando se paga (CU-07): guardarlo no anota ninguna deuda. Quién pagó se dice al pagarlo.
 
 ### CU-06 Abrir un mes
 - Lo abro con un botón, que antes muestra qué se va a agregar.
@@ -133,7 +133,7 @@ Confirmo, y si el monto cambió lo toco para corregirlo: el teclado no se abre s
 
 - Se guarda con la fecha de hoy. Si hoy es de otro mes, conserva la suya: lo de enero que pago el 31 de diciembre queda en enero.
 - Al pagarlo lo puedo dividir con otras personas (CU-11). La deuda nace recién ahí, así que *Falta pagar* muestra siempre el total: es la plata que hay que tener.
-- Un fijo propone la división de la última vez, y el pendiente lo avisa. Se puede cambiar antes de confirmar, y eso pasa a ser la próxima propuesta. Si la última vez no lo dividí, no propone nada.
+- Un fijo propone la división que tiene guardada, y el pendiente lo avisa. Se puede cambiar antes de confirmar, y eso pasa a ser la próxima propuesta. Si esa vez no lo divido, deja de proponerla. Si pagó otra persona, la propuesta no cambia.
 - Al deshacer uno dividido vuelve con el total, y se borra lo que debían los demás. Si alguien ya pagó o saldó su parte no se puede, y al editarlo dice por qué.
 - Omitir uno que ya se había pagado dividido también borra lo que debían los demás, y se puede deshacer. Si alguien ya pagó o saldó su parte no se puede: avisa cómo seguir y lleva a su cuenta. Un pago se borra; una cuenta saldada no se reabre, así que una devolución se carga aparte: mi parte como ingreso, y lo que falte devolver, en su cuenta. Un pago parcial no dice de qué es, así que cuenta cualquiera posterior al gasto.
 - *Deshacer*, en el aviso, vuelve todo a como estaba, también el monto que se propone el próximo mes. Desde *Listos*, más tarde, vuelve a pendiente con el monto que se pagó: el anterior no se guarda.

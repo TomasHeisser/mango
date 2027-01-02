@@ -3,6 +3,9 @@ import { flushSync } from 'react-dom'
 import { CategoryPicker } from '../categories/CategoryPicker.tsx'
 import type { Category } from '../categories/category.ts'
 import { kindOptions, methodOptions } from '../movements/movement.ts'
+import type { SavedDebt, SavedPerson } from '../people/debts.ts'
+import { SplitFields } from '../people/SplitFields.tsx'
+import { noSplit, onlyWith, readSplit, type SplitValues } from '../people/split.ts'
 import { addMonths, formatMonth, type Month, monthOf, today } from '../shared/dates.ts'
 import styles from '../shared/fields.module.css'
 import { AmountField, Field, focusFirstProblem, Options, SelectField } from '../shared/fields.tsx'
@@ -15,7 +18,9 @@ import {
   frequencies,
   MAX_NAME,
   type Recurring,
+  type RecurringProblems,
 } from './recurring.ts'
+import { splitToText } from './savedSplit.ts'
 
 type RecurringFormProps = {
   categories: Category[]
@@ -26,6 +31,14 @@ type RecurringFormProps = {
   onChange: (values: RecurringValues) => void
   /** El fijo que se cambia, si no es uno nuevo. */
   initial?: Recurring
+  people: SavedPerson[]
+  /** Lo anotado con ellas, para mostrar primero a las habituales. */
+  debts: SavedDebt[]
+  onAddPerson: (name: string) => string
+  /** Cómo se dividió la última vez, si todavía no se guardó con quién. */
+  usualSplit: SplitValues | undefined
+  /** El último grupo con el que se dividió algo. */
+  lastGroup: SplitValues | undefined
   /** El lugar que ocupa uno nuevo. */
   order: number
   onSave: (recurring: Recurring) => void
@@ -41,7 +54,7 @@ function monthOptions(from: Month, count: number, current: Month | null) {
 }
 
 export function RecurringForm(props: RecurringFormProps) {
-  const { categories, uses, start, initial, order, onChange, onSave } = props
+  const { categories, uses, people, start, initial, order, onChange, onSave } = props
   const thisMonth = monthOf(today())
   const [values, setValues] = useState(start)
   const [wasSubmitted, setWasSubmitted] = useState(false)
@@ -61,8 +74,17 @@ export function RecurringForm(props: RecurringFormProps) {
     method,
     order: initial?.order ?? order,
     paused: initial?.paused ?? false,
+    ...(values.split && { split: splitToText(values.split) }),
   }
-  const problems = wasSubmitted ? findRecurringProblems({ ...recurring, cents }) : {}
+  const split = onlyWith(values.split ?? props.usualSplit, people)
+  const problems = wasSubmitted ? find() : {}
+
+  function find(): RecurringProblems & { split?: string } {
+    const found = findRecurringProblems({ ...recurring, cents })
+    if (kind === 'income' || !split || !cents || found.cents) return found
+    const { problem } = readSplit(cents, split)
+    return problem ? { ...found, split: problem } : found
+  }
 
   function set(changes: Partial<RecurringValues>) {
     const next = { ...values, ...changes }
@@ -74,8 +96,7 @@ export function RecurringForm(props: RecurringFormProps) {
     event.preventDefault()
     const form = event.currentTarget
     flushSync(() => setWasSubmitted(true))
-    const found = findRecurringProblems({ ...recurring, cents })
-    if (cents !== null && Object.keys(found).length === 0) onSave({ ...recurring, cents })
+    if (cents !== null && Object.keys(find()).length === 0) onSave({ ...recurring, cents })
     else focusFirstProblem(form)
   }
 
@@ -111,6 +132,20 @@ export function RecurringForm(props: RecurringFormProps) {
         onChange={(categoryId) => set({ categoryId })}
         problem={problems.categoryId}
       />
+      {/* Es una propuesta: la deuda se anota al pagarlo, y ahí se dice quién pagó. */}
+      {kind === 'expense' && (
+        <SplitFields
+          people={people}
+          debts={props.debts}
+          onAddPerson={props.onAddPerson}
+          total={cents ?? 0}
+          value={split ?? noSplit}
+          onChange={(split) => set({ split })}
+          canOthersPay={false}
+          lastGroup={props.lastGroup}
+          problem={problems.split}
+        />
+      )}
       <div className={styles.pair}>
         <SelectField
           label="Se repite"
