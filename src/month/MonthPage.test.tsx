@@ -530,7 +530,19 @@ describe('pendientes', () => {
       { in: 'debts', data: { personId: 'y', cents: 1_000_000 } },
     ])
     expect(sent().slice(1)).toEqual([
-      [{ in: 'recurring', id: 'internet', fields: { cents: 4_000_000 } }],
+      [{ in: 'recurring', id: 'internet', fields: { cents: 4_000_000, split: 'x=2,y=1' } }],
+    ])
+  })
+
+  it('propone la división guardada en el fijo, sin quien ya no está en Personas', async () => {
+    withData([{ ...internet, split: 'x=1,se-fue=1' }], [{ ...pending(internet), cents: 2_400_000 }])
+    open()
+    expect(text()).toContain('Con Ana')
+    await click('Pagar Internet')
+    await click('Confirmar')
+    expect(sent()[0]).toMatchObject([
+      { data: { cents: 1_200_000, others: 1_200_000 } },
+      { data: { personId: 'x', cents: 1_200_000 } },
     ])
   })
 

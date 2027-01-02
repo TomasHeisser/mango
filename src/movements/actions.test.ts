@@ -3,6 +3,7 @@ import { type Change, undoing } from '../data/change.ts'
 import type { SavedDebt } from '../people/debts.ts'
 import type { SavedRecurring } from '../recurring/recurring.ts'
 import { type Action, obstacleTo, pay, remove, reopen, skip } from './actions.ts'
+import type { Shares } from './purchase.ts'
 import type { SavedMovement } from './store.ts'
 
 const source: SavedRecurring = {
@@ -51,6 +52,28 @@ it('pagar dividido con otro monto y deshacerlo deja el gasto, las deudas y el fi
     { in: 'debts', id: action.changes[1]?.id, data: null },
     { in: 'recurring', id: 'internet', fields: { cents: 30_000 } },
   ])
+})
+
+it('el fijo recuerda cómo se dividió, salvo que haya pagado otra persona', () => {
+  const learned = (split: string | undefined, paid: Shares | undefined) => {
+    const known = {
+      debts: [],
+      closings: [],
+      source: { ...source, cents: 3_000_000, ...(split && { split }) },
+    }
+    const action = pay(pending, { cents: 3_000_000, shares: paid, categoryName: '' }, known, now)
+    return action.apart?.map(({ fields }) => fields)
+  }
+  const half = { mine: 1_000_000, others: [{ personId: 'ana', cents: 2_000_000 }] }
+  expect(learned(undefined, half)).toEqual([{ split: 'ana=2' }])
+  expect(learned('ana=2', half)).toEqual([])
+  expect(
+    learned('ana=2', { mine: 2_340_000, others: [{ personId: 'ana', cents: 660_000 }] }),
+  ).toEqual([{ split: 'ana=$660000' }])
+  // Esta vez no se dividió: el próximo mes tampoco lo propone.
+  expect(learned('ana=2', undefined)).toEqual([{ split: '' }])
+  expect(learned(undefined, undefined)).toEqual([])
+  expect(learned('ana=2', { ...half, payerId: 'ana' })).toEqual([])
 })
 
 describe('algo ya pagado', () => {
