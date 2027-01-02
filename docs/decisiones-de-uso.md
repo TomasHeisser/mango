@@ -79,6 +79,7 @@ Si una cambia, se corrige acá en el mismo pull request.
 | Si alguien ya saldó, el monto y la división no cambian | Movería una cuenta cerrada | Reabrir la cuenta de esa persona |
 | Un fijo que ya pagó otra persona no se omite hasta borrar ese pago | Sin la deuda, el pago quedaría suelto y cambiaría lo que debe | Borrar también el pago: es plata que se movió |
 | Lo que salió de un gasto se corrige en el gasto | Las partes siguen coincidiendo | Editar la deuda suelta |
+| Lo que ya se debía al empezar cambia el punto de partida, desde cualquier pantalla y también al corregirlo o borrarlo | Es la misma deuda: no puede dar otra diferencia según dónde se anote | Que solo cuente al agregar a la persona |
 | Si pagó otra persona, se guarda solo mi parte | Es lo único que me afecta | Guardar también lo que deben los demás |
 | Un pago pregunta si fue por banco o en efectivo | Ayuda a saber de dónde falta plata | – |
 | El mensaje de WhatsApp lo envía la persona | La app no manda nada en su nombre | Enviarlo sola |

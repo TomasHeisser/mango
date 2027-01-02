@@ -1,6 +1,7 @@
-import { adjustClosings, type SavedClosing } from '../control/closing.ts'
+import type { SavedClosing } from '../control/closing.ts'
 import { type Change, newId, saving } from '../data/change.ts'
-import { type Debt, isPayment, type SavedDebt } from '../people/debts.ts'
+import { isPayment, type SavedDebt } from '../people/debts.ts'
+import { debtChanges } from '../people/ledger.ts'
 import { splitFrom } from '../people/split.ts'
 import { addMonths, type Day, type Month } from '../shared/dates.ts'
 import type { Movement } from './movement.ts'
@@ -71,20 +72,15 @@ export function purchaseChanges(
   })
 
   const debts = owedIn(shares).map(
-    (one): Debt => ({
+    (one): SavedDebt => ({
       ...one,
+      id: newId(),
       date,
       note: note || categoryName,
       movementId: id,
     }),
   )
-  // Con crédito la plata sigue en el banco: esas deudas no cambian con cuánto cerró un mes.
-  const adjusted = credit ? [] : adjustClosings(closings, debts)
-  return [
-    ...movements,
-    ...debts.map((data): Change => ({ in: 'debts', id: newId(), data })),
-    ...adjusted.map((closing) => saving('closings', closing)),
-  ]
+  return [...movements, ...debtChanges([], debts, closings, credit !== undefined)]
 }
 
 const purchaseIdOf = ({ id, purchaseId }: SavedMovement) => purchaseId ?? id
@@ -153,13 +149,7 @@ export function divideAgain(
       movementId: saved.id,
     }),
   )
-  const removed = before.filter(({ id }) => !after.some((debt) => debt.id === id))
-  return [
-    saving('movements', movement),
-    ...after.map((debt) => saving('debts', debt)),
-    ...removed.map(({ id }): Change => ({ in: 'debts', id, data: null })),
-    ...adjustClosings(closings, movedBetween(before, after)).map((one) => saving('closings', one)),
-  ]
+  return [saving('movements', movement), ...debtChanges(before, after, closings)]
 }
 
 type Undivided = {
@@ -205,16 +195,6 @@ export function paidFor(saved: SavedMovement, debts: SavedDebt[]) {
     .map(({ personId, closedOn }) => ({ personId, isSettled: closedOn !== undefined }))
 }
 
-/** Lo que cambió entre unas anotaciones y otras. Lo que quedó igual no mueve ningún cierre. */
-function movedBetween(before: SavedDebt[], after: SavedDebt[]) {
-  const isIn = (debts: SavedDebt[], { id, cents, date }: SavedDebt) =>
-    debts.some((one) => one.id === id && one.cents === cents && one.date === date)
-  return [
-    ...before.filter((debt) => !isIn(after, debt)).map(negated),
-    ...after.filter((debt) => !isIn(before, debt)),
-  ]
-}
-
 /**
  * Corregir algo dividido sin tocar sus partes: las anotaciones de los demás siguen con la misma fecha y descripción. Las
  * etiquetas quedan como en `next`: si no trae ninguna, es que se quitaron.
@@ -236,15 +216,8 @@ export function editShared(
     // Con crédito, la fecha del movimiento es la del pago y la deuda es del día de la compra.
     date: isCredit ? debt.date : movement.date,
   }))
-  const moved = isCredit ? [] : movedBetween(before, after)
-  return [
-    saving('movements', movement),
-    ...after.map((debt) => saving('debts', debt)),
-    ...adjustClosings(closings, moved).map((closing) => saving('closings', closing)),
-  ]
+  return [saving('movements', movement), ...debtChanges(before, after, closings, isCredit)]
 }
-
-const negated = (debt: SavedDebt) => ({ ...debt, cents: -debt.cents })
 
 /**
  * Borrar un gasto con lo que se anotó junto con él. De una compra en cuotas se borran esta y las que
@@ -265,10 +238,8 @@ export function removePurchase(
     removed.length < (saved.installments ?? 1)
       ? []
       : debtsOf(saved, debts).filter(({ closedOn }) => !closedOn)
-  const adjusted = saved.method === 'credit' ? [] : adjustClosings(closings, open.map(negated))
   return [
     ...removed.map(({ id }): Change => ({ in: 'movements', id, data: null })),
-    ...open.map(({ id }): Change => ({ in: 'debts', id, data: null })),
-    ...adjusted.map((closing) => saving('closings', closing)),
+    ...debtChanges(open, [], closings, saved.method === 'credit'),
   ]
 }
