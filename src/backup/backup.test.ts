@@ -47,7 +47,8 @@ const backup: Backup = {
   ],
   recurring: [
     internet,
-    { ...internet, id: 'fijo-2', end: null, day: null, order: 2, paused: false },
+    { ...internet, id: 'fijo-2', end: null, day: null, order: 2, paused: false, split: '' },
+    { ...internet, id: 'fijo-3', order: 3, split: 'ana=1,beto=$500050' },
   ],
   movements: [
     movement,

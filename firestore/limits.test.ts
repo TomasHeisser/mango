@@ -109,6 +109,10 @@ const cases: { [Name in keyof Backup]: [object, object[]] } = {
       ...[4, 12].map((every) => ({ every })),
       ...['2026-13', '', '2026-12-01'].map((start) => ({ start })),
       ...['2026-11', '2026-12', '2027-01', ''].map((end) => ({ end })),
+      ...['', 'a=3', 'a=$1,b=1', 'a=0', 'a=4', 'a', 'a=1,', 'a=$0', `${'a'.repeat(65)}=1`].map(
+        (split) => ({ split }),
+      ),
+      ...[300, 301].map((count) => ({ split: Array(count).fill('a=1').join().slice(0, 1199) })),
     ],
   ],
   closings: [
