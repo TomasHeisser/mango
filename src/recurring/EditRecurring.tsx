@@ -1,8 +1,14 @@
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { useCategories } from '../categories/useCategories.ts'
+import { useLastGroup } from '../movements/useLastGroup.ts'
 import { useRecentUses } from '../movements/useRecentUses.ts'
+import { useUsualSplits } from '../movements/useUsualSplits.ts'
 import { Page } from '../navigation/Page.tsx'
+import { addPerson } from '../people/addPerson.ts'
+import type { SavedDebt } from '../people/debts.ts'
+import { useDebts, usePeople } from '../people/usePeople.ts'
 import { Drafted } from '../shared/Drafted.tsx'
+import { addMonths, monthOf, today } from '../shared/dates.ts'
 import { dropDraft, hasDraft } from '../shared/drafts.ts'
 import { Loading } from '../shared/Loading.tsx'
 import { showNotice, warnRejected } from '../shared/notices.ts'
@@ -15,6 +21,11 @@ import { addRecurring, deleteRecurring, restoreRecurring, updateRecurring } from
 import { useRecurring } from './useRecurring.ts'
 
 const LIST = '/ajustes/fijos'
+/** Siempre las mismas mientras cargan: otras nuevas volverían a consultar. */
+const noDebts: SavedDebt[] = []
+const noRecurring: SavedRecurring[] = []
+
+const isReady = <Item,>(list: Item[] | 'error' | undefined): list is Item[] => Array.isArray(list)
 
 /** Agrega un fijo, o cambia el que indica la dirección. */
 export function EditRecurring({ userId }: { userId: string }) {
@@ -22,6 +33,17 @@ export function EditRecurring({ userId }: { userId: string }) {
   const recurring = useRecurring(userId)
   const categories = useCategories(userId)
   const uses = useRecentUses(userId)
+  const people = usePeople(userId)
+  const debts = useDebts(userId)
+  const knownDebts = Array.isArray(debts) ? debts : noDebts
+  const lastGroup = useLastGroup(userId, knownDebts)
+  // También cuenta si ya se pagó este mes.
+  const usualSplitOf = useUsualSplits(
+    userId,
+    addMonths(monthOf(today()), 1),
+    Array.isArray(recurring) ? recurring : noRecurring,
+    knownDebts,
+  )
   const navigate = useNavigate()
   const { state } = useLocation()
   const draftId = `fijo/${id ?? 'nuevo'}`
@@ -67,9 +89,9 @@ export function EditRecurring({ userId }: { userId: string }) {
   }
 
   let content = <Loading />
-  if (recurring === 'error' || categories === 'error') {
+  if ([recurring, categories, people, debts].includes('error')) {
     content = <p>No pudimos leer tus fijos. Cerrá Mango y volvé a abrirlo.</p>
-  } else if (recurring && categories && uses) {
+  } else if (isReady(recurring) && isReady(categories) && isReady(people) && debts && uses) {
     const saved = recurring.find((item) => item.id === id)
     content =
       id && !saved ? (
@@ -91,6 +113,11 @@ export function EditRecurring({ userId }: { userId: string }) {
               <RecurringForm
                 categories={categories}
                 uses={uses}
+                people={people}
+                debts={knownDebts}
+                onAddPerson={(name) => addPerson(userId, name)}
+                usualSplit={usualSplitOf(saved)}
+                lastGroup={lastGroup}
                 start={draft ?? original}
                 onChange={onChange}
                 initial={saved}

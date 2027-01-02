@@ -76,7 +76,8 @@ Si una cambia, se corrige acá en el mismo pull request.
 | Cambiar el de una no mueve los demás | Lo que deben los otros no cambia solo | Volver a repartir lo que falta |
 | Dividir y Deuda eligen a las personas con los mismos círculos | Se aprende una vez, y con muchas personas no ocupa media pantalla | Un botón con cada nombre |
 | Los círculos no cambian de lugar mientras se carga | Se elige por el lugar, y uno que se mueve hace tocar otro | Pasar adelante a la elegida |
-| Un fijo propone la división de la última vez que se pagó | Suele ser la misma, y sin configurar nada | Definirla en el fijo |
+| Con quién se divide un fijo se puede elegir al crearlo, y se actualiza con lo que se cambie al pagar | Se sabe desde el principio, y suele repetirse. Igual que el monto | Solo recordar la última vez: la primera había que esperar a pagarlo |
+| La deuda de un fijo nace al pagarlo, aunque ya se sepa con quién se divide | Hasta entonces nadie debe nada, y *Falta pagar* es la plata que hay que tener | Anotarla al abrir el mes |
 | Si alguien ya saldó, el monto y la división no cambian | Movería una cuenta cerrada | Reabrir la cuenta de esa persona |
 | Un fijo que ya pagó otra persona no se omite hasta borrar ese pago | Sin la deuda, el pago quedaría suelto y cambiaría lo que debe | Borrar también el pago: es plata que se movió |
 | Una compra con crédito dividida no se omite ni se descarta al cerrar: pasa de mes o se borra | La deuda es por la compra entera, y una cuota omitida no dice cuánto descontar | Descontar la parte de esa cuota |

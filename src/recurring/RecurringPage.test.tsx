@@ -5,6 +5,7 @@ import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { starterCategories } from '../categories/category.ts'
 import { findPending, updateMovement } from '../movements/store.ts'
+import type { SavedDebt } from '../people/debts.ts'
 import { forgetDrafts } from '../shared/drafts.ts'
 import { Notice } from '../shared/Notice.tsx'
 import { closeNotice } from '../shared/notices.ts'
@@ -24,7 +25,17 @@ vi.mock('./store.ts', () => {
     swapRecurring: done(),
   }
 })
+let debts: SavedDebt[] = []
+vi.mock('../data/changes.ts', () => ({ applyChanges: vi.fn(() => Promise.resolve()) }))
+vi.mock('../people/usePeople.ts', () => ({
+  useDebts: () => debts,
+  usePeople: () => [
+    { id: 'x', name: 'Ana' },
+    { id: 'y', name: 'Beto' },
+  ],
+}))
 vi.mock('../movements/store.ts', () => ({
+  findMovement: vi.fn(() => Promise.resolve(undefined)),
   countUses: () => Promise.resolve(new Map([['nafta', 3]])),
   findPending: vi.fn(() => Promise.resolve([])),
   updateMovement: vi.fn(() => Promise.resolve()),
@@ -55,6 +66,7 @@ const light: SavedRecurring = { ...internet, id: 'b', name: 'Luz', order: 7, pau
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 24) })
   vi.clearAllMocks()
+  debts = []
   forgetDrafts()
   closeNotice()
 })
@@ -152,6 +164,56 @@ it('agrega uno al final con los valores habituales', async () => {
   })
   expect(screen.getByRole('status').textContent).toBe('Fijo guardado')
   expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Fijos')
+})
+
+it('se elige con quién se divide al crearlo, y se guarda solo en el fijo', async () => {
+  await open('/ajustes/fijos/nuevo', [])
+  await userEvent.type(screen.getByLabelText('Nombre'), 'Internet')
+  await userEvent.type(screen.getByLabelText('Monto'), '30.000')
+  await userEvent.click(screen.getByRole('button', { name: 'Todas' }))
+  await userEvent.click(screen.getByRole('radio', { name: 'Internet' }))
+  await userEvent.click(screen.getByText('Dividir con alguien'))
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Ana' }))
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Beto' }))
+  await click('Beto: 1 parte. Cambiar')
+  // Quién pagó se dice al pagarlo.
+  expect(screen.queryByRole('group', { name: 'Quién pagó' })).toBeNull()
+  await click('Guardar')
+  expect(vi.mocked(store.addRecurring).mock.lastCall?.[1]).toMatchObject({
+    cents: 3_000_000,
+    split: 'x=1,y=2',
+  })
+})
+
+it('un ingreso no se divide', async () => {
+  await open('/ajustes/fijos/nuevo', [])
+  await userEvent.click(screen.getByRole('radio', { name: 'Ingreso' }))
+  expect(screen.queryByText('Dividir con alguien')).toBeNull()
+})
+
+it('al editarlo muestra con quién se divide, y se puede dejar de dividir', async () => {
+  await open('/ajustes/fijos/a', [{ ...internet, split: 'x=$500000' }])
+  expect(screen.getByLabelText<HTMLInputElement>('Le toca a Ana').value).toBe('5.000')
+  // Más que el total: no se puede guardar.
+  await userEvent.clear(screen.getByLabelText('Monto'))
+  await userEvent.type(screen.getByLabelText('Monto'), '4.000')
+  await click('Guardar')
+  expect(screen.getByText('Las partes suman más que el total')).toBeDefined()
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Ana' }))
+  await click('Guardar')
+  expect(vi.mocked(store.updateRecurring).mock.lastCall?.[2]).toMatchObject({ split: '' })
+})
+
+it('si nunca se eligió, muestra cómo se dividió la última vez y no lo guarda sin querer', async () => {
+  const movementId = '2026-12-a'
+  debts = [
+    { id: 'd', personId: 'x', cents: 1_000_000, date: '2026-12-15', note: 'Internet', movementId },
+  ]
+  await open('/ajustes/fijos/a', [internet])
+  expect(screen.getByText(/Dividido con Ana/)).toBeDefined()
+  await userEvent.type(screen.getByLabelText('Nombre'), ' y cable')
+  await click('Guardar')
+  expect(vi.mocked(store.updateRecurring).mock.lastCall?.[2]).not.toHaveProperty('split')
 })
 
 it('explica qué falta y no guarda', async () => {
