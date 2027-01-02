@@ -571,6 +571,13 @@ it('restaurar deja exactamente lo que había al respaldar', async () => {
   const { id: _, ...another } = category
   await addCategory('ana', { ...another, name: 'Nueva' })
 
+  // El servidor rechazaría que una categoría cambie de tipo: se sabe antes de tocar nada.
+  const changed = await readBackupData('ana')
+  const flipped = before.categories.map((one) => ({ ...one, kind: 'income' as const }))
+  const impossible = restoreBackup('ana', { ...before, categories: flipped })
+  await expect(impossible).rejects.toThrow('No se cambió nada')
+  expect(await readBackupData('ana')).toEqual(changed)
+
   await restoreBackup('ana', before)
   const byId = (a: { id: string }, b: { id: string }) => a.id.localeCompare(b.id)
   const after = await readBackupData('ana')

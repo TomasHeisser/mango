@@ -122,4 +122,5 @@ Si una cambia, se corrige acá en el mismo pull request.
 | El tema, los atajos y ocultar son de cada dispositivo | Dependen de dónde se usa | Sincronizarlos |
 | El recordatorio de descargar la copia está solo en Datos, en una línea | Los invitados no tienen respaldo automático, pero un aviso insistente se ignora | Un aviso al abrir la app |
 | Quitarle el acceso a alguien no borra sus datos | Se puede volver a invitar | – |
+| Un respaldo se revisa entero antes de restaurarlo, y una prueba compara esos límites con los del servidor | Se guarda de a tandas: un rechazo por la mitad dejaría datos mezclados | Confiar en que el servidor avise |
 | Eliminar la cuenta pide dos confirmaciones | Es lo único que no se puede deshacer | – |

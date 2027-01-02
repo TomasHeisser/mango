@@ -381,7 +381,7 @@ Un botón descarga todos los datos. El archivo cumple dos funciones: **restaurar
 - Hay una sola tabla de movimientos, y no una hoja por mes, para que agregar una fila actualice todo lo demás.
 - *Resumen*, *Por categoría*, *Cierres* y *Personas* usan fórmulas, así que siguen funcionando sin la app.
 - *Datos* dice de cuándo es la última copia descargada desde ese dispositivo y, pasados 30 días, sugiere otra. No avisa en ningún otro lugar.
-- El archivo se puede volver a importar para restaurar todo, también si se le agregaron filas a mano. Antes de reemplazar hay que descargar lo actual. Una prueba automática verifica que exportar e importar no pierda ni cambie nada.
+- El archivo se puede volver a importar para restaurar todo, también si se le agregaron filas a mano. Primero se revisa completo, con los mismos límites del servidor: si algo no se puede guardar, dice en qué fila y no cambia nada. Antes de reemplazar hay que descargar lo actual. Una prueba automática verifica que exportar e importar no pierda ni cambie nada.
 
 ### CU-29 Entrar y salir
 - Se entra con la cuenta de Google, y solo pueden hacerlo los emails invitados.

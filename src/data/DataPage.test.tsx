@@ -15,6 +15,7 @@ import { BadFile } from '../xlsx/zip.ts'
 import { DataPage } from './DataPage.tsx'
 import { downloadBackup } from './download.ts'
 import {
+  CannotRestore,
   correctCategories,
   createCategories,
   importClosings,
@@ -35,6 +36,7 @@ vi.mock('./store.ts', () => ({
   readMovementCategories: vi.fn(),
   replaceMovements: vi.fn(),
   restoreBackup: vi.fn(),
+  CannotRestore: class extends Error {},
 }))
 vi.mock('./download.ts', () => ({ downloadBackup: vi.fn() }))
 
@@ -206,6 +208,14 @@ it('si no hay nada cargado, restaura directo', async () => {
   await open(backup())
   await userEvent.click(await screen.findByRole('button', { name: 'Restaurar' }))
   expect(restoreBackup).toHaveBeenCalledOnce()
+})
+
+it('si no se puede restaurar, dice por qué', async () => {
+  vi.mocked(restoreBackup).mockRejectedValueOnce(new CannotRestore('No se cambió nada.'))
+  render(<Notice />)
+  await open(backup())
+  await userEvent.click(await screen.findByRole('button', { name: 'Restaurar' }))
+  expect(await screen.findByText('No se cambió nada.')).toBeDefined()
 })
 
 it('no restaura un respaldo con errores', async () => {

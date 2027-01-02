@@ -24,6 +24,7 @@ import { plain } from '../shared/text.ts'
 import { MAX_TAG_NAME, MAX_TAGS, type SavedTag, tagNames } from '../tags/tags.ts'
 import { type Cell, type Sheet, toDay } from '../xlsx/read.ts'
 import { type Backup, COLUMNS, NAMES, SHEETS, YES } from './backup.ts'
+import { invalidFields } from './limits.ts'
 
 export const isBackup = (sheets: Sheet[]) =>
   [SHEETS.movements, SHEETS.categories].every((name) => sheets.some((sheet) => sheet.name === name))
@@ -101,6 +102,53 @@ function rowsOf(sheets: Sheet[], name: keyof typeof COLUMNS, errors: string[]): 
     .filter((_, index) => rows[index]?.some((cell) => cell !== undefined))
 }
 
+/** En qué columna está cada campo, si no se llama igual en todas las hojas. */
+const TITLES: Record<string, string> = {
+  id: 'Código',
+  name: 'Nombre',
+  kind: 'Tipo',
+  group: 'Grupo',
+  order: 'Orden',
+  date: 'Fecha',
+  cents: 'Monto',
+  total: 'Total',
+  note: 'Descripción',
+  method: 'Medio',
+  categoryId: 'Código de categoría',
+  personId: 'Código de persona',
+  recurringId: 'Fijo',
+  movementId: 'Movimiento',
+  purchaseId: 'Compra',
+  planId: 'Plan',
+  usd: 'Dólares',
+  others: 'Parte de otros',
+  purchasedOn: 'Fecha de compra',
+  installment: 'Cuota',
+  installments: 'Cuotas',
+  createdAt: 'Cargado',
+  tagIds: 'Códigos de etiquetas',
+  phone: 'WhatsApp',
+  partnerId: 'Paga junto con',
+  closedOn: 'Cerrada',
+  day: 'Día',
+  start: 'Primer mes',
+  end: 'Último mes',
+}
+
+/** Una fila ya leída, si el servidor la va a aceptar. Si no, explica qué revisar. */
+function accepted<Name extends keyof Backup>(
+  name: Name,
+  number: number,
+  item: Backup[Name][number],
+  errors: string[],
+): Backup[Name][number][] {
+  const invalid = invalidFields(name, item)
+  if (invalid.length === 0) return [item]
+  const titles = [...new Set(invalid.map((field) => TITLES[field] ?? 'los datos'))]
+  errors.push(`${SHEETS[name]}, fila ${number}: Mango no puede guardar ${titles.join(', ')}.`)
+  return []
+}
+
 function readCategories(sheets: Sheet[], errors: string[]): Category[] {
   return rowsOf(sheets, 'categories', errors).flatMap(({ number, get, text }) => {
     const group = groups.find(([, title]) => title === text('Grupo'))?.[0]
@@ -109,7 +157,7 @@ function readCategories(sheets: Sheet[], errors: string[]): Category[] {
       errors.push(`${SHEETS.categories}, fila ${number}: falta el nombre, el grupo o el código.`)
       return []
     }
-    return {
+    const category = {
       id: text('Código'),
       name,
       kind: kindOf(group),
@@ -117,6 +165,7 @@ function readCategories(sheets: Sheet[], errors: string[]): Category[] {
       order: Number(get('Orden')) || 0,
       archived: text('Archivada') === YES,
     }
+    return accepted('categories', number, category, errors)
   })
 }
 
@@ -188,7 +237,7 @@ function readMovements(
     const origin = text('Origen').slice(0, MAX_ORIGIN)
     // Una fila agregada a mano no tiene código ni fecha de carga.
     const createdAt = Date.parse(text('Cargado')) || Date.parse(`${date}T12:00:00Z`)
-    return {
+    const saved = {
       ...movement,
       cents,
       ...(recurringId && { recurringId }),
@@ -197,6 +246,7 @@ function readMovements(
       id: text('Código') || `a-mano-${date}-${number}`,
       createdAt,
     }
+    return accepted('movements', number, saved, errors)
   })
 }
 
@@ -278,7 +328,7 @@ function readRecurring(
       errors.push(`${where}: ${problem?.toLowerCase()}.`)
       return []
     }
-    return { ...recurring, cents, id: text('Código') }
+    return accepted('recurring', number, { ...recurring, cents, id: text('Código') }, errors)
   })
 }
 
@@ -300,7 +350,8 @@ function readClosings(sheets: Sheet[], errors: string[]): SavedClosing[] {
       errors.push(`${SHEETS.closings}, fila ${number}: revisá el Mes y los montos.`)
       return []
     }
-    return { id, ...amounts, imported: text('De la planilla') === YES }
+    const closing = { id, ...amounts, imported: text('De la planilla') === YES }
+    return accepted('closings', number, closing, errors)
   })
 }
 
@@ -318,7 +369,7 @@ function readPeople(sheets: Sheet[], errors: string[]): SavedPerson[] {
     const phone = readPhone(written) ?? (isPhone(written) ? written : undefined)
     const person: SavedPerson = { id: text('Código'), name, ...(phone && { phone }) }
     if (text('Paga junto con')) partners.push([number, person, text('Paga junto con')])
-    return person
+    return accepted('people', number, person, errors)
   })
   for (const [number, person, name] of partners) {
     const partner = people.find((one) => plain(one.name) === plain(name))
@@ -348,7 +399,7 @@ function readDebts(sheets: Sheet[], people: SavedPerson[], errors: string[]): Sa
       )
       return []
     }
-    return {
+    const debt = {
       personId: person.id,
       cents,
       date,
@@ -358,6 +409,7 @@ function readDebts(sheets: Sheet[], people: SavedPerson[], errors: string[]): Sa
       ...(closedOn && { closedOn }),
       id: text('Código') || `a-mano-${date}-${number}`,
     }
+    return accepted('debts', number, debt, errors)
   })
 }
 
@@ -373,7 +425,8 @@ function readPlans(sheets: Sheet[], categories: Category[], errors: string[]): S
       errors.push(`${SHEETS.plans}, fila ${number}: revisá los datos y el Código.`)
       return []
     }
-    return { id: text('Código'), name, currency, total, categoryId }
+    const plan = { id: text('Código'), name, currency, total, categoryId }
+    return accepted('plans', number, plan, errors)
   })
 }
 
@@ -386,13 +439,14 @@ function readDollars(sheets: Sheet[], errors: string[]): SavedDollarEntry[] {
       errors.push(`${SHEETS.dollars}, fila ${number}: revisá la Fecha y los Dólares.`)
       return []
     }
-    return {
+    const entry = {
       date,
       usd,
       note: text('Descripción').slice(0, MAX_NOTE),
       ...(planId && { planId }),
       id: text('Código') || `a-mano-${date}-${number}`,
     }
+    return accepted('dollars', number, entry, errors)
   })
 }
 
@@ -403,6 +457,7 @@ function readTags(sheets: Sheet[], errors: string[]): SavedTag[] {
       errors.push(`${SHEETS.tags}, fila ${number}: revisá el Nombre y el Código.`)
       return []
     }
-    return { id: text('Código'), name, archived: text('Archivada') === YES }
+    const tag = { id: text('Código'), name, archived: text('Archivada') === YES }
+    return accepted('tags', number, tag, errors)
   })
 }

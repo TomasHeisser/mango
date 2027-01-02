@@ -5,7 +5,7 @@ import { showNotice } from '../shared/notices.ts'
 import { count } from '../shared/text.ts'
 import styles from './DataPage.module.css'
 import { DownloadButton } from './DownloadButton.tsx'
-import { restoreBackup } from './store.ts'
+import { CannotRestore, restoreBackup } from './store.ts'
 
 type RestoreBackupProps = {
   userId: string
@@ -28,9 +28,13 @@ export function RestoreBackup({ userId, backup, current, onCancel }: RestoreBack
       await restoreBackup(userId, backup)
       showNotice({ text: 'Tus datos quedaron como en el respaldo' })
       navigate('/')
-    } catch {
+    } catch (error) {
       setIsSaving(false)
-      showNotice({ text: 'No se terminó de restaurar. Volvé a intentarlo.', isError: true })
+      const text =
+        error instanceof CannotRestore
+          ? error.message
+          : 'No se terminó de restaurar. Volvé a intentarlo.'
+      showNotice({ text, isError: true })
     }
   }
 
