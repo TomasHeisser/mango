@@ -135,3 +135,10 @@ it('no deja cerrar un mes que no empezó', () => {
   expect(text()).toContain('Febrero de 2027 todavía no empezó')
   expect(screen.queryByRole('button', { name: /^Cerrar/ })).toBeNull()
 })
+
+it('una compra con crédito dividida pasa al mes siguiente: descartarla dejaría lo que deben', async () => {
+  const dinner = { ...internet, id: 'cena', note: 'Cena', others: 500_000 }
+  open({ movements: [{ ...dinner, method: 'credit', recurringId: undefined } as never] })
+  expect(text()).toContain('Cena · $ 20.000 pasa a enero')
+  expect(screen.queryByRole('radio', { name: 'Se descarta' })).toBeNull()
+})

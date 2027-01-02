@@ -78,6 +78,7 @@ Si una cambia, se corrige acá en el mismo pull request.
 | Un fijo propone la división de la última vez que se pagó | Suele ser la misma, y sin configurar nada | Definirla en el fijo |
 | Si alguien ya saldó, el monto y la división no cambian | Movería una cuenta cerrada | Reabrir la cuenta de esa persona |
 | Un fijo que ya pagó otra persona no se omite hasta borrar ese pago | Sin la deuda, el pago quedaría suelto y cambiaría lo que debe | Borrar también el pago: es plata que se movió |
+| Una compra con crédito dividida no se omite ni se descarta al cerrar: pasa de mes o se borra | La deuda es por la compra entera, y una cuota omitida no dice cuánto descontar | Descontar la parte de esa cuota |
 | Lo que salió de un gasto se corrige en el gasto | Las partes siguen coincidiendo | Editar la deuda suelta |
 | Lo que ya se debía al empezar cambia el punto de partida, desde cualquier pantalla y también al corregirlo o borrarlo | Es la misma deuda: no puede dar otra diferencia según dónde se anote | Que solo cuente al agregar a la persona |
 | Si pagó otra persona, se guarda solo mi parte | Es lo único que me afecta | Guardar también lo que deben los demás |
