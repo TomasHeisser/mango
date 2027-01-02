@@ -240,6 +240,60 @@ describe('navegación principal', () => {
   })
 })
 
+describe('el mes elegido', () => {
+  const shown = () => screen.getAllByRole('heading', { level: 2 })[0]?.textContent
+
+  it('sigue al pasar por las otras secciones', async () => {
+    const nav = renderAt('/?mes=2026-03')
+    const visit = (name: string) => userEvent.click(nav.getByRole('link', { name }))
+    for (const name of ['Movimientos', 'Análisis', 'Mes']) {
+      await visit(name)
+      expect(heading()).toBe(name)
+      expect(shown()).toBe('Marzo 2026')
+    }
+
+    // Personas no es de ningún mes.
+    await visit('Personas')
+    await visit('Movimientos')
+    expect(shown()).toBe('Marzo 2026')
+  })
+
+  it('es el último que se miró, también si se cambió en Análisis', async () => {
+    const nav = renderAt('/?mes=2026-03')
+    await userEvent.click(nav.getByRole('link', { name: 'Análisis' }))
+    await userEvent.click(screen.getByRole('link', { name: 'Ir a Abril de 2026' }))
+    await userEvent.click(nav.getByRole('link', { name: 'Mes' }))
+    expect(shown()).toBe('Abril 2026')
+    await userEvent.click(screen.getByRole('link', { name: 'Ir a Mayo de 2026' }))
+    await userEvent.click(nav.getByRole('link', { name: 'Análisis' }))
+    expect(shown()).toBe('Mayo 2026')
+  })
+
+  it('sigue al pasar por las vistas de Análisis', async () => {
+    const nav = renderAt('/analisis?mes=2026-03')
+    await userEvent.click(screen.getByRole('link', { name: 'Evolución' }))
+    await userEvent.click(screen.getByRole('link', { name: 'Año' }))
+    await userEvent.click(nav.getByRole('link', { name: 'Movimientos' }))
+    expect(shown()).toBe('Marzo 2026')
+    await userEvent.click(nav.getByRole('link', { name: 'Análisis' }))
+    await userEvent.click(screen.getByRole('link', { name: 'Meses' }))
+    expect(shown()).toBe('Marzo 2026')
+  })
+
+  it('tocar la sección donde ya se está vuelve al actual, en todas', async () => {
+    renderAt('/')
+    const now = shown()
+    cleanup()
+    const nav = renderAt('/movimientos?mes=2026-03')
+    await userEvent.click(nav.getByRole('link', { name: 'Movimientos' }))
+    expect(shown()).toBe(now)
+    await userEvent.click(nav.getByRole('link', { name: 'Mes' }))
+    expect(shown()).toBe(now)
+    await userEvent.click(nav.getByRole('link', { name: 'Análisis' }))
+    expect(shown()).toBe(now)
+  })
+})
+
 it('quien entra por primera vez empieza por la bienvenida, en cualquier dirección', () => {
   vi.mocked(useFirstUse).mockReturnValueOnce([true, () => {}])
   render(

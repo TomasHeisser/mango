@@ -11,6 +11,8 @@ import {
 } from '@tabler/icons-react'
 import { useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router'
+import { useSelectedMonth } from '../month/MonthPicker.tsx'
+import { type Month, monthOf, today } from '../shared/dates.ts'
 import { Glide } from '../shared/Glide.tsx'
 import { useJustSaved } from '../shared/justSaved.ts'
 import { useArrival } from './arrival.ts'
@@ -27,13 +29,28 @@ const sections = [
   { to: '/analisis', label: 'Análisis', Icon: IconChartBar, Full: IconChartBar },
 ]
 
+/** Las que muestran un mes. */
+const monthly = ['/', '/movimientos', '/analisis']
+
+/** La misma dirección en otro mes. Sin mes es la del actual. */
+function inMonth(search: string, month: Month | undefined) {
+  const params = new URLSearchParams(search)
+  if (month) params.set('mes', month)
+  else params.delete('mes')
+  return params.toString()
+}
+
 /** Barra inferior en pantallas angostas, solo con dibujos, y menú lateral con nombres en las anchas. */
 export function Navigation() {
   const location = useLocation()
   const { pathname, search } = location
-  // Análisis vuelve a la vista, el mes y la moneda que se estaban mirando. Mes y Movimientos no: se
-  // entra para ver lo de ahora.
+  // Análisis vuelve a la vista y la moneda que se estaban mirando.
   const [analysis, setAnalysis] = useState('')
+  // El mes elegido es el mismo en todas. El actual no se anota: así, al empezar otro, se pasa a ese.
+  const [month, setMonth] = useState<Month>()
+  const selected = useSelectedMonth()
+  const chosen = selected === monthOf(today()) ? undefined : selected
+  if (monthly.includes(pathname) && chosen !== month) setMonth(chosen)
   useArrival()
   useArrivalFromPlus()
   const navigate = useNavigate()
@@ -41,6 +58,12 @@ export function Navigation() {
   if (pathname === '/analisis' && search !== analysis) setAnalysis(search)
   const { isDebt, state } = startNew(location)
   const hasShortcuts = useShortcutsOn()
+
+  function searchOf(to: string) {
+    if (to === '/analisis') return inMonth(analysis, month)
+    // Tocar la sección donde ya se está vuelve al mes actual.
+    return monthly.includes(to) && to !== pathname ? inMonth('', month) : ''
+  }
 
   return (
     <nav className={styles.nav} aria-label="Principal">
@@ -71,7 +94,7 @@ export function Navigation() {
           // Las pantallas internas marcan su sección. Mes es `/`, que si no coincidiría con todas.
           <NavLink
             key={to}
-            to={to === '/analisis' ? { pathname: to, search: analysis } : to}
+            to={{ pathname: to, search: searchOf(to) }}
             state={to === '/analisis' ? resuming : undefined}
             end={to === '/'}
             className={`${styles.link} pressable`}
