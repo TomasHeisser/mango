@@ -116,6 +116,12 @@ export function splitFrom(total: number, owed: { personId: string; cents: number
 export const repeating = (split: SplitValues): SplitValues =>
   split.parts ? { ...split, isByHand: false, amounts: {} } : split
 
+/** La misma división, sin quienes ya no están en Personas. Si no queda nadie, no hay división. */
+export function onlyWith(split: SplitValues | undefined, people: { id: string }[]) {
+  const personIds = split?.personIds.filter((id) => people.some((one) => one.id === id)) ?? []
+  return split && personIds.length > 0 ? { ...split, personIds } : undefined
+}
+
 /** Las partes que resultan de lo que se completó, y qué falta corregir. */
 export function readSplit(total: number, values: SplitValues) {
   const { personIds, isByHand, amounts, parts = {} } = values

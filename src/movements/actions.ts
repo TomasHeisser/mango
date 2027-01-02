@@ -1,7 +1,14 @@
 import type { SavedClosing } from '../control/closing.ts'
 import type { Before, Change, Fields } from '../data/change.ts'
 import type { SavedDebt } from '../people/debts.ts'
-import { confirmationDate, dueDate, type SavedRecurring } from '../recurring/recurring.ts'
+import { repeating, splitFrom } from '../people/split.ts'
+import {
+  confirmationDate,
+  dueDate,
+  type Recurring,
+  type SavedRecurring,
+} from '../recurring/recurring.ts'
+import { splitToText } from '../recurring/savedSplit.ts'
 import { type Day, monthOf } from '../shared/dates.ts'
 import type { Movement } from './movement.ts'
 import {
@@ -64,18 +71,26 @@ type Paid = {
   categoryName: string
 }
 
-/** Confirma un pendiente. El próximo mes se propone este monto. */
-export function pay(
-  saved: SavedMovement,
-  { cents, shares, categoryName }: Paid,
-  known: Known,
-  now: Day,
-): Action {
+/** Lo que cambia en el fijo al pagarlo: el próximo mes se proponen este monto y esta división. */
+function learned(source: SavedRecurring, saved: SavedMovement, { cents, shares }: Paid) {
+  const fields: Fields<Recurring> = source.cents === cents ? {} : { cents }
+  // Si pagó otra persona, no dice cómo se reparte cuando pago yo.
+  if (canDivide(saved) && !shares?.payerId) {
+    const split = shares ? splitToText(repeating(splitFrom(cents, shares.others))) : ''
+    if (split !== (source.split ?? '')) fields.split = split
+  }
+  return fields
+}
+
+/** Confirma un pendiente, y el fijo del que salió recuerda cómo se pagó. */
+export function pay(saved: SavedMovement, paid: Paid, known: Known, now: Day): Action {
+  const { cents, shares, categoryName } = paid
   const { debts, closings, source } = known
   const fields = { status: 'confirmed' as const, cents, date: confirmationDate(saved.date, now) }
-  // Si no se pudiera guardar, solo habría que ajustar el monto el mes que viene.
+  const next = source ? learned(source, saved, paid) : {}
+  // Si no se pudiera guardar, solo habría que ajustarlo el mes que viene.
   const apart: Change[] =
-    source && source.cents !== cents ? [{ in: 'recurring', id: source.id, fields: { cents } }] : []
+    source && Object.keys(next).length > 0 ? [{ in: 'recurring', id: source.id, fields: next }] : []
   if (!shares && !(canDivide(saved) && isShared(saved, debts))) {
     return { ...changing(saved, fields, known), apart }
   }

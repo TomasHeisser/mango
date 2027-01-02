@@ -22,7 +22,7 @@ import { useUsualSplits } from '../movements/useUsualSplits.ts'
 import { addPerson } from '../people/addPerson.ts'
 import type { SavedDebt, SavedPerson } from '../people/debts.ts'
 import { SplitFields } from '../people/SplitFields.tsx'
-import { noSplit, readSplit, type SplitValues } from '../people/split.ts'
+import { noSplit, onlyWith, readSplit, type SplitValues } from '../people/split.ts'
 import { usePeople } from '../people/usePeople.ts'
 import type { SavedRecurring } from '../recurring/recurring.ts'
 import { Amount } from '../shared/Amount.tsx'
@@ -118,8 +118,7 @@ export function Pending(props: PendingProps) {
     const split = isShared(movement, debts)
       ? splitOf(movement, debts).split
       : usualSplitOf(sourceOf(movement))
-    const personIds = split?.personIds.filter((id) => people.some((one) => one.id === id)) ?? []
-    return split && personIds.length > 0 ? { ...split, personIds } : undefined
+    return onlyWith(split, people)
   }
 
   /** Con quiénes se va a dividir, para saberlo antes de pagarlo. Varios nombres estirarían la fila. */
@@ -130,7 +129,7 @@ export function Pending(props: PendingProps) {
     return `Con ${people.find(({ id }) => id === first)?.name}`
   }
 
-  /** @param cents el total, también si se divide: es lo que se propone el próximo mes. */
+  /** @param cents el total, también si se divide. */
   function confirm(movement: SavedMovement, cents: number, shares?: Shares) {
     const paid = { cents, shares, categoryName: nameOf(movement) }
     apply(movement, movement.kind === 'expense' ? 'pagado' : 'cobrado', (saved) =>
