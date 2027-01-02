@@ -27,6 +27,11 @@ export type Recurring = {
   day: number | null
   order: number
   paused: boolean
+  /**
+   * Con quién se divide, para proponerlo al pagarlo. Ver `savedSplit.ts`. Sin esto, todavía no se
+   * eligió: vale cómo se dividió la última vez.
+   */
+  split?: string
 }
 export type SavedRecurring = Recurring & { id: string }
 

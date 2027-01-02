@@ -4,6 +4,7 @@ import { MAX_CENTS, MAX_INSTALLMENTS, MAX_NOTE, MAX_ORIGIN } from '../movements/
 import { MAX_PERSON_NAME } from '../people/debts.ts'
 import { MAX_PLAN_NAME } from '../plans/plans.ts'
 import { frequencies, MAX_NAME } from '../recurring/recurring.ts'
+import { isSavedSplit } from '../recurring/savedSplit.ts'
 import { isDay } from '../shared/dates.ts'
 import { MAX_TAG_NAME, MAX_TAGS } from '../tags/tags.ts'
 import type { Backup } from './backup.ts'
@@ -94,6 +95,7 @@ const checks: { [Name in keyof Backup]: Checks<Backup[Name][number]> } = {
     day: orNull(isWhole(1, 31)),
     order: isOrder,
     paused: isFlag,
+    split: optional(isSavedSplit),
   },
   closings: {
     id: isMonth,

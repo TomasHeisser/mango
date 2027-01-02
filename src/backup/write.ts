@@ -8,6 +8,7 @@ import { summarize } from '../month/summary.ts'
 import type { Movement } from '../movements/movement.ts'
 import { netByPerson } from '../people/debts.ts'
 import { paidOf } from '../plans/plans.ts'
+import { splitFromText } from '../recurring/savedSplit.ts'
 import { addMonths, type Day, formatShortDay, type Month, monthOf } from '../shared/dates.ts'
 import { tagNames } from '../tags/tags.ts'
 import { columnName, type OutCell, type OutSheet } from '../xlsx/write.ts'
@@ -239,11 +240,11 @@ function writeCategories({ categories }: Backup): OutSheet {
   }
 }
 
-function writeRecurring({ recurring, categories }: Backup): OutSheet {
+function writeRecurring({ recurring, categories, people }: Backup): OutSheet {
   const names = new Map(categories.map(({ id, name }) => [id, name]))
   return {
     name: SHEETS.recurring,
-    widths: [24, 10, 22, 16, 10, 20, 12, 12, 8, 8, 10, 12, 12],
+    widths: [24, 10, 22, 16, 10, 20, 12, 12, 8, 8, 10, 12, 12, 24, 24],
     rows: [
       [...COLUMNS.recurring],
       ...[...recurring]
@@ -262,6 +263,12 @@ function writeRecurring({ recurring, categories }: Backup): OutSheet {
           yesOrNo(one.paused),
           one.categoryId,
           one.id,
+          listed(
+            splitFromText(one.split ?? '').personIds.flatMap(
+              (id) => people.find((person) => person.id === id)?.name ?? [],
+            ),
+          ),
+          one.split === '' ? NO : one.split,
         ]),
     ],
   }

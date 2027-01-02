@@ -114,13 +114,20 @@ service cloud.firestore {
 
       // Los fijos: lo que se copia como pendiente al abrir cada mes.
       match /recurring/{id} {
+        // Con quién se divide: partes (`ana=1,beto=2`) o montos en centavos (`ana=$500000`).
+        function isSplit(value) {
+          return isText(value, 0, 1000) && value.matches(
+            '([^,=]{1,64}=([1-3]|[$][1-9][0-9]{0,13})(,[^,=]{1,64}=([1-3]|[$][1-9][0-9]{0,13}))*)?');
+        }
+
         function isRecurring(data) {
           let fields = ['name', 'kind', 'categoryId', 'cents', 'method', 'every', 'start', 'end', 'day',
             'order', 'paused'];
-          return data.keys().hasOnly(fields) && data.keys().hasAll(fields)
+          return data.keys().hasOnly(fields.concat(['split'])) && data.keys().hasAll(fields)
             && isText(data.name, 1, 40)
             && data.kind in ['expense', 'income']
             && isText(data.categoryId, 1, 64)
+            && isSplit(data.get('split', ''))
             && data.cents is int && data.cents > 0 && data.cents <= 10000000000000
             && data.method in ['bank', 'cash']
             && data.every in [1, 2, 3, 6, 12]

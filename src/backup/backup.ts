@@ -78,6 +78,8 @@ export const COLUMNS = {
     'En pausa',
     'Código de categoría',
     'Código',
+    'Dividido con',
+    'Códigos de división',
   ],
   closings: [
     'Mes',

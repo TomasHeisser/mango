@@ -239,6 +239,9 @@ describe('fijos', () => {
   it('se crean, se cambian y se borran', async () => {
     await assertSucceeds(setDoc(saved(), recurring))
     await assertSucceeds(updateDoc(saved(), { day: 31, end: '2026-12', every: 12, paused: true }))
+    for (const split of ['', 'ana=1', 'mk1-a2=3,beto=$500050']) {
+      await assertSucceeds(updateDoc(saved(), { split }))
+    }
     await assertSucceeds(deleteDoc(saved()))
   })
 
@@ -255,6 +258,11 @@ describe('fijos', () => {
     { day: 1.5 },
     { categoryId: '' },
     { paused: 'no' },
+    { split: null },
+    { split: 'ana' },
+    { split: 'ana=4' },
+    { split: 'ana=$0' },
+    { split: 'ana=1,' },
     { extra: true },
   ])('rechaza %j', (change) => assertFails(setDoc(saved(), { ...recurring, ...change })))
 

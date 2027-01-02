@@ -23,7 +23,7 @@ import type { Currency } from '../shared/money.ts'
 import { plain } from '../shared/text.ts'
 import { MAX_TAG_NAME, MAX_TAGS, type SavedTag, tagNames } from '../tags/tags.ts'
 import { type Cell, type Sheet, toDay } from '../xlsx/read.ts'
-import { type Backup, COLUMNS, NAMES, SHEETS, YES } from './backup.ts'
+import { type Backup, COLUMNS, NAMES, NO, SHEETS, YES } from './backup.ts'
 import { invalidFields } from './limits.ts'
 
 export const isBackup = (sheets: Sheet[]) =>
@@ -80,6 +80,8 @@ const addedColumns = [
   'Códigos de etiquetas',
   'WhatsApp',
   'Paga junto con',
+  'Dividido con',
+  'Códigos de división',
 ]
 
 /** Las filas de una hoja. Busca cada columna por su título, por si alguien las movió. */
@@ -133,6 +135,7 @@ const TITLES: Record<string, string> = {
   day: 'Día',
   start: 'Primer mes',
   end: 'Último mes',
+  split: 'Códigos de división',
 }
 
 /** Una fila ya leída, si el servidor la va a aceptar. Si no, explica qué revisar. */
@@ -311,6 +314,7 @@ function readRecurring(
       return []
     }
     const cents = toCents(get('Monto'))
+    const split = text('Códigos de división')
     const recurring = {
       name: text('Nombre').trim(),
       kind,
@@ -322,6 +326,8 @@ function readRecurring(
       day: get('Día') === undefined ? null : Number(get('Día')),
       order: Number(get('Orden')) || 0,
       paused: text('En pausa') === YES,
+      // Que no se divide es distinto de no haberlo elegido.
+      ...(split && { split: split === NO ? '' : split }),
     }
     const [problem] = Object.values(findRecurringProblems({ ...recurring, cents }))
     if (problem || cents === null) {
